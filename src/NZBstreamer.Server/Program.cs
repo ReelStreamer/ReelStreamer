@@ -201,7 +201,8 @@ app.Use(async (ctx, next) =>
         try { await next(); } finally { if (statusSessie?.SessieHash is not null) System.Security.Cryptography.CryptographicOperations.ZeroMemory(statusSessie.SessieHash); }
         return;
     }
-    if (pad == "/api/health" && HttpMethods.IsGet(ctx.Request.Method) && GebruikersOpslag.IsLokaal(ctx.Connection.RemoteIpAddress))
+    if (pad == "/api/health" && HttpMethods.IsGet(ctx.Request.Method)
+        && ctx.Connection.RemoteIpAddress is { } remoteAdres && IPAddress.IsLoopback(remoteAdres))
     { await next(); return; }
     if (pad == "/api/aanmelden" && HttpMethods.IsPost(ctx.Request.Method)
         || pad == "/api/gebruikers/eerste" && HttpMethods.IsPost(ctx.Request.Method)
