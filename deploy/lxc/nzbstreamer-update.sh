@@ -44,20 +44,10 @@ esac
 asset="nzbstreamer-$versie-$rid.tar.gz"
 [ "$pakket" = "$data/updates/$tag/$asset" ] && [ -f "$pakket" ] || ongeldig 'updatebestand ontbreekt.'
 
-api="https://api.github.com/repos/$repo/releases/tags/$tag"
-json=$(mktemp)
-trap 'rm -f "$json"' EXIT
-curl -fsSL -H 'Accept: application/vnd.github+json' -H 'User-Agent: NZBstreamer-updater' "$api" -o "$json"
-digest=$(python3 - "$json" "$asset" <<'PY'
-import json, sys
-with open(sys.argv[1], encoding='utf-8') as f:
-    release = json.load(f)
-asset = next((a for a in release.get('assets', []) if a.get('name') == sys.argv[2]), None)
-if not asset or not isinstance(asset.get('digest'), str) or not asset['digest'].startswith('sha256:'):
-    raise SystemExit('GitHub leverde geen SHA-256-digest voor de release.')
-print(asset['digest'][7:])
-PY
-)
+checksums=$(mktemp "$data/updates/$tag/SHA256SUMS.XXXXXX")
+trap 'rm -f "$checksums"' EXIT
+curl -fsSL --retry 3 "https://github.com/$repo/releases/download/$tag/SHA256SUMS" -o "$checksums"
+digest=$(awk -v asset="$asset" '$2 == asset { print $1; matches++ } END { if (matches != 1) exit 1 }' "$checksums") || ongeldig 'SHA256SUMS bevat geen unieke checksum voor het updatepakket.'
 case "$digest" in *[!0-9a-fA-F]*|'') ongeldig 'GitHub-digest is ongeldig.';; esac
 [ "${#digest}" -eq 64 ] || ongeldig 'GitHub-digest heeft een ongeldige lengte.'
 echo "$digest  $pakket" | sha256sum --check --status || ongeldig 'SHA-256-controle van de download is mislukt.'
@@ -65,7 +55,7 @@ echo "$digest  $pakket" | sha256sum --check --status || ongeldig 'SHA-256-contro
 # Keep staging beside the install directory: the install directory is moved to the backup below.
 stage=$(mktemp -d "${install}.update.XXXXXX")
 backup="$install.vorige"
-trap 'resultaat=$?; rm -rf "$stage"; rm -f "$json"; if [ "$resultaat" -ne 0 ] && ! systemctl is-active --quiet "$service"; then systemctl start "$service" || true; fi; exit "$resultaat"' EXIT
+trap 'resultaat=$?; rm -rf "$stage"; rm -f "$checksums"; if [ "$resultaat" -ne 0 ] && ! systemctl is-active --quiet "$service"; then systemctl start "$service" || true; fi; exit "$resultaat"' EXIT
 tar -tzf "$pakket" | python3 -c 'import sys; from pathlib import PurePosixPath
 for regel in sys.stdin:
  p=PurePosixPath(regel.strip())
