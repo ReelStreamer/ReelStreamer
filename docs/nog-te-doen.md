@@ -1,4 +1,4 @@
-# Wat nog moet gebeuren (stand 8 december 2026)
+# Wat nog moet gebeuren (stand 12 december 2026)
 
 - [x] 074 punt 1: vergeten wijzigingen uit `D:\Project\nzbs-check` zijn al opgenomen in `main` (`c407189` en `f039ae9`); de werkmap zelf is ongemoeid gelaten. Zie `opdrachten/074-verslag.md`.
 
@@ -11,7 +11,7 @@ Zie `mvp.md`: pakketten, platforms en wanneer de repo openbaar gaat.
 
 ## Eigenaar
 
-- [ ] Een echte release van begin tot eind afspelen (PvA 1.10).
+- [x] Echte release van begin tot eind afgespeeld: `pc-v2026.12.12.12` gepubliceerd met Windows-, MSI- en Linux-pakketten; 492 .NET-tests en pakket-/browserrooktests geslaagd. Server/webclient op `192.168.20.130` nog bijwerken en daarna NZBstreamer-Meilisearch controleren.
 - [ ] Praktijktest: RAR4 met wachtwoord, SABnzbd, online ondertitels, TMDB, Plex, Jellyfin, Kodi.
 - [ ] TMDB- en MDBList-sleutel invullen.
 - [x] LICENSE met AGPL-3.0 toegevoegd voor oorspronkelijke servercode; SmartAdmin-uitzondering vermeld. TagLibSharp 2.3.0 (LGPL-2.1-only) goedgekeurd door de eigenaar (9 december) — geen bezwaar tegen AGPL-3.0. Openbaar maken blijft open.
@@ -101,6 +101,7 @@ voor Linux x64/arm64 en Windows (zip), de plugins als losse ZIP's, en een Docker
 - [ ] Per plugin (losse ZIP's zitten in workflowartefacten/release; eigen versies en releases blijven open).
 - [ ] Linux: server (x64/arm64 workflow aanwezig; echte tagrun en hosttest nodig). Alleen Docker Linux/amd64 getest; geen aparte Linux-host of arm64.
 - [ ] Linux: alleen de webclient, op een andere machine dan de server (archive bestaat; reverse-proxyconfiguratie naar instelbaar serveradres en Range/aanmelden nog afmaken en testen).
+- [ ] NZBstreamer op `192.168.20.130` bijwerken naar `pc-v2026.12.12.12` en de nieuwe handmatige updateactie plus Meilisearch-index `nzbstreamer` controleren.
 - [x] 068: eigen SVG/ICO en favicon gebouwd, icoon aan desktop, server en MSI-snelkoppeling gekoppeld; WiX compileert. MSI-wizard werkt end-to-end (installatietype, gebruikersmodus, opstartkeuzes); plugins-stap is op verzoek van de eigenaar uit de wizard gehaald (die keuze hoort bij de app's eigen first-run wizard). Zie `opdrachten/068-msi-wizard-en-icoon.md` en de UI-fix van 9 december (commit `8905346`).
 - [x] MSI-wizard werkt nu end-to-end (commit `8905346`): 1603/CLR-fix, `UIRef` naar de eigen UI toegevoegd (dialogen werden nooit gelinkt), snelkoppelingen geven `--Data` mee (data-map stond anders in `Program Files`, geen schrijfrechten), ACL van de data-map is modus-afhankelijk, en de Plugins-stap is uit de wizard gehaald (die keuze hoort bij de eigen first-run wizard van de app). Getest met een echte installatie tot en met "NZBstreamer nu openen".
 - [ ] MSI voor Windows-laptops zonder Proxmox of Docker: de code downloadt bij eerste start de gepinde officiële Meilisearch-Windowsbinary, controleert SHA-256, maakt een master key aan, start Meilisearch alleen op loopback en bewaart de index onder de datamap. NZBstreamer gebruikt automatisch `http://127.0.0.1:7700`. Nog open: MSI op Windows installeren en upgrades/verwijderen controleren. De upstream v1.60.1-licentie noemt MIT, OpenLDAP en BUSL-1.1; de gevolgen voor opname in de MSI moeten nog worden nagegaan.
@@ -113,6 +114,6 @@ voor Linux x64/arm64 en Windows (zip), de plugins als losse ZIP's, en een Docker
 
 - [ ] Openbaarmakingsvoorbereiding: SmartAdmin-/afhankelijkhedenlicenties juridisch nalopen en repository opruimen. LICENSE en CONTRIBUTING.md zijn toegevoegd.
 - [ ] Privé-e-mailadres uit de commitgeschiedenis.
-- [ ] Release-pijplijn proberen met een versietag.
+- [x] Release-pijplijn uitgevoerd met tag `pc-v2026.12.12.12`; de aparte `.github/workflows/release.yml`-trigger voor `v20*` is niet gebruikt door de pc-release.
 - [ ] Als allerlaatste: alle Start-repo's (`Start`, `StartJellyfinStreamer`, `start-lxc`, `START-NZB-Private`, en verwante) op GitHub archiveren, zodra NZBstreamer het overneemt en Start niet meer nodig is.
 - [x] 060 importoptie in eerste wizardstap: versleutelde export/test.json met preview, selecteerbare plugininstellingen en bijbehorende plugin-ZIP uploads; releasemanifest bevat SHA-256 en lege sleutel-/handtekeningvelden tot eigenaarskeuze.
