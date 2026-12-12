@@ -28,6 +28,21 @@ export default function MeilisearchForm() {
   if (q.isError && !q.data) return <Alert variant="danger">Meilisearch-instellingen konden niet worden geladen.</Alert>
   return <form onSubmit={verzend} className="d-grid gap-3" style={{ maxWidth: '42rem' }}>
     <p>Meilisearch is optioneel. Nieuwe spots worden in batches bijgewerkt; een volledige herindexering bouwt een tijdelijke index op en wisselt die daarna in één stap om. De omgevingsvariabelen <code>MEILI_URL</code> en <code>MEILI_MASTER_KEY</code> overschrijven de URL en sleutel; een ingestelde <code>MEILI_URL</code> schakelt Meilisearch in.</p>
+    <details>
+      <summary>Meilisearch installeren en verbinden</summary>
+      <div className="d-grid gap-2 mt-2">
+        <p>Meilisearch is een aparte server. Installeer hem één keer; NZBstreamer en Jellyfin kunnen dezelfde server en API-sleutel gebruiken.</p>
+        <h6>Proxmox: Community Scripts</h6>
+        <p>Voer dit uit in de shell van een Proxmox-node. Het script maakt een aparte LXC aan:</p>
+        <pre className="text-break"><code>{'bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/meilisearch.sh)"'}</code></pre>
+        <p>Na installatie gebruik je het IP-adres van de LXC met poort 7700 en de ingestelde master key.</p>
+        <h6>Linux: Docker</h6>
+        <pre className="text-break"><code>{`docker run -d --name meilisearch --restart unless-stopped -p 7700:7700 -e MEILI_MASTER_KEY="VUL_EEN_LANGE_UNIEKE_SLEUTEL_IN" -v meilisearch_data:/meili_data getmeili/meilisearch:latest`}</code></pre>
+        <p>Beperk met de firewall welke computers poort 7700 mogen bereiken. Gebruik voor dezelfde computer <code>http://127.0.0.1:7700</code>; op een andere computer het IP-adres van de server.</p>
+        <h6>Windows</h6>
+        <p>Windows-gebruikers hoeven geen Docker of Meilisearch te installeren wanneer de server op Proxmox draait. Vul hier het LXC-adres in, bijvoorbeeld <code>http://&lt;lxc-ip&gt;:7700</code>, en gebruik dezelfde master key als in Jellyfin.</p>
+      </div>
+    </details>
     <label className="form-check"><input className="form-check-input" type="checkbox" checked={aan} onChange={e => setAan(e.target.checked)} /> <span className="form-check-label">Meilisearch gebruiken</span></label>
     <label>Server-URL<input className="form-control" type="url" placeholder="http://meilisearch:7700" value={url} onChange={e => setUrl(e.target.value)} /></label>
     <label>Indexnaam<input className="form-control" value={indexNaam} onChange={e => setIndexNaam(e.target.value)} /></label>
