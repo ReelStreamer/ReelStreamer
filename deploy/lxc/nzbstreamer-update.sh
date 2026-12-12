@@ -62,7 +62,8 @@ case "$digest" in *[!0-9a-fA-F]*|'') ongeldig 'GitHub-digest is ongeldig.';; esa
 [ "${#digest}" -eq 64 ] || ongeldig 'GitHub-digest heeft een ongeldige lengte.'
 echo "$digest  $pakket" | sha256sum --check --status || ongeldig 'SHA-256-controle van de download is mislukt.'
 
-stage=$(mktemp -d "$install/.update.XXXXXX")
+# Keep staging beside the install directory: the install directory is moved to the backup below.
+stage=$(mktemp -d "${install}.update.XXXXXX")
 backup="$install.vorige"
 trap 'resultaat=$?; rm -rf "$stage"; rm -f "$json"; if [ "$resultaat" -ne 0 ] && ! systemctl is-active --quiet "$service"; then systemctl start "$service" || true; fi; exit "$resultaat"' EXIT
 tar -tzf "$pakket" | python3 -c 'import sys; from pathlib import PurePosixPath
