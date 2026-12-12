@@ -74,6 +74,8 @@ Leg trage acties, queries en API-aanroepen vast, inclusief waar mogelijk de oorz
 
 **Uitgevoerd:** API-aanroepen die minstens één seconde duren worden als waarschuwing in het persistente serverlogboek opgeslagen, met methode, routetemplate, HTTP-status en duur. Streamroutes en querystrings worden uitgesloten. SQLite-spotzoekopdrachten loggen vanaf 250 ms categorie, pagina en groepsmodus. Meilisearch-zoekacties en indexeringsbatches loggen vanaf één seconde; een volledige herindexering vanaf vijf seconden logt ook het aantal spots. Het bestaande beheerlogboek kan de meldingen filteren en downloaden. **Open:** overige databasequery’s en achtergrondtaken worden nog niet afzonderlijk gemeten. **Commits:** `3846448`, `916ebb0`, `d36dd29`.
 
+**Aanvullend uitgevoerd:** bij serverstart wordt de draaiende versie gelogd. Automatische updates loggen de doelversie, download en controle van het pakket, en het starten van de installatiehelper. Bij fouten worden bestaande foutmeldingen gelogd. **Open:** installatie-uitkomst ná het afsluiten van het serverproces wordt door de updater zelf gelogd. **Commit:** volgt.
+
 ### 8. Plugin voor “Spot toevoegen” (WP 6A)
 Maak “Spot toevoegen” een zelfstandige plugin. Toon de knop en pagina alleen wanneer de plugin geïnstalleerd en ingeschakeld is.
 
