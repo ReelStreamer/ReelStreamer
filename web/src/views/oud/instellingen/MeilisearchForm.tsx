@@ -39,8 +39,8 @@ export default function MeilisearchForm() {
         <h6>Linux: Docker</h6>
         <pre className="text-break"><code>{`docker run -d --name meilisearch --restart unless-stopped -p 7700:7700 -e MEILI_MASTER_KEY="VUL_EEN_LANGE_UNIEKE_SLEUTEL_IN" -v meilisearch_data:/meili_data getmeili/meilisearch:latest`}</code></pre>
         <p>Beperk met de firewall welke computers poort 7700 mogen bereiken. Gebruik voor dezelfde computer <code>http://127.0.0.1:7700</code>; op een andere computer het IP-adres van de server.</p>
-        <h6>Windows</h6>
-        <p>Windows-gebruikers hoeven geen Docker of Meilisearch te installeren wanneer de server op Proxmox draait. Vul hier het LXC-adres in, bijvoorbeeld <code>http://&lt;lxc-ip&gt;:7700</code>, en gebruik dezelfde master key als in Jellyfin.</p>
+        <h6>Windows-MSI</h6>
+        <p>De MSI start standaard een lokale Meilisearch op de achtergrond. Bij de eerste start downloadt NZBstreamer de officiële Windowsbinary (ongeveer 335 MB), controleert de download en stelt de verbinding automatisch in op <code>http://127.0.0.1:7700</code>. Docker en Proxmox zijn hiervoor niet nodig. Wil je een gedeelde Meilisearch gebruiken, vul dan het serveradres en de bijbehorende master key hierboven in.</p>
       </div>
     </details>
     <label className="form-check"><input className="form-check-input" type="checkbox" checked={aan} onChange={e => setAan(e.target.checked)} /> <span className="form-check-label">Meilisearch gebruiken</span></label>
