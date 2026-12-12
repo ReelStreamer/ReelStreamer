@@ -1,0 +1,70 @@
+.splash {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  color: #fff;
+  background: #080910;
+}
+
+.achtergrond {
+  position: absolute;
+  inset: -1%;
+  width: 102%;
+  height: 102%;
+  object-fit: cover;
+  object-position: center;
+  filter: saturate(.78) blur(1px);
+}
+
+.sluier {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgb(4 6 12 / 42%), rgb(4 6 12 / 66%));
+}
+
+.kaart {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 1rem;
+  width: min(28rem, calc(100vw - 2rem));
+  padding: 2rem;
+  border: 1px solid rgb(255 255 255 / 20%);
+  border-radius: 1rem;
+  background: rgb(8 10 18 / 76%);
+  box-shadow: 0 1.5rem 5rem rgb(0 0 0 / 40%);
+  text-align: center;
+  backdrop-filter: blur(8px);
+}
+
+.kaart h1 {
+  margin: 0;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  font-weight: 700;
+  letter-spacing: .04em;
+}
+
+.kaart p {
+  margin: 0;
+  color: rgb(255 255 255 / 82%);
+}
+
+.lader {
+  width: 2rem;
+  height: 2rem;
+  border: .2rem solid rgb(255 255 255 / 28%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: draaien .8s linear infinite;
+}
+
+@keyframes draaien {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lader { animation: none; }
+}
