@@ -211,12 +211,14 @@ public sealed class MeilisearchZoeker : BackgroundService
             return;
         }
         var nieuwIndex = config.IndexNaam + "_rebuild";
-        using (var actief = await http.GetAsync(new Uri(new Uri(config.Url + "/"), $"indexes/{Uri.EscapeDataString(config.IndexNaam)}"), ct).ConfigureAwait(false))
+        using (var actiefVerzoek = MaakVerzoek(config, HttpMethod.Get, $"indexes/{Uri.EscapeDataString(config.IndexNaam)}"))
+        using (var actief = await http.SendAsync(actiefVerzoek, ct).ConfigureAwait(false))
         {
             if (actief.StatusCode == System.Net.HttpStatusCode.NotFound) await MaakIndexAsync(config, config.IndexNaam, ct).ConfigureAwait(false);
             else actief.EnsureSuccessStatusCode();
         }
-        using (var bestaand = await http.GetAsync(new Uri(new Uri(config.Url + "/"), $"indexes/{Uri.EscapeDataString(nieuwIndex)}"), ct).ConfigureAwait(false))
+        using (var bestaandVerzoek = MaakVerzoek(config, HttpMethod.Get, $"indexes/{Uri.EscapeDataString(nieuwIndex)}"))
+        using (var bestaand = await http.SendAsync(bestaandVerzoek, ct).ConfigureAwait(false))
         {
             if (bestaand.IsSuccessStatusCode) await VerstuurJsonAsync(config, HttpMethod.Delete, $"indexes/{Uri.EscapeDataString(nieuwIndex)}", (string[]?)null, ct).ConfigureAwait(false);
             else if (bestaand.StatusCode != System.Net.HttpStatusCode.NotFound) bestaand.EnsureSuccessStatusCode();
