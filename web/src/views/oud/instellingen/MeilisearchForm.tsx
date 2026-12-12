@@ -31,16 +31,16 @@ export default function MeilisearchForm() {
     <details>
       <summary>Meilisearch installeren en verbinden</summary>
       <div className="d-grid gap-2 mt-2">
-        <p>Meilisearch is een aparte server. Installeer hem één keer; NZBstreamer en Jellyfin kunnen dezelfde server en API-sleutel gebruiken.</p>
+        <p>Meilisearch is een aparte server. Installeer hem één keer. NZBstreamer maakt standaard de eigen index <code>nzbstreamer</code>; Jellyfin gebruikt zijn eigen index op dezelfde server.</p>
         <h6>Proxmox: Community Scripts</h6>
         <p>Voer dit uit in de shell van een Proxmox-node. Het script maakt een aparte LXC aan:</p>
         <pre className="text-break"><code>{'bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/meilisearch.sh)"'}</code></pre>
-        <p>Na installatie gebruik je het IP-adres van de LXC met poort 7700 en de ingestelde master key.</p>
+        <p>Na installatie gebruik je het IP-adres van de LXC met poort 7700. NZBstreamer moet indexen aanmaken en bijwerken: gebruik de Default Admin API Key of een API-sleutel met de benodigde schrijfrechten; de Default Search API Key is hiervoor te beperkt.</p>
         <h6>Linux: Docker</h6>
         <pre className="text-break"><code>{`docker run -d --name meilisearch --restart unless-stopped -p 7700:7700 -e MEILI_MASTER_KEY="VUL_EEN_LANGE_UNIEKE_SLEUTEL_IN" -v meilisearch_data:/meili_data getmeili/meilisearch:latest`}</code></pre>
-        <p>Beperk met de firewall welke computers poort 7700 mogen bereiken. Gebruik voor dezelfde computer <code>http://127.0.0.1:7700</code>; op een andere computer het IP-adres van de server.</p>
+        <p>Beperk met de firewall welke computers poort 7700 mogen bereiken. Gebruik voor dezelfde computer <code>http://127.0.0.1:7700</code>; op een andere computer het IP-adres van de server en een API-sleutel met schrijfrechten.</p>
         <h6>Windows-MSI</h6>
-        <p>De MSI start standaard een lokale Meilisearch op de achtergrond. Bij de eerste start downloadt NZBstreamer de officiële Windowsbinary (ongeveer 335 MB), controleert de download en stelt de verbinding automatisch in op <code>http://127.0.0.1:7700</code>. Docker en Proxmox zijn hiervoor niet nodig. Wil je een gedeelde Meilisearch gebruiken, vul dan het serveradres en de bijbehorende master key hierboven in.</p>
+        <p>De MSI start standaard een lokale Meilisearch op de achtergrond. Bij de eerste start downloadt NZBstreamer de officiële Windowsbinary (ongeveer 335 MB), controleert de download en stelt de verbinding automatisch in op <code>http://127.0.0.1:7700</code>. Docker en Proxmox zijn hiervoor niet nodig. Wil je een gedeelde Meilisearch gebruiken, vul dan het serveradres en een API-sleutel met schrijfrechten hierboven in.</p>
       </div>
     </details>
     <label className="form-check"><input className="form-check-input" type="checkbox" checked={aan} onChange={e => setAan(e.target.checked)} /> <span className="form-check-label">Meilisearch gebruiken</span></label>
