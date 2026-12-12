@@ -1086,6 +1086,9 @@ app.MapPut("/api/instellingen/updates", (ServerUpdatesWijziging w, InstellingenO
 });
 app.MapPost("/api/instellingen/updates/controleren", async (ServerUpdateBeheer updates, CancellationToken ct) =>
     Results.Json(await updates.ControleerAsync(ct), ServerJson.Default.ServerUpdateStatus));
+app.MapPost("/api/instellingen/updates/installeren", (ServerUpdateWorker updates) => updates.StartHandmatigeUpdate()
+    ? Results.NoContent()
+    : Results.Conflict(new Melding("Er wordt al een serverupdate uitgevoerd.")));
 app.MapGet("/api/instellingen/mappen", (string? pad) =>
 {
     try

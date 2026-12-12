@@ -12,6 +12,33 @@ public sealed class ServerUpdateWorker(InstellingenOpslag instellingen, ServerUp
     private static readonly TimeSpan ControlePeriode = TimeSpan.FromHours(6);
     private static readonly TimeSpan WachtOpStream = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan Aankondiging = TimeSpan.FromSeconds(20);
+    private readonly SemaphoreSlim updateSlot = new(1, 1);
+
+    public bool StartHandmatigeUpdate()
+    {
+        if (!updateSlot.Wait(0)) return false;
+        updates.ZetFase("controleren", "Handmatige update wordt gecontroleerd.");
+        _ = WerkHandmatigBijAsync();
+        return true;
+    }
+
+    private async Task WerkHandmatigBijAsync()
+    {
+        var ct = lifetime.ApplicationStopping;
+        try
+        {
+            var status = await updates.ControleerAsync(ct).ConfigureAwait(false);
+            if (status.Fase != "beschikbaar") return;
+            await WerkBijAsync(status, ct, handmatig: true).ConfigureAwait(false);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { }
+        catch (Exception e)
+        {
+            updates.ZetFase("fout", e.Message);
+            logger.LogError(e, "De handmatige serverupdate is mislukt.");
+        }
+        finally { updateSlot.Release(); }
+    }
 
     protected override async Task ExecuteAsync(CancellationToken stoppingToken)
     {
@@ -22,7 +49,17 @@ public sealed class ServerUpdateWorker(InstellingenOpslag instellingen, ServerUp
             {
                 var status = await updates.ControleerAsync(stoppingToken).ConfigureAwait(false);
                 if (status.Fase == "beschikbaar" && instellingen.LeesInstellingen().ServerUpdatesOfStandaard.Automatisch)
-                    await WerkBijAsync(status, stoppingToken).ConfigureAwait(false);
+                {
+                    if (await updateSlot.WaitAsync(TimeSpan.Zero, stoppingToken).ConfigureAwait(false))
+                    {
+                        try
+                        {
+                            if (instellingen.LeesInstellingen().ServerUpdatesOfStandaard.Automatisch)
+                                await WerkBijAsync(status, stoppingToken).ConfigureAwait(false);
+                        }
+                        finally { updateSlot.Release(); }
+                    }
+                }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
             catch (Exception e) { logger.LogError(e, "Automatische serverupdate is mislukt: {Foutsoort}", e.GetType().Name); }
@@ -30,10 +67,10 @@ public sealed class ServerUpdateWorker(InstellingenOpslag instellingen, ServerUp
         }
     }
 
-    private async Task WerkBijAsync(ServerUpdateStatus status, CancellationToken ct)
+    private async Task WerkBijAsync(ServerUpdateStatus status, CancellationToken ct, bool handmatig = false)
     {
         var versie = status.NieuwsteVersie ?? status.HuidigeVersie;
-        logger.LogInformation("Automatische update naar versie {Versie} wordt uitgevoerd", versie);
+        logger.LogInformation("{Type} update naar versie {Versie} wordt uitgevoerd", handmatig ? "Handmatige" : "Automatische", versie);
         string bestand;
         try
         {
@@ -50,7 +87,7 @@ public sealed class ServerUpdateWorker(InstellingenOpslag instellingen, ServerUp
 
         while (!ct.IsCancellationRequested)
         {
-            if (!instellingen.LeesInstellingen().ServerUpdatesOfStandaard.Automatisch) return;
+            if (!handmatig && !instellingen.LeesInstellingen().ServerUpdatesOfStandaard.Automatisch) return;
             if (streams.ProbeerUpdateHerstart()) break;
             await Task.Delay(WachtOpStream, ct).ConfigureAwait(false);
         }
@@ -59,7 +96,7 @@ public sealed class ServerUpdateWorker(InstellingenOpslag instellingen, ServerUp
         logger.LogInformation("Installatie van versie {Versie} start na de aankondiging", versie);
         updates.ZetFase("herstart-binnenkort", $"Versie {versie} wordt geïnstalleerd zodra de waarschuwing is getoond.");
         await Task.Delay(Aankondiging, ct).ConfigureAwait(false);
-        if (!instellingen.LeesInstellingen().ServerUpdatesOfStandaard.Automatisch)
+        if (!handmatig && !instellingen.LeesInstellingen().ServerUpdatesOfStandaard.Automatisch)
         {
             streams.AnnuleerUpdateHerstart();
             updates.ZetFase("gedownload", "De update is geverifieerd en staat klaar; automatisch installeren is uitgeschakeld.");

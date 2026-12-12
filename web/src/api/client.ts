@@ -100,6 +100,7 @@ export const api = {
   serverUpdates: () => haal<ServerUpdates>('/api/instellingen/updates'),
   serverUpdatesOpslaan: (waarden: { automatisch: boolean }) => haal<void>('/api/instellingen/updates', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(waarden) }),
   serverUpdatesControleren: () => haal<ServerUpdateStatus>('/api/instellingen/updates/controleren', { method: 'POST' }),
+  serverUpdatesInstalleren: () => haal<void>('/api/instellingen/updates/installeren', { method: 'POST' }),
   controleInstellingenOpslaan: async (waarden: ControleInstellingen) => {
     const r = await fetch('/api/instellingen/controle', { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(waarden) })
     if (!r.ok) {
