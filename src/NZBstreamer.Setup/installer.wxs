@@ -15,6 +15,7 @@
     <Property Id="PLUGIN_WENSENLIJST" Value="1" />
     <Property Id="PLUGIN_TRAILER" Value="1" />
     <Property Id="AUTOSTART" Value="0" />
+    <Property Id="LOCALMEILI" Value="1" />
     <Property Id="DESKTOPSHORTCUT" Value="1" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOX" Value="1" />
     <Property Id="WIXUI_EXITDIALOGOPTIONALCHECKBOXTEXT" Value="NZBstreamer nu openen" />
@@ -78,6 +79,7 @@
       <RegistryValue Root="HKLM" Key="Software\NZBstreamer" Name="PluginSabnzbd" Type="integer" Value="[PLUGIN_SABNZBD]" />
       <RegistryValue Root="HKLM" Key="Software\NZBstreamer" Name="PluginWensenlijst" Type="integer" Value="[PLUGIN_WENSENLIJST]" />
       <RegistryValue Root="HKLM" Key="Software\NZBstreamer" Name="PluginTrailer" Type="integer" Value="[PLUGIN_TRAILER]" />
+      <RegistryValue Root="HKLM" Key="Software\NZBstreamer" Name="LocalMeilisearch" Type="integer" Value="[LOCALMEILI]" />
     </Component>
     <Component Id="AllInOneServer" Directory="INSTALLFOLDER" Guid="16E8D845-246E-49B6-9E31-BCAEDC0D4A37" Condition='INSTALLMODE = "AllInOne"'>
       <File Id="AllInOneServerExe" Source="$(var.ServerPath)" ShortName="NZBSERV1.EXE" KeyPath="yes" />

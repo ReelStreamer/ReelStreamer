@@ -45,6 +45,7 @@ public sealed class MeilisearchZoeker : BackgroundService
     private sealed record Wijziging(IReadOnlyList<MeilisearchDocument> Toevoegen, IReadOnlyList<string> Verwijderen);
     private readonly SpotIndex index;
     private readonly InstellingenOpslag instellingen;
+    private readonly LokaleMeilisearchWorker? lokaleMeilisearch;
     private readonly ILogger<MeilisearchZoeker> logger;
     private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(5) };
     private readonly Channel<Wijziging> wijzigingen = Channel.CreateUnbounded<Wijziging>(new UnboundedChannelOptions { SingleReader = true });
@@ -53,20 +54,17 @@ public sealed class MeilisearchZoeker : BackgroundService
     private string statusTekst = "Niet gecontroleerd";
     private DateTimeOffset laatsteHerindex = DateTimeOffset.MinValue;
 
-    public MeilisearchZoeker(SpotIndex index, InstellingenOpslag instellingen, ILogger<MeilisearchZoeker> logger)
+    public MeilisearchZoeker(SpotIndex index, InstellingenOpslag instellingen, ILogger<MeilisearchZoeker> logger, LokaleMeilisearchWorker? lokaleMeilisearch = null)
     {
-        this.index = index; this.instellingen = instellingen; this.logger = logger;
+        this.index = index; this.instellingen = instellingen; this.logger = logger; this.lokaleMeilisearch = lokaleMeilisearch;
         index.SpotsGewijzigd += BijgewijzigdeSpots;
     }
 
     public MeilisearchInstellingenStatus Status()
     {
-        var s = instellingen.LeesInstellingen().MeilisearchOfStandaard;
-        var envUrl = Environment.GetEnvironmentVariable("MEILI_URL");
-        var envKey = Environment.GetEnvironmentVariable("MEILI_MASTER_KEY");
-        var aan = s.Aan || !string.IsNullOrWhiteSpace(envUrl);
-        return new(aan, envUrl ?? s.Url, s.IndexNaam, !string.IsNullOrEmpty(envKey ?? instellingen.LeesGeheimen().MeilisearchApiSleutel),
-            !aan ? "Uitgeschakeld" : string.IsNullOrWhiteSpace(envUrl ?? s.Url) ? "URL ontbreekt" : statusTekst);
+        var effectieve = EffectieveInstellingen();
+        return new(effectieve.Aan, effectieve.Url, effectieve.IndexNaam, !string.IsNullOrEmpty(effectieve.ApiSleutel),
+            !effectieve.Aan ? "Uitgeschakeld" : string.IsNullOrWhiteSpace(effectieve.Url) ? "URL ontbreekt" : statusTekst);
     }
 
     public void VraagHerindexering() { actieveConfig = null; statusTekst = "Herindexering wordt ingepland"; }
@@ -316,14 +314,33 @@ public sealed class MeilisearchZoeker : BackgroundService
 
     private Config? Configuratie()
     {
-        var s = instellingen.LeesInstellingen().MeilisearchOfStandaard;
-        var url = Environment.GetEnvironmentVariable("MEILI_URL") ?? s.Url;
-        if (!s.Aan && string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("MEILI_URL"))) return null;
-        var key = Environment.GetEnvironmentVariable("MEILI_MASTER_KEY") ?? instellingen.LeesGeheimen().MeilisearchApiSleutel;
-        if (!Uri.TryCreate(url, UriKind.Absolute, out var u) || u.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(u.UserInfo) ||
+        var s = EffectieveInstellingen();
+        if (!s.Aan) return null;
+        if (!Uri.TryCreate(s.Url, UriKind.Absolute, out var u) || u.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(u.UserInfo) ||
             string.IsNullOrWhiteSpace(s.IndexNaam) || s.IndexNaam.Any(c => !char.IsAsciiLetterOrDigit(c) && c is not ('_' or '-'))) return null;
-        return new(u.ToString().TrimEnd('/'), key, s.IndexNaam);
+        return new(u.ToString().TrimEnd('/'), s.ApiSleutel, s.IndexNaam);
     }
+
+    private EffectieveMeilisearchInstellingen EffectieveInstellingen()
+    {
+        var instellingenHuidig = instellingen.LeesInstellingen();
+        var s = instellingenHuidig.MeilisearchOfStandaard;
+        var geheim = instellingen.LeesGeheimen().MeilisearchApiSleutel;
+        var envUrl = Environment.GetEnvironmentVariable("MEILI_URL");
+        var envKey = Environment.GetEnvironmentVariable("MEILI_MASTER_KEY");
+        var lokaalActief = string.IsNullOrWhiteSpace(envUrl) && lokaleMeilisearch?.LokaalActief == true;
+
+        if (!string.IsNullOrWhiteSpace(envUrl))
+            return new(true, envUrl, s.IndexNaam, envKey ?? geheim ?? (lokaleMeilisearch?.LokaalActief == true ? lokaleMeilisearch.ApiSleutel : null));
+        if (instellingenHuidig.Meilisearch is { } opgeslagen)
+            return new(opgeslagen.Aan, opgeslagen.Url, opgeslagen.IndexNaam, envKey ?? geheim ??
+                (lokaleMeilisearch?.LokaalActief == true ? lokaleMeilisearch.ApiSleutel : null));
+        if (lokaalActief)
+            return new(true, LokaleMeilisearchWorker.Url, s.IndexNaam, envKey ?? geheim ?? lokaleMeilisearch!.ApiSleutel);
+        return new(s.Aan, s.Url, s.IndexNaam, envKey ?? geheim);
+    }
+
+    private sealed record EffectieveMeilisearchInstellingen(bool Aan, string Url, string IndexNaam, string? ApiSleutel);
 
     private static string[]? Filters(SpotZoekVraag v)
     {

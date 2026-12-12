@@ -48,7 +48,8 @@ builder.Services.AddOpenApi();
 var data = builder.Configuration["Data"] ?? Path.Combine(AppContext.BaseDirectory, "data");
 await new InstallatieWizard(Console.In, Console.Out).ProbeerInrichtingBestandAsync(data,
     builder.Configuration["inrichting"] ?? Environment.GetCommandLineArgs().SkipWhile(a => !a.Equals("--inrichting", StringComparison.OrdinalIgnoreCase)).Skip(1).FirstOrDefault());
-builder.Services.AddSingleton(new InstellingenOpslag(data));
+var instellingenOpslag = new InstellingenOpslag(data);
+builder.Services.AddSingleton(instellingenOpslag);
 builder.Services.AddSingleton<ActieveStreams>();
 builder.Services.AddSingleton(sp => new ServerUpdateBeheer(data,
     typeof(Program).Assembly.GetName().Version ?? new Version(0, 0)));
@@ -90,7 +91,10 @@ builder.Services.AddSingleton(sp => new DownloadBeheer(data, () => sp.GetRequire
     werkte: (id, ww) => sp.GetRequiredService<BekendeWachtwoorden>().Werkte(id, ww), downloadMap: sp.GetRequiredService<InstellingenOpslag>().LeesInstellingen().DownloadMap));
 
 builder.Services.AddSingleton(_ => new SpotIndex(data));      // via fabriek: DI ruimt hem op
-builder.Services.AddSingleton<MeilisearchZoeker>();
+builder.Services.AddSingleton(sp => new LokaleMeilisearchWorker(instellingenOpslag, data, sp.GetRequiredService<ILogger<LokaleMeilisearchWorker>>()));
+builder.Services.AddHostedService(sp => sp.GetRequiredService<LokaleMeilisearchWorker>());
+builder.Services.AddSingleton(sp => new MeilisearchZoeker(sp.GetRequiredService<SpotIndex>(), instellingenOpslag,
+    sp.GetRequiredService<ILogger<MeilisearchZoeker>>(), sp.GetRequiredService<LokaleMeilisearchWorker>()));
 builder.Services.AddHostedService(sp => sp.GetRequiredService<MeilisearchZoeker>());
 builder.Services.AddHostedService<SpotRetentieWorker>();
 builder.Services.AddSingleton(sp => new AfbeeldingCache(Path.Combine(data, "afbeeldingen"), () => sp.GetRequiredService<Verbindingen>().Overzicht,
