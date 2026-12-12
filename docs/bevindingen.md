@@ -6,6 +6,7 @@ Bron: `bevindingen.docx`. De opdrachten zijn geordend van noodzakelijk naar bewu
 
 - Documentconversie: afgerond; afbeeldingen zijn opgenomen onder `docs/bevindingen-afbeeldingen/`.
 - Afgerond: live voortgang in de downloadwachtrij (WP 6B).
+- Aanvullend uitgevoerd: splashscherm met de aangeleverde afbeelding tijdens het laden van de webinterface en wanneer de server niet bereikbaar is.
 - Gedeeltelijk afgerond: instellingen/plugins (WP 2), Meilisearch (WP 1), overzichten (WP 3), muziek (WP 4), verbruik (WP 5), performance logging (WP 6C) en Spot toevoegen (WP 6A); de resterende punten staan per werkpakket.
 - Per werkpakket wordt hieronder vastgelegd wat is aangepast, welke commit erbij hoort en welke punten nog openstaan.
 - Er staan geen expliciete Don’t-items in de bron. Nieuwe ideeën buiten deze scope worden niet als opdracht beschouwd.
@@ -82,3 +83,7 @@ Maak “Spot toevoegen” een zelfstandige plugin. Toon de knop en pagina alleen
 **Uitgevoerd:** de NZBstreamer-webclient toont de menuoptie en pagina alleen als de plugin `spottoevoegen` bereikbaar is via de pluginproxy; de pagina laadt de plugininterface in. De Start-bron is `D:\Project\Start-plugin\src\Start\Start\Plugins\spottoevoegen`: een Python/Flask-plugin die Spotnet-artikelen RSA-ondertekent en via NNTP publiceert, met ondersteuning voor NZB/bestanden en ngPost. **Open:** NZBstreamer start native .NET-pluginprocessen en kan deze Python-plugin niet rechtstreeks draaien. De backend, configuratie, dependencies en interface moeten nog naar een NZBstreamer-plugin worden overgezet; de frontend verwacht daarvoor `GET /beschikbaar`, `GET /` en de bijbehorende gebruikersroutes in het manifest. **Commit:** `b7d5c31`.
 
 ![Voorbeeld voor de plugin “Spot toevoegen”](bevindingen-afbeeldingen/afbeelding-5.png)
+
+### 9. Splashscherm voor de webinterface
+
+**Uitgevoerd:** de aangeleverde afbeelding verschijnt als schermvullende splash tijdens het laden van de app en bij een onbereikbare server. **Open:** weergave nog niet handmatig in een browser beoordeeld. **Commit:** `3f0e566`.
