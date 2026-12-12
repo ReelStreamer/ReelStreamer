@@ -32,8 +32,15 @@ public sealed class ServerUpdateWorker(InstellingenOpslag instellingen, ServerUp
 
     private async Task WerkBijAsync(ServerUpdateStatus status, CancellationToken ct)
     {
+        var versie = status.NieuwsteVersie ?? status.HuidigeVersie;
+        logger.LogInformation("Automatische update naar versie {Versie} wordt uitgevoerd", versie);
         string bestand;
-        try { bestand = await updates.DownloadAsync(ct).ConfigureAwait(false); }
+        try
+        {
+            logger.LogInformation("Updatepakket voor versie {Versie} wordt gedownload en gecontroleerd", versie);
+            bestand = await updates.DownloadAsync(ct).ConfigureAwait(false);
+            logger.LogInformation("Updatepakket voor versie {Versie} is gedownload en gecontroleerd", versie);
+        }
         catch (Exception e) when ((e is HttpRequestException or IOException or InvalidDataException or InvalidOperationException or TaskCanceledException) && !ct.IsCancellationRequested)
         {
             updates.ZetFase("fout", e.Message);
@@ -49,7 +56,8 @@ public sealed class ServerUpdateWorker(InstellingenOpslag instellingen, ServerUp
         }
         if (ct.IsCancellationRequested) return;
 
-        updates.ZetFase("herstart-binnenkort", $"Versie {status.NieuwsteVersie ?? status.HuidigeVersie} wordt geïnstalleerd zodra de waarschuwing is getoond.");
+        logger.LogInformation("Installatie van versie {Versie} start na de aankondiging", versie);
+        updates.ZetFase("herstart-binnenkort", $"Versie {versie} wordt geïnstalleerd zodra de waarschuwing is getoond.");
         await Task.Delay(Aankondiging, ct).ConfigureAwait(false);
         if (!instellingen.LeesInstellingen().ServerUpdatesOfStandaard.Automatisch)
         {
@@ -62,6 +70,7 @@ public sealed class ServerUpdateWorker(InstellingenOpslag instellingen, ServerUp
             if (OperatingSystem.IsLinux()) await StartLinuxUpdaterAsync(status.Tag!, bestand, ct).ConfigureAwait(false);
             else if (OperatingSystem.IsWindows()) await StartWindowsUpdaterAsync(status.Tag!, bestand, ct).ConfigureAwait(false);
             else throw new PlatformNotSupportedException("Dit platform heeft geen automatische updater.");
+            logger.LogInformation("Installatiehelper voor versie {Versie} is gestart; de server sluit af", versie);
             lifetime.StopApplication();
         }
         catch (Exception e) when (e is InvalidOperationException or IOException or System.ComponentModel.Win32Exception or TaskCanceledException)

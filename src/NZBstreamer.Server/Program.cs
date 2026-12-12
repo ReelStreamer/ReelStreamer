@@ -128,6 +128,8 @@ builder.Services.AddSingleton(sp => new PluginBeheer(data, () =>
     return a.Replace("0.0.0.0", "127.0.0.1").Replace("[::]", "127.0.0.1").Replace("://+", "://127.0.0.1").Replace("://*", "://127.0.0.1");
 }, (tekst, fout) => sp.GetRequiredService<ILogger<PluginBeheer>>().LogError(fout, "{PluginFout}", tekst)));
 var app = builder.Build();
+var serverVersie = typeof(Program).Assembly.GetName().Version ?? new Version(0, 0);
+app.Logger.LogInformation("NZBstreamer-server versie {Versie} gestart", serverVersie);
 var accountsVereist = builder.Configuration.GetValue<bool>("AccountsVereist");
 app.MapOpenApi("/api/openapi.json");
 var startupUsers = app.Services.GetRequiredService<GebruikersOpslag>();
