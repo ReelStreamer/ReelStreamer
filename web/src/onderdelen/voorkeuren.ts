@@ -1,5 +1,6 @@
 // Client-voorkeuren in localStorage: watchlist en favoriete afzenders.
 import { useSyncExternalStore } from 'react'
+import { koekjesOpslag } from '../helpers/koekje'
 
 const luisteraars = new Set<() => void>()
 const lees = (k: string): string[] => { try { return JSON.parse(localStorage.getItem(k) ?? '[]') } catch { return [] } }
@@ -21,12 +22,12 @@ const standaardOndertitel: OndertitelVoorkeur = { aan: true, taal: 'nl' }
 
 export function leesOndertitelVoorkeur(): OndertitelVoorkeur {
   try {
-    const waarde = JSON.parse(localStorage.getItem(sleutelOndertitel) ?? 'null') as Partial<OndertitelVoorkeur> | null
+    const waarde = JSON.parse(koekjesOpslag.getItem(sleutelOndertitel) ?? 'null') as Partial<OndertitelVoorkeur> | null
     if (!waarde || typeof waarde.aan !== 'boolean' || !['nl', 'en', 'uit'].includes(waarde.taal ?? '')) return standaardOndertitel
     return { aan: waarde.aan, taal: waarde.taal! }
   } catch { return standaardOndertitel }
 }
 
 export function bewaarOndertitelVoorkeur(waarde: OndertitelVoorkeur) {
-  localStorage.setItem(sleutelOndertitel, JSON.stringify(waarde))
+  koekjesOpslag.setItem(sleutelOndertitel, JSON.stringify(waarde))
 }

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { bewaarLaadschermTransparantie, leesLaadschermTransparantie, STANDAARD_LAADTRANSPARANTIE } from './spelerWeergave'
+import { zetKoekje } from '../../../helpers/koekje'
 
 describe('transparantie laadscherm', () => {
   afterEach(() => vi.restoreAllMocks())
@@ -23,7 +24,7 @@ describe('transparantie laadscherm', () => {
     } as unknown as Storage)
     bewaarLaadschermTransparantie(100)
     expect(leesLaadschermTransparantie()).toBe(85)
-    waarden.set('nzbstreamer.speler.laaddoorschijn', 'NaN')
+    zetKoekje('nzbstreamer.speler.laaddoorschijn', 'NaN')
     expect(leesLaadschermTransparantie()).toBe(STANDAARD_LAADTRANSPARANTIE)
   })
 

@@ -2,28 +2,20 @@
 import { useEffect, useRef, useState } from 'react'
 import { Nav } from 'react-bootstrap'
 import Sortable from 'sortablejs'
+import { leesVolgordeVan, opVolgorde, zetVolgordeVan } from '@/helpers/volgorde'
 
 export type Tab = { sleutel: string; icoon: string; naam: string }
 
-const OPSLAG = 'nzbstreamer.detail.tabvolgorde'
+const PLEK = 'detailtabs'
 
-export function leesVolgorde(): string[] {
-  try {
-    const waarde = JSON.parse(localStorage.getItem(OPSLAG) ?? '[]') as unknown
-    return Array.isArray(waarde) ? waarde.filter((v): v is string => typeof v === 'string') : []
-  } catch { return [] }
-}
+export const leesVolgorde = () => leesVolgordeVan(PLEK)
 
-/** Bewaarde volgorde eerst; onbekende tabbladen houden hun eigen plek erachter. */
-export function sorteerTabs(tabs: Tab[], volgorde: string[]): Tab[] {
-  const plek = (sleutel: string) => { const i = volgorde.indexOf(sleutel); return i < 0 ? volgorde.length : i }
-  return [...tabs].sort((a, b) => plek(a.sleutel) - plek(b.sleutel))
-}
+export const sorteerTabs = (tabs: Tab[], volgorde: string[]) => opVolgorde(tabs, (t) => t.sleutel, volgorde)
 
 // Tabbladen van andere soorten spots (muziek, boeken) houden hun plek als je hier versleept.
 function bewaar(zichtbaar: string[]) {
   const rest = leesVolgorde().filter((sleutel) => !zichtbaar.includes(sleutel))
-  try { localStorage.setItem(OPSLAG, JSON.stringify([...zichtbaar, ...rest])) } catch { /* opslag kan uitstaan */ }
+  zetVolgordeVan(PLEK, [...zichtbaar, ...rest])
 }
 
 export function InhoudTabs({ tabs, actief, kies }: { tabs: Tab[]; actief: string; kies: (sleutel: string) => void }) {

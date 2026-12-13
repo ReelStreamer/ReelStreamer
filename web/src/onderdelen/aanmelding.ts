@@ -1,10 +1,15 @@
 // Wie is aangemeld. Zonder accounts staat alles open en is er niets te zien.
 import { useQuery } from '@tanstack/react-query'
 import { haal } from '@/api/client'
+import { zetVolgordeGebruiker } from '@/helpers/volgorde'
 
 export type Aanmelding = { accountsAan: boolean; aangemeld: boolean; naam: string | null; rol: string | null }
 
-export const useAanmelding = () => useQuery({ queryKey: ['aanmelding'], queryFn: () => haal<Aanmelding>('/api/aanmelden/status'), staleTime: 30_000, retry: false })
+export const useAanmelding = () => useQuery({ queryKey: ['aanmelding'], queryFn: async () => {
+  const status = await haal<Aanmelding>('/api/aanmelden/status')
+  zetVolgordeGebruiker(status?.naam)      // versleepte volgordes horen bij de gebruiker
+  return status
+}, staleTime: 30_000, retry: false })
 
 const json = (body: unknown) => ({ method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
 

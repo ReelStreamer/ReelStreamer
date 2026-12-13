@@ -252,7 +252,7 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
         kolommen={[
           { naam: 'boven', breedte: { xs: 12 }, standaard: [], className: 'zone' },
           { naam: 'links', breedte: { lg: 4, xxl: 3 }, standaard: ['poster'] },
-          { naam: 'rechts', breedte: { lg: 8, xxl: 9 }, standaard: ['seizoenen', 'cast', 'meer', 'inhoud', 'reacties'] },
+          { naam: 'rechts', breedte: { lg: 8, xxl: 9 }, standaard: ['seizoenen', 'omschrijving', 'cast', 'meer', 'inhoud', 'reacties'] },
           { naam: 'onder', breedte: { xs: 12 }, standaard: [], className: 'zone zone-onder' },
         ]}
         blokken={{
@@ -277,6 +277,11 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
             </Card>
           ),
           seizoenen: isSerie && <Seizoenen id={id} titel={f.titel} />,
+          omschrijving: info?.overzicht && (
+            <ComponentCard title={<h2>Omschrijving <span className="fw-light"><i>van TMDB</i></span></h2>} toolbox zonderSluiten onthoud="nzbs_paneel_omschrijving">
+              <div className="panel-content"><p className="mb-0">{info.overzicht}</p></div>
+            </ComponentCard>
+          ),
           cast: f.categorie === 0 && <CastEnMeer id={id} deel="cast" />,
           meer: f.categorie === 0 && <CastEnMeer id={id} deel="meer" />,
           inhoud: (
@@ -290,7 +295,6 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
               <div className="detail-inhoud border border-top-0 rounded-bottom p-3">
                 {tab === 'over' && (
                   <>
-                    {info?.overzicht && <p>{info.overzicht}</p>}
                     <p className="detail-tekst mb-0">
                       {(f.beschrijving || 'Geen beschrijving.').split(/(https?:\/\/[^\s]+)/g).map((deel, i) =>
                         /^https?:\/\//.test(deel) ? <a key={i} href={deel} target="_blank" rel="noopener noreferrer">{deel}</a> : deel)}

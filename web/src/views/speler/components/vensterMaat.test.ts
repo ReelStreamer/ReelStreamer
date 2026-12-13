@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { bewaarVensterMaten, leesVensterMaten } from './vensterMaat'
+import { zetKoekje } from '../../../helpers/koekje'
 
 describe('venstermaten', () => {
   it('gebruikt volledig scherm als standaard en negeert maten buiten bereik', () => {
@@ -10,7 +11,7 @@ describe('venstermaten', () => {
       expect(leesVensterMaten()).toEqual({ speler: 100, lezer: 100 })
       bewaarVensterMaten({ speler: 80, lezer: 70 })
       expect(leesVensterMaten()).toEqual({ speler: 80, lezer: 70 })
-      data.set('nzbstreamer.venster-maten', '{"speler":10,"lezer":95}')
+      zetKoekje('nzbstreamer.venster-maten', '{"speler":10,"lezer":95}')
       expect(leesVensterMaten()).toEqual({ speler: 100, lezer: 95 })
     } finally {
       if (origineel) Object.defineProperty(globalThis, 'localStorage', origineel)

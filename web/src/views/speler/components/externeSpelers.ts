@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { haal } from '../../../api/client'
 import { useAanmelding } from '../../../onderdelen/aanmelding'
+import { koekjesOpslag } from '../../../helpers/koekje'
 
 export type Systeem = 'windows' | 'mac' | 'linux' | 'android' | 'ios'
 
@@ -53,7 +54,7 @@ function alsKeuze(waarde: unknown): SpelerKeuze | null {
 
 const SLEUTEL = 'nzbstreamer.externeSpelers'
 function leesLokaal(): SpelerKeuze {
-  try { return alsKeuze(JSON.parse(localStorage.getItem(SLEUTEL) ?? '{}')) ?? { keuzes: {}, autoVerberg: true } }
+  try { return alsKeuze(JSON.parse(koekjesOpslag.getItem(SLEUTEL) ?? '{}')) ?? { keuzes: {}, autoVerberg: true } }
   catch { return { keuzes: {}, autoVerberg: true } }
 }
 
@@ -78,7 +79,7 @@ export function useSpelerKeuze() {
   })
   const zet = (nieuw: SpelerKeuze) => {
     zetLokaal(nieuw)
-    try { localStorage.setItem(SLEUTEL, JSON.stringify(nieuw)) } catch { /* opslag geblokkeerd: dan alleen nu */ }
+    try { koekjesOpslag.setItem(SLEUTEL, JSON.stringify(nieuw)) } catch { /* opslag geblokkeerd: dan alleen nu */ }
     if (accounts) { cache.setQueryData(['spelerkeuze'], nieuw); bewaren.mutate(nieuw) }
   }
   return { keuze, zet, fout: bewaren.isError ? bewaren.error.message : '' }

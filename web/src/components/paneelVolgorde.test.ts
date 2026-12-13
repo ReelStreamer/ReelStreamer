@@ -1,13 +1,10 @@
-import { describe, expect, it, vi } from 'vitest'
+import { describe, expect, it } from 'vitest'
+import { zetVolgordeVan } from '@/helpers/volgorde'
 import { pasPaneelVolgordeToe } from './paneelVolgorde'
 
 describe('paneelvolgorde', () => {
   it('herstelt alleen de opgeslagen volgorde van panelen op hetzelfde scherm', () => {
-    const opslag = new Map<string, string>([['volgorde', JSON.stringify(['tweede-1', 'eerste-1'])]])
-    vi.stubGlobal('localStorage', {
-      getItem: (sleutel: string) => opslag.get(sleutel) ?? null,
-      setItem: (sleutel: string, waarde: string) => opslag.set(sleutel, waarde),
-    } as unknown as Storage)
+    zetVolgordeVan('volgorde', ['tweede-1', 'eerste-1'])
     const container = document.createElement('div')
     const maakPaneel = (id: string, titel: string) => {
       const wrapper = document.createElement('div')

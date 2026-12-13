@@ -28,6 +28,7 @@ import MeilisearchForm from './MeilisearchForm'
 import SnelheidForm from './SnelheidForm'
 import OpruimForm from './OpruimForm'
 import TakenPaneel from './TakenPaneel'
+import SleepTabs from '@/components/SleepTabs'
 
 const queryKey = ['instellingen', 'verbindingen'] as const
 const getalvelden = [
@@ -170,20 +171,20 @@ export function Instellingen({ persoonlijk, gevraagdeTab }: { persoonlijk: boole
       <div className="panel-content">
         {!persoonlijk && <section className={styles.tabGroep} aria-labelledby="serverinstellingen-kop">
           <h3 id="serverinstellingen-kop">Serverinstellingen</h3>
-          <nav aria-label="Serverinstellingen" className="nav nav-tabs">
-            {serverTabs.map(([id, label]) => <a key={id} className={`nav-link d-flex align-items-center text-body ${tab === id ? 'active' : ''}`} aria-current={tab === id ? 'page' : undefined} href={`#/instellingen?tab=${id}`}>
+          <SleepTabs balk="serverinstellingen" label="Serverinstellingen">
+            {serverTabs.map(([id, label]) => <a key={id} data-tab={id} className={`nav-link d-flex align-items-center text-body ${tab === id ? 'active' : ''}`} aria-current={tab === id ? 'page' : undefined} href={`#/instellingen?tab=${id}`}>
               <svg className={`sa-icon me-2 ${styles.icoon}`} aria-hidden="true"><use href={`/icons/sprite.svg#${ICONEN[id]}`}></use></svg>{label}
             </a>)}
-          </nav>
+          </SleepTabs>
         </section>}
         {persoonlijk && <section className={styles.tabGroep} aria-labelledby="persoonlijke-instellingen-kop">
           <h3 id="persoonlijke-instellingen-kop">Persoonlijk en dit apparaat</h3>
-          <nav aria-label="Persoonlijke instellingen" className="nav nav-tabs">
-            {PERSOONLIJKE_INSTELLINGEN_TABS.map(([id, label]) => <a key={id} className={`nav-link d-flex align-items-center text-body ${tab === id ? 'active' : ''}`} aria-current={tab === id ? 'page' : undefined} href={`#/persoonlijke-instellingen?tab=${id}`}>
+          <SleepTabs balk="persoonlijk" label="Persoonlijke instellingen">
+            {PERSOONLIJKE_INSTELLINGEN_TABS.map(([id, label]) => <a key={id} data-tab={id} className={`nav-link d-flex align-items-center text-body ${tab === id ? 'active' : ''}`} aria-current={tab === id ? 'page' : undefined} href={`#/persoonlijke-instellingen?tab=${id}`}>
               <svg className={`sa-icon me-2 ${styles.icoon}`} aria-hidden="true"><use href={`/icons/sprite.svg#${ICONEN[id]}`}></use></svg>{label}
             </a>)}
-            <a className="nav-link d-flex align-items-center text-body" href="#/mijn-voorkeuren"><svg className={`sa-icon me-2 ${styles.icoon}`} aria-hidden="true"><use href="/icons/sprite.svg#user"></use></svg>Mijn pluginvoorkeuren</a>
-          </nav>
+            <a key="pluginvoorkeuren" data-tab="pluginvoorkeuren" className="nav-link d-flex align-items-center text-body" href="#/mijn-voorkeuren"><svg className={`sa-icon me-2 ${styles.icoon}`} aria-hidden="true"><use href="/icons/sprite.svg#user"></use></svg>Mijn pluginvoorkeuren</a>
+          </SleepTabs>
         </section>}
         <div className="border border-top-0 rounded-bottom p-3">
       <div className={`alert alert-success border-0 border-start border-4 border-success bg-success bg-opacity-10 text-body ${styles.intro}`}>

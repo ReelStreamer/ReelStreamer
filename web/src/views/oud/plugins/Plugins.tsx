@@ -7,6 +7,7 @@ import ComponentCard from '@/components/ComponentCard'
 import { Alert, Badge, Button, Form, Modal, Table } from 'react-bootstrap'
 import TmdbSleutel from '@/views/wensen/TmdbSleutel'
 import Verplaatsbaar from '@/components/Verplaatsbaar'
+import SleepTabs from '@/components/SleepTabs'
 import MediamappenForm from './MediamappenForm'
 import { OndertitelBronnen } from './OndertitelBronnen'
 import { BeschikbarePlugins, PluginBijwerken } from './PluginBijwerken'
@@ -44,10 +45,10 @@ export function Plugins({ id }: { id?: string } = {}) {
     <main className={styles.scherm}>
       <ComponentCard title={<h2>Plugins <span className="fw-300"><i>{id ? gekozen?.naam ?? id : 'Overzicht en beheer'}</i></span></h2>} toolbox zonderSluiten>
         <div className="panel-content">
-          <nav aria-label="Plugins" className="nav nav-tabs">
-            <a className={tabKlasse(!id)} aria-current={!id ? 'page' : undefined} href="#/plugins"><Teken naam="grid" />Overzicht</a>
-            {plugins.data?.map(plugin => <a key={plugin.id} className={tabKlasse(id === plugin.id)} aria-current={id === plugin.id ? 'page' : undefined} href={`#/plugins/${encodeURIComponent(plugin.id)}`}><Teken naam="package" />{plugin.naam}</a>)}
-          </nav>
+          <SleepTabs balk="plugins" label="Plugins">
+            <a key="overzicht" data-tab="overzicht" className={tabKlasse(!id)} aria-current={!id ? 'page' : undefined} href="#/plugins"><Teken naam="grid" />Overzicht</a>
+            {plugins.data?.map(plugin => <a key={plugin.id} data-tab={plugin.id} className={tabKlasse(id === plugin.id)} aria-current={id === plugin.id ? 'page' : undefined} href={`#/plugins/${encodeURIComponent(plugin.id)}`}><Teken naam="package" />{plugin.naam}</a>)}
+          </SleepTabs>
           <div className="border border-top-0 rounded-bottom p-3">
             <div className={`alert alert-success border-0 border-start border-4 border-success bg-success bg-opacity-10 text-body ${styles.intro}`}>
               <p className="mb-1">{id ? gekozen?.omschrijving ?? 'Instellingen van deze plugin.' : 'Hier installeer, zet je aan of uit en verwijder je plugins. Elke plugin heeft een eigen tabblad met instellingen.'}</p>

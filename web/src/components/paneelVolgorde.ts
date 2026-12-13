@@ -1,4 +1,5 @@
 import Sortable from 'sortablejs'
+import { leesVolgordeVan, zetVolgordeVan } from '@/helpers/volgorde'
 
 type Sortering = { sortable: Sortable; verwijzingen: number; opslag: string }
 const sorteringen = new WeakMap<HTMLElement, Sortering>()
@@ -37,9 +38,8 @@ function opslagPad(container: HTMLElement): string {
 }
 
 export function pasPaneelVolgordeToe(container: HTMLElement, sleutel: string): void {
-  let opgeslagen: unknown
-  try { opgeslagen = JSON.parse(localStorage.getItem(sleutel) ?? 'null') } catch { return }
-  if (!Array.isArray(opgeslagen) || !opgeslagen.every(id => typeof id === 'string')) return
+  const opgeslagen = leesVolgordeVan(sleutel)
+  if (opgeslagen.length === 0) return
   const kinderen = paneelKinderen(container)
   const panelen = kinderen.map(paneelVan)
   const ids = new Map(panelen.map((paneel, index) => [paneelId(paneel, index), paneel]))
@@ -97,7 +97,7 @@ export function registreerPaneel(paneel: HTMLElement): () => void {
       animation: 150,
       onEnd: () => {
         const volgorde = paneelKinderen(container).map(kind => kind.dataset.paneelSortId).filter((id): id is string => Boolean(id))
-        try { localStorage.setItem(sleutel, JSON.stringify(volgorde)) } catch { /* lokale opslag kan uitstaan */ }
+        zetVolgordeVan(sleutel, volgorde)
       },
     })
     sorteringen.set(container, { sortable, verwijzingen: 1, opslag: sleutel })
