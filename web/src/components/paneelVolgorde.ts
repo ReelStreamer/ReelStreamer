@@ -38,7 +38,7 @@ function opslagPad(container: HTMLElement): string {
 }
 
 export function pasPaneelVolgordeToe(container: HTMLElement, sleutel: string): void {
-  const opgeslagen = leesVolgordeVan(sleutel)
+  const opgeslagen = leesVolgordeVan(sleutel, '')
   if (opgeslagen.length === 0) return
   const kinderen = paneelKinderen(container)
   const panelen = kinderen.map(paneelVan)
@@ -97,7 +97,7 @@ export function registreerPaneel(paneel: HTMLElement): () => void {
       animation: 150,
       onEnd: () => {
         const volgorde = paneelKinderen(container).map(kind => kind.dataset.paneelSortId).filter((id): id is string => Boolean(id))
-        zetVolgordeVan(sleutel, volgorde)
+        zetVolgordeVan(sleutel, volgorde, '')
       },
     })
     sorteringen.set(container, { sortable, verwijzingen: 1, opslag: sleutel })

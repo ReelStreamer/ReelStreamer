@@ -1,0 +1,19 @@
+// TMDB, IMDb, Rotten Tomatoes en de verschijningsdatum: dezelfde regel op de titelpagina en bij een spot.
+import { Badge } from 'react-bootstrap'
+
+export type TitelCijferGegevens = {
+  cijfer: number | null; imdbId: string | null; releaseDatum: string | null
+  cijfers?: { imdb: number | null; critici: number | null; publiek: number | null }
+}
+
+const TitelCijfers = ({ titel: t }: { titel: TitelCijferGegevens }) => (
+  <>
+    {t.cijfer !== null && t.cijfer > 0 && <span><Badge bg="info">TMDB</Badge> {Math.round(t.cijfer * 10)}%</span>}
+    {t.imdbId && <span><a className="badge bg-warning text-dark" href={`https://www.imdb.com/title/${encodeURIComponent(t.imdbId)}/`} target="_blank" rel="noreferrer">IMDb</a>{t.cijfers?.imdb != null && ` ${t.cijfers.imdb.toLocaleString('nl-NL', { minimumFractionDigits: 1 })}`}</span>}
+    {t.cijfers?.critici != null && <span title="Rotten Tomatoes: critici"><span role="img" aria-label="Critici">🍅</span> {t.cijfers.critici}%</span>}
+    {t.cijfers?.publiek != null && <span title="Rotten Tomatoes: publiek"><span role="img" aria-label="Publiek">🍿</span> {t.cijfers.publiek}%</span>}
+    {t.releaseDatum && <span className="small">Verschijnt: {new Date(t.releaseDatum).toLocaleDateString('nl-NL')}</span>}
+  </>
+)
+
+export default TitelCijfers

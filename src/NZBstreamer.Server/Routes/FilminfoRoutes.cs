@@ -90,6 +90,19 @@ internal static class FilminfoRoutes
             catch (Exception e) when (e is NZBstreamer.Core.Metadata.TmdbFout or HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
             { return Results.Json(new Melding("TMDB niet bereikbaar."), ServerJson.Default.Melding, statusCode: 502); }
         });
+        // Cijfers (TMDB, IMDb, Rotten Tomatoes) en de verschijningsdatum van de film of serie van deze spot.
+        app.MapGet("/api/spots/{messageId}/titel", async (string messageId, SpotIndex index, InstellingenOpslag opslag, NZBstreamer.Core.Metadata.Tmdb tmdb, MdbListRatings ratings, CancellationToken ct) =>
+        {
+            if (!opslag.LeesInstellingen().MetadataOfStandaard.Aan || !tmdb.Ingesteld || index.TitelVan(messageId) is not { Categorie: 0 } s) return Results.NotFound();
+            try
+            {
+                if (await index.KoppelAsync(tmdb, messageId, s.Titel, ct) is not { } info || await tmdb.TitelAsync(info.Soort, info.TmdbId, ct) is not { } titel)
+                    return Results.NotFound();
+                return Results.Json(titel with { Cijfers = await ratings.LeesAsync(info.Soort, info.TmdbId, ct) }, ServerJson.Default.TmdbTitelGegevens);
+            }
+            catch (Exception e) when (e is NZBstreamer.Core.Metadata.TmdbFout or HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
+            { return Results.NotFound(); }      // zonder cijfers blijft de pagina gewoon werken
+        });
         // Andere versies van dezelfde film of aflevering.
         app.MapGet("/api/spots/{messageId}/versies", async (string messageId, SpotIndex index, Koppelaar koppelaar, CancellationToken ct) =>
         {

@@ -5,7 +5,7 @@ import { useNavigate, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Badge, Button, Card, Form, Modal, Spinner } from 'react-bootstrap'
 import PageMeta from '@/components/PageMeta'
-import { api, ApiFout } from '@/api/client'
+import { api, ApiFout, haal } from '@/api/client'
 import { metadataBeschikbaar, metadataNietBeschikbaar } from '@/api/metadataSessie'
 import type { SpotVolledig } from '@/api/typen'
 import { grootte } from '@/onderdelen/opmaak'
@@ -13,6 +13,7 @@ import { UsenetBeschikbaarheid } from '@/onderdelen/UsenetBeschikbaarheid'
 import { afspeelbaarMet } from '@/onderdelen/afspeelbaar'
 import { BibliotheekKnop } from '@/onderdelen/BibliotheekKnop'
 import CastEnMeer from './CastEnMeer'
+import TitelCijfers, { type TitelCijferGegevens } from '@/onderdelen/TitelCijfers'
 import Steam from './Steam'
 import Bestanden from './Bestanden'
 import PluginActieKnoppen from '@/onderdelen/PluginActieKnoppen'
@@ -114,6 +115,7 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
   const info = metadata.data?.find((r) => r.messageId === id)?.info ?? null
   const reacties = useQuery({ queryKey: ['spot-reacties', id], queryFn: () => api.spotReacties(id), retry: false })
   const sab = useSabIngebouwd()
+  const cijfersTitel = useQuery({ queryKey: ['spot-titel', id], queryFn: () => haal<TitelCijferGegevens>(`/api/spots/${encodeURIComponent(id)}/titel`), retry: false })
   const versies = useQuery({ queryKey: ['spot-versies', id], queryFn: () => api.spotVersies(id), retry: false })
   // De NZB wordt pas opgehaald als je het tabblad Bestanden opent.
   const bestanden = useQuery({ queryKey: ['spot-nzb', id], queryFn: () => api.spotNzb(id), enabled: (tab === 'bestanden' || tab === 'muziek' || tab === 'boeken' || tab === 'afleveringen') && f.nzb.length > 0, retry: nzbOpnieuwProberen, retryDelay: poging => Math.min(800 * 2 ** poging, 4000) })
@@ -227,7 +229,8 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
           <span><Icoon naam="calendar" /> <span className="text-muted">Datum</span> {datum(f.datum)}</span>
           <span><Icoon naam="message-circle" /> <span className="text-muted">Reacties</span> {reacties.data?.length ?? '…'}</span>
           {website && <a href={website} target="_blank" rel="noopener noreferrer">Website</a>}
-          {info?.imdbId && <a href={`https://www.imdb.com/title/${encodeURIComponent(info.imdbId)}/`} target="_blank" rel="noreferrer">IMDb</a>}
+          {cijfersTitel.data ? <TitelCijfers titel={cijfersTitel.data} />
+            : info?.imdbId && <a href={`https://www.imdb.com/title/${encodeURIComponent(info.imdbId)}/`} target="_blank" rel="noreferrer">IMDb</a>}
           {blokkeerKnop}
           <div className="d-flex flex-wrap align-items-center gap-2 ms-auto">
             {isVideo && <Button variant="success" size="sm" disabled={geenNzb} onClick={() => actie.mutate('afspelen')}><Icoon naam="play" /> Afspelen</Button>}

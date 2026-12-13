@@ -6,6 +6,7 @@ import { Alert, Badge, Button, Card, ListGroup } from 'react-bootstrap'
 import { ApiFout, haal } from '@/api/client'
 import PageMeta from '@/components/PageMeta'
 import { grootte } from '@/onderdelen/opmaak'
+import TitelCijfers from '@/onderdelen/TitelCijfers'
 import { WENSEN, wensToevoegen } from '@/views/wensen/Treffers'
 
 type Titel = {
@@ -60,11 +61,7 @@ const TitelPagina = () => {
               {feiten}
             </div>
             <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
-              {t.cijfer !== null && t.cijfer > 0 && <span><Badge bg="info">TMDB</Badge> {Math.round(t.cijfer * 10)}%</span>}
-              {t.imdbId && <span><a className="badge bg-warning text-dark" href={`https://www.imdb.com/title/${encodeURIComponent(t.imdbId)}/`} target="_blank" rel="noreferrer">IMDb</a>{t.cijfers?.imdb != null && ` ${t.cijfers.imdb.toLocaleString('nl-NL', { minimumFractionDigits: 1 })}`}</span>}
-              {t.cijfers?.critici != null && <span title="Rotten Tomatoes: critici"><span role="img" aria-label="Critici">🍅</span> {t.cijfers.critici}%</span>}
-              {t.cijfers?.publiek != null && <span title="Rotten Tomatoes: publiek"><span role="img" aria-label="Publiek">🍿</span> {t.cijfers.publiek}%</span>}
-              {t.releaseDatum && <span className="small">Verschijnt: {new Date(t.releaseDatum).toLocaleDateString('nl-NL')}</span>}
+              <TitelCijfers titel={t} />
             </div>
             <div className="d-flex flex-wrap gap-2 mb-3">
               <Button variant={t.wensId ? 'secondary' : 'warning'} disabled={bezig} onClick={() => void wissel()}>{t.wensId ? 'Van wensenlijst halen' : 'Op wensenlijst'}</Button>

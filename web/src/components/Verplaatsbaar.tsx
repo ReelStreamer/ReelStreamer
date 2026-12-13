@@ -62,7 +62,8 @@ const Verplaatsbaar = ({ opslag, kolommen, blokken }: Props) => {
           to.removeChild(item)
           from.insertBefore(item, from.children[oldIndex] ?? null)
           setBewaard(nieuw)
-          zetKoekje(eigenNaam(opslag), JSON.stringify(nieuw))
+          zetKoekje(opslag, JSON.stringify(nieuw))
+          document.cookie = `${eigenNaam(opslag)}=; Max-Age=0; Path=/`
         },
       }),
     )

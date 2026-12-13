@@ -515,7 +515,7 @@ function BibliotheekFormulier({ bron, bijwerken }: { bron: BibliotheekInstelling
       <label className="form-label" htmlFor="bibliotheek-max-per-ronde">Maximaal per ronde<Tip bij="bibliotheek-max-per-ronde" /></label>
       <input className="form-control" id="bibliotheek-max-per-ronde" type="number" min="1" max="100" step="1" value={maxPerRonde} onChange={e => zetMaxPerRonde(e.target.value)} aria-invalid={Boolean(fouten.maxPerRonde)} />
       {fouten.maxPerRonde && <p role="alert">{fouten.maxPerRonde}</p>}
-      <p>Na elke spot-ophaalronde zet de server nieuwe films en afleveringen van de laatste N dagen in de bibliotheek (beste versie volgens Instellingen → Release). Automatisch toegevoegde items gaan er na N dagen weer uit; wat je zelf toevoegt blijft.</p>
+      <p>Na elke spot-ophaalronde zet de server nieuwe films en afleveringen van de laatste N dagen in de bibliotheek (beste versie volgens de releasekeuze van de beheerder, onder Persoonlijke instellingen). Automatisch toegevoegde items gaan er na N dagen weer uit; wat je zelf toevoegt blijft.</p>
     </>}
     {fouten.algemeen && <p role="alert">{fouten.algemeen}</p>}
     {melding && <p role="status">{melding}</p>}

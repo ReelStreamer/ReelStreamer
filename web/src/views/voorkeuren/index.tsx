@@ -3,6 +3,8 @@ import { Alert, Button, Card, Form, Spinner } from 'react-bootstrap'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Navigate } from 'react-router'
 import PageMeta from '@/components/PageMeta'
+import ComponentCard from '@/components/ComponentCard'
+import Verplaatsbaar from '@/components/Verplaatsbaar'
 import { haal } from '@/api/client'
 import type { PluginGebruikersVoorkeuren } from '@/api/typen'
 import { useAanmelding } from '@/onderdelen/aanmelding'
@@ -59,15 +61,16 @@ const Voorkeuren = () => {
       <PageMeta title="Mijn pluginvoorkeuren" />
       <h1 className="subheader-title mb-2">Mijn pluginvoorkeuren</h1>
       <p className="text-muted">Deze keuzes gelden alleen voor jouw account. Serverinstellingen beheert een administrator.</p>
-      {release.data && <ReleasekeuzeFormulier bron={release.data} bijwerken={waarden => cache.setQueryData(['instellingen', 'release'], waarden)} />}
       {melding && <Alert variant="danger">{melding}</Alert>}
       {query.isPending && <Spinner animation="border" role="status" />}
       {query.isError && <Alert variant="danger">Pluginvoorkeuren konden niet worden geladen.</Alert>}
       {query.data?.length === 0 && <Card body>Er zijn nog geen persoonlijke plugininstellingen beschikbaar.</Card>}
-      {query.data?.map((plugin) => (
-        <Card key={plugin.id} className="mb-3">
-          <Card.Header>{plugin.naam}</Card.Header>
-          <Card.Body>
+      {/* Releasekeuze en elke plugin als eigen paneel; sleep ze aan de titelbalk, de indeling blijft per gebruiker bewaard. */}
+      {!query.isPending && <Verplaatsbaar opslag="voorkeuren-panelen" blokken={{
+        ...(release.data ? { releasekeuze: <ReleasekeuzeFormulier bron={release.data} bijwerken={waarden => cache.setQueryData(['instellingen', 'release'], waarden)} /> } : {}),
+        ...Object.fromEntries((query.data ?? []).map((plugin) => [plugin.id, (
+        <ComponentCard key={plugin.id} title={<h2>{plugin.naam}</h2>} toolbox zonderSluiten>
+          <div className="panel-content">
             {plugin.instellingen.map((instelling) => {
               const waarde = concept[plugin.id]?.[instelling.sleutel] ?? instelling.standaard ?? ''
               if (instelling.soort === 'aan') return <Form.Check key={instelling.sleutel} type="switch" className="mb-3" label={instelling.label} checked={Boolean(waarde)} onChange={(e) => wijzig(plugin.id, instelling.sleutel, e.target.checked)} />
@@ -77,9 +80,13 @@ const Voorkeuren = () => {
             })}
             {plugin.instellingen.some((i) => i.uitleg) && <div className="small text-muted mb-3">{plugin.instellingen.filter((i) => i.uitleg).map((i) => i.uitleg).join(' ')}</div>}
             <Button onClick={() => void bewaar(plugin)}>{opgeslagen === plugin.id ? 'Opgeslagen' : 'Opslaan'}</Button>
-          </Card.Body>
-        </Card>
-      ))}
+          </div>
+        </ComponentCard>
+        )])),
+      }} kolommen={[
+        { naam: 'links', breedte: { xs: 12, lg: 6 }, standaard: ['releasekeuze', ...(query.data ?? []).filter((_, i) => i % 2 === 1).map((p) => p.id)] },
+        { naam: 'rechts', breedte: { xs: 12, lg: 6 }, standaard: (query.data ?? []).filter((_, i) => i % 2 === 0).map((p) => p.id) },
+      ]} />}
     </div>
   )
 }

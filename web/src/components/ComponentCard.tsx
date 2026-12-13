@@ -1,10 +1,11 @@
 import type { ChildrenType } from '@/types'
 import clsx from 'clsx'
-import { type ReactNode, useEffect, useRef, useState } from 'react'
+import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useToggle } from 'usehooks-ts'
 import { Collapse, Modal, ModalBody, ModalFooter, ModalHeader, OverlayTrigger, Tooltip } from 'react-bootstrap'
 import { basePath } from '@/helpers'
 import { leesKoekje, zetKoekje } from '@/helpers/koekje'
+import { eigenNaam } from '@/helpers/volgorde'
 import { registreerPaneel } from '@/components/paneelVolgorde'
 import { useWeergave } from '@/views/spots/filterState/useWeergave'
 
@@ -16,13 +17,14 @@ type componentCardProps = {
   toolbox?: boolean
   isRefreshable?: boolean
   zonderSluiten?: boolean
-  onthoud?: string // naam van het cookie waarin staat of het paneel is ingeklapt
+  onthoud?: string // eigen naam voor het cookie met ingeklapt/uitgeklapt; anders volgt die uit het scherm en de titel
 } & ChildrenType
 
 const ComponentCard = ({ children, panelLocked, title, containerClass, toolbar, toolbox, isRefreshable, zonderSluiten, onthoud }: componentCardProps) => {
   const paneel = useRef<HTMLDivElement>(null)
   const weergave = useWeergave()
   const [isCollapsed, setIsCollapsed] = useState(() => Boolean(onthoud) && leesKoekje(onthoud!) === 'dicht')
+  const naam = useRef(onthoud)
   const [isVisible, setIsVisible] = useState(true)
   const [showModal, modalToggle] = useToggle(false)
   const [fullShow, fullToggle] = useToggle(false)
@@ -32,7 +34,7 @@ const ComponentCard = ({ children, panelLocked, title, containerClass, toolbar, 
   }
   const handleToggle = () => {
     setIsCollapsed(!isCollapsed)
-    if (onthoud) zetKoekje(onthoud, isCollapsed ? 'open' : 'dicht')
+    if (naam.current) zetKoekje(naam.current, isCollapsed ? 'open' : 'dicht')
   }
 
   const handleRefresh = () => {
@@ -41,6 +43,16 @@ const ComponentCard = ({ children, panelLocked, title, containerClass, toolbar, 
       refreshToggle()
     }, 2000)
   }
+
+  // Zonder eigen naam: scherm (zonder id's) en de vaste tekst van de titel, dus zonder aantallen of bijschrift.
+  useLayoutEffect(() => {
+    if (onthoud) { naam.current = onthoud; return }
+    const kop = (paneel.current?.querySelector('.panel-hdr h2') ?? paneel.current?.querySelector('.panel-hdr'))?.firstChild?.textContent?.trim()
+    if (!kop) return
+    const [pad, vraag] = window.location.hash.split('?')
+    naam.current = eigenNaam(`dicht:${pad.split('/')[1] ?? ''}:${new URLSearchParams(vraag).get('tab') ?? ''}:${kop}`, '')
+    if (leesKoekje(naam.current) === 'dicht') setIsCollapsed(true)
+  }, [onthoud])
 
   useEffect(() => paneel.current ? registreerPaneel(paneel.current) : undefined, [isVisible, onthoud])
 

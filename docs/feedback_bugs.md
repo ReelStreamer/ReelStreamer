@@ -67,6 +67,11 @@ Stand: **open** = nog niet gedaan, **klaar** = opgelost.
 | 59 | 13-12 | Server | Na de update van .22 naar .23 startte de server niet meer (duplicate column name: steamid) | Fout | | opgelost in .24 |
 | 63 | 13-12 | Detailpagina | Paneel met de omschrijving van TMDB boven de cast | Wens | | gebouwd, nog niet uitgerold |
 | 64 | 13-12 | Planner, games en muziek | Bij een haperende bron stond de taak 5 minuten stil en bleef de teller op 0 | Fout | | opgelost, nog niet uitgerold |
+| 65 | 13-12 | Zoeken | Suggesties onder "Niet gevonden wat je zocht?" als kaarten, net als de spots | Wens | | gebouwd, nog niet uitgerold |
+| 66 | 13-12 | Detailpagina | TMDB-, IMDb- en Rotten Tomatoes-cijfers en verschijningsdatum ook bij films en series | Wens | | gebouwd, nog niet uitgerold |
+| 67 | 13-12 | Instellingen | Releasekeuze naar Persoonlijke instellingen; tabblad Meenemen heet Import / export | Wens | | gebouwd, nog niet uitgerold |
+| 68 | 13-12 | Mijn pluginvoorkeuren | Panelen net als Releasekeuze, en versleepbaar | Wens | | gebouwd, nog niet uitgerold |
+| 69 | 13-12 | Panelen | Ingeklapt/uitgeklapt en positie onthouden, per browser | Wens | | gebouwd, nog niet uitgerold |
 | 60 | 13-12 | Menu | Serverinstellingen en Persoonlijke instellingen zonder subitems, zoals Pluginbeheer | Wens | | gebouwd, nog niet uitgerold |
 | 61 | 13-12 | Tabbladen en panelen | Zelf verslepen; volgorde per gebruiker in een cookie | Wens | | gebouwd, nog niet uitgerold |
 | 62 | 13-12 | Voorkeuren | Weergave, ondertitels en speler per browser, favoriete spotters per gebruiker, in een cookie | Wens | | gebouwd, nog niet uitgerold |
