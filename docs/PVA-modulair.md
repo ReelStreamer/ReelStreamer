@@ -131,6 +131,20 @@ Menu en routes worden uit de modules opgebouwd.
 
 De kern vraagt dan "wie levert ondertitels?" in plaats van "is de plugin `ondertitels` er?".
 
+### 4.5 Bouwstenen voor het scherm (wens eigenaar, 13 december)
+
+De hele web-app gebruikt dezelfde paar onderdelen, uit `web/src/ui/`. Geen eigen varianten per scherm.
+
+| Onderdeel | Waarvoor | Vervangt |
+|---|---|---|
+| `Paneel` | elk blok: titel, in- en uitklappen, verslepen | losse `Card` en eigen paneelfuncties |
+| `PaneelKolommen` | panelen in twee kolommen of onder elkaar, indeling bewaard | eigen rasters met `Row`/`Col` |
+| `Laad` | laden, mislukt met "Opnieuw proberen", of tonen | per scherm herhaalde meldingen |
+| `SleepTabs` | tabbladen | losse `nav-tabs` |
+
+**Stand:** instellingen staan per tabblad in een eigen bestand op deze bouwstenen. Nog om te zetten: detailpagina, plugins, status, bibliotheek, downloads, wensen, installatiewizard.
+De test `BestandsGrootteTests` bewaakt de grens van 200 regels en houdt de werkvoorraad bij.
+
 ## 5. Stappen
 
 Elke stap eindigt met: tests groen, commit, en waar nodig een korte controle in de app. Gedrag verandert niet, tenzij het er staat.
