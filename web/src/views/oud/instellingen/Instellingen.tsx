@@ -3,7 +3,7 @@ import Tip from './Tip'
 import ComponentCard from '@/components/ComponentCard'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useState, useSyncExternalStore, type FormEvent, type ReactNode } from 'react'
-import { INSTELLINGEN_TABS, type InstellingenTab } from './tabs'
+import { INSTELLINGEN_TABS, PERSOONLIJKE_INSTELLINGEN_TABS, PERSOONLIJKE_TAB_START, SERVER_INSTELLINGEN_TABS, isPersoonlijkeTab, magServerInstellingenTonen, type InstellingenTab } from './tabs'
 import { verbindingenApi, VeldenFout, type SnelheidMeting, type Verbindingen, type VerbindingenWijziging, type VerbindingsTest } from '../../../api/verbindingen'
 import { leesRecenteNzbs, type RecenteNzb } from '../../../api/recenteNzbs'
 import { api, ApiFout } from '../../../api/client'
@@ -112,11 +112,17 @@ export function Instellingen() {
       window.location.hash = '#/'
     },
   })
-  const tab = useSyncExternalStore(abonneer, gekozenTab)
+  const aangevraagdTab = useSyncExternalStore(abonneer, gekozenTab)
+  const serverToegestaan = magServerInstellingenTonen(aanmelding.data)
+  const tab = serverToegestaan || isPersoonlijkeTab(aangevraagdTab) ? aangevraagdTab : PERSOONLIJKE_TAB_START
+  useEffect(() => {
+    if (aanmelding.isSuccess && !serverToegestaan && !isPersoonlijkeTab(aangevraagdTab)) window.location.hash = `#/instellingen?tab=${PERSOONLIJKE_TAB_START}`
+  }, [aanmelding.isSuccess, serverToegestaan, aangevraagdTab])
   const gezondheid = useQuery({ queryKey: ['gezondheid'], queryFn: api.gezondheid, staleTime: 5 * 60_000, retry: false })
   const query = useQuery({
     queryKey,
     queryFn: ({ signal }) => verbindingenApi.lees(signal),
+    enabled: serverToegestaan && tab === 'verbindingen',
     retry: false,
     refetchOnWindowFocus: false,
   })
@@ -152,11 +158,23 @@ export function Instellingen() {
     <main className={styles.scherm}>
       <ComponentCard title={<h2>Instellingen <span className="fw-300"><i>{naam(tab)}</i></span></h2>} toolbox zonderSluiten>
       <div className="panel-content">
-        <nav aria-label="Onderdelen" className="nav nav-tabs">
-          {INSTELLINGEN_TABS.map(([id, label]) => <a key={id} className={`nav-link d-flex align-items-center text-body ${tab === id ? 'active' : ''}`} aria-current={tab === id ? 'page' : undefined} href={`#/instellingen?tab=${id}`}>
-            <svg className={`sa-icon me-2 ${styles.icoon}`} aria-hidden="true"><use href={`/icons/sprite.svg#${ICONEN[id]}`}></use></svg>{label}
-          </a>)}
-        </nav>
+        {serverToegestaan && <section className={styles.tabGroep} aria-labelledby="serverinstellingen-kop">
+          <h3 id="serverinstellingen-kop">Serverinstellingen</h3>
+          <nav aria-label="Serverinstellingen" className="nav nav-tabs">
+            {SERVER_INSTELLINGEN_TABS.map(([id, label]) => <a key={id} className={`nav-link d-flex align-items-center text-body ${tab === id ? 'active' : ''}`} aria-current={tab === id ? 'page' : undefined} href={`#/instellingen?tab=${id}`}>
+              <svg className={`sa-icon me-2 ${styles.icoon}`} aria-hidden="true"><use href={`/icons/sprite.svg#${ICONEN[id]}`}></use></svg>{label}
+            </a>)}
+          </nav>
+        </section>}
+        <section className={styles.tabGroep} aria-labelledby="persoonlijke-instellingen-kop">
+          <h3 id="persoonlijke-instellingen-kop">Persoonlijk en dit apparaat</h3>
+          <nav aria-label="Persoonlijke instellingen" className="nav nav-tabs">
+            {PERSOONLIJKE_INSTELLINGEN_TABS.map(([id, label]) => <a key={id} className={`nav-link d-flex align-items-center text-body ${tab === id ? 'active' : ''}`} aria-current={tab === id ? 'page' : undefined} href={`#/instellingen?tab=${id}`}>
+              <svg className={`sa-icon me-2 ${styles.icoon}`} aria-hidden="true"><use href={`/icons/sprite.svg#${ICONEN[id]}`}></use></svg>{label}
+            </a>)}
+            <a className="nav-link d-flex align-items-center text-body" href="#/mijn-voorkeuren"><svg className={`sa-icon me-2 ${styles.icoon}`} aria-hidden="true"><use href="/icons/sprite.svg#user"></use></svg>Mijn pluginvoorkeuren</a>
+          </nav>
+        </section>
         <div className="border border-top-0 rounded-bottom p-3">
       <div className={`alert alert-success border-0 border-start border-4 border-success bg-success bg-opacity-10 text-body ${styles.intro}`}>
         <p className="mb-1">{INTRO[tab][0]}</p>
