@@ -21,7 +21,7 @@ public sealed partial class SpotIndex
                    FROM spots s {filter}),
              k AS (SELECT * FROM n WHERE nr = 1)
         """;
-    private static string PerSerieTelling(string filter) => $"SELECT COUNT(DISTINCT COALESCE({Seriesleutel}, s.id)) FROM spots s {filter};";
+    private static string PerSerieTelling(string filter) => $"SELECT COUNT(DISTINCT COALESCE({Seriesleutel}, s.id)) FROM spots s {filter}";
 
     public SerieLijst Series(string? tekst, int pagina, int perPagina)
     {

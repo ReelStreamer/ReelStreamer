@@ -21,9 +21,12 @@ public sealed partial class SpotIndex
 
     private const string Nieuwste = "(SELECT MAX(datum) FROM spots)";
 
+    private static void VoegFunctiesToe(SqliteConnection c) =>
+        c.CreateFunction("past", (string patroon, string tekst) => Regex.IsMatch(tekst, patroon, RegexOptions.IgnoreCase), isDeterministic: true);
+
     private static void VoegExtraFiltersToe(SqliteConnection c, SqliteCommand cmd, IReadOnlyList<string> namen, List<string> waar)
     {
-        c.CreateFunction("past", (string patroon, string tekst) => Regex.IsMatch(tekst, patroon, RegexOptions.IgnoreCase), isDeterministic: true);
+        VoegFunctiesToe(c);
         var resoluties = new List<string>();
         var n = 0;
         string Patroon(string patroon)

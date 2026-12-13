@@ -1,5 +1,5 @@
 // Eén muziekspeler onderaan de indeling: de muziek loopt door terwijl je bladert.
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { Alert, Button, Card } from 'react-bootstrap'
@@ -9,6 +9,7 @@ import { MuziekContext, type Spoor } from './context'
 import { haal } from '@/api/client'
 import { useAanmelding } from '@/onderdelen/aanmelding'
 import { usePluginVoorkeuren } from '@/onderdelen/pluginVoorkeuren'
+import { onthoudVolume } from '../volume'
 
 const MuziekProvider = ({ children }: { children: ReactNode }) => {
   const [lijst, setLijst] = useState<Spoor[]>([])
@@ -20,6 +21,7 @@ const MuziekProvider = ({ children }: { children: ReactNode }) => {
   const aanmelding = useAanmelding().data
   const cache = useQueryClient()
   const audio = useRef<HTMLAudioElement>(null)
+  const koppelAudio = useCallback((speler: HTMLAudioElement | null) => { audio.current = speler; onthoudVolume(speler) }, [])
   const huidig = lijst[nu] ?? null
   const { pathname } = useLocation()
 
@@ -71,7 +73,7 @@ const MuziekProvider = ({ children }: { children: ReactNode }) => {
                 <img src={huidig.hoes} alt="" width={40} height={40} className="rounded flex-shrink-0" style={{ objectFit: 'cover' }} onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} onLoad={(e) => { e.currentTarget.style.visibility = 'visible' }} />
                 <span className="text-truncate fw-bold d-none d-md-block" style={{ maxWidth: '16rem' }} title={huidig.titel}>{huidig.titel}</span>
                 <Button size="sm" variant="outline-secondary" aria-label="Vorig nummer" disabled={nu === 0} onClick={() => ga(nu - 1)}>⏮</Button>
-                <audio ref={audio} key={huidig.src} className="flex-grow-1" style={{ minWidth: 0 }} controls autoPlay={autoplay} src={huidig.src} onTimeUpdate={(e) => { if (huidig.voorbeeldSec && e.currentTarget.currentTime >= huidig.voorbeeldSec) { e.currentTarget.pause(); setLijst([]); setNu(0) } }} onEnded={() => { if (autoplay) ga(nu + 1) }} onError={() => void mislukt(huidig)} />
+                <audio ref={koppelAudio} key={huidig.src} className="flex-grow-1" style={{ minWidth: 0 }} controls autoPlay={autoplay} src={huidig.src} onTimeUpdate={(e) => { if (huidig.voorbeeldSec && e.currentTarget.currentTime >= huidig.voorbeeldSec) { e.currentTarget.pause(); setLijst([]); setNu(0) } }} onEnded={() => { if (autoplay) ga(nu + 1) }} onError={() => void mislukt(huidig)} />
                 <Button size="sm" variant={autoplay ? 'success' : 'outline-secondary'} aria-pressed={autoplay} onClick={() => wisselAutoplay(!autoplay)}>Autoplay {autoplay ? 'aan' : 'uit'}</Button>
                 <Button size="sm" variant="outline-secondary" aria-label="Volgend nummer" disabled={nu >= lijst.length - 1} onClick={() => ga(nu + 1)}>⏭</Button>
                 <Button size="sm" variant="outline-secondary" aria-label="Muziekspeler sluiten" title="Stoppen" onClick={() => { setLijst([]); setNu(0) }}>✕</Button>

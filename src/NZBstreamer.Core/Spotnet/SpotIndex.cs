@@ -653,29 +653,29 @@ public sealed partial class SpotIndex : IDisposable
         // Snel bij 100k+ spots: geen venster over alles, maar langs de datum-index lopen en alleen rijen houden waarvan
         // geen nieuwere versie (die ook door het filter komt) bestaat. Versies alleen tellen voor de rijen op de pagina.
         var filterX = filter.Replace("s.", "x.");
-        var lijstje = v.PerSerie ? PerSerieLijst(filter) : !v.Gegroepeerd ? $"WITH k AS (SELECT s.*, 1 AS versies FROM spots s {filter})" : $"""
-            WITH k AS (SELECT s.*, CASE WHEN s.groep IS NULL THEN 1 ELSE (SELECT COUNT(*) FROM spots x INDEXED BY spots_groep {filterX} AND x.groep = s.groep) END AS versies
-                       FROM spots s {filter} AND (s.groep IS NULL OR NOT EXISTS (SELECT 1 FROM spots x INDEXED BY spots_groep {filterX} AND x.groep = s.groep
-                         AND (x.datum > s.datum OR (x.datum = s.datum AND x.id > s.id)))))
+        // Eerst de rijen van de pagina kiezen, dan pas versies en reacties uitrekenen: anders gebeurt dat voor elke spot.
+        // Geen CTE voor de gewone lijst: dan loopt SQLite niet meer langs de datum-index en sorteert hij alles.
+        var bron = v.PerSerie ? "k s" : !v.Gegroepeerd ? $"spots s {filter}" : $"""
+            spots s {filter} AND (s.groep IS NULL OR NOT EXISTS (SELECT 1 FROM spots x INDEXED BY spots_groep {filterX}
+              AND x.groep = s.groep AND (x.datum > s.datum OR (x.datum = s.datum AND x.id > s.id))))
             """;
+        var versies = v.PerSerie ? "s.versies" : !v.Gegroepeerd ? "1"
+            : $"CASE WHEN s.groep IS NULL THEN 1 ELSE (SELECT COUNT(*) FROM spots x INDEXED BY spots_groep {filterX} AND x.groep = s.groep) END";
         var telling = v.PerSerie ? PerSerieTelling(filter) : v.Gegroepeerd
-            ? $"SELECT COUNT(*) FROM (SELECT DISTINCT COALESCE(s.groep, s.id) FROM spots s {filter});"
-            : $"SELECT COUNT(*) FROM spots s {filter};";
-        var alleenEerste = "";
+            ? $"SELECT COUNT(*) FROM (SELECT DISTINCT COALESCE(s.groep, s.id) FROM spots s {filter})"
+            : $"SELECT COUNT(*) FROM spots s {filter}";
+        var volgorde = Volgorde(v.Sorteer, v.Oplopend);
+        var totaal = Tel(cmd, telling, db => { if (v.Extra is { Count: > 0 }) VoegFunctiesToe(db); });
         cmd.CommandText = $"""
-            {telling}
-            {lijstje}
+            {(v.PerSerie ? PerSerieLijst(filter) : "")}
             SELECT s.messageid, s.titel, s.tag, s.poster, s.categorie, s.subcats, s.grootte, s.datum, s.spotterid,
               (SELECT COUNT(*) FROM reacties r WHERE r.spot = s.messageid AND {GoedeReactie}),
               (SELECT AVG(r.waardering) FROM reacties r WHERE r.spot = s.messageid AND r.waardering BETWEEN 1 AND 10 AND {GoedeReactie}),
-              s.groep, s.versies
-            FROM k s {alleenEerste}
-            ORDER BY {Volgorde(v.Sorteer, v.Oplopend)} LIMIT {per} OFFSET {(pagina - 1) * per};
+              s.groep, {versies}
+            FROM (SELECT * FROM {bron} ORDER BY {volgorde} LIMIT {per} OFFSET {(pagina - 1) * per}) s
+            ORDER BY {volgorde};
             """;
         using var r = cmd.ExecuteReader();
-        r.Read();
-        var totaal = r.GetInt32(0);
-        r.NextResult();
         var lijst = new List<SpotRij>();
         while (r.Read())
             lijst.Add(new SpotRij(r.GetString(0), r.GetString(1), r.GetString(2), r.GetString(3), r.GetInt32(4),
@@ -709,7 +709,9 @@ public sealed partial class SpotIndex : IDisposable
             _ => ("s.datum", false),
         };
         var richting = (oplopend ?? standaardOplopend) ? "ASC" : "DESC";
-        return $"{kolom} {richting} NULLS LAST, s.datum DESC, s.id DESC";
+        // NULLS LAST alleen waar het nodig is: op datum zou het de index uitschakelen.
+        if (kolom == "s.datum") return $"s.datum {richting}, s.id DESC";
+        return sorteer == "score" ? $"{kolom} {richting} NULLS LAST, s.datum DESC, s.id DESC" : $"{kolom} {richting}, s.datum DESC, s.id DESC";
     }
 
     /// <summary>Gebruikerstekst → veilige FTS5-vraag: elk woord als "woord"* (prefix), alle woorden moeten voorkomen.</summary>
