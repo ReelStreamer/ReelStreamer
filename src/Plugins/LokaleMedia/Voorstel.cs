@@ -37,6 +37,6 @@ public static class Voorstel
 
     private static bool IsSerie(string naam) => StrmBibliotheek.RelatiefPad(naam).StartsWith("Series/", StringComparison.Ordinal);
 
-    private static string Schoon(string deel)
+    public static string Schoon(string deel)
         => string.Concat(deel.Where(c => !"<>:\"/\\|?*".Contains(c) && !char.IsControl(c))).Trim(' ', '.');
 }

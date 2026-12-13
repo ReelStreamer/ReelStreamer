@@ -23,3 +23,22 @@ public class LokaleMediaIndexTests
         finally { Directory.Delete(map, true); }
     }
 }
+
+public class LokaleMediaSpotSoortTests
+{
+    [TestCase(0, "z0", "films")]
+    [TestCase(0, "z1", "series")]
+    [TestCase(0, "z2", "Boeken")]
+    [TestCase(0, "z3", "Erotiek")]
+    [TestCase(1, "z0", "muziek")]
+    [TestCase(2, "z0", "Spellen")]
+    [TestCase(3, "z0", "Apps")]
+    public void Categorie_bepaalt_de_map(int categorie, string sub, string soort)
+        => Assert.That(SpotSoort.Van(categorie, ["a00", sub]), Is.EqualTo(soort));
+
+    [TestCase("films", "The Twist (2026)", "The.Twist.2026.1080p.mkv", "The Twist (2026)")]
+    [TestCase("series", "Devs", "Devs.S01E02.1080p.mkv", "Devs/Season 01")]
+    [TestCase("Boeken", "Kookboek: Zomer/Herfst", "kookboek.epub", "Kookboek ZomerHerfst")]
+    public void Submap_volgt_de_soort(string soort, string titel, string bestand, string verwacht)
+        => Assert.That(SpotSoort.Submap(soort, titel, [bestand]), Is.EqualTo(verwacht));
+}

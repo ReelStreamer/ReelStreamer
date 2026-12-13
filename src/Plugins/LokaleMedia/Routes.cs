@@ -7,15 +7,15 @@ namespace NZBstreamer.Plugins.LokaleMedia;
 
 public static class Routes
 {
-    private static readonly string[] Soorten = ["films", "series", "muziek"];
-
     public static void MapMedia(this WebApplication app, Kern kern, Verplaatsing verplaatsing)
     {
         IResult Pagina(string naam, string type) => Results.File(Path.Combine(AppContext.BaseDirectory, naam), type);
         app.MapGet("/beschikbaar", () => Results.Ok());
         app.MapGet("/", () => Pagina("pagina.html", "text/html; charset=utf-8"));
         app.MapGet("/pagina.js", () => Pagina("pagina.js", "text/javascript; charset=utf-8"));
-        app.MapGet("/status", () => Results.Json(verplaatsing.Stand, PluginJson.Default.Voortgang));
+        var naarMedia = new NaarMedia(kern, verplaatsing);
+        app.MapActie("naar-media", naarMedia.StartAsync);
+        app.MapGet("/status", () => Results.Json(naarMedia.Stand, PluginJson.Default.Voortgang));
         var index = new MediaIndex(TimeSpan.FromMinutes(5));
         app.MapGet("/bestanden", async (bool? opnieuw, CancellationToken ct) =>
         {
@@ -41,23 +41,19 @@ public static class Routes
             catch (JsonException) { o = null; }
             if (o?.Soort is null || o.Map is null) return Melding("Ongeldige aanvraag.", 400);
             var instellingen = await kern.InstellingenAsync(ct);
-            var regel = Regels.Alle(s => Tekst(instellingen, s)).FirstOrDefault(r => r.Naam == o.Soort);
-            if (regel is null && !Soorten.Contains(o.Soort)) return Melding("Onbekende soort.", 400);
-            var hoofdmap = regel?.Map ?? Tekst(instellingen, o.Soort);
-            // Een eigen map mag nog niet bestaan; de vaste mappen wel (een typefout maakt anders een nieuwe).
-            if (string.IsNullOrWhiteSpace(hoofdmap) || regel is null && !Directory.Exists(hoofdmap)) return Melding($"De map voor {o.Soort} bestaat niet op de server.", 400);
-            var doelmap = regel is not null && o.Map.Trim().Length == 0 ? Path.GetFullPath(hoofdmap) : Verplaatser.Doelmap(hoofdmap, o.Map);
+            var (hoofdmap, eigen, fout) = Mappen.Zoek(instellingen, o.Soort);
+            if (fout is not null) return Melding(fout, 400);
+            var doelmap = eigen && o.Map.Trim().Length == 0 ? Path.GetFullPath(hoofdmap) : Verplaatser.Doelmap(hoofdmap, o.Map);
             if (doelmap is null) return Melding("Deze mapnaam mag niet.", 400);
             if ((await Downloads.LeesAsync(kern, ct)).FirstOrDefault(d => d.Id == o.Id) is not { } download) return Melding("Download niet gevonden.", 404);
-            var stappen = Plan.Maak(download, doelmap, regel is not null);
+            var stappen = Plan.Maak(download, doelmap, eigen);
             if (stappen.Count == 0) return Melding("Geen bestanden die bij deze soort horen.", 400);
-            if (Verplaatser.Controleer(stappen) is { } fout) return Melding(fout, 409);
+            if (Verplaatser.Controleer(stappen) is { } dubbel) return Melding(dubbel, 409);
             return verplaatsing.Start(download, stappen, doelmap) ? Melding("Gestart.", 202) : Melding("Er wordt al iets verplaatst.", 409);
         });
     }
 
-    private static string? Tekst(Dictionary<string, JsonElement> instellingen, string sleutel)
-        => instellingen.TryGetValue(sleutel, out var w) && w.ValueKind == JsonValueKind.String ? w.GetString() : null;
+    private static string? Tekst(Dictionary<string, JsonElement> instellingen, string sleutel) => Mappen.Tekst(instellingen, sleutel);
 
     private static Keuze Keuze(Download d, List<Regel> regels)
     {
