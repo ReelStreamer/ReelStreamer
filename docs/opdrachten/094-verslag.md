@@ -2,7 +2,7 @@
 
 ## Status
 
-Niet afgerond: LXC 130 draait `2026.12.13.9`, met de nieuwe menugroepen. De instellingenpagina en menugroepen zijn nog niet in de productiebrowser met beheerder- en gebruikersaccounts gecontroleerd.
+Niet afgerond: LXC 130 draait `2026.12.13.10`, met de nieuwe menugroepen. De instellingenpagina en menugroepen zijn nog niet in de productiebrowser met beheerder- en gebruikersaccounts gecontroleerd.
 
 ## Gedaan
 
@@ -18,7 +18,7 @@ Niet afgerond: LXC 130 draait `2026.12.13.9`, met de nieuwe menugroepen. De inst
 - Tests controleren de geneste groepen, rolfiltering en het automatisch openen van Meilisearch bij die tab.
 - `tabs.test.ts`: 2 tests voor de rolregel en scheiding van de tabgroepen groen.
 - API-autorisatietest: viewer krijgt 403 op 15 serverinstellingenroutes; beheerder krijgt 200 op verbindingen.
-- Productie: `http://192.168.20.130:8080/api/health` meldt `2026.12.13.9`; de release is op LXC 130 geïnstalleerd. De productieweergave met beheerder- en gebruikersaccount is niet in een browser gecontroleerd.
+- Productie: `http://192.168.20.130:8080/api/health` meldt `2026.12.13.10`; de release is op LXC 130 geïnstalleerd. De productieweergave met beheerder- en gebruikersaccount is niet in een browser gecontroleerd.
 
 ## Nog nodig
 
