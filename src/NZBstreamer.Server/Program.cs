@@ -71,6 +71,7 @@ builder.Services.AddSingleton(_ =>
     }
     return opslag;
 });
+builder.Services.AddSingleton<NZBstreamer.Core.Nntp.Snelheidslimiet>();
 builder.Services.AddSingleton<Verbindingen>();
 builder.Services.AddSingleton(sp => new VerbruikOpslag(data));
 builder.Services.AddSingleton(new MeldingenOpslag(data));
@@ -157,6 +158,9 @@ bool PluginGebruikerPad(string path, string method)
     }
 }
 
+var devLogin = new DevLogin(app.Configuration["DevLogin"]);
+if (devLogin.Aan) app.Logger.LogWarning("DevLogin staat aan: opgegeven IP-adressen zijn zonder wachtwoord beheerder.");
+
 app.Use(async (ctx, next) =>
 {
     var opslag = ctx.RequestServices.GetRequiredService<GebruikersOpslag>();
@@ -197,7 +201,7 @@ app.Use(async (ctx, next) =>
     }
     if (pad == "/api/aanmelden/status" && HttpMethods.IsGet(ctx.Request.Method))
     {
-        var statusSessie = opslag.VerifieerAanvraag(ctx.Request.Cookies[GebruikersOpslag.SessieCookie], null);
+        var statusSessie = opslag.VerifieerAanvraag(ctx.Request.Cookies[GebruikersOpslag.SessieCookie], null) ?? devLogin.Sessie(ctx, opslag);
         if (statusSessie is not null) ctx.Items[GebruikersOpslag.ContextSleutel] = statusSessie;
         try { await next(); } finally { if (statusSessie?.SessieHash is not null) System.Security.Cryptography.CryptographicOperations.ZeroMemory(statusSessie.SessieHash); }
         return;
@@ -208,7 +212,8 @@ app.Use(async (ctx, next) =>
     if (pad == "/api/aanmelden" && HttpMethods.IsPost(ctx.Request.Method)
         || pad == "/api/gebruikers/eerste" && HttpMethods.IsPost(ctx.Request.Method)
         || pad.StartsWith("/api/kern/", StringComparison.Ordinal)) { await next(); return; }
-    var sessie = opslag.VerifieerAanvraag(ctx.Request.Cookies[GebruikersOpslag.SessieCookie], ctx.Request.Headers.Authorization.FirstOrDefault()?.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) == true ? ctx.Request.Headers.Authorization.ToString()[7..] : ctx.Request.Query["sleutel"].FirstOrDefault());
+    var sessie = opslag.VerifieerAanvraag(ctx.Request.Cookies[GebruikersOpslag.SessieCookie], ctx.Request.Headers.Authorization.FirstOrDefault()?.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase) == true ? ctx.Request.Headers.Authorization.ToString()[7..] : ctx.Request.Query["sleutel"].FirstOrDefault())
+        ?? devLogin.Sessie(ctx, opslag);
     if (sessie is null) { ctx.Response.StatusCode = 401; return; }
     ctx.Items[GebruikersOpslag.ContextSleutel] = sessie;
     try
@@ -335,6 +340,7 @@ app.Use(async (ctx, next) =>
     }
 });
 
+app.MapSnelheid();
 app.MapGet("/api/verbruik/totalen", (string? per, VerbruikOpslag v) => Results.Ok(v.Totalen(per is "week" or "maand" ? per : "dag")));
 app.MapGet("/api/verbruik/live", (HttpContext ctx, VerbruikOpslag v) =>
 {

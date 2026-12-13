@@ -262,7 +262,7 @@ public sealed class MeilisearchZoeker : BackgroundService
 
     private async Task<long> LeesAantalAsync(Config config, CancellationToken ct)
     {
-        using var request = MaakVerzoek(config, HttpMethod.Get, $"stats/{Uri.EscapeDataString(config.IndexNaam)}");
+        using var request = MaakVerzoek(config, HttpMethod.Get, $"indexes/{Uri.EscapeDataString(config.IndexNaam)}/stats");
         using var response = await http.SendAsync(request, ct).ConfigureAwait(false);
         if (response.StatusCode == System.Net.HttpStatusCode.NotFound) return 0;
         response.EnsureSuccessStatusCode();
