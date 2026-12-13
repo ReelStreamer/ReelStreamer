@@ -21,8 +21,8 @@ public sealed partial class SpotIndex
             CREATE INDEX IF NOT EXISTS films.spot_film_serie ON spot_film(serietmdbid, seizoen, aflevering);
             CREATE INDEX IF NOT EXISTS films.spot_film_parentspot ON spot_film(parentspotid);
             """);
-        if (!HeeftKolom(c, "spot_film", "steamid")) Voer(c, "ALTER TABLE films.spot_film ADD COLUMN steamid INTEGER; ALTER TABLE films.spot_film ADD COLUMN mbid TEXT;");
-        if (!HeeftKolom(c, "spot_film", "gogid")) Voer(c, "ALTER TABLE films.spot_film ADD COLUMN gogid INTEGER;");
+        if (!HeeftFilmKolom(c, "steamid")) Voer(c, "ALTER TABLE films.spot_film ADD COLUMN steamid INTEGER; ALTER TABLE films.spot_film ADD COLUMN mbid TEXT;");
+        if (!HeeftFilmKolom(c, "gogid")) Voer(c, "ALTER TABLE films.spot_film ADD COLUMN gogid INTEGER;");
         Voer(c, """
             CREATE INDEX IF NOT EXISTS films.spot_film_gog ON spot_film(gogid);
             CREATE INDEX IF NOT EXISTS films.spot_film_steam ON spot_film(steamid);
@@ -41,6 +41,15 @@ public sealed partial class SpotIndex
             DELETE FROM films.spot_film WHERE spotid NOT IN (SELECT messageid FROM spots);
             UPDATE films.spot_film SET parentspotid = NULL WHERE parentspotid IS NOT NULL AND parentspotid NOT IN (SELECT messageid FROM spots);
             """);
+    }
+
+    // Met het schema erbij: spots.db kan nog een oude tabel met dezelfde naam hebben, en die wint anders.
+    private static bool HeeftFilmKolom(SqliteConnection c, string kolom)
+    {
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM pragma_table_info('spot_film', 'films') WHERE name = $k";
+        cmd.Parameters.AddWithValue("$k", kolom);
+        return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
     }
 
     private static bool StaatInSpotsDb(SqliteConnection c)
