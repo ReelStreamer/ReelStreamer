@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\NZBstreamer.PluginSdk\NZBstreamer.PluginSdk.csproj" />
+    <ProjectReference Include="..\..\NZBstreamer.Core\NZBstreamer.Core.csproj" />
     <None Update="plugin.json;categorieen.json;formulier.html;formulier.js" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

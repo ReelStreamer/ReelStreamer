@@ -1,9 +1,9 @@
 {
   "id": "spottoevoegen",
   "naam": "Spot toevoegen",
-  "versie": "0.1.0",
+  "versie": "0.2.0",
   "programma": "spottoevoegen",
-  "omschrijving": "Plaatst een Spotnet-spot met een bestaande NZB.",
+  "omschrijving": "Plaatst een Spotnet-spot en uploadt de bestanden, met herstelbestanden (par2).",
   "instellingen": [
     { "sleutel": "host", "soort": "tekst", "label": "Nieuwsserver om te plaatsen (TLS)", "standaard": "" },
     { "sleutel": "poort", "soort": "getal", "label": "TLS-poort", "standaard": 563, "min": 1, "max": 65535 },
