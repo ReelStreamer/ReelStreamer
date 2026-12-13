@@ -135,7 +135,9 @@ try {
             $linuxApp = Join-Path $werk "uit-$rid"
             dotnet publish src/NZBstreamer.Server -c Release -r $rid --self-contained true -p:PublishAot=false -o $linuxApp "-p:Version=$Versie"
             Copy-Inhoud $webroot (Join-Path $linuxApp 'wwwroot')
-            Copy-Inhoud $plugins (Join-Path $linuxApp 'plugins')
+            $linuxPlugins = Join-Path $werk "plugins-$rid"
+            & ./plugins.ps1 -Uit $linuxPlugins -Rid $rid
+            Copy-Inhoud $linuxPlugins (Join-Path $linuxApp 'plugins')
             Copy-Item README.md, THIRD-PARTY.md $linuxApp
             $lxc = Join-Path $linuxApp 'deploy/lxc'
             New-Item -ItemType Directory -Force $lxc | Out-Null

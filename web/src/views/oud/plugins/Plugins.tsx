@@ -7,6 +7,7 @@ import ComponentCard from '@/components/ComponentCard'
 import { Alert, Badge, Button, Form, Modal, Table } from 'react-bootstrap'
 import TmdbSleutel from '@/views/wensen/TmdbSleutel'
 import MediamappenForm from './MediamappenForm'
+import { BeschikbarePlugins, PluginBijwerken } from './PluginBijwerken'
 
 function Paneel({ titel, children }: { titel: string; children: ReactNode }) {
   return <ComponentCard title={<h2>{titel}</h2>} toolbox zonderSluiten><div className="panel-content">{children}</div></ComponentCard>
@@ -62,15 +63,17 @@ export function Plugins({ id }: { id?: string } = {}) {
             {!id && <>
               {plugins.data && <Paneel titel="Geïnstalleerde plugins">
                 {plugins.data.length === 0 ? <p className="mb-0">Nog geen plugins. Installeer er hieronder een.</p> : <Table hover responsive className="align-middle mb-0">
-                  <thead><tr><th>Naam</th><th>Versie</th><th>Status</th><th><span className="visually-hidden">Acties</span></th></tr></thead>
+                  <thead><tr><th>Naam</th><th>Versie</th><th>Status</th><th>Bijwerken</th><th><span className="visually-hidden">Acties</span></th></tr></thead>
                   <tbody>{plugins.data.map(plugin => <tr key={plugin.id}>
                     <td><a href={`#/plugins/${encodeURIComponent(plugin.id)}`}>{plugin.naam}</a><div className="small text-muted">{plugin.omschrijving}</div></td>
                     <td>{plugin.versie}</td>
                     <td>{badge(statusPerId.get(plugin.id))}</td>
+                    <td><PluginBijwerken id={plugin.id} naam={plugin.naam} /></td>
                     <td className="text-end"><Button size="sm" variant="outline-primary" href={`#/plugins/${encodeURIComponent(plugin.id)}`}>Instellen</Button></td>
                   </tr>)}</tbody>
                 </Table>}
               </Paneel>}
+              <Paneel titel="Beschikbare plugins"><BeschikbarePlugins /></Paneel>
               <PluginBeheer />
             </>}
 

@@ -14,6 +14,8 @@ foreach ($map in Get-ChildItem (Join-Path $PSScriptRoot 'src/Plugins') -Director
     $geenAot = [bool](Get-ChildItem $map.FullName -Filter *.csproj | Select-String -Pattern 'winfsp' -Quiet)
     $opties = if (-not $Aot) { @('-p:PublishAot=false', '--self-contained', 'false') } elseif ($geenAot) { @('-p:PublishAot=false', '--self-contained', 'true') } else { @() }
     if ($Aot) { dotnet publish $map.FullName -c Release -r $Rid -o $tmp @opties | Out-Null }
+    # Met -Rid ook zonder AOT voor dat systeem bouwen: anders zit er een Windows-programma in het pakket voor Linux.
+    elseif ($PSBoundParameters.ContainsKey('Rid')) { dotnet publish $map.FullName -c Release -r $Rid -o $tmp @opties | Out-Null }
     else { dotnet publish $map.FullName -c Release -o $tmp @opties | Out-Null }
     Get-ChildItem $tmp -Include *.pdb, *.dbg -Recurse | Remove-Item
     if (-not $Aot) {
@@ -31,6 +33,7 @@ foreach ($map in Get-ChildItem (Join-Path $PSScriptRoot 'src/Plugins') -Director
     $catalogusPlugins.Add([pscustomobject]@{
         id = $manifest.id
         naam = $manifest.naam
+        omschrijving = $manifest.omschrijving
         versie = $manifest.versie
         bestand = [IO.Path]::GetFileName($zip)
         bytes = (Get-Item -LiteralPath $zip).Length

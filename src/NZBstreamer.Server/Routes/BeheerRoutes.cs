@@ -23,7 +23,13 @@ internal static class BeheerRoutes
         app.MapGet("/api/plugins", () => PluginCatalogus.Lees(Path.Combine(data, "plugins")).Plugins);
         // Plugins starten (3.1) zodra de server luistert; "PluginsStarten=false" zet dat uit.
         if (app.Configuration.GetValue("PluginsStarten", true))
-            app.Lifetime.ApplicationStarted.Register(() => app.Services.GetRequiredService<PluginBeheer>().StartAlles());
+            app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(async () =>
+            {
+                // Eerst bijwerken (na een serverupdate), dan pas starten.
+                await app.Services.GetRequiredService<PluginUpdates>().WerkAutomatischBijAsync((melding, e) => app.Logger.LogWarning(e, "{Melding}", melding));
+                app.Services.GetRequiredService<PluginBeheer>().StartAlles();
+            }));
+        app.MapPluginUpdates();
         app.MapGet("/api/plugins/status", (PluginBeheer beheer) => beheer.Status());
         app.MapGet("/api/onderhoud/wissen",(SpotIndex index,AfbeeldingCache afbeeldingen)=>Results.Json(new OnderhoudStatus(new(index.AantalSpots(),File.Exists(Path.Combine(data,"spots.db"))?new FileInfo(Path.Combine(data,"spots.db")).Length:0),afbeeldingen.Info()),ServerJson.Default.OnderhoudStatus));
         app.MapPost("/api/onderhoud/wissen",async (OnderhoudWissenVerzoek v,SpotIndex index,AfbeeldingCache afbeeldingen,MeilisearchZoeker meilisearch,CancellationToken ct)=>
@@ -43,20 +49,22 @@ internal static class BeheerRoutes
             {
                 var starten = app.Configuration.GetValue("PluginsStarten", true);
                 var installatie = await beheer.InstalleerAsync(ctx.Request.Body, starten: false, ct: ctx.RequestAborted);
-                if (installatie.Plugin.Id == "sabnzbd" && !pluginInstellingen.HeeftOpgeslagen("sabnzbd"))
-                {
-                    var oud = instellingen.LeesInstellingen().SabnzbdOfStandaard;
-                    var sleutel = instellingen.LeesGeheimen().SabnzbdApiSleutel;
-                    if (oud.Ingesteld && !string.IsNullOrWhiteSpace(sleutel))
-                    {
-                        var json = JsonSerializer.SerializeToElement(new SabnzbdPluginInstellingen(oud.Url, sleutel, ""), ServerJson.Default.SabnzbdPluginInstellingen);
-                        pluginInstellingen.Bewaar(installatie.Plugin, json.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone(), StringComparer.Ordinal));
-                    }
-                }
+                NeemOudeSabnzbdOver(installatie.Plugin, pluginInstellingen, instellingen);
                 if (starten) beheer.Start(installatie.Plugin);
                 return Results.Ok(installatie);
             }
             catch (PluginPakketFout e) { return Results.BadRequest(new Melding(e.Message)); }
         });
+    }
+
+    /// <summary>Bij de eerste installatie van de SABnzbd-plugin gaan de oude serverinstellingen mee.</summary>
+    internal static void NeemOudeSabnzbdOver(PluginManifest plugin, PluginInstellingen pluginInstellingen, InstellingenOpslag instellingen)
+    {
+        if (plugin.Id != "sabnzbd" || pluginInstellingen.HeeftOpgeslagen("sabnzbd")) return;
+        var oud = instellingen.LeesInstellingen().SabnzbdOfStandaard;
+        var sleutel = instellingen.LeesGeheimen().SabnzbdApiSleutel;
+        if (!oud.Ingesteld || string.IsNullOrWhiteSpace(sleutel)) return;
+        var json = JsonSerializer.SerializeToElement(new SabnzbdPluginInstellingen(oud.Url, sleutel, ""), ServerJson.Default.SabnzbdPluginInstellingen);
+        pluginInstellingen.Bewaar(plugin, json.EnumerateObject().ToDictionary(p => p.Name, p => p.Value.Clone(), StringComparer.Ordinal));
     }
 }
