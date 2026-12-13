@@ -3,7 +3,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Alert, Badge, Button, Card, Form, Modal, Nav, Spinner } from 'react-bootstrap'
+import { Alert, Badge, Button, Card, Form, Modal, Spinner } from 'react-bootstrap'
 import PageMeta from '@/components/PageMeta'
 import { api, ApiFout } from '@/api/client'
 import { metadataBeschikbaar, metadataNietBeschikbaar } from '@/api/metadataSessie'
@@ -26,6 +26,7 @@ import { waarschuw } from '@/views/spots/waarschuw'
 import Verplaatsbaar from '@/components/Verplaatsbaar'
 import ComponentCard from '@/components/ComponentCard'
 import { nzbOpnieuwProberen } from './nzbRetry'
+import { InhoudTabs, leesVolgorde, sorteerTabs } from './InhoudTabs'
 
 const datum = (iso: string) => new Date(iso).toLocaleString('nl-NL', { dateStyle: 'medium', timeStyle: 'short' })
 
@@ -80,7 +81,16 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
   // Bij muziek, boeken en series staat de lijst met nummers, boeken of afleveringen vooraan en meteen open.
   const isSerie = soort(f) === 'Series'
   const isBoek = soort(f) === 'Boeken'
-  const [tab, setTab] = useState(f.categorie === 1 ? 'muziek' : isBoek ? 'boeken' : isSerie ? 'afleveringen' : 'over')
+  const tabs = [
+    ...(f.categorie === 1 ? [{ sleutel: 'muziek', icoon: 'music', naam: 'Muziek' }] : []),
+    ...(isBoek ? [{ sleutel: 'boeken', icoon: 'book-open', naam: 'Boeken' }] : []),
+    ...(isSerie ? [{ sleutel: 'afleveringen', icoon: 'tv', naam: 'Afleveringen' }] : []),
+    { sleutel: 'over', icoon: 'file-text', naam: 'Beschrijving' },
+    { sleutel: 'bestanden', icoon: 'folder', naam: 'Bestanden in NZB' },
+    { sleutel: 'nfo', icoon: 'file', naam: 'Ruwe NFO' },
+  ]
+  // Het eerste tabblad in de eigen volgorde staat open.
+  const [tab, setTab] = useState(() => sorteerTabs(tabs, leesVolgorde())[0].sleutel)
   const [blokkade, setBlokkade] = useState<Blokkade | null>(null)
   const [reden, setReden] = useState('')
   const [geenBeeld, setGeenBeeld] = useState(false)
@@ -272,14 +282,7 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
             <ComponentCard title={<h2>Inhoud <span className="fw-300"><i>{tab === 'bestanden' ? 'Bestanden in NZB' : tab === 'muziek' ? 'Muziek' : tab === 'boeken' ? 'Boeken' : tab === 'afleveringen' ? 'Afleveringen' : tab === 'nfo' ? 'Ruwe NFO' : 'Beschrijving'}</i></span></h2>} toolbox zonderSluiten onthoud="nzbs_paneel_inhoud">
               <div className="panel-content detail-tabkaart">
               <div className="d-flex flex-wrap align-items-end border-bottom">
-                <Nav variant="tabs" activeKey={tab} onSelect={(k) => setTab(k ?? 'over')} className="me-auto">
-                  {f.categorie === 1 && <Nav.Item><Nav.Link as="button" type="button" eventKey="muziek"><Icoon naam="music" /> Muziek</Nav.Link></Nav.Item>}
-                  {isBoek && <Nav.Item><Nav.Link as="button" type="button" eventKey="boeken"><Icoon naam="book-open" /> Boeken</Nav.Link></Nav.Item>}
-                  {isSerie && <Nav.Item><Nav.Link as="button" type="button" eventKey="afleveringen"><Icoon naam="tv" /> Afleveringen</Nav.Link></Nav.Item>}
-                  <Nav.Item><Nav.Link as="button" type="button" eventKey="over"><Icoon naam="file-text" /> Beschrijving</Nav.Link></Nav.Item>
-                  <Nav.Item><Nav.Link as="button" type="button" eventKey="bestanden"><Icoon naam="folder" /> Bestanden in NZB</Nav.Link></Nav.Item>
-                  <Nav.Item><Nav.Link as="button" type="button" eventKey="nfo"><Icoon naam="file" /> Ruwe NFO</Nav.Link></Nav.Item>
-                </Nav>
+                <InhoudTabs tabs={tabs} actief={tab} kies={setTab} />
                 <div className="detail-oud"><UsenetBeschikbaarheid key={id} spotId={id} /></div>
               </div>
               <div className="detail-inhoud border border-top-0 rounded-bottom p-3">
