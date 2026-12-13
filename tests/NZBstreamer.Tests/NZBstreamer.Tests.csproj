@@ -39,6 +39,7 @@
     <ProjectReference Include="..\..\src\Plugins\Muziek\Muziek.csproj" Aliases="muziek" />
     <ProjectReference Include="..\..\src\Plugins\Boekenlezer\Boekenlezer.csproj" Aliases="boeken" />
     <ProjectReference Include="..\..\src\Plugins\SpotToevoegen\SpotToevoegen.csproj" Aliases="spot" />
+    <ProjectReference Include="..\..\src\Plugins\LokaleMedia\LokaleMedia.csproj" Aliases="media" />
   </ItemGroup>
 
 </Project>

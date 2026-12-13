@@ -341,6 +341,8 @@ app.Use(async (ctx, next) =>
 });
 
 app.MapSnelheid();
+app.MapKernDownloads();
+app.MapMeilisearchAantallen();
 app.MapGet("/api/verbruik/totalen", (string? per, VerbruikOpslag v) => Results.Ok(v.Totalen(per is "week" or "maand" ? per : "dag")));
 app.MapGet("/api/verbruik/live", (HttpContext ctx, VerbruikOpslag v) =>
 {

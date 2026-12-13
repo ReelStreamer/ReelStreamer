@@ -1,0 +1,24 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using NZBstreamer.PluginSdk;
+using NZBstreamer.Plugins.LokaleMedia;
+
+var builder = Plugin.Bouwer(args);
+var app = builder.Build().MetHealth();
+var kern = app.Services.GetRequiredService<Kern>();
+app.MapMedia(kern, new Verplaatsing(kern));
+app.Run();
+
+public sealed record Antwoord(string Melding);
+public sealed record Keuze(string Id, string Titel, string Soort, string Map, long Grootte, List<string> Bestanden);
+public sealed record Overzicht(List<Regel> Soorten, List<Keuze> Downloads);
+public sealed record Opdracht(string Id, string Soort, string Map);
+
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSerializable(typeof(Antwoord))]
+[JsonSerializable(typeof(Overzicht))]
+[JsonSerializable(typeof(Opdracht))]
+[JsonSerializable(typeof(Voortgang))]
+internal sealed partial class PluginJson : JsonSerializerContext;

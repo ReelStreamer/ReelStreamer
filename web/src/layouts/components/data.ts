@@ -11,7 +11,7 @@ const linkInstelling = (pad: string) => ([id, label]: InstellingNavigatie) => ({
 const serverInstellingen: InstellingNavigatie[] = [
   ['verbindingen', 'Verbindingen'], ['achtergrond', 'Achtergrond'], ['geblokkeerd', 'Geblokkeerd'], ['wachtwoorden', 'Wachtwoorden'],
   ['posters', 'Posters (TMDB)'], ['controle', 'Usenet-controle'], ['release', 'Releasekeuze'],
-  ['bibliotheek', 'Bibliotheek'], ['downloadmap', 'Downloadmap'], ['updates', 'Updates'], ['sabnzbd', 'SABnzbd'], ['meenemen', 'Meenemen'],
+  ['bibliotheek', 'Bibliotheek'], ['downloadmap', 'Downloadmap'], ['mediamappen', 'Mediamappen'], ['updates', 'Updates'], ['sabnzbd', 'SABnzbd'], ['meenemen', 'Meenemen'],
   ['wensmeldingen', 'Wensmeldingen'], ['meilisearch', 'Meilisearch'], ['onderhoud', 'Onderhoud'],
 ]
 const persoonlijkeInstellingen: InstellingNavigatie[] = [
@@ -34,6 +34,7 @@ export const menuItems: MenuItemType[] = [
   { key: 'wensen', label: 'Wensenlijst', icon: '/icons/sprite.svg#heart', url: '/wensen' },
   { key: 'meldingen', label: 'Meldingen', icon: '/icons/sprite.svg#bell', url: '/meldingen' },
   { key: 'bibliotheek', label: 'Bibliotheek', icon: '/icons/sprite.svg#archive', url: '/bibliotheek' },
+  { key: 'lokale-media', label: 'Lokale media', icon: '/icons/sprite.svg#folder', url: '/lokale-media' },
   { key: 'status', label: 'Server status', icon: '/icons/sprite.svg#activity', url: '/status' },
   { key: 'beheer', label: 'Beheer', isTitle: true },
   { key: 'gebruikers', label: 'Gebruikers', icon: '/icons/sprite.svg#users', url: '/gebruikers' },
