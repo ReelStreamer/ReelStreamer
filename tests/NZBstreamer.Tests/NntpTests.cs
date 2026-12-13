@@ -74,6 +74,23 @@ public class NntpTests
     }
 
     [Test]
+    public async Task Pool_HersteltEenTimeOutTijdensDeEersteNntpBegroeting()
+    {
+        await using var server = new NepNewsserver { GeenBegroetingBijVerbindingen = 1 };
+        server.Artikelen["a@test"] = "hoi\r\n"u8.ToArray();
+        var instellingen = Inst(server, max: 1) with { Timeout = TimeSpan.FromMilliseconds(100) };
+        await using var pool = new NntpPool(instellingen);
+
+        var body = await pool.HaalBodyAsync("a@test").WaitAsync(TimeSpan.FromSeconds(5));
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Encoding.ASCII.GetString(body), Is.EqualTo("hoi\r\n"));
+            Assert.That(server.Verbindingen, Is.EqualTo(2));
+        });
+    }
+
+    [Test]
     public async Task MeerdereVerbrokenVerbindingen_TweedePogingNeemtEenVerse()
     {
         await using var server = new NepNewsserver { SluitNaBodies = 1 };

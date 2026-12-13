@@ -44,25 +44,31 @@ public sealed class NntpPool(NntpInstellingen instellingen) : IArtikelBron, IOve
                 // Tweede poging: de andere stilstaande verbindingen zijn dan meestal ook door de server gesloten.
                 if (poging > 1)
                     while (vrij.TryTake(out var oud)) await WeggooienAsync(oud).ConfigureAwait(false);
-                var v = vrij.TryTake(out var bestaand) ? bestaand : await NieuwAsync(ct).ConfigureAwait(false);
+                NntpVerbinding? v = null;
                 try
                 {
+                    v = vrij.TryTake(out var bestaand) ? bestaand : await NieuwAsync(ct).ConfigureAwait(false);
                     var uitslag = await werk(v).ConfigureAwait(false);
                     vrij.Add(v);
                     return uitslag;
                 }
-                catch (NntpFout) when (!v.Kapot)
+                catch (NntpFout) when (v is { Kapot: false })
                 {
-                    vrij.Add(v);          // bijv. 430: verbinding is nog goed
+                    vrij.Add(v!);          // bijv. 430: verbinding is nog goed
                     throw;
                 }
-                catch (Exception e) when (v.Kapot && poging == 1 && !ct.IsCancellationRequested && e is IOException or NntpFout or OperationCanceledException)
+                catch (Exception e) when (v is { Kapot: true } && poging == 1 && !ct.IsCancellationRequested && e is IOException or NntpFout or OperationCanceledException)
                 {
-                    await WeggooienAsync(v).ConfigureAwait(false);   // opnieuw op een verse verbinding
+                    await WeggooienAsync(v!).ConfigureAwait(false);   // opnieuw op een verse verbinding
+                }
+                catch (Exception e) when (v is null && poging == 1 && !ct.IsCancellationRequested &&
+                    e is IOException or System.Net.Sockets.SocketException or System.Security.Authentication.AuthenticationException or OperationCanceledException)
+                {
+                    // Een time-out tijdens verbinden of de eerste NNTP-begroeting krijgt ook één verse poging.
                 }
                 catch
                 {
-                    await WeggooienAsync(v).ConfigureAwait(false);
+                    if (v is not null) await WeggooienAsync(v).ConfigureAwait(false);
                     throw;
                 }
             }

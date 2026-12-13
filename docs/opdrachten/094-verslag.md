@@ -2,7 +2,7 @@
 
 ## Status
 
-Niet afgerond: `pc-v2026.12.13.6` staat op LXC 130. De instellingenpagina en nieuwe menugroepen zijn nog niet in de productiebrowser met beheerder- en gebruikersaccounts gecontroleerd.
+Niet afgerond: LXC 130 draait `2026.12.13.8`, met de nieuwe menugroepen. De instellingenpagina en menugroepen zijn nog niet in de productiebrowser met beheerder- en gebruikersaccounts gecontroleerd.
 
 ## Gedaan
 
@@ -18,8 +18,8 @@ Niet afgerond: `pc-v2026.12.13.6` staat op LXC 130. De instellingenpagina en nie
 - Tests controleren de geneste groepen, rolfiltering en het automatisch openen van Meilisearch bij die tab.
 - `tabs.test.ts`: 2 tests voor de rolregel en scheiding van de tabgroepen groen.
 - API-autorisatietest: viewer krijgt 403 op 15 serverinstellingenroutes; beheerder krijgt 200 op verbindingen.
-- Productie: `http://192.168.20.130:8080/api/health` meldt `2026.12.13.6`. De nieuwe zijbalk is nog niet gepubliceerd. De huidige sessie kan node 97/98 niet bereiken via SSH of Proxmox-beheer; de zijbalk is daarom niet op productie gecontroleerd.
+- Productie: `http://192.168.20.130:8080/api/health` meldt `2026.12.13.8`; de release is op LXC 130 geïnstalleerd. De productieweergave met beheerder- en gebruikersaccount is niet in een browser gecontroleerd.
 
 ## Nog nodig
 
-Publiceer de wijziging en controleer de tabindeling op LXC 130 met een beheerder- en gebruikersaccount. Tot die controle is opdracht 094 open.
+Controleer de tabindeling op LXC 130 met een beheerder- en gebruikersaccount. Tot die controle is opdracht 094 open.

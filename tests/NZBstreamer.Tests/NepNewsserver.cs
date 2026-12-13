@@ -28,6 +28,8 @@ public sealed class NepNewsserver : IAsyncDisposable
     public string? Wachtwoord { get; init; }
     /// <summary>Sluit de verbinding na zoveel BODY-opdrachten (0 = nooit): test voor herstel.</summary>
     public int SluitNaBodies { get; set; }
+    /// <summary>Sluit de eerste verbindingen zonder NNTP-begroeting: test time-out en herstel.</summary>
+    public int GeenBegroetingBijVerbindingen { get; set; }
     public int Poort => ((IPEndPoint)luisteraar.LocalEndpoint).Port;
     public int Verbindingen => Volatile.Read(ref verbindingen);
     public int MaxTegelijk => Volatile.Read(ref maxTegelijk);
@@ -53,7 +55,7 @@ public sealed class NepNewsserver : IAsyncDisposable
 
     private async Task BedienAsync(TcpClient client)
     {
-        Interlocked.Increment(ref verbindingen);
+        var volgnummer = Interlocked.Increment(ref verbindingen);
         var nu = Interlocked.Increment(ref tegelijk);
         int oud;
         while (nu > (oud = Volatile.Read(ref maxTegelijk)) && Interlocked.CompareExchange(ref maxTegelijk, nu, oud) != oud) { }
@@ -61,6 +63,11 @@ public sealed class NepNewsserver : IAsyncDisposable
         {
             using var _ = client;
             var s = client.GetStream();
+            if (volgnummer <= GeenBegroetingBijVerbindingen)
+            {
+                await s.CopyToAsync(Stream.Null, stop.Token);
+                return;
+            }
             using var lezer = new StreamReader(s, Encoding.ASCII);
             async Task Zeg(string t) => await s.WriteAsync(Encoding.ASCII.GetBytes(t + "\r\n"));
             await Zeg("200 NepNews klaar");
