@@ -8,9 +8,11 @@ import { useNzbActie } from './useNzbActie'
 import { waarschuw } from './waarschuw'
 import SpotDownloadKnoppen from './SpotDownloadKnoppen'
 import PluginActieKnoppen from '@/onderdelen/PluginActieKnoppen'
-import { useEffect, useRef, type ReactNode } from 'react'
+import { Fragment, useEffect, useRef, type ReactNode } from 'react'
 import Sortable from 'sortablejs'
 import { isNieuweSpot } from './spotNieuw'
+import type { Gemengd } from './lokaal'
+import { LokaalRij } from './LokaalKaart'
 
 // Extra kolommen die je zelf aan de lijst kunt toevoegen.
 const EXTRA: { id: string; naam: string; waarde: (spot: Spot) => string | number }[] = [
@@ -76,7 +78,7 @@ const Rij = ({ spot, info, bewaard, favorieteSpotter, sab, wisselBewaard, wissel
   )
 }
 
-type Props = { weergave: SpotWeergaveInstellingen; zetWeergave: (nieuw: SpotWeergaveInstellingen) => void; spots: Spot[]; info: Record<string, FilmInfo | null>; bewaard: Set<string>; favorieteSpotters: string[]; sab: boolean; wisselBewaard: (id: string) => void; wisselSpotter: (id: string) => void }
+type Props = { lokaal?: Gemengd; weergave: SpotWeergaveInstellingen; zetWeergave: (nieuw: SpotWeergaveInstellingen) => void; spots: Spot[]; info: Record<string, FilmInfo | null>; bewaard: Set<string>; favorieteSpotters: string[]; sab: boolean; wisselBewaard: (id: string) => void; wisselSpotter: (id: string) => void }
 
 // Klikbare kolomkop: sorteert alle spots op de server; nog eens klikken keert de volgorde om.
 const Kop = ({ veld, kolom, eerst = 'asc', rechts, children }: { kolom?: string; veld: string; eerst?: 'asc' | 'desc'; rechts?: boolean; children: string }) => {
@@ -97,7 +99,7 @@ const Kop = ({ veld, kolom, eerst = 'asc', rechts, children }: { kolom?: string;
   )
 }
 
-const SpotTabel = ({ spots, info, bewaard, favorieteSpotters, sab, wisselBewaard, wisselSpotter, weergave, zetWeergave }: Props) => {
+const SpotTabel = ({ spots, info, bewaard, favorieteSpotters, sab, wisselBewaard, wisselSpotter, weergave, zetWeergave, lokaal }: Props) => {
   const velden = weergave.kaartvelden
   const gekozen = weergave.lijstkolommen ?? []
   const bewaardeVolgorde = weergave.kolomvolgorde ?? []
@@ -155,7 +157,11 @@ const SpotTabel = ({ spots, info, bewaard, favorieteSpotters, sab, wisselBewaard
         </tr>
       </thead>
       <tbody>
-        {spots.map((spot) => <Rij key={spot.messageId} spot={spot} info={info[spot.messageId] ?? null} bewaard={bewaard.has(spot.messageId)} favorieteSpotter={spot.spotterId !== null && favorieteSpotters.includes(spot.spotterId)} sab={sab} wisselBewaard={wisselBewaard} wisselSpotter={wisselSpotter} kolommen={kolommen} />)}
+        {spots.map((spot) => <Fragment key={spot.messageId}>
+          {lokaal?.voor.get(spot.messageId)?.map((l) => <LokaalRij key={l.soort + l.pad} bestand={l} kolommen={kolommen} />)}
+          <Rij spot={spot} info={info[spot.messageId] ?? null} bewaard={bewaard.has(spot.messageId)} favorieteSpotter={spot.spotterId !== null && favorieteSpotters.includes(spot.spotterId)} sab={sab} wisselBewaard={wisselBewaard} wisselSpotter={wisselSpotter} kolommen={kolommen} />
+        </Fragment>)}
+        {lokaal?.einde.map((l) => <LokaalRij key={l.soort + l.pad} bestand={l} kolommen={kolommen} />)}
       </tbody>
     </Table>
   </Card>

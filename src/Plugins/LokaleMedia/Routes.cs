@@ -37,11 +37,9 @@ public static class Routes
         app.MapGet("/bestanden", async (bool? opnieuw, CancellationToken ct) =>
         {
             var instellingen = await kern.InstellingenAsync(ct);
-            var vast = new[] { ("films", "Films"), ("series", "Series"), ("muziek", "Muziek") }
-                .Select(s => new Regel(s.Item2, Tekst(instellingen, s.Item1) ?? "")).Where(m => m.Map.Length > 0);
-            var mappen = vast.Concat(Regels.Alle(s => Tekst(instellingen, s))).ToList();
-            return Results.Json(await index.LeesAsync(mappen, opnieuw == true, ct), PluginJson.Default.ListMapInhoud);
+            return Results.Json(await index.LeesAsync(Mappen.Alle(instellingen), opnieuw == true, ct), PluginJson.Default.ListMapInhoud);
         });
+        app.MapOverzicht(kern, index);
         app.MapGet("/downloads", async (CancellationToken ct) =>
         {
             var instellingen = await kern.InstellingenAsync(ct);

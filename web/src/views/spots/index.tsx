@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type CSSProperties } from 'react'
+import { Fragment, useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Badge, Button, Card, Spinner } from 'react-bootstrap'
 import PageMeta from '@/components/PageMeta'
@@ -7,6 +7,8 @@ import type { Categorie } from '@/api/typen'
 import FilterBalk from './FilterBalk'
 import { SUBFILTERS } from './filters'
 import SpotKaart from './SpotKaart'
+import { LokaalKaart } from './LokaalKaart'
+import { filterLokaal, meng, useLokaal } from './lokaal'
 import SpotTabel from './SpotTabel'
 import Treffers from '../wensen/Treffers'
 import { useSabIngebouwd } from '@/onderdelen/pluginActies'
@@ -156,6 +158,11 @@ const SpotsPagina = () => {
 
   const zichtbaar = spots.filter((s) => toonSpot(s, weergave))
 
+  const lokaleBestanden = useLokaal()
+  // Pas mengen als de eerste pagina er is, anders springt de lijst.
+  const lokaal = meng(zichtbaar, bezig && pagina === 1 ? [] : filterLokaal(lokaleBestanden ?? [], adres, weergave), adres.get('sorteer') ?? 'datum-desc', !bezig && pagina * weergave.perPagina >= totaal)
+  const leeg = zichtbaar.length === 0 && lokaal.aantal === 0
+
   // Voor Vorige en Volgende op de detailpagina.
   const ids = zichtbaar.map((s) => s.messageId).join('\n')
   useEffect(() => {
@@ -185,7 +192,7 @@ const SpotsPagina = () => {
       <PageMeta title={gekozen?.naam ?? 'Spots'} />
       <div className="d-flex align-items-baseline gap-3 mb-3">
         <h1 className="subheader-title mb-0">{gekozen?.naam ?? 'Alle spots'}</h1>
-        {!bezig && <span className="text-muted">{totaal.toLocaleString('nl-NL')} {perSerie ? 'series' : 'spots'}</span>}
+        {!bezig && <span className="text-muted">{(totaal + lokaal.aantal).toLocaleString('nl-NL')} {perSerie ? 'series' : 'spots'}</span>}
         {gekozen?.naam === 'Series' && !perSerie && serieAantallen && <span className="text-muted">{serieAantallen.uniek.toLocaleString('nl-NL')} unieke series · {serieAantallen.totaal.toLocaleString('nl-NL')} spots</span>}
         {q && (
           <Badge bg="primary">
@@ -213,15 +220,19 @@ const SpotsPagina = () => {
       />
 
       {fout && <Card body className="text-danger">{fout}</Card>}
-      {!bezig && !fout && zichtbaar.length === 0 && <Card body>Geen spots gevonden.</Card>}
+      {!bezig && !fout && leeg && <Card body>Geen spots gevonden.</Card>}
 
       {weergave.indeling === 'lijst' ? (
-        zichtbaar.length > 0 && <SpotTabel spots={zichtbaar} info={info} bewaard={bewaard} favorieteSpotters={favorieteSpotters} sab={sab} wisselBewaard={wisselBewaard} wisselSpotter={wisselSpotter} weergave={weergave} zetWeergave={(nieuw) => { schrijfWeergave(nieuw); setWeergave(nieuw) }} />
+        !leeg && <SpotTabel lokaal={lokaal} spots={zichtbaar} info={info} bewaard={bewaard} favorieteSpotters={favorieteSpotters} sab={sab} wisselBewaard={wisselBewaard} wisselSpotter={wisselSpotter} weergave={weergave} zetWeergave={(nieuw) => { schrijfWeergave(nieuw); setWeergave(nieuw) }} />
       ) : (
         <div className="spotwand" style={{ '--hoogte': '22rem' } as CSSProperties}>
           {zichtbaar.map((spot) => (
-            <SpotKaart key={spot.messageId} velden={weergave.kaartvelden} verborgenKnoppen={weergave.verborgenKnoppen} spot={spot} info={info[spot.messageId] ?? null} bewaard={bewaard.has(spot.messageId)} favorieteSpotter={spot.spotterId !== null && favorieteSpotters.includes(spot.spotterId)} sab={sab} wisselBewaard={wisselBewaard} wisselSpotter={wisselSpotter} />
+            <Fragment key={spot.messageId}>
+            {lokaal.voor.get(spot.messageId)?.map((l) => <LokaalKaart key={l.soort + l.pad} bestand={l} />)}
+            <SpotKaart velden={weergave.kaartvelden} verborgenKnoppen={weergave.verborgenKnoppen} spot={spot} info={info[spot.messageId] ?? null} bewaard={bewaard.has(spot.messageId)} favorieteSpotter={spot.spotterId !== null && favorieteSpotters.includes(spot.spotterId)} sab={sab} wisselBewaard={wisselBewaard} wisselSpotter={wisselSpotter} />
+            </Fragment>
           ))}
+          {lokaal.einde.map((l) => <LokaalKaart key={l.soort + l.pad} bestand={l} />)}
         </div>
       )}
 
