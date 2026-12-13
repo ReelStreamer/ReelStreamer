@@ -39,7 +39,7 @@ public sealed partial class MusicBrainz(HttpClient http)
         static string Zin(string s) => "\"" + s.Replace("\\", " ").Replace("\"", " ") + "\"";
         var vraag = Uri.EscapeDataString($"artist:{Zin(artiest)} AND releasegroup:{Zin(album)}");
         using var verzoek = new HttpRequestMessage(HttpMethod.Get, "https://musicbrainz.org/ws/2/release-group/?fmt=json&limit=1&query=" + vraag);
-        verzoek.Headers.UserAgent.ParseAdd("NZBstreamer/1.0");
+        verzoek.Headers.UserAgent.ParseAdd("NZBstreamer/1.0 (+https://github.com/strammermax/NZBstreamer)");   // MusicBrainz wil weten wie er vraagt
         await WachtOpBeurtAsync(ct).ConfigureAwait(false);
         using var r = await http.SendAsync(verzoek, ct).ConfigureAwait(false);
         r.EnsureSuccessStatusCode();

@@ -25,6 +25,41 @@ public abstract class KoppelTaak(IServiceProvider diensten, int categorie) : IAc
     }
 
     public abstract Task<int> RondeAsync(bool handmatig, CancellationToken ct);
+
+    /// <summary>
+    /// Zoekt de spots een voor een op. Hapert de bron, dan volgen nieuwe pogingen; houdt dat aan, dan telt wat wel lukte
+    /// en stopt de ronde. Een spot die de bron nooit zal slikken wordt als niet gevonden bewaard, anders blokkeert hij de rij.
+    /// </summary>
+    protected async Task<int> WerkAfAsync(IReadOnlyList<(string MessageId, string Titel)> spots, Koppelaar koppelaar, TimeSpan tussen, CancellationToken ct)
+    {
+        var gedaan = 0;
+        foreach (var (id, titel) in spots)
+        {
+            for (var poging = 0; ; poging++)
+            {
+                try { await koppelaar.KoppelAsync(Index, id, titel, categorie, ct); break; }
+                catch (Exception e) when (!ct.IsCancellationRequested && Geweigerd(e))
+                {
+                    await Index.ZetFilmAsync(new SpotFilm(id, null), ct);
+                    break;
+                }
+                catch (Exception e) when (!ct.IsCancellationRequested && e is HttpRequestException or SteamApiFout or OperationCanceledException)
+                {
+                    if (poging < Wachttijden.Length) await Task.Delay(Wachttijden[poging], ct);
+                    else if (gedaan > 0) return gedaan;
+                    else throw;
+                }
+            }
+            gedaan++;
+            await Task.Delay(tussen, ct);
+        }
+        return gedaan;
+    }
+
+    internal TimeSpan[] Wachttijden { get; set; } = [TimeSpan.FromSeconds(3), TimeSpan.FromSeconds(10), TimeSpan.FromSeconds(30)];
+
+    private static bool Geweigerd(Exception e) =>
+        (e as HttpRequestException)?.StatusCode is System.Net.HttpStatusCode.BadRequest or System.Net.HttpStatusCode.RequestUriTooLong;
 }
 
 public sealed class FilmTaak(IServiceProvider diensten, InstellingenOpslag instellingen) : KoppelTaak(diensten, 0)
@@ -50,16 +85,9 @@ public sealed class SpelTaak(IServiceProvider diensten, Koppelaar koppelaar) : K
     public override string Id => "games";
     public override string Naam => "Games koppelen (Steam en GOG)";
 
-    public override async Task<int> RondeAsync(bool handmatig, CancellationToken ct)
-    {
-        var spots = Index.TeKoppelen(categorie: 2, 20);
-        foreach (var (id, titel) in spots)
-        {
-            await koppelaar.KoppelAsync(Index, id, titel, 2, ct);
-            await Task.Delay(TimeSpan.FromSeconds(2), ct);      // Steam staat ongeveer 200 aanvragen per 5 minuten toe
-        }
-        return spots.Count;
-    }
+    // Steam staat ongeveer 200 aanvragen per 5 minuten toe.
+    public override Task<int> RondeAsync(bool handmatig, CancellationToken ct) =>
+        WerkAfAsync(Index.TeKoppelen(categorie: 2, 20), koppelaar, TimeSpan.FromSeconds(2), ct);
 }
 
 public sealed class MuziekTaak(IServiceProvider diensten, Koppelaar koppelaar) : KoppelTaak(diensten, 1)
@@ -67,10 +95,6 @@ public sealed class MuziekTaak(IServiceProvider diensten, Koppelaar koppelaar) :
     public override string Id => "muziek";
     public override string Naam => "Muziek koppelen (MusicBrainz)";
 
-    public override async Task<int> RondeAsync(bool handmatig, CancellationToken ct)
-    {
-        var spots = Index.TeKoppelen(categorie: 1, 20);
-        foreach (var (id, titel) in spots) await koppelaar.KoppelAsync(Index, id, titel, 1, ct);
-        return spots.Count;
-    }
+    public override Task<int> RondeAsync(bool handmatig, CancellationToken ct) =>     // het tempo bewaakt MusicBrainz zelf
+        WerkAfAsync(Index.TeKoppelen(categorie: 1, 20), koppelaar, TimeSpan.Zero, ct);
 }

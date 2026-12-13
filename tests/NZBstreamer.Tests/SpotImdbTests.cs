@@ -263,3 +263,34 @@ public class FilmTabelUpgradeTests
         try { Directory.Delete(map, true); } catch (IOException) { }
     }
 }
+
+public class KoppelTaakTests
+{
+    private sealed class Hapert : HttpMessageHandler
+    {
+        public int Vragen;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage verzoek, CancellationToken ct) =>
+            Task.FromResult(++Vragen == 1
+                ? new HttpResponseMessage(System.Net.HttpStatusCode.ServiceUnavailable)
+                : new HttpResponseMessage { Content = new StringContent("""{"release-groups":[{"id":"abc","score":100}]}""") });
+    }
+
+    [Test]
+    public async Task Muziek_ProbeertOpnieuwAlsDeBronHapert()
+    {
+        var map = Directory.CreateTempSubdirectory("hapert").FullName;
+        using var index = new SpotIndex(map);
+        await index.BewaarAsync("free.pt", 10, [new("m@s", "Queen - Jazz", "", "p", 1, [], 1000, DateTimeOffset.UtcNow, 7, true, "S")], []);
+        var bron = new Hapert();
+        using var http = new HttpClient(bron);
+        using var diensten = Microsoft.Extensions.DependencyInjection.ServiceCollectionContainerBuilderExtensions.BuildServiceProvider(
+            Microsoft.Extensions.DependencyInjection.ServiceCollectionServiceExtensions.AddSingleton(new Microsoft.Extensions.DependencyInjection.ServiceCollection(), index));
+        var taak = new NZBstreamer.Server.MuziekTaak(diensten, new NZBstreamer.Server.Koppelaar(new(http), new(http), new(http))) { Wachttijden = [TimeSpan.Zero] };
+
+        var gedaan = await taak.RondeAsync(false, default);
+
+        Assert.That((gedaan, bron.Vragen, index.IsOpgezocht("m@s")), Is.EqualTo((1, 2, true)));
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        try { Directory.Delete(map, true); } catch (IOException) { }
+    }
+}
