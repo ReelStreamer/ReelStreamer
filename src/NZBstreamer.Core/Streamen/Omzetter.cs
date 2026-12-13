@@ -5,19 +5,34 @@ using NZBstreamer.Core.Downloaden;
 namespace NZBstreamer.Core.Streamen;
 
 /// <summary>
-/// Zet tijdens het kijken om naar fragmented MP4 voor de browser: video gekopieerd (geen herencoderen, weinig CPU),
-/// geluid naar AAC stereo. Bron is een URL (dan kan ffmpeg zelf zoeken met Range) of een stream via stdin.
+/// Zet tijdens het kijken om naar fragmented MP4 voor de browser: geluid naar AAC stereo, video gekopieerd als de
+/// browser die aankan en anders op de GPU omgezet naar H.264. Bron is een URL (dan kan ffmpeg zelf zoeken met Range) of een stream via stdin.
 /// </summary>
 public sealed class Omzetter(string ffmpeg)
 {
     public static Omzetter? Zoek() => Programma.Zoek(["ffmpeg"], []) is { } p ? new Omzetter(p) : null;
+
+    private readonly Lazy<Task<GpuEncoder?>> gpu = new(() => Videocodering.ZoekAsync(ffmpeg));
+
+    /// <summary>De encoder voor deze bron, of null om het beeld te kopiëren. Alleen met een URL (stdin is niet vooraf te lezen).</summary>
+    private async Task<GpuEncoder?> EncoderVoorAsync(string? url, IReadOnlyDictionary<string, string> headers)
+    {
+        if (url is null || IngebouwdeOndertitels.ZoekProbe() is not { } probe) return null;
+        List<string> a = ["-v", "error"];
+        if (headers.Count > 0) a.AddRange(["-headers", KopRegels(headers)]);
+        a.AddRange(["-select_streams", "v:0", "-show_entries", "stream=codec_name,pix_fmt", "-of", "csv=p=0", url]);
+        var (code, uit) = await Videocodering.DraaiAsync(probe, a, TimeSpan.FromSeconds(60)).ConfigureAwait(false);
+        return code != 0 || Videocodering.BrowserKan(uit) ? null : await gpu.Value.ConfigureAwait(false);
+    }
+
+    private static string KopRegels(IReadOnlyDictionary<string, string> headers) => string.Concat(headers.Select(h => $"{h.Key}: {h.Value}\r\n"));
 
     /// <param name="url">Bron als http-URL; null = <paramref name="invoer"/> via stdin.</param>
     /// <param name="start">Beginpositie in seconden (doorspoelen = opnieuw aanvragen met start).</param>
     public async Task ZetOmAsync(string? url, Stream? invoer, double start, IReadOnlyDictionary<string, string> headers, Stream uitvoer, CancellationToken ct)
     {
         var psi = new ProcessStartInfo(ffmpeg) { RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = url is null, UseShellExecute = false, CreateNoWindow = true };
-        foreach (var a in Argumenten(url, start, headers)) psi.ArgumentList.Add(a);
+        foreach (var a in Argumenten(url, start, headers, await EncoderVoorAsync(url, headers).ConfigureAwait(false))) psi.ArgumentList.Add(a);
         using var p = Process.Start(psi) ?? throw new IOException("Kan ffmpeg niet starten.");
         _ = p.StandardError.BaseStream.CopyToAsync(Stream.Null, CancellationToken.None);   // leeg houden, anders blokkeert ffmpeg
         try
@@ -35,15 +50,17 @@ public sealed class Omzetter(string ffmpeg)
         }
     }
 
-    internal static List<string> Argumenten(string? url, double start, IReadOnlyDictionary<string, string> headers)
+    internal static List<string> Argumenten(string? url, double start, IReadOnlyDictionary<string, string> headers, GpuEncoder? encoder = null)
     {
         List<string> a = ["-hide_banner", "-loglevel", "error", "-nostdin"];
         if (url is null) a.Remove("-nostdin");
         if (start > 0) a.AddRange(["-ss", start.ToString("0.###", CultureInfo.InvariantCulture)]);
-        if (url is not null && headers.Count > 0) a.AddRange(["-headers", string.Concat(headers.Select(h => $"{h.Key}: {h.Value}\r\n"))]);
-        a.AddRange(["-i", url ?? "pipe:0",
-            "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn",
-            "-c:v", "copy", "-c:a", "aac", "-ac", "2", "-b:a", "192k",
+        if (url is not null && headers.Count > 0) a.AddRange(["-headers", KopRegels(headers)]);
+        if (encoder is not null) a.AddRange(encoder.Voor);
+        a.AddRange(["-i", url ?? "pipe:0", "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn"]);
+        // Elke 48 beelden een sleutelbeeld, zodat de browser snel fragmenten krijgt.
+        a.AddRange(encoder is null ? ["-c:v", "copy"] : [.. encoder.Na, "-g", "48"]);
+        a.AddRange(["-c:a", "aac", "-ac", "2", "-b:a", "192k",
             "-movflags", "frag_keyframe+empty_moov+default_base_moof", "-f", "mp4", "pipe:1"]);
         return a;
     }

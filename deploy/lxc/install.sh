@@ -64,6 +64,12 @@ if { [ -n "$keuze" ] || { [ -f "$bron/nzbstreamer.runtimeconfig.json" ] && [ ! -
 fi
 
 id nzbstreamer >/dev/null 2>&1 || useradd --system --home /var/lib/nzbstreamer --shell /usr/sbin/nologin nzbstreamer
+
+# GPU doorgegeven: stuurprogramma's voor omzetten van video, en toegang voor de dienst. Mag mislukken.
+if compgen -G "/dev/dri/renderD*" >/dev/null; then
+  DEBIAN_FRONTEND=noninteractive apt-get install -y va-driver-all || echo "Geen VA-API-stuurprogramma's; video wordt niet op de GPU omgezet."
+  for apparaat in /dev/dri/renderD*; do usermod -aG "$(stat -c %g "$apparaat")" nzbstreamer || true; done
+fi
 for apparaat in /dev/dri/renderD* /dev/dri/card* /dev/nvidia[0-9]*; do
   [ -c "$apparaat" ] || continue
   for groep in render video; do
