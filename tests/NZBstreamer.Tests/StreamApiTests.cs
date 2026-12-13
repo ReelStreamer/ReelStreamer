@@ -362,6 +362,19 @@ public class StreamApiTests
     }
 
     [Test]
+    public async Task Mp4_Geeft502AlsEersteSegmentNietOpNewsserverStaat()
+    {
+        if (NZBstreamer.Core.Downloaden.Programma.Zoek(["ffmpeg"], []) is null)
+            Assert.Ignore("ffmpeg is niet beschikbaar.");
+        var id = await UploadAsync(Nzb());
+        server.Artikelen.Clear();
+
+        using var r = await client.GetAsync($"/api/stream/{id}/mp4");
+        Assert.That(r.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
+        Assert.That(await r.Content.ReadAsStringAsync(), Does.Contain("Newsserver:"));
+    }
+
+    [Test]
     public async Task Snelheidstest_MeetPerAantalVerbindingen()
     {
         var id = await UploadAsync(Nzb(deel: 10_000));

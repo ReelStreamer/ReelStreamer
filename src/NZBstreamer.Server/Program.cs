@@ -1710,6 +1710,7 @@ app.MapGet("/api/stream/{id}", async (string id, string? bestand, string? wachtw
     catch (RarWachtwoordNodig e) { return Results.Json(new Melding(e.Message, WachtwoordNodig: true), ServerJson.Default.Melding, statusCode: 409); }
     catch (NotSupportedException e) { return Results.Json(new Melding(e.Message), ServerJson.Default.Melding, statusCode: 409); }
     catch (InvalidDataException e) { return Results.Json(new Melding($"RAR-archief: {e.Message}"), ServerJson.Default.Melding, statusCode: 502); }
+    catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return Results.Json(new Melding("De newsserver reageerde niet binnen de ingestelde tijd."), ServerJson.Default.Melding, statusCode: 504); }
     catch (IOException e) { return Results.Json(new Melding(e.Message), ServerJson.Default.Melding, statusCode: 502); }
     catch (NntpFout e) { return Results.Json(new Melding($"Newsserver: {e.Message}"), ServerJson.Default.Melding, statusCode: 502); }
 });
@@ -1729,6 +1730,9 @@ app.MapGet("/api/stream/{id}/mp4", async (string id, string? bestand, string? wa
     try { (stroom, var info) = await sessies.OpenAsync(id, nzb, bestand, ww, ct, spots.WachtwoordTekst(id), bekend.Voor(id), bekend.Max); bekend.Werkte(id, info.Wachtwoord); }      // fouten (wachtwoord, gecomprimeerd) als JSON
     catch (RarWachtwoordNodig e) { return Results.Json(new Melding(e.Message, WachtwoordNodig: true), ServerJson.Default.Melding, statusCode: 409); }
     catch (Exception e) when (e is GeenVideo or NotSupportedException) { return Results.Json(new Melding(e.Message), ServerJson.Default.Melding, statusCode: 409); }
+    catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return Results.Json(new Melding("De newsserver reageerde niet binnen de ingestelde tijd."), ServerJson.Default.Melding, statusCode: 504); }
+    catch (TimeoutException) { return Results.Json(new Melding("De newsserver reageerde niet binnen de ingestelde tijd."), ServerJson.Default.Melding, statusCode: 504); }
+    catch (Exception e) when (e is IOException or NntpFout) { return Results.Json(new Melding($"Newsserver: {e.Message}"), ServerJson.Default.Melding, statusCode: 502); }
 
     string? url = null;
     if (LoopbackAdres(ctx) is { } lus)
