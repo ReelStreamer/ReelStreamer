@@ -34,6 +34,15 @@ public static class Videocodering
         _ => false,
     });
 
+    /// <summary>
+    /// Zonder GPU: oude codecs die geen enkele browser speelt (Xvid, MPEG-2, WMV) op de processor omzetten. Ze zijn
+    /// klein genoeg om dat tijdens het kijken te doen. HEVC en dergelijke blijven gekopieerd (te zwaar).
+    /// </summary>
+    public static GpuEncoder? Software(VideoBron bron)
+        => bron.Codec is "mpeg4" or "mpeg2video" or "mpeg1video" or "wmv1" or "wmv2" or "wmv3" or "vc1" or "msmpeg4v2" or "msmpeg4v3"
+            ? new("libx264", [], ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p"])
+            : null;
+
     public static string Logregel(VideoBron bron, GpuEncoder? encoder)
     {
         var gekozen = BrowserKan(bron) ? "kopiëren" : encoder?.Naam ?? "geen GPU (kopiëren)";

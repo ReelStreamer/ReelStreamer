@@ -25,7 +25,7 @@ public sealed class Omzetter(string ffmpeg)
         var (code, uit) = await Videocodering.DraaiAsync(probe, a, TimeSpan.FromSeconds(60)).ConfigureAwait(false);
         if (code != 0) return (new("onbekend", "onbekend", "onbekend"), null);
         var bron = Videocodering.LeesBron(uit);
-        return (bron, Videocodering.BrowserKan(bron) ? null : await gpu.Value.ConfigureAwait(false));
+        return (bron, Videocodering.BrowserKan(bron) ? null : await gpu.Value.ConfigureAwait(false) ?? Videocodering.Software(bron));
     }
 
     private static string KopRegels(IReadOnlyDictionary<string, string> headers) => string.Concat(headers.Select(h => $"{h.Key}: {h.Value}\r\n"));

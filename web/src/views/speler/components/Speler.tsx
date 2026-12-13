@@ -49,6 +49,7 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
   const laatsteOndertitel = useRef<string | null>(null)
   const [omgezet, setOmgezet] = useState(false)
   const [mp4Start, setMp4Start] = useState(0)
+  const [downloadOmgezet, setDownloadOmgezet] = useState(false)
   const videoRef = useRef<HTMLVideoElement>(null)
   const [videoElement, setVideoElement] = useState<HTMLVideoElement | null>(null)
   const [bufferSeconden] = useState(leesBufferSeconden)
@@ -116,7 +117,8 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
   const uitgepakt = useQuery({ queryKey: ['download-bestanden', releaseId], queryFn: () => api.downloadBestanden(releaseId), enabled: gedownload && Boolean(bestand), retry: false })
   const gekozen = uitgepakt.data?.find((b) => b.naam.toLowerCase() === bestand?.split(/[\\/]/).pop()?.toLowerCase())
   const downloadUrl = !bestand ? api.downloadStreamUrl(releaseId) : gekozen ? api.downloadBestandUrl(releaseId, gekozen.nr) : uitgepakt.isPending ? '' : api.downloadStreamUrl(releaseId)
-  const url = gedownload ? downloadUrl : omgezet ? api.mp4Url(releaseId, wachtwoord || undefined, mp4Start, bestand) : bronUrl
+  const converteert = gedownload ? downloadOmgezet : omgezet
+  const url = gedownload ? (downloadOmgezet ? api.downloadMp4Url(releaseId, mp4Start, gekozen?.nr) : downloadUrl) : omgezet ? api.mp4Url(releaseId, wachtwoord || undefined, mp4Start, bestand) : bronUrl
 
   useEffect(() => {
     let actief = true
@@ -221,7 +223,11 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
     return () => window.removeEventListener('keydown', toets)
   }, [onlineActief, onlineGeselecteerd, ondertitelKeuze, ondertitels, kiesOndertitel])
   const videoFout = async () => {
-    if (gedownload) { setFout('De gedownloade video kan niet worden afgespeeld in deze browser.'); setLaden(false); return }
+    if (gedownload) {
+      // Eerst vanaf schijf omzetten; lukt dat ook niet, dan pas een melding.
+      if (!downloadOmgezet) { setFout(''); setMp4Start(0); setDownloadOmgezet(true); return }
+      setFout('De gedownloade video kan niet worden afgespeeld — gebruik Open in VLC.'); setLaden(false); return
+    }
     try {
       const r = await fetch(url, omgezet ? {} : { headers: { Range: 'bytes=0-0' } })
       if (!omgezet && r.ok) {
@@ -284,7 +290,7 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
     setLaden(true)
   }
 
-  const verschuiving = omgezet && !gedownload ? mp4Start : 0
+  const verschuiving = converteert ? mp4Start : 0
   const extern = new URL(api.streamUrl(releaseId, wachtwoord || undefined, bestand), location.origin).toString()
   const toonTip = () => { setExternTip(false); window.setTimeout(() => setExternTip(true), 1500) }
   // VLC en andere spelers hebben je aanmelding niet; met accounts aan krijgt het adres een sleutel voor alleen deze video.
@@ -357,7 +363,7 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
         <option value="uit">CC · Uit</option>
         {ondertitels.map(ondertitel => <option key={ondertitel.id} value={ondertitel.id}>CC · {ondertitel.label}</option>)}
       </select>}
-      {omgezet && !gedownload && <div className="btn-group btn-group-sm" aria-label="Zoekpositie" title="Omgezet voor de browser">
+      {converteert && <div className="btn-group btn-group-sm" aria-label="Zoekpositie" title="Omgezet voor de browser">
         <button className="btn btn-secondary" onClick={() => verspring(-30)}>−30 s</button>
         <button className="btn btn-secondary" onClick={() => verspring(30)}>+30 s</button>
         <button className="btn btn-secondary" onClick={() => verspring(300)}>+5 min</button>

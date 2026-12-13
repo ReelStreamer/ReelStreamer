@@ -1,7 +1,7 @@
 {
   "id": "boekenlezer",
   "naam": "Boekenlezer",
-  "versie": "1.0.0",
+  "versie": "1.0.1",
   "programma": "boekenlezer",
   "omschrijving": "Leest PDF, CBR en CBZ uit afgeronde downloads.",
   "gebruikersRoutes": [
