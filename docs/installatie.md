@@ -71,6 +71,15 @@ chmod +x ./nzbstreamer
 ```
 De webclient luistert standaard mee op poort 8100. Zet de hulpprogramma's ernaast in `tools/` of installeer ze (zie hierboven).
 
+## Achter een eigen proxy
+Een proxy op dezelfde computer werkt vanzelf. Draait de proxy ergens anders, dan meldt het logboek dat; zet dan de instelling `VertrouwdeProxies` op het adres
+waarvandaan die proxy verbinding maakt, bijvoorbeeld de omgevingsvariabele `VertrouwdeProxies=192.168.20.1`.
+Meerdere adressen of reeksen scheid je met komma's (`10.0.0.0/8,192.168.20.1`). De server neemt dan het adres van de
+bezoeker en `https` over uit `X-Forwarded-For` en `X-Forwarded-Proto`. Zonder deze instelling lijken dan alle bezoekers
+van de proxy te komen (één gezamenlijke blokkade bij mislukt aanmelden) en krijgt de cookie geen `Secure`.
+Zit er nog een dienst vóór de proxy (zoals Cloudflare), neem dan ook diens adresreeksen op.
+Vertrouw alleen adressen van je eigen proxy: die mogen het bezoekersadres bepalen.
+
 ## Proxmox LXC
 
 Volg de [Proxmox-installatie met Community Scripts](../README.md#proxmox-een-nieuwe-lxc-maken)

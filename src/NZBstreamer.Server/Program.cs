@@ -146,6 +146,7 @@ if (startupUsers.LeesInstelcodeVoorConsole() is { } installatiecode)
 var devLogin = new DevLogin(app.Configuration["DevLogin"]);
 if (devLogin.Aan) app.Logger.LogWarning("DevLogin staat aan: opgegeven IP-adressen zijn zonder wachtwoord beheerder.");
 
+app.UseVertrouwdeProxies(); // eerst: de rest rekent met het echte adres
 app.MapToegangMiddleware(data, devLogin);
 app.MapPlatformMiddleware();
 app.MapSnelheid();
