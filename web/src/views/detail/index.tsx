@@ -10,6 +10,7 @@ import { metadataBeschikbaar, metadataNietBeschikbaar } from '@/api/metadataSess
 import type { SpotVolledig } from '@/api/typen'
 import { grootte } from '@/onderdelen/opmaak'
 import { UsenetBeschikbaarheid } from '@/onderdelen/UsenetBeschikbaarheid'
+import { afspeelbaarMet } from '@/onderdelen/afspeelbaar'
 import { BibliotheekKnop } from '@/onderdelen/BibliotheekKnop'
 import CastEnMeer from './CastEnMeer'
 import Steam from './Steam'
@@ -80,7 +81,9 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
   const groep = adres.get('groep') ?? undefined
   // Bij muziek, boeken en series staat de lijst met nummers, boeken of afleveringen vooraan en meteen open.
   const isSerie = soort(f) === 'Series'
-  const isBoek = soort(f) === 'Boeken'
+  // De categorie klopt niet altijd: een boek bij films of erotiek krijgt dan toch de lezer.
+  const volgensTitel = afspeelbaarMet([], f.titel)
+  const isBoek = soort(f) === 'Boeken' || volgensTitel === 'boek'
   const tabs = [
     ...(f.categorie === 1 ? [{ sleutel: 'muziek', icoon: 'music', naam: 'Muziek' }] : []),
     ...(isBoek ? [{ sleutel: 'boeken', icoon: 'book-open', naam: 'Boeken' }] : []),
@@ -176,7 +179,7 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
   const origineel = intern ? api.spotAfbeeldingUrl(id) : f.afbeeldingUrl
   const website = f.website && /^https?:\/\//i.test(f.website) ? f.website : null
   // Afspelen en de bibliotheek alleen bij video, net als in de lijst; boeken, muziek en apps alleen downloaden.
-  const isVideo = ['Films', 'Series', 'Erotiek'].includes(soort(f))
+  const isVideo = ['Films', 'Series', 'Erotiek'].includes(soort(f)) && !isBoek
   const geenNzb = !f.nzb.length || actie.isPending
   const andere = versies.data?.spots.filter((v) => v.messageId !== id) ?? []
   const cijfer = info?.waardering != null ? info.waardering.toLocaleString('nl-NL', { maximumFractionDigits: 1 }) : null
