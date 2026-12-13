@@ -5,7 +5,7 @@ using NZBstreamer.PluginSdk;
 namespace NZBstreamer.Plugins.LokaleMedia;
 
 /// <summary>De knop "Naar mijn media" op een spot: downloaden en daarna vanzelf in de goede map zetten.</summary>
-public sealed class NaarMedia(Kern kern, Verplaatsing verplaatsing)
+public sealed class NaarMedia(Kern kern, Verplaatsing verplaatsing, MapWacht wacht)
 {
     private readonly ConcurrentDictionary<string, string> bezig = new();
     private volatile string laatste = "";
@@ -75,6 +75,7 @@ public sealed class NaarMedia(Kern kern, Verplaatsing verplaatsing)
         }
         var (hoofdmap, eigen, fout) = Mappen.Zoek(await kern.InstellingenAsync(), soort);
         if (fout is not null) return $"{titel}: {fout} De download staat klaar op de pagina.";
+        if (wacht.Slaapt(hoofdmap) is { } slaapt) return $"{titel}: {slaapt} De download staat klaar op de pagina.";
         var download = (await Downloads.LeesAsync(kern, default)).FirstOrDefault(d => d.Id == id);
         if (download is null) return $"{titel}: geen bestanden gevonden in de download.";
         var doelmap = Verplaatser.Doelmap(hoofdmap, SpotSoort.Submap(soort, titel, [.. download.Bestanden.Select(b => b.Naam)]));
