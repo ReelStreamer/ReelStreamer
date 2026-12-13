@@ -13,6 +13,9 @@ import { leesVensterMaten } from './vensterMaat'
 import { onthoudVolume } from '../../../onderdelen/volume'
 import { leesBufferSeconden, leesBufferSlim, leesLaadschermTransparantie } from './spelerWeergave'
 import { BufferWachter } from './BufferWachter'
+import { afspeelbaarMet } from '../../../onderdelen/afspeelbaar'
+import Boeken from '../../detail/Boeken'
+import Muziek from '../../detail/Muziek'
 import { bewaarOndertitelVoorkeur, leesOndertitelVoorkeur, type OndertitelVoorkeur } from '../../../onderdelen/voorkeuren'
 import { bouwOndertitelZoekvraag } from './onlineOndertitelZoekvraag'
 import styles from './Speler.module.css'
@@ -104,6 +107,9 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
     onError: e => setFout(e instanceof Error ? e.message : 'Download verwijderen is mislukt.'),
   })
   const gedownload = status.data?.fase === 'klaar'
+  // Geen video maar een boek of muziek (verkeerd ingedeelde spot): dan de lezer of muzieklijst tonen.
+  const soort = afspeelbaarMet(nzbInfo?.bestanden.map(b => b.naam) ?? [], context?.titel ?? naam ?? '')
+  const anders = !bestand && (soort === 'boek' || soort === 'muziek') ? soort : null
   useEffect(() => { if (gedownload) void refetchOndertitels() }, [gedownload, refetchOndertitels])
   const bronUrl = api.streamUrl(releaseId, wachtwoord || undefined, bestand)
   // Bij een gekozen aflevering niet zomaar de standaardvideo van het pakket spelen.
@@ -382,13 +388,17 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
     </div>}
 
     <main className={styles.vlak}>
-      {!geenVideo && !trailerActief && <video ref={koppelVideo} key={url} className={styles.video} src={url} controls autoPlay={!bufferSeconden} preload="auto" onCanPlay={() => { setLaden(false); if (wachtwoordIngevoerd) setWachtwoordIngevoerd(false) }} onError={() => void videoFout()}>
+      {anders && nzbInfo && <div className={styles.andersoortig}>
+        <h2>{anders === 'boek' ? 'Dit is geen film maar een boek' : 'Dit is geen film maar muziek'}</h2>
+        {anders === 'boek' ? <Boeken nzb={nzbInfo} hoes={poster ?? ''} laden={false} mislukt={false} /> : <Muziek nzb={nzbInfo} hoes={poster ?? ''} laden={false} mislukt={false} />}
+      </div>}
+      {!anders && !geenVideo && !trailerActief && <video ref={koppelVideo} key={url} className={styles.video} src={url} controls autoPlay={!bufferSeconden} preload="auto" onCanPlay={() => { setLaden(false); if (wachtwoordIngevoerd) setWachtwoordIngevoerd(false) }} onError={() => void videoFout()}>
         {ondertitels.map(ondertitel => <track ref={verschuifOndertitels(verschuiving)} key={ondertitel.id} kind="subtitles" src={api.ondertitelUrl(releaseId, ondertitel)} srcLang={ondertitel.taal ?? undefined} label={ondertitel.label} default={ondertitelKeuze === ondertitel.id} />)}
         {onlineGeselecteerd && <track ref={verschuifOndertitels(verschuiving)} key={`online-${onlineGeselecteerd.id}`} kind="subtitles" src={api.onlineOndertitelUrl(onlineGeselecteerd.id)} srcLang={onlineGeselecteerd.taal} label={`${onlineGeselecteerd.taal} · ${onlineGeselecteerd.naam}`} default={onlineActief} />}
       </video>}
       <BufferWachter video={videoElement} seconden={bufferSeconden} slim={bufferSlim} />
 
-      {voorbereiden && <Voorbereiden titel={titel} poster={poster} status={status.data ?? null} reden={reden} laden={laden && !geenVideo} stil={mislukt || Boolean(fout && fout !== 'Gekopieerd')} releaseId={releaseId} tmdbId={context?.tmdb} trailersAan={trailerPlugin} onTrailerActief={setTrailerActief}>
+      {!anders && voorbereiden && <Voorbereiden titel={titel} poster={poster} status={status.data ?? null} reden={reden} laden={laden && !geenVideo} stil={mislukt || Boolean(fout && fout !== 'Gekopieerd')} releaseId={releaseId} tmdbId={context?.tmdb} trailersAan={trailerPlugin} onTrailerActief={setTrailerActief}>
         {vraagWachtwoord && <form onSubmit={probeerWachtwoord} className="mb-3">
           <label className="form-label" htmlFor="rar-wachtwoord">Dit archief heeft een wachtwoord. Vul het in om opnieuw te proberen.</label>
           <div className="input-group" style={{ maxWidth: '28rem' }}>
