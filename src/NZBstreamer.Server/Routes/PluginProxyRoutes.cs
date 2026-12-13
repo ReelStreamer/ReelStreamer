@@ -49,7 +49,7 @@ internal static class PluginProxyRoutes
         });
         // Plugininstellingen (3.1): formulier volgens het schema in plugin.json; geheimen nooit terug naar de client.
         PluginManifest? Plugin(string id) => PluginHulp.Zoek(data, id);
-        app.MapGet("/api/plugins/acties", (PluginBeheer beheer, HttpContext ctx, GebruikersOpslag users) => beheer.Draaiende().SelectMany(x => (x.Manifest.Acties ?? []).Where(a => !users.AccountsAan || a.Rol == "gebruiker" || ((GebruikerSessie?)ctx.Items[GebruikersOpslag.ContextSleutel])?.Gebruiker.Rol == "beheerder").Select(a => new PluginActieClient(x.Manifest.Id, a.Id, a.Label, a.Icoon, a.Bij, a.Categorieen, a.Rol))).ToList());
+        app.MapGet("/api/plugins/acties", (PluginBeheer beheer, HttpContext ctx, GebruikersOpslag users) => beheer.Draaiende().Where(x => !users.AccountsAan || ctx.Items[GebruikersOpslag.ContextSleutel] is not GebruikerSessie s || PluginHulp.KnopAan(x.Manifest, s.Gebruiker.Id, users)).SelectMany(x => (x.Manifest.Acties ?? []).Where(a => !users.AccountsAan || a.Rol == "gebruiker" || ((GebruikerSessie?)ctx.Items[GebruikersOpslag.ContextSleutel])?.Gebruiker.Rol == "beheerder").Select(a => new PluginActieClient(x.Manifest.Id, a.Id, a.Label, a.Icoon, a.Bij, a.Categorieen, a.Rol))).ToList());
         app.MapPost("/api/plugins/acties/{plugin}/{actie}", async (string plugin, string actie, ActieVerzoek v, HttpContext ctx, PluginBeheer beheer, GebruikersOpslag users, CancellationToken ct) =>
         {
             var m = Plugin(plugin);

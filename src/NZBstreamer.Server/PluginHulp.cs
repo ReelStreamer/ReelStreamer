@@ -17,7 +17,23 @@ namespace NZBstreamer.Server;
 
 internal static class PluginHulp
 {
-    public static PluginManifest? Zoek(string data, string id) => PluginCatalogus.Lees(Path.Combine(data, "plugins")).Plugins.FirstOrDefault(p => p.Id == id);
+    /// <summary>De bibliotheek is nog geen echte plugin, maar heeft wel dezelfde persoonlijke knop-instelling.</summary>
+    private static readonly PluginManifest Bibliotheek = new("bibliotheek", "Bibliotheek", "1.0.0", "",
+        GebruikersInstellingen: [new("knop", "aan", "Knop In bibliotheek tonen", JsonDocument.Parse("false").RootElement.Clone())]);
+
+    public static PluginManifest? Zoek(string data, string id) => Alle(data).FirstOrDefault(p => p.Id == id);
+
+    /// <summary>De geïnstalleerde plugins, plus de ingebouwde onderdelen met persoonlijke instellingen.</summary>
+    public static IEnumerable<PluginManifest> Alle(string data)
+    {
+        var plugins = PluginCatalogus.Lees(Path.Combine(data, "plugins")).Plugins;
+        return plugins.Any(p => p.Id == Bibliotheek.Id) ? plugins : plugins.Append(Bibliotheek);
+    }
+
+    /// <summary>Heeft de plugin een persoonlijke instelling "knop", dan verschijnen zijn knoppen alleen als die aan staat.</summary>
+    public static bool KnopAan(PluginManifest p, long gebruikerId, GebruikersOpslag users)
+        => p.GebruikersInstellingen?.Any(i => i.Sleutel == "knop") != true
+            || VoorkeurenVoorClient(p, gebruikerId, users).Waarden.TryGetValue("knop", out var w) && w.ValueKind == JsonValueKind.True;
 
     public static PluginGebruikersVoorkeuren VoorkeurenVoorClient(PluginManifest p, long gebruikerId, GebruikersOpslag users)
     {

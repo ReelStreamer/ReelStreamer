@@ -23,7 +23,7 @@ public sealed class PluginPlatformTests
         return Directory.Exists(kandidaat) ? kandidaat : Path.Combine(outputRoot, extra, dir.Parent.Name, dir.Name);
     }
 
-    private static void MaakPlugin(string data, bool acties = false, bool gebruikersRoutes = false)
+    private static void MaakPlugin(string data, bool acties = false, bool gebruikersRoutes = false, bool knop = false)
     {
         var map = Path.Combine(data, "plugins", "probe");
         Directory.CreateDirectory(map);
@@ -31,12 +31,13 @@ public sealed class PluginPlatformTests
         var exe = OperatingSystem.IsWindows() ? "PluginHarness.exe" : "PluginHarness";
         var actiesJson = acties ? "\"acties\":[{\"id\":\"gebruiker\",\"label\":\"Gebruiker\",\"icoon\":\"zap\",\"bij\":\"spot\",\"rol\":\"gebruiker\"},{\"id\":\"beheerder\",\"label\":\"Beheerder\",\"icoon\":\"zap\",\"bij\":\"nzb\",\"rol\":\"beheerder\"}]," : "";
         var gebruikersJson = gebruikersRoutes ? "\"gebruikersRoutes\":[{\"methode\":\"GET\",\"pad\":\"/identiteit\"}]," : "";
+        if (knop) actiesJson += "\"gebruikersInstellingen\":[{\"sleutel\":\"knop\",\"soort\":\"aan\",\"label\":\"Knop\",\"standaard\":false}],";
         File.WriteAllText(Path.Combine(map, "plugin.json"), $"{{\"id\":\"probe\",\"naam\":\"Probe\",\"versie\":\"1\",\"programma\":\"{exe}\",\"gebeurtenissen\":[\"spots-nieuw\"],{gebruikersJson}{actiesJson}\"instellingen\":[]}}");
     }
 
-    private static async Task<(WebApplicationFactory<Program> Factory, HttpClient Client, string Token)> StartAsync(string data, bool accounts = false, bool acties = false, bool gebruikersRoutes = false)
+    private static async Task<(WebApplicationFactory<Program> Factory, HttpClient Client, string Token)> StartAsync(string data, bool accounts = false, bool acties = false, bool gebruikersRoutes = false, bool knop = false)
     {
-        MaakPlugin(data, acties, gebruikersRoutes);
+        MaakPlugin(data, acties, gebruikersRoutes, knop);
         var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b => { b.UseSetting("Data", data); b.UseSetting("SpotSyncMinuten", "0"); });
         var client = factory.CreateClient();
         if (accounts)
@@ -139,6 +140,25 @@ public sealed class PluginPlatformTests
             Assert.That(toegestaan.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(geweigerd.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
             Assert.That((await user.GetAsync("/api/plugin/probe/wachtrij")).StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
+        }
+        finally { await OpruimenAsync(data, admin, factory); }
+    }
+
+    [Test]
+    public async Task PluginknopVerschijntPasAlsDeGebruikerHemAanzet()
+    {
+        var data = Directory.CreateTempSubdirectory("plugin-knop-").FullName;
+        var (factory, admin, _) = await StartAsync(data, accounts: true, acties: true, knop: true);
+        try
+        {
+            Assert.That(await admin.GetFromJsonAsync<JsonElement[]>("/api/plugins/acties"), Is.Empty);
+            using var aan = await admin.PutAsJsonAsync("/api/ik/plugins/probe/voorkeuren", new { waarden = new { knop = true } });
+            Assert.That(aan.IsSuccessStatusCode);
+            Assert.That(await admin.GetFromJsonAsync<JsonElement[]>("/api/plugins/acties"), Has.Length.EqualTo(2));
+            var eigen = await admin.GetFromJsonAsync<JsonElement[]>("/api/ik/plugins");
+            Assert.That(eigen!.Select(p => p.GetProperty("id").GetString()), Does.Contain("bibliotheek"));
+            var bibliotheek = await admin.GetFromJsonAsync<JsonElement>("/api/ik/plugins/bibliotheek/voorkeuren");
+            Assert.That(bibliotheek.GetProperty("waarden").GetProperty("knop").GetBoolean(), Is.False);
         }
         finally { await OpruimenAsync(data, admin, factory); }
     }

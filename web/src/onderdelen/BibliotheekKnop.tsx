@@ -1,6 +1,8 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { api, ApiFout } from '../api/client'
+import { useAanmelding } from './aanmelding'
+import { usePluginVoorkeuren } from './pluginVoorkeuren'
 import type { BibliotheekItem } from '../api/typen'
 import styles from './BibliotheekKnop.module.css'
 
@@ -29,6 +31,11 @@ export function BibliotheekKnop({ nzbId: beginId, spotId }: { nzbId?: string; sp
   })
   const error = toevoegen.error ?? verwijderen.error
   const nietIngesteld = error instanceof ApiFout && error.status === 409
+
+  // Met accounts kiest elke gebruiker zelf of de knop er staat (Mijn pluginvoorkeuren).
+  const accounts = useAanmelding().data?.accountsAan
+  const aan = usePluginVoorkeuren('bibliotheek').data?.waarden.knop === true
+  if (accounts && !aan) return null
 
   return <div className={styles.rij}>
     <button type="button" onClick={() => { zetHintGesloten(false); toevoegen.mutate() }} disabled={toevoegen.isPending || bestaat}>
