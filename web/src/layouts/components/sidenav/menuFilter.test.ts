@@ -14,7 +14,7 @@ describe('downloadoverzicht in navigatie', () => {
     expect(menuItems.map(x => x.key)).not.toContain('instellingen')
     expect(groep('instellingen-server').children?.map(x => x.key)).toContain('instellingen-meilisearch')
     expect(groep('instellingen-persoonlijk').children?.map(x => x.key)).toContain('instellingen-pluginvoorkeuren')
-    expect(groep('instellingen-plugins').children?.[0].url).toBe('/plugins')
+    expect(groep('instellingen-plugins').url).toBe('/plugins')
   })
 
   it('laat gewone gebruikers alleen persoonlijke instellingen zien', () => {

@@ -42,5 +42,5 @@ export const menuItems: MenuItemType[] = [
     ...persoonlijkeInstellingen.map(linkInstelling('/persoonlijke-instellingen')),
     { key: 'instellingen-pluginvoorkeuren', label: 'Mijn pluginvoorkeuren', url: '/mijn-voorkeuren' },
   ] },
-  { key: 'instellingen-plugins', label: 'Pluginbeheer', icon: '/icons/sprite.svg#package', children: [{ key: 'plugins-beheer', label: 'Overzicht en beheer', url: '/plugins' }] },
+  { key: 'instellingen-plugins', label: 'Pluginbeheer', icon: '/icons/sprite.svg#package', url: '/plugins' },
 ]
