@@ -78,7 +78,7 @@ public sealed partial class MeilisearchZoeker : BackgroundService
         var config = Configuratie();
         var perPagina = Math.Clamp(vraag.PerPagina, 1, 200);
         var pagina = Math.Max(1, vraag.Pagina);
-        if (config is null || string.IsNullOrWhiteSpace(vraag.Tekst) || vraag.Gegroepeerd || vraag.Groep is not null || vraag.Bewaard ||
+        if (config is null || string.IsNullOrWhiteSpace(vraag.Tekst) || vraag.Gegroepeerd || vraag.Groep is not null || vraag.Bewaard || vraag.Extra is not null ||
             vraag.BewaardeIds is not null || vraag.MinimumCijfer is not null || vraag.SpotterIds is not null || vraag.Beginletter is not null ||
             vraag.Jaar is not null || vraag.Sorteer is not (null or "datum" or "titel" or "grootte") || (long)perPagina * pagina > 1000) return null;
         try

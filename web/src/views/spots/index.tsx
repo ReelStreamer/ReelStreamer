@@ -44,8 +44,9 @@ const SpotsPagina = () => {
   const gekozenFilters = (adres.get('subfilters') ?? '').split(',')
   const actief = subfilters.filter((f) => gekozenFilters.includes(f.id))
   // Filters met een code gaan naar de server; de andere kijken naar de al geladen spots.
-  const opPagina = actief.filter((f) => f.match)
-  const autoLaden = weergave.autoLaden && opPagina.length === 0
+  // Filters zonder subcategoriecode zoekt de server in alle spots.
+  const extra = actief.filter((f) => !f.code).map((f) => f.id).join(',')
+  const autoLaden = weergave.autoLaden
 
   const [spots, setSpots] = useState<Spot[]>([])
   const [info, setInfo] = useState<Record<string, FilmInfo | null>>({})
@@ -113,6 +114,7 @@ const SpotsPagina = () => {
     const vraag = new URLSearchParams({ pagina: String(pagina), perPagina: String(weergave.perPagina), gegroepeerd: String(weergave.gegroepeerd) })
     if (gekozen) vraag.set('categorie', String(gekozen.categorie))
     if (perSerie) vraag.set('perSerie', 'true')
+    if (extra) vraag.set('extra', extra)
     const codes = new Map<string, string[]>()
     for (const f of actief) if (f.code) codes.set(f.group!, [...(codes.get(f.group!) ?? []), f.code])
     const sub = [...(gekozen?.sub ? [gekozen.sub] : []), ...(!gekozen && adres.get('alleenSeries') === 'true' ? ['z1'] : []), ...[...codes.values()].map((c) => c.join('|'))]
@@ -152,7 +154,7 @@ const SpotsPagina = () => {
     return () => afbreken.abort()
   }, [sleutel, pagina])
 
-  const zichtbaar = spots.filter((s) => toonSpot(s, weergave) && opPagina.every((f) => f.match!(s, spots)))
+  const zichtbaar = spots.filter((s) => toonSpot(s, weergave))
 
   // Voor Vorige en Volgende op de detailpagina.
   const ids = zichtbaar.map((s) => s.messageId).join('\n')
@@ -183,7 +185,7 @@ const SpotsPagina = () => {
       <PageMeta title={gekozen?.naam ?? 'Spots'} />
       <div className="d-flex align-items-baseline gap-3 mb-3">
         <h1 className="subheader-title mb-0">{gekozen?.naam ?? 'Alle spots'}</h1>
-        {!bezig && <span className="text-muted">{opPagina.length > 0 ? `${zichtbaar.length.toLocaleString('nl-NL')} van ${spots.length.toLocaleString('nl-NL')} geladen spots` : `${totaal.toLocaleString('nl-NL')} ${perSerie ? 'series' : 'spots'}`}</span>}
+        {!bezig && <span className="text-muted">{totaal.toLocaleString('nl-NL')} {perSerie ? 'series' : 'spots'}</span>}
         {gekozen?.naam === 'Series' && !perSerie && serieAantallen && <span className="text-muted">{serieAantallen.uniek.toLocaleString('nl-NL')} unieke series · {serieAantallen.totaal.toLocaleString('nl-NL')} spots</span>}
         {q && (
           <Badge bg="primary">
