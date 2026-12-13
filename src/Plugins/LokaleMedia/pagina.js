@@ -66,7 +66,16 @@ async function toonMappen(opnieuw) {
   indexeer.disabled = false
 }
 
+async function toonSlapers() {
+  try {
+    const slapers = (await (await fetch('mappen')).json()).filter(m => m.fout)
+    document.getElementById('slapers').replaceChildren(...slapers.map(m => element('p', { textContent: `In slaapstand: ${m.map}. ${m.fout} Er wordt elke 5 minuten opnieuw getest.` })))
+  } catch { /* de volgende keer opnieuw */ }
+}
+
 indexeer.addEventListener('click', () => toonMappen(true))
+toonSlapers()
+setInterval(toonSlapers, 60000)
 toon()
 toonMappen(false)
 volg()

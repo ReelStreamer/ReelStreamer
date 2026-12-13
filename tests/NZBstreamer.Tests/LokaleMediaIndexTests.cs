@@ -42,3 +42,28 @@ public class LokaleMediaSpotSoortTests
     public void Submap_volgt_de_soort(string soort, string titel, string bestand, string verwacht)
         => Assert.That(SpotSoort.Submap(soort, titel, [bestand]), Is.EqualTo(verwacht));
 }
+
+public class LokaleMediaMapWachtTests
+{
+    [Test]
+    public async Task Kapotte_map_slaapt_en_wordt_vanzelf_weer_actief()
+    {
+        var stuk = true;
+        var wacht = new MapWacht(_ => stuk ? "stuk" : null);
+        await wacht.ControleerAsync(["/films"]);
+        Assert.That(wacht.Slaapt("/films"), Is.EqualTo("stuk"));
+        stuk = false;
+        await wacht.ControleerAsync(["/films"]);
+        Assert.That(wacht.Slaapt("/films"), Is.Null);
+    }
+
+    [Test]
+    public async Task Hangende_map_houdt_de_controle_niet_op()
+    {
+        using var los = new ManualResetEventSlim();
+        var wacht = new MapWacht(_ => { los.Wait(); return null; }, TimeSpan.FromMilliseconds(50));
+        await wacht.ControleerAsync(["/nas"]);
+        Assert.That(wacht.Slaapt("/nas"), Is.EqualTo("De map reageert niet."));
+        los.Set();
+    }
+}

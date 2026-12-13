@@ -13,7 +13,24 @@ public static class Routes
         app.MapGet("/beschikbaar", () => Results.Ok());
         app.MapGet("/", () => Pagina("pagina.html", "text/html; charset=utf-8"));
         app.MapGet("/pagina.js", () => Pagina("pagina.js", "text/javascript; charset=utf-8"));
-        var naarMedia = new NaarMedia(kern, verplaatsing);
+        var wacht = new MapWacht();
+        var naarMedia = new NaarMedia(kern, verplaatsing, wacht);
+        _ = Task.Run(async () =>
+        {
+            while (!app.Lifetime.ApplicationStopping.IsCancellationRequested)
+            {
+                try
+                {
+                    var instellingen = await kern.InstellingenAsync();
+                    var mappen = new[] { "films", "series", "muziek" }.Select(s => Tekst(instellingen, s) ?? "")
+                        .Concat(Regels.Alle(s => Tekst(instellingen, s)).Select(r => r.Map));
+                    await wacht.ControleerAsync(mappen.Where(m => m.Length > 0));
+                }
+                catch (Exception e) when (e is HttpRequestException or InvalidOperationException or TaskCanceledException) { }   // volgende ronde opnieuw
+                await Task.Delay(MapWacht.Periode);
+            }
+        });
+        app.MapGet("/mappen", () => Results.Json(wacht.Standen.ToList(), PluginJson.Default.ListMapStand));
         app.MapActie("naar-media", naarMedia.StartAsync);
         app.MapGet("/status", () => Results.Json(naarMedia.Stand, PluginJson.Default.Voortgang));
         var index = new MediaIndex(TimeSpan.FromMinutes(5));
@@ -43,6 +60,7 @@ public static class Routes
             var instellingen = await kern.InstellingenAsync(ct);
             var (hoofdmap, eigen, fout) = Mappen.Zoek(instellingen, o.Soort);
             if (fout is not null) return Melding(fout, 400);
+            if (wacht.Slaapt(hoofdmap) is { } slaapt) return Melding($"De map voor {o.Soort} is in slaapstand: {slaapt}", 409);
             var doelmap = eigen && o.Map.Trim().Length == 0 ? Path.GetFullPath(hoofdmap) : Verplaatser.Doelmap(hoofdmap, o.Map);
             if (doelmap is null) return Melding("Deze mapnaam mag niet.", 400);
             if ((await Downloads.LeesAsync(kern, ct)).FirstOrDefault(d => d.Id == o.Id) is not { } download) return Melding("Download niet gevonden.", 404);
