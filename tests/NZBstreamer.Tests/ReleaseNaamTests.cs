@@ -87,6 +87,26 @@ public class GroeperenTests
     }
 
     [Test]
+    public async Task PerSerie_EenRijPerSerie_SamenMetAndereFilters()
+    {
+        using var index = new SpotIndex(map);
+        await index.BewaarAsync("free.pt", 10, [
+            Kop("1@s", "Show S01E01 1080p", 3),
+            Kop("2@s", "Show S02E01 720p", 1),
+            Kop("3@s", "Ander S01E01 1080p", 2),
+        ], []);
+
+        var alles = index.Zoek(new SpotZoekVraag(Gegroepeerd: true, PerSerie: true));
+        var gezocht = index.Zoek(new SpotZoekVraag(Tekst: "1080p", Gegroepeerd: true, PerSerie: true));
+        Assert.Multiple(() =>
+        {
+            Assert.That(alles.Totaal, Is.EqualTo(2));
+            Assert.That(alles.Spots.Select(s => (s.MessageId, s.Versies)), Is.EqualTo(new[] { ("2@s", 2), ("3@s", 1) }));
+            Assert.That(gezocht.Spots.Select(s => s.MessageId), Is.EqualTo(new[] { "3@s", "1@s" }));
+        });
+    }
+
+    [Test]
     public async Task OudeDatabase_KrijgtGroepBijOpenen()
     {
         using (var index = new SpotIndex(map))

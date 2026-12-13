@@ -20,7 +20,7 @@ internal static class SpotRoutes
     public static void MapSpotRoutes(this WebApplication app)
     {
         // Spots (2.1–2.3): elke 5 minuten nieuwe koppen ophalen; zoeken in SQLite/FTS5.
-        app.MapGet("/api/spots", async (string? q, int? categorie, string? sub, string? poster, int? pagina, int? perPagina, bool? gegroepeerd, string? groep, string? veld, string? jaar, string? sorteer, bool? oplopend, bool? bewaard, DateTimeOffset? sinds, double? minimumCijfer, string? spotterIds, string? beginletter, HttpContext ctx, SpotIndex index, GebruikersOpslag gebruikers, MeilisearchZoeker meilisearch, ILoggerFactory loggerFactory, CancellationToken ct) =>
+        app.MapGet("/api/spots", async (string? q, int? categorie, string? sub, string? poster, int? pagina, int? perPagina, bool? gegroepeerd, string? groep, string? veld, string? jaar, string? sorteer, bool? oplopend, bool? bewaard, DateTimeOffset? sinds, double? minimumCijfer, string? spotterIds, string? beginletter, bool? perSerie, HttpContext ctx, SpotIndex index, GebruikersOpslag gebruikers, MeilisearchZoeker meilisearch, ILoggerFactory loggerFactory, CancellationToken ct) =>
         {
             var performance = loggerFactory.CreateLogger("Performance.SQLite");
             SpotLijst ZoekSQLite(SpotZoekVraag v)
@@ -33,9 +33,9 @@ internal static class SpotRoutes
                 return resultaat;
             }
             var vraag = new SpotZoekVraag(q, categorie, sub?.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries),
-                poster, pagina ?? 1, perPagina ?? 50, gegroepeerd ?? false, groep, veld, jaar, sorteer, oplopend, bewaard ?? false,     // zonder accounts geldt de gedeelde lijst
+                poster, pagina ?? 1, perPagina ?? 50, gegroepeerd == true || perSerie == true, groep, veld, jaar, sorteer, oplopend, bewaard ?? false,     // zonder accounts geldt de gedeelde lijst
                 bewaard == true && ctx.Items[GebruikersOpslag.ContextSleutel] is GebruikerSessie gs && gebruikers.AccountsAan ? gebruikers.BewaardeIds(gs.Gebruiker.Id) : null, sinds, minimumCijfer,
-                spotterIds is null ? null : spotterIds.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(100).ToArray(), beginletter);
+                spotterIds is null ? null : spotterIds.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(100).ToArray(), beginletter, PerSerie: perSerie == true);
             var hits = await meilisearch.ZoekIdsAsync(vraag, ct);
             if (hits is null || hits.Ids.Count == 0) return Results.Ok(ZoekSQLite(vraag));
             var offset = (Math.Max(1, vraag.Pagina) - 1) * Math.Clamp(vraag.PerPagina, 1, 200);
