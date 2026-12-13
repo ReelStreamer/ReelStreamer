@@ -1,7 +1,7 @@
 {
   "id": "lokalemedia",
   "naam": "Lokale media",
-  "versie": "0.3.0",
+  "versie": "0.4.0",
   "programma": "lokalemedia",
   "omschrijving": "Verplaatst afgeronde downloads naar je eigen mediamappen en houdt bij wat daar staat.",
   "instellingen": [
@@ -13,5 +13,8 @@
     { "sleutel": "spellen", "soort": "tekst", "label": "Spellenmap op de server", "standaard": "" },
     { "sleutel": "erotiek", "soort": "tekst", "label": "Erotiekmap op de server", "standaard": "" },
     { "sleutel": "regels", "soort": "tekst", "label": "Extra soorten (Naam=/map; Naam=/map)", "standaard": "" }
+  ],
+  "acties": [
+    { "id": "naar-media", "label": "Naar mijn media", "icoon": "folder", "bij": "spot", "rol": "beheerder" }
   ]
 }
