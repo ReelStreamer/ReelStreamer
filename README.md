@@ -86,13 +86,16 @@ De server gebruikt poort 8100 en de losse webclient poort 8080; sta die poorten 
 
 ## Docker
 
-Start de server en webclient samen met Docker Compose:
+De gepubliceerde image bevat de server en webclient, inclusief Quick Search-ondersteuning. Pluginpakketten worden niet meegeleverd. Configureer Meilisearch via **Instellingen** of met `MEILI_URL` en `MEILI_MASTER_KEY`.
+
+Start de gepubliceerde image met Docker Compose:
 
 ```sh
-docker compose up -d --build
+docker compose pull
+docker compose up -d
 ```
 
-Open <http://localhost:8100>. Compose bindt standaard alleen aan `127.0.0.1`; instellingen, plugins en database staan in het volume `nzbstreamer-data`. Als je de binding naar je LAN wijzigt, stel dan eerst een beheeraccount in. PlexStreamer vraagt extra FUSE/WinFsp-configuratie en werkt niet met de gewone Docker-instellingen.
+Open <http://localhost:8100>. Compose bindt standaard alleen aan `127.0.0.1`; instellingen en database staan in het volume `nzbstreamer-data`. Als je de binding naar je LAN wijzigt, stel dan eerst een beheeraccount in. PlexStreamer vraagt extra FUSE/WinFsp-configuratie en werkt niet met de gewone Docker-instellingen.
 
 ## Vanuit de broncode bouwen
 

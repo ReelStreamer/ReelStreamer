@@ -1,9 +1,6 @@
 services:
   nzbstreamer:
-    image: nzbstreamer:latest
-    build:
-      context: .
-      dockerfile: Dockerfile
+    image: ghcr.io/strammermax/nzbstreamer:latest
     ports:
       - "127.0.0.1:8100:8100"
     volumes:

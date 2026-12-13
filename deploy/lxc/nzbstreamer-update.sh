@@ -47,7 +47,7 @@ asset="nzbstreamer-$versie-$rid.tar.gz"
 checksums=$(mktemp "$data/updates/$tag/SHA256SUMS.XXXXXX")
 trap 'rm -f "$checksums"' EXIT
 curl -fsSL --retry 3 "https://github.com/$repo/releases/download/$tag/SHA256SUMS" -o "$checksums"
-digest=$(awk -v asset="$asset" '$2 == asset { print $1; matches++ } END { if (matches != 1) exit 1 }' "$checksums") || ongeldig 'SHA256SUMS bevat geen unieke checksum voor het updatepakket.'
+digest=$(awk -v asset="$asset" '{ sub(/\r$/, "", $2) } $2 == asset { print $1; matches++ } END { if (matches != 1) exit 1 }' "$checksums") || ongeldig 'SHA256SUMS bevat geen unieke checksum voor het updatepakket.'
 case "$digest" in *[!0-9a-fA-F]*|'') ongeldig 'GitHub-digest is ongeldig.';; esac
 [ "${#digest}" -eq 64 ] || ongeldig 'GitHub-digest heeft een ongeldige lengte.'
 echo "$digest  $pakket" | sha256sum --check --status || ongeldig 'SHA-256-controle van de download is mislukt.'
