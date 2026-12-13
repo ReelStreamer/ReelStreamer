@@ -16,6 +16,8 @@ using NZBstreamer.Server;
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(Gezondheid))]
 [JsonSerializable(typeof(Fouten))]
+[JsonSerializable(typeof(ProxyOverzicht))]
+[JsonSerializable(typeof(ProxyWijziging))]
 [JsonSerializable(typeof(VerbindingenDto))]
 [JsonSerializable(typeof(VerbindingenWijziging))]
 [JsonSerializable(typeof(TestUitslag))]

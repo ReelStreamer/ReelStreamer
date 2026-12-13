@@ -3,11 +3,12 @@ import { type InstellingenTab } from '../tabs'
 export const ICONEN: Record<InstellingenTab, string> = {
   verbindingen: 'server', achtergrond: 'clock', geblokkeerd: 'user-x', release: 'sliders', wachtwoorden: 'key', speler: 'play-circle',
   posters: 'image', controle: 'check-circle', bibliotheek: 'archive', downloadmap: 'download', updates: 'refresh-cw', weergave: 'layout', sabnzbd: 'download', meenemen: 'package',
-  filters: 'sliders', onderhoud: 'trash-2', wensmeldingen: 'bell', meilisearch: 'search',
+  filters: 'sliders', onderhoud: 'trash-2', wensmeldingen: 'bell', meilisearch: 'search', proxy: 'shield',
 }
 
 // Per tabblad: wat kun je hier, en waarom zou je dat doen.
 export const INTRO: Record<InstellingenTab, [wat: string, waarom: string]> = {
+  proxy: ['Hier geef je op welke proxy je vertrouwt.', 'Dat is nodig als een andere computer of je router de HTTPS-verbinding afhandelt.'],
   verbindingen: ['Hier stel je je newsserver in: het adres, je account en het aantal verbindingen. Met de snelheidstest zie je wat je haalt.', 'Zonder newsserver kan NZBstreamer geen spots ophalen, niets downloaden en niets afspelen.'],
   achtergrond: ['Hier bepaal je wat de server zelf doet: hoe vaak nieuwe spots worden opgehaald en wat alvast wordt klaargezet.', 'Vooraf laden maakt het bladeren sneller, maar kost schijfruimte en verbindingen.'],
   geblokkeerd: ['Hier zie je welke spotters je hebt geblokkeerd en kun je ze weer vrijgeven. Je kunt ook een centrale blacklist gebruiken.', 'Zo houd je spam en nepspots uit je overzicht.'],

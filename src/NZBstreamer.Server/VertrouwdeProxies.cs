@@ -1,4 +1,3 @@
-using System.Collections.Concurrent;
 using System.Net;
 using Microsoft.AspNetCore.HttpOverrides;
 
@@ -6,12 +5,23 @@ namespace NZBstreamer.Server;
 
 /// <summary>
 /// Achter een proxy: neem het adres van de bezoeker en http/https over uit X-Forwarded-*. Een proxy op dezelfde
-/// computer is vanzelf vertrouwd; andere alleen via de instelling VertrouwdeProxies (komma-gescheiden, los adres
-/// of reeks zoals 10.0.0.0/8). Een heel netwerk vanzelf vertrouwen zou iedereen daarop een ander adres laten kiezen.
+/// computer is vanzelf vertrouwd; andere alleen als ze zijn opgegeven (los adres of reeks zoals 10.0.0.0/8).
+/// Een heel netwerk vanzelf vertrouwen zou iedereen daarop een ander adres laten kiezen.
 /// </summary>
 internal static class VertrouwdeProxies
 {
-    public static ForwardedHeadersOptions Opties(string? instelling, Action<string>? onleesbaar = null)
+    public static string[] Delen(string? lijst)
+        => (lijst ?? "").Split([',', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
+
+    /// <summary>Een adres, of een reeks die niet zo ruim is dat vrijwel iedereen erin valt.</summary>
+    public static bool Geldig(string deel)
+    {
+        if (!deel.Contains('/')) return IPAddress.TryParse(deel, out _);
+        return System.Net.IPNetwork.TryParse(deel, out var reeks)
+            && reeks.PrefixLength >= (reeks.BaseAddress.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork ? 8 : 29);
+    }
+
+    public static ForwardedHeadersOptions Opties(string? lijst)
     {
         var opties = new ForwardedHeadersOptions
         {
@@ -22,11 +32,10 @@ internal static class VertrouwdeProxies
         opties.KnownIPNetworks.Clear();
         opties.KnownProxies.Add(IPAddress.Loopback);
         opties.KnownProxies.Add(IPAddress.IPv6Loopback);
-        foreach (var deel in (instelling ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries))
+        foreach (var deel in Delen(lijst).Where(Geldig))
         {
-            if (IPAddress.TryParse(deel, out var adres)) opties.KnownProxies.Add(adres);
-            else if (System.Net.IPNetwork.TryParse(deel, out var reeks)) opties.KnownIPNetworks.Add(reeks);
-            else onleesbaar?.Invoke(deel);
+            if (deel.Contains('/')) opties.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(deel));
+            else opties.KnownProxies.Add(IPAddress.Parse(deel));
         }
         return opties;
     }
@@ -35,21 +44,5 @@ internal static class VertrouwdeProxies
     {
         if (adres.IsIPv4MappedToIPv6) adres = adres.MapToIPv4();
         return IPAddress.IsLoopback(adres) || opties.KnownProxies.Contains(adres) || opties.KnownIPNetworks.Any(n => n.Contains(adres));
-    }
-
-    public static void UseVertrouwdeProxies(this WebApplication app)
-    {
-        var opties = Opties(app.Configuration["VertrouwdeProxies"],
-            deel => app.Logger.LogWarning("VertrouwdeProxies: '{Deel}' is geen adres of reeks en wordt genegeerd.", deel));
-        var gemeld = new ConcurrentDictionary<IPAddress, bool>();
-        // Wie een proxy gebruikt zonder die op te geven, ziet in het logboek welke instelling nodig is.
-        app.Use((ctx, next) =>
-        {
-            if (ctx.Request.Headers.ContainsKey("X-Forwarded-For") && ctx.Connection.RemoteIpAddress is { } adres
-                && !Vertrouwd(opties, adres) && gemeld.Count < 10 && gemeld.TryAdd(adres, true))
-                app.Logger.LogWarning("Verzoek via proxy {Adres}, die niet vertrouwd is. Is dit jouw proxy, zet dan VertrouwdeProxies={Adres}.", adres, adres);
-            return next(ctx);
-        });
-        app.UseForwardedHeaders(opties);
     }
 }

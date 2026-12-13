@@ -134,6 +134,7 @@ builder.Services.AddSingleton(sp => new PluginBeheer(data, () =>
 }, (tekst, fout) => sp.GetRequiredService<ILogger<PluginBeheer>>().LogError(fout, "{PluginFout}", tekst)));
 builder.Services.AddSingleton(sp => new PluginUpdates(data, Path.Combine(AppContext.BaseDirectory, "plugins"), sp.GetRequiredService<PluginBeheer>()));
 builder.Services.AddOpruimen();
+builder.Services.AddSingleton(sp => new ProxyBeheer(data, builder.Configuration["VertrouwdeProxies"], sp.GetRequiredService<ILoggerFactory>()));
 var app = builder.Build();
 var serverVersie = typeof(Program).Assembly.GetName().Version ?? new Version(0, 0);
 app.Logger.LogInformation("NZBstreamer-server versie {Versie} gestart", serverVersie);
@@ -146,7 +147,7 @@ if (startupUsers.LeesInstelcodeVoorConsole() is { } installatiecode)
 var devLogin = new DevLogin(app.Configuration["DevLogin"]);
 if (devLogin.Aan) app.Logger.LogWarning("DevLogin staat aan: opgegeven IP-adressen zijn zonder wachtwoord beheerder.");
 
-app.UseVertrouwdeProxies(); // eerst: de rest rekent met het echte adres
+app.Use(app.Services.GetRequiredService<ProxyBeheer>().Koppel); // eerst: de rest rekent met het echte adres
 app.MapToegangMiddleware(data, devLogin);
 app.MapPlatformMiddleware();
 app.MapSnelheid();
@@ -171,6 +172,7 @@ app.MapPlannerRoutes();
 app.MapPersoonRoutes();
 app.MapBibliotheekRoutes();
 app.MapAlgemeenInstellingenRoutes();
+app.MapProxyRoutes();
 app.MapSpotRoutes();
 app.MapSpotDetailRoutes();
 app.MapNzbRoutes();

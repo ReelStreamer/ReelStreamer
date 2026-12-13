@@ -72,7 +72,10 @@ chmod +x ./nzbstreamer
 De webclient luistert standaard mee op poort 8100. Zet de hulpprogramma's ernaast in `tools/` of installeer ze (zie hierboven).
 
 ## Achter een eigen proxy
-Een proxy op dezelfde computer werkt vanzelf. Draait de proxy ergens anders, dan meldt het logboek dat; zet dan de instelling `VertrouwdeProxies` op het adres
+Een proxy op dezelfde computer werkt vanzelf. Draait de proxy ergens anders, voeg hem dan toe bij
+Serverinstellingen → Proxy; de server toont het adres dat hij herkent. Voor Docker en scripts kan het ook:
+zet de instelling
+`VertrouwdeProxies` op het adres
 waarvandaan die proxy verbinding maakt, bijvoorbeeld de omgevingsvariabele `VertrouwdeProxies=192.168.20.1`.
 Meerdere adressen of reeksen scheid je met komma's (`10.0.0.0/8,192.168.20.1`). De server neemt dan het adres van de
 bezoeker en `https` over uit `X-Forwarded-For` en `X-Forwarded-Proto`. Zonder deze instelling lijken dan alle bezoekers
