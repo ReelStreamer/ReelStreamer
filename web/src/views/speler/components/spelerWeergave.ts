@@ -12,6 +12,23 @@ export function bewaarSpelerWeergave(waarde: SpelerWeergave) {
   localStorage.setItem(sleutelSpelerWeergave, waarde)
 }
 
+const SLEUTEL_BUFFER = 'nzbstreamer.speler.buffer'
+export const BUFFER_MINIMUM = 60
+export const BUFFER_MAXIMUM = 600
+
+/** Seconden die vóór het afspelen geladen moeten zijn; 0 = uit. */
+export function leesBufferSeconden(): number {
+  try {
+    const waarde = Number(localStorage.getItem(SLEUTEL_BUFFER) ?? 0)
+    return Number.isInteger(waarde) && waarde >= BUFFER_MINIMUM && waarde <= BUFFER_MAXIMUM ? waarde : 0
+  } catch { return 0 }
+}
+
+export function bewaarBufferSeconden(waarde: number) {
+  const veilig = waarde > 0 ? Math.min(BUFFER_MAXIMUM, Math.max(BUFFER_MINIMUM, Math.round(waarde))) : 0
+  try { localStorage.setItem(SLEUTEL_BUFFER, String(veilig)) } catch { /* opslag kan door browserinstellingen zijn geblokkeerd */ }
+}
+
 export function leesLaadschermTransparantie(): number {
   let rauw: string | null
   try { rauw = localStorage.getItem(SLEUTEL_LAADDOORZICHT) } catch { return STANDAARD_LAADTRANSPARANTIE }
