@@ -3,9 +3,13 @@ import Sortable from 'sortablejs'
 type Sortering = { sortable: Sortable; verwijzingen: number; opslag: string }
 const sorteringen = new WeakMap<HTMLElement, Sortering>()
 
+// Een kind is een paneel zelf of een omhulsel (kolom) met precies één paneel erin.
+const paneelVan = (kind: HTMLElement): HTMLElement =>
+  kind.matches('.panel.panel-icon') ? kind : kind.querySelector<HTMLElement>('.panel.panel-icon')!
+
 function paneelKinderen(container: HTMLElement): HTMLElement[] {
   return [...container.children].filter((kind): kind is HTMLElement =>
-    kind instanceof HTMLElement && kind.querySelectorAll('.panel.panel-icon').length === 1,
+    kind instanceof HTMLElement && (kind.matches('.panel.panel-icon') || kind.querySelectorAll('.panel.panel-icon').length === 1),
   )
 }
 
@@ -37,11 +41,11 @@ export function pasPaneelVolgordeToe(container: HTMLElement, sleutel: string): v
   try { opgeslagen = JSON.parse(localStorage.getItem(sleutel) ?? 'null') } catch { return }
   if (!Array.isArray(opgeslagen) || !opgeslagen.every(id => typeof id === 'string')) return
   const kinderen = paneelKinderen(container)
-  const panelen = kinderen.map(kind => kind.querySelector<HTMLElement>('.panel.panel-icon')!)
+  const panelen = kinderen.map(paneelVan)
   const ids = new Map(panelen.map((paneel, index) => [paneelId(paneel, index), paneel]))
   const gerangschikt = opgeslagen.map(id => ids.get(id)).filter((paneel): paneel is HTMLElement => Boolean(paneel))
   for (const paneel of panelen) if (!gerangschikt.includes(paneel)) gerangschikt.push(paneel)
-  const gesorteerdeKinderen = gerangschikt.map(paneel => paneel.parentElement!).filter(kind => kinderen.includes(kind))
+  const gesorteerdeKinderen = gerangschikt.map(paneel => kinderen[panelen.indexOf(paneel)])
   if (gesorteerdeKinderen.length !== kinderen.length) return
   const tijdelijkePlekken = kinderen.map(() => document.createComment('paneel-volgorde'))
   kinderen.forEach((kind, index) => container.replaceChild(tijdelijkePlekken[index], kind))
@@ -64,7 +68,7 @@ function bereidKinderenVoor(container: HTMLElement): string[] {
   const telling = new Map<string, number>()
   return kinderen.map((kind, index) => {
     kind.dataset.paneelSortItem = ''
-    const paneel = kind.querySelector<HTMLElement>('.panel.panel-icon')!
+    const paneel = paneelVan(kind)
     const basis = (paneel.querySelector<HTMLElement>('.panel-hdr')?.textContent?.trim() || 'paneel')
       .toLocaleLowerCase('nl-NL').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || `paneel-${index + 1}`
     const aantal = (telling.get(basis) ?? 0) + 1

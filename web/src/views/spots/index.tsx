@@ -230,7 +230,7 @@ const SpotsPagina = () => {
 
       <div className="text-center my-3" ref={onderkant}>
         {bezig && <Spinner animation="border" variant="primary" role="status" />}
-        {meer && <Button onClick={() => setPagina((p) => p + 1)}>Meer laden</Button>}
+        {meer && !autoLaden && <Button onClick={() => setPagina((p) => p + 1)}>Meer laden</Button>}
       </div>
     </div>
   )
