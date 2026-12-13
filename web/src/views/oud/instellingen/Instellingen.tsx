@@ -23,7 +23,6 @@ import { bewaarVensterMaten, leesVensterMaten, type VensterMaten } from '../../s
 import ServerMapKiezer from '@/onderdelen/ServerMapKiezer'
 import MeilisearchForm from './MeilisearchForm'
 import SnelheidForm from './SnelheidForm'
-import MediamappenForm from './MediamappenForm'
 import OpruimForm from './OpruimForm'
 
 const queryKey = ['instellingen', 'verbindingen'] as const
@@ -77,7 +76,7 @@ function Teken({ naam }: { naam: string }) {
 
 const ICONEN: Record<InstellingenTab, string> = {
   verbindingen: 'server', achtergrond: 'clock', geblokkeerd: 'user-x', release: 'sliders', wachtwoorden: 'key', speler: 'play-circle',
-  posters: 'image', controle: 'check-circle', bibliotheek: 'archive', downloadmap: 'download', mediamappen: 'folder', updates: 'refresh-cw', weergave: 'layout', sabnzbd: 'download', meenemen: 'package',
+  posters: 'image', controle: 'check-circle', bibliotheek: 'archive', downloadmap: 'download', updates: 'refresh-cw', weergave: 'layout', sabnzbd: 'download', meenemen: 'package',
   filters: 'sliders', onderhoud: 'trash-2', wensmeldingen: 'bell', meilisearch: 'search',
 }
 
@@ -93,7 +92,6 @@ const INTRO: Record<InstellingenTab, [wat: string, waarom: string]> = {
   controle: ['Hier laat je de server controleren of releases nog compleet op Usenet staan.', 'Zo zie je vooraf of iets waarschijnlijk nog af te spelen is.'],
   bibliotheek: ['Hier kies je een map waarin NZBstreamer films en series klaarzet, met de hand of automatisch.', 'Voeg die map toe in Jellyfin en je kijkt je titels daar, zonder ze eerst te downloaden.'],
   downloadmap: ['Hier kies je waar NZBstreamer grote downloads en uitgepakte bestanden bewaart.', 'Gebruik bijvoorbeeld een externe schijf om ruimte op de opstartschijf te besparen. De server controleert of hij naar de map kan schrijven.'],
-  mediamappen: ['Hier kies je je eigen film-, serie- en muziekmap op de server.', 'De plugin Lokale media verplaatst afgeronde downloads naar deze mappen.'],
   updates: ['Hier beheers je updates van de server en de bijbehorende webclient.', 'NZBstreamer controleert GitHub-releases; updates kunnen pas automatisch worden toegepast als de server toegang heeft tot de repository.'],
   weergave: ['Hier kies je welke categorieën je ziet, of je kaarten of een lijst wilt en wat er per spot wordt getoond.', 'Zo houd je het overzicht rustig en zie je alleen wat jou interesseert. Dit geldt per apparaat.'],
   sabnzbd: ['Hier koppel je een eigen SABnzbd-installatie met het adres en de API-sleutel.', 'Alleen nodig als je downloads door SABnzbd wilt laten doen; NZBstreamer heeft ook een eigen downloader (DDL).'],
@@ -211,7 +209,6 @@ export function Instellingen({ persoonlijk, gevraagdeTab }: { persoonlijk: boole
         {release.isError && !release.data && <div role="alert"><p>De releasevoorkeur kon niet worden geladen.</p><button className="btn btn-sm btn-outline-primary" type="button" onClick={() => void release.refetch()}>Opnieuw proberen</button></div>}
         {release.data && <ReleasekeuzeFormulier bron={release.data} bijwerken={waarden => cache.setQueryData(['instellingen', 'release'], waarden)} />}
       </section>}
-      {tab === 'mediamappen' && <section id="mediamappen-paneel" aria-label={naam('mediamappen')} className={styles.paneel}><MediamappenForm /></section>}
       {tab === 'wachtwoorden' && <section id="wachtwoorden-paneel" aria-label={naam('wachtwoorden')} className={styles.paneel}><WachtwoordenPaneel /></section>}
       {tab === 'speler' && <section id="speler-paneel" aria-label={naam('speler')} className={styles.paneel}><SpelerVoorkeur /></section>}
       {tab === 'posters' && <section id="posters-paneel" aria-label={naam('posters')} className={styles.paneel}>

@@ -10,7 +10,7 @@ const VELDEN = [
   ['muziek', 'Muziekmap', '/mnt/media/audio'],
 ] as const
 
-/** De mappen van de plugin Lokale media, ook bereikbaar vanuit de serverinstellingen. */
+/** De mappen van de plugin Lokale media, te bewerken onder Pluginbeheer. */
 export default function MediamappenForm() {
   const cache = useQueryClient()
   const sleutel = ['plugin-instellingen', 'lokalemedia']

@@ -6,6 +6,7 @@ import styles from '../instellingen/Instellingen.module.css'
 import ComponentCard from '@/components/ComponentCard'
 import { Alert, Badge, Button, Form, Modal, Table } from 'react-bootstrap'
 import TmdbSleutel from '@/views/wensen/TmdbSleutel'
+import MediamappenForm from './MediamappenForm'
 
 function Paneel({ titel, children }: { titel: string; children: ReactNode }) {
   return <ComponentCard title={<h2>{titel}</h2>} toolbox zonderSluiten><div className="panel-content">{children}</div></ComponentCard>
@@ -82,7 +83,7 @@ export function Plugins({ id }: { id?: string } = {}) {
                   <Button variant="outline-danger" onClick={() => { verwijderen.reset(); zetTeVerwijderen(gekozen) }}>Verwijderen</Button>
                 </div>
               </Paneel>
-              {gekozen.instellingen && gekozen.instellingen.length > 0 && <Paneel titel="Instellingen"><PluginFormulier key={gekozen.id} plugin={gekozen} /></Paneel>}
+              {gekozen.instellingen && gekozen.instellingen.length > 0 && <Paneel titel="Instellingen">{gekozen.id === 'lokalemedia' ? <MediamappenForm /> : <PluginFormulier key={gekozen.id} plugin={gekozen} />}</Paneel>}
               {gekozen.id === 'wensenlijst' && <Paneel titel="TMDB en cijfers"><TmdbSleutel /></Paneel>}
             </div>}
           </div>
