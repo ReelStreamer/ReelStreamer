@@ -5,6 +5,12 @@ namespace NZBstreamer.Plugins.LokaleMedia;
 /// <summary>De ingestelde map per soort.</summary>
 public static class Mappen
 {
+    /// <summary>Alle ingestelde mappen: films, series en muziek plus de eigen soorten.</summary>
+    public static List<Regel> Alle(Dictionary<string, JsonElement> instellingen)
+        => [.. new[] { ("films", "Films"), ("series", "Series"), ("muziek", "Muziek") }
+            .Select(s => new Regel(s.Item2, Tekst(instellingen, s.Item1) ?? "")).Where(m => m.Map.Length > 0),
+            .. Regels.Alle(s => Tekst(instellingen, s))];
+
     private static readonly string[] Vast = ["films", "series", "muziek"];
 
     public static string? Tekst(Dictionary<string, JsonElement> instellingen, string sleutel)
