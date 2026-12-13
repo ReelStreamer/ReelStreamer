@@ -66,6 +66,7 @@ Stand: **open** = nog niet gedaan, **klaar** = opgelost.
 | 58 | 13-12 | Steam-paneel | Steam-score werd niet gevonden: de oude applijst van Steam bestaat niet meer | Fout | | opgelost, nog niet uitgerold |
 | 59 | 13-12 | Server | Na de update van .22 naar .23 startte de server niet meer (duplicate column name: steamid) | Fout | | opgelost in .24 |
 | 63 | 13-12 | Detailpagina | Paneel met de omschrijving van TMDB boven de cast | Wens | | gebouwd, nog niet uitgerold |
+| 64 | 13-12 | Planner, games en muziek | Bij een haperende bron stond de taak 5 minuten stil en bleef de teller op 0 | Fout | | opgelost, nog niet uitgerold |
 | 60 | 13-12 | Menu | Serverinstellingen en Persoonlijke instellingen zonder subitems, zoals Pluginbeheer | Wens | | gebouwd, nog niet uitgerold |
 | 61 | 13-12 | Tabbladen en panelen | Zelf verslepen; volgorde per gebruiker in een cookie | Wens | | gebouwd, nog niet uitgerold |
 | 62 | 13-12 | Voorkeuren | Weergave, ondertitels en speler per browser, favoriete spotters per gebruiker, in een cookie | Wens | | gebouwd, nog niet uitgerold |
