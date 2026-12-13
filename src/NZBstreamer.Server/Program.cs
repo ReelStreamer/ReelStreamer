@@ -166,6 +166,7 @@ app.MapPluginProxyRoutes(data);
 app.MapMeldingInstellingenRoutes();
 app.MapBronInstellingenRoutes(data);
 app.MapFilminfoRoutes();
+app.MapPersoonRoutes();
 app.MapBibliotheekRoutes();
 app.MapAlgemeenInstellingenRoutes();
 app.MapSpotRoutes();

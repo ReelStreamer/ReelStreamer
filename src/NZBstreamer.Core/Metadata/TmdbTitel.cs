@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace NZBstreamer.Core.Metadata;
 
-public sealed record TmdbCastlid(string Naam, string? Rol, string? Foto);
+public sealed record TmdbCastlid(string Naam, string? Rol, string? Foto, long? Id = null);
 public sealed record MdbListCijfers(double? Imdb, double? Critici, double? Publiek);
 public sealed record TmdbTitelGegevens(long TmdbId, string Soort, string Titel, int? Jaar, string? Poster,
     string? Achtergrond, string? Omschrijving, string? ReleaseDatum, int? Duur, string[] Genres, string[] Regie,
@@ -55,7 +55,7 @@ public sealed partial class Tmdb
         { var crew=Child(Child(e,"credits"),"crew");if(crew.ValueKind==JsonValueKind.Array)makers.AddRange(crew.EnumerateArray().Where(g=>S(g,"job")=="Director").Select(g=>S(g,"name")).OfType<string>()); }
         var cast=Child(Child(e,"credits"),"cast");
         var castOut=cast.ValueKind==JsonValueKind.Array?cast.EnumerateArray().OrderBy(g=>Child(g,"order").ValueKind==JsonValueKind.Number?Child(g,"order").GetInt32():int.MaxValue).Take(20)
-            .Select(g=>new TmdbCastlid(S(g,"name")??"",S(g,"character"),BeeldUrl(S(g,"profile_path"),"w185"))).ToArray():[];
+            .Select(g=>new TmdbCastlid(S(g,"name")??"",S(g,"character"),BeeldUrl(S(g,"profile_path"),"w185"),g.TryGetProperty("id",out var nr)&&nr.TryGetInt64(out var cast)?cast:null)).ToArray():[];
         var imdb=S(Child(e,"external_ids"),"imdb_id");
         double? rating=Child(e,"vote_average").ValueKind==JsonValueKind.Number&&Child(e,"vote_average").TryGetDouble(out var score)&&score>0?Math.Round(score,1):null;
         int? runtime=series

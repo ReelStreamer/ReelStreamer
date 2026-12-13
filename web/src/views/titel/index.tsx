@@ -12,7 +12,7 @@ type Titel = {
   tmdbId: number; soort: 'film' | 'serie'; titel: string; jaar: number | null; poster: string | null; achtergrond: string | null
   omschrijving: string; releaseDatum: string | null; duur: number | null; genres: string[]; regie: string[]; leeftijd: string | null
   cijfer: number | null; imdbId: string | null; trailer: string | null
-  cast: { naam: string; rol: string | null; foto: string | null }[]
+  cast: { naam: string; rol: string | null; foto: string | null; id?: number | null }[]
   cijfers?: { imdb: number | null; critici: number | null; publiek: number | null }
   wensId: number | null; spots: { messageId: string; titel: string; grootte: number; datum: string }[]
 }
@@ -97,7 +97,7 @@ const TitelPagina = () => {
                 {p.foto
                   ? <img src={p.foto} alt="" width={100} height={100} loading="lazy" referrerPolicy="no-referrer" className="rounded-circle" style={{ objectFit: 'cover' }} />
                   : <span className="d-inline-block rounded-circle bg-secondary" style={{ width: 100, height: 100 }} />}
-                <div className="small fw-bold">{p.naam}</div>
+                <div className="small fw-bold">{p.id ? <Link to={`/persoon/${p.id}`}>{p.naam}</Link> : p.naam}</div>
                 <div className="small text-muted">{p.rol}</div>
               </div>
             ))}

@@ -42,6 +42,7 @@ using NZBstreamer.Server;
 [JsonSerializable(typeof(List<BekendWachtwoord>))]
 [JsonSerializable(typeof(GeenRuimte))]
 [JsonSerializable(typeof(MetadataDto))]
+[JsonSerializable(typeof(PersoonPagina))]
 [JsonSerializable(typeof(SteamSleutelStatus))]
 [JsonSerializable(typeof(SteamSleutelWijziging))]
 [JsonSerializable(typeof(NZBstreamer.Core.Metadata.TmdbTitelGegevens))]
