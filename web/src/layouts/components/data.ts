@@ -5,11 +5,17 @@ const icoon = (naam: string) => `/icons/sprite.svg#${naam}`
 const categorie = (key: string, label: string, naam: string, kleur: string, teller: string, url = `/?categorie=${key}`): MenuItemType =>
   ({ key, label, icon: icoon(naam), kleur, teller, url })
 
-const instellingen = [
-  ['verbindingen', 'Verbindingen'], ['achtergrond', 'Achtergrond'], ['geblokkeerd', 'Geblokkeerd'], ['release', 'Releasekeuze'],
-  ['wachtwoorden', 'Wachtwoorden'], ['speler', 'Speler'], ['posters', 'Posters (TMDB)'], ['controle', 'Usenet-controle'],
-  ['bibliotheek', 'Bibliotheek'], ['downloadmap', 'Downloadmap'], ['updates', 'Updates'], ['weergave', 'Weergave'], ['sabnzbd', 'SABnzbd'], ['meenemen', 'Meenemen'],
-  ['filters', 'Zoekprofielen'], ['onderhoud', 'Onderhoud'], ['wensmeldingen', 'Wensmeldingen'],
+type InstellingNavigatie = [id: string, label: string]
+const linkInstelling = ([id, label]: InstellingNavigatie) => ({ key: `instellingen-${id}`, label, url: id === 'verbindingen' ? '/instellingen' : `/instellingen?tab=${id}` })
+
+const serverInstellingen: InstellingNavigatie[] = [
+  ['verbindingen', 'Verbindingen'], ['achtergrond', 'Achtergrond'], ['geblokkeerd', 'Geblokkeerd'], ['wachtwoorden', 'Wachtwoorden'],
+  ['posters', 'Posters (TMDB)'], ['controle', 'Usenet-controle'], ['release', 'Releasekeuze'],
+  ['bibliotheek', 'Bibliotheek'], ['downloadmap', 'Downloadmap'], ['updates', 'Updates'], ['sabnzbd', 'SABnzbd'], ['meenemen', 'Meenemen'],
+  ['wensmeldingen', 'Wensmeldingen'], ['meilisearch', 'Meilisearch'], ['onderhoud', 'Onderhoud'],
+]
+const persoonlijkeInstellingen: InstellingNavigatie[] = [
+  ['speler', 'Speler'], ['weergave', 'Weergave'], ['filters', 'Zoekprofielen'],
 ]
 
 export const menuItems: MenuItemType[] = [
@@ -31,6 +37,14 @@ export const menuItems: MenuItemType[] = [
   { key: 'status', label: 'Server status', icon: '/icons/sprite.svg#activity', url: '/status' },
   { key: 'beheer', label: 'Beheer', isTitle: true },
   { key: 'gebruikers', label: 'Gebruikers', icon: '/icons/sprite.svg#users', url: '/gebruikers' },
-  { key: 'plugins', label: 'Plugins', icon: '/icons/sprite.svg#package', children: [{ key: 'plugins-beheer', label: 'Overzicht en beheer', url: '/plugins' }] },
-  { key: 'instellingen', label: 'Instellingen', icon: '/icons/sprite.svg#settings', children: instellingen.map(([id, label]) => ({ key: `instellingen-${id}`, label, url: id === 'verbindingen' ? '/instellingen' : `/instellingen?tab=${id}` })) },
+  {
+    key: 'instellingen', label: 'Instellingen', icon: '/icons/sprite.svg#settings', children: [
+      { key: 'instellingen-server', label: 'Serverinstellingen', children: serverInstellingen.map(linkInstelling) },
+      { key: 'instellingen-persoonlijk', label: 'Persoonlijk en dit apparaat', children: [
+        ...persoonlijkeInstellingen.map(linkInstelling),
+        { key: 'instellingen-pluginvoorkeuren', label: 'Mijn pluginvoorkeuren', url: '/mijn-voorkeuren' },
+      ] },
+      { key: 'instellingen-plugins', label: 'Pluginbeheer', children: [{ key: 'plugins-beheer', label: 'Overzicht en beheer', url: '/plugins' }] },
+    ],
+  },
 ]
