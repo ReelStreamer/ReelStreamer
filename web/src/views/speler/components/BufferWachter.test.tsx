@@ -27,6 +27,27 @@ describe('BufferWachter', () => {
     expect(screen.queryByRole('status')).toBeNull()
   })
 
+  it('begint slim eerder als het laden sneller gaat dan het afspelen', () => {
+    vi.useFakeTimers()
+    const { video, play, laad } = nepVideo()
+    render(<BufferWachter video={video} seconden={60} slim />)
+    act(() => { vi.advanceTimersByTime(6000) })
+    laad(12)
+    expect(play).toHaveBeenCalledOnce()
+    vi.useRealTimers()
+  })
+
+  it('wacht slim op de volle buffer als het laden te langzaam gaat', () => {
+    vi.useFakeTimers()
+    const { video, play, laad } = nepVideo()
+    render(<BufferWachter video={video} seconden={60} slim />)
+    laad(5)
+    act(() => { vi.advanceTimersByTime(15_000) })
+    laad(12)
+    expect(play).not.toHaveBeenCalled()
+    vi.useRealTimers()
+  })
+
   it('staat uit zonder keuze en houdt anders minimaal 60 seconden aan', () => {
     const waarden = new Map<string, string>()
     vi.stubGlobal('localStorage', {

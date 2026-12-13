@@ -10,7 +10,7 @@ import { leesRecenteNzbs, type RecenteNzb } from '../../../api/recenteNzbs'
 import { api, ApiFout } from '../../../api/client'
 import type { AchtergrondInstellingen, BibliotheekInstellingen, Blacklist, ControleInstellingen, DownloadMapInstellingen, MetadataInstellingen, ReleaseVoorkeur, SabnzbdInstellingen, ServerUpdates as ServerUpdatesGegevens, ServerUpdateStatus, WachtwoordInstellingen } from '../../../api/typen'
 import styles from './Instellingen.module.css'
-import { BUFFER_MAXIMUM, BUFFER_MINIMUM, bewaarBufferSeconden, bewaarLaadschermTransparantie, bewaarSpelerWeergave, leesBufferSeconden, leesLaadschermTransparantie, leesSpelerWeergave } from '../../speler/components/spelerWeergave'
+import { BUFFER_MAXIMUM, BUFFER_MINIMUM, bewaarBufferSeconden, bewaarBufferSlim, leesBufferSlim, bewaarLaadschermTransparantie, bewaarSpelerWeergave, leesBufferSeconden, leesLaadschermTransparantie, leesSpelerWeergave } from '../../speler/components/spelerWeergave'
 import { externeSpelers, useSpelerKeuze, systeem, SYSTEMEN } from '../../speler/components/externeSpelers'
 import { CATEGORIEEN } from '../../spots/filterState/categorieen'
 import { CATEGORIE_SUBCODE, STANDAARD_WEERGAVE, leesWeergave, schrijfWeergave, type Hoofdcategorie, type SpotWeergaveInstellingen } from '../../spots/filterState/weergaveInstellingen'
@@ -324,6 +324,7 @@ function SpelerVoorkeur() {
   const [weergave, zetWeergave] = useState(leesSpelerWeergave)
   const [laadTransparantie, zetLaadTransparantie] = useState(leesLaadschermTransparantie)
   const [buffer, zetBuffer] = useState(() => String(leesBufferSeconden() || ''))
+  const [slim, zetSlim] = useState(leesBufferSlim)
   const kiesBuffer = (waarde: string) => { zetBuffer(waarde); bewaarBufferSeconden(Number(waarde)) }
   const [maten, zetMaten] = useState(leesVensterMaten)
   const { keuze, zet: zetKeuze, fout: keuzeFout } = useSpelerKeuze()
@@ -350,6 +351,11 @@ function SpelerVoorkeur() {
         <input id="speler-laadscherm-transparantie" className="form-range" type="range" min="0" max="85" step="5" value={laadTransparantie} onChange={e => { const waarde = Number(e.target.value); zetLaadTransparantie(waarde); bewaarLaadschermTransparantie(waarde) }} />
         <label className="form-label" htmlFor="speler-buffer">Live streaming: eerst zoveel seconden bufferen (leeg = uit, minimaal {BUFFER_MINIMUM})</label>
         <input id="speler-buffer" className="form-control" type="number" min={BUFFER_MINIMUM} max={BUFFER_MAXIMUM} placeholder="uit" value={buffer} onChange={e => kiesBuffer(e.target.value)} onBlur={() => zetBuffer(String(leesBufferSeconden() || ''))} />
+        <label className="form-label" htmlFor="speler-buffer-soort">Wanneer beginnen</label>
+        <select id="speler-buffer-soort" className="form-select" disabled={!buffer} value={slim ? 'slim' : 'altijd'} onChange={e => { const s = e.target.value === 'slim'; zetSlim(s); bewaarBufferSlim(s) }}>
+          <option value="altijd">Altijd eerst de volle buffer</option>
+          <option value="slim">Slim: eerder als het laden sneller gaat dan het afspelen</option>
+        </select>
         <p>Wijzigingen gelden bij de volgende keer openen. 100% gebruikt het hele scherm.</p>
       </div></Paneel>,
       "Ondertitels": <Paneel titel="Ondertitels"><div className={styles.formulier}><h3 className="visually-hidden">Ondertitels</h3>

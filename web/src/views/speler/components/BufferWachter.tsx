@@ -4,6 +4,10 @@ import styles from './Speler.module.css'
 
 /** Groeit de voorraad zo lang niet, dan laadt de browser niet verder vooruit en spelen we toch af. */
 const VASTGELOPEN_MS = 20_000
+/** Slim: zo lang meten, met minstens zoveel voorraad, en zoveel sneller dan afspelen moet het laden gaan. */
+const MEET_MS = 5_000
+const SLIM_VOORRAAD = 10
+const SLIM_TEMPO = 1.2
 
 /** Hoeveel seconden er vanaf de huidige positie aaneengesloten geladen zijn. */
 export function voorraad(video: Pick<HTMLVideoElement, 'buffered' | 'currentTime'>): number {
@@ -13,31 +17,45 @@ export function voorraad(video: Pick<HTMLVideoElement, 'buffered' | 'currentTime
   return 0
 }
 
-export function BufferWachter({ video, seconden }: { video: HTMLVideoElement | null; seconden: number }) {
+export function BufferWachter({ video, seconden, slim = false }: { video: HTMLVideoElement | null; seconden: number; slim?: boolean }) {
   const [vullen, setVullen] = useState(false)
   const [nu, setNu] = useState(0)
+  const [tempo, setTempo] = useState(0) // geladen seconden per seconde wachten
 
   useEffect(() => {
     if (!video || !seconden) return
     let bezig = true
     let meeste = 0
     let gegroeid = Date.now()
+    let begin = Date.now()
+    let beginVoorraad = voorraad(video)
     setVullen(true)
     setNu(0)
+    setTempo(0)
     const stop = () => { bezig = false; setVullen(false) }
     const kijk = () => {
       if (!bezig) return
       const geladen = voorraad(video)
       setNu(Math.floor(geladen))
+      const duur = Date.now() - begin
+      const snelheid = duur >= MEET_MS ? (geladen - beginVoorraad) / (duur / 1000) : 0
+      setTempo(snelheid)
+      const snelGenoeg = slim && geladen >= SLIM_VOORRAAD && snelheid >= SLIM_TEMPO
       if (geladen > meeste + 0.5) { meeste = geladen; gegroeid = Date.now() }
       const totEinde = Number.isFinite(video.duration) && video.currentTime + geladen >= video.duration - 0.5
-      if (geladen >= seconden || totEinde || geladen > 0 && Date.now() - gegroeid > VASTGELOPEN_MS) {
+      if (geladen >= seconden || snelGenoeg || totEinde || geladen > 0 && Date.now() - gegroeid > VASTGELOPEN_MS) {
         stop()
         void video.play()?.catch(() => {})
       }
     }
     const haperen = () => {
-      if (!bezig) { bezig = true; meeste = 0; gegroeid = Date.now(); setVullen(true) }
+      if (!bezig) {
+        bezig = true
+        meeste = 0
+        gegroeid = begin = Date.now()
+        beginVoorraad = voorraad(video)
+        setVullen(true)
+      }
       video.pause()
     }
     video.addEventListener('waiting', haperen)
@@ -50,11 +68,12 @@ export function BufferWachter({ video, seconden }: { video: HTMLVideoElement | n
       video.removeEventListener('play', stop)
       video.removeEventListener('progress', kijk)
     }
-  }, [video, seconden])
+  }, [video, seconden, slim])
 
   if (!video || !seconden || !vullen) return null
   return <div className={styles.melding} role="status">
     Buffer vullen: {Math.min(nu, seconden)} van {seconden} s
+    {tempo > 0 && ` · laadt ${tempo.toLocaleString('nl-NL', { maximumFractionDigits: 1 })}× zo snel als afspelen`}
     <button type="button" className="btn btn-sm btn-outline-light ms-2" onClick={() => void video.play()?.catch(() => {})}>Nu afspelen</button>
   </div>
 }
