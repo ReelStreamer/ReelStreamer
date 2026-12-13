@@ -49,16 +49,18 @@ public sealed class MeilisearchZoeker : BackgroundService
     private readonly InstellingenOpslag instellingen;
     private readonly LokaleMeilisearchWorker? lokaleMeilisearch;
     private readonly ILogger<MeilisearchZoeker> logger;
-    private readonly HttpClient http = new() { Timeout = TimeSpan.FromSeconds(5) };
+    private readonly HttpClient http;
     private readonly Channel<Wijziging> wijzigingen = Channel.CreateUnbounded<Wijziging>(new UnboundedChannelOptions { SingleReader = true });
     private readonly SemaphoreSlim herindexeerSlot = new(1, 1);
     private string? actieveConfig;
     private string statusTekst = "Niet gecontroleerd";
     private DateTimeOffset laatsteHerindex = DateTimeOffset.MinValue;
 
-    public MeilisearchZoeker(SpotIndex index, InstellingenOpslag instellingen, ILogger<MeilisearchZoeker> logger, LokaleMeilisearchWorker? lokaleMeilisearch = null)
+    public MeilisearchZoeker(SpotIndex index, InstellingenOpslag instellingen, ILogger<MeilisearchZoeker> logger,
+        LokaleMeilisearchWorker? lokaleMeilisearch = null, TimeSpan? requestTimeout = null)
     {
         this.index = index; this.instellingen = instellingen; this.logger = logger; this.lokaleMeilisearch = lokaleMeilisearch;
+        http = new HttpClient { Timeout = requestTimeout ?? TimeSpan.FromSeconds(5) };
         index.SpotsGewijzigd += BijgewijzigdeSpots;
     }
 
@@ -137,7 +139,7 @@ public sealed class MeilisearchZoeker : BackgroundService
                 }
             }
             catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { break; }
-            catch (Exception e) when (e is HttpRequestException or IOException or InvalidOperationException or JsonException or TimeoutException)
+            catch (Exception e) when (e is HttpRequestException or IOException or InvalidOperationException or JsonException or TimeoutException or TaskCanceledException)
             {
                 statusTekst = $"Niet bereikbaar of indexering mislukt ({e.GetType().Name})";
                 logger.LogWarning("Meilisearch-indexering wordt later opnieuw geprobeerd ({Fout})", e.GetType().Name);
