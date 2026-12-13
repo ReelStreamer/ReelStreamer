@@ -7,7 +7,7 @@ Bron: `bevindingen.docx`. De opdrachten zijn geordend van noodzakelijk naar bewu
 - Documentconversie: afgerond; afbeeldingen zijn opgenomen onder `docs/bevindingen-afbeeldingen/`.
 - Afgerond: live voortgang in de downloadwachtrij (WP 6B).
 - Aanvullend uitgevoerd: splashscherm met de aangeleverde afbeelding tijdens het laden van de webinterface en wanneer de server niet bereikbaar is.
-- Gedeeltelijk afgerond: instellingen/plugins (WP 2), Meilisearch (WP 1), overzichten (WP 3), muziek (WP 4), verbruik (WP 5), performance logging (WP 6C) en Spot toevoegen (WP 6A); de resterende punten staan per werkpakket.
+- Openstaande controles en werkzaamheden voor instellingen/plugins (WP 2), Meilisearch (WP 1), overzichten (WP 3), muziek (WP 4), verbruik (WP 5), performance logging (WP 6C), Spot toevoegen (WP 6A) en video-omzetting staan per werkpakket beschreven.
 - Per werkpakket wordt hieronder vastgelegd wat is aangepast, welke commit erbij hoort en welke punten nog openstaan.
 - Er staan geen expliciete Don’t-items in de bron. Nieuwe ideeën buiten deze scope worden niet als opdracht beschouwd.
 
@@ -91,3 +91,7 @@ Maak “Spot toevoegen” een zelfstandige plugin. Toon de knop en pagina alleen
 ### 9. Splashscherm voor de webinterface
 
 **Uitgevoerd:** de aangeleverde afbeelding verschijnt als schermvullende splash tijdens het laden van de app en bij een onbereikbare server. **Open:** weergave nog niet handmatig in een browser beoordeeld. **Commit:** `3f0e566`.
+
+## 10. GPU-video-omzetting (opdracht 092)
+
+**Status: open.** Release `pc-v2026.12.13.6` draait op LXC 130; `/api/health` meldt `2026.12.13.6`. De container heeft `/dev/dri` en ffmpeg; de servicegebruiker heeft toegang tot `render` en `video`, en een korte synthetische H.264-encode met VAAPI slaagde. De echte streamroute vereist een ingelogde sessie: de anonieme controle van `/api/download` gaf HTTP 401. **Nog nodig:** controleer een bekende HEVC-release in Chrome en Edge, inclusief doorspoelen, HDR-tonemapping en de encoderregel in het beheerlogboek; controleer ook de GPU-doorgifte-instructies voor Docker. Zie `docs/opdrachten/092-verslag.md`.
