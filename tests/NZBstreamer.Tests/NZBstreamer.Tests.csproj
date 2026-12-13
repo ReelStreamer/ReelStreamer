@@ -38,6 +38,7 @@
     <ProjectReference Include="..\..\src\Plugins\Trailer\Trailer.csproj" Aliases="trailer" />
     <ProjectReference Include="..\..\src\Plugins\Muziek\Muziek.csproj" Aliases="muziek" />
     <ProjectReference Include="..\..\src\Plugins\Boekenlezer\Boekenlezer.csproj" Aliases="boeken" />
+    <ProjectReference Include="..\..\src\Plugins\SpotToevoegen\SpotToevoegen.csproj" Aliases="spot" />
   </ItemGroup>
 
 </Project>
