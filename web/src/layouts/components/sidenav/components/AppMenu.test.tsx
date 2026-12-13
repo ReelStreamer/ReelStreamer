@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import { describe, expect, it } from 'vitest'
+import { menuItems } from '@/layouts/components/data'
 import AppMenu from './AppMenu'
 
 const menu = [
@@ -22,5 +23,10 @@ describe('Menu', () => {
 
   it('selecteert Verbindingen op het adres zonder tabblad', () => {
     expect(actief('/instellingen')).toEqual(['Verbindingen'])
+  })
+
+  it('opent de onderverdeelde serverinstellingen op de gekozen Meilisearch-tab', async () => {
+    render(<MemoryRouter initialEntries={['/instellingen?tab=meilisearch']}><AppMenu menuItems={menuItems} /></MemoryRouter>)
+    expect(await screen.findByRole('link', { name: 'Meilisearch' })).toHaveClass('active')
   })
 })
