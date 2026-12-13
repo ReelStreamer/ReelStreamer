@@ -39,7 +39,7 @@ export function BibliotheekKnop({ nzbId: beginId, spotId }: { nzbId?: string; sp
 
   return <div className={styles.rij}>
     <button type="button" onClick={() => { zetHintGesloten(false); toevoegen.mutate() }} disabled={toevoegen.isPending || bestaat}>
-      {toevoegen.isPending ? 'Toevoegen…' : bestaat ? 'In bibliotheek ✓' : 'In bibliotheek'}
+      {toevoegen.isPending ? 'Toevoegen…' : bestaat ? 'In bibliotheek ✓' : 'Aan bibliotheek toevoegen'}
     </button>
     {bestaat && <button type="button" onClick={() => verwijderen.mutate()} disabled={verwijderen.isPending}>{verwijderen.isPending ? 'Verwijderen…' : 'Verwijderen'}</button>}
     {nietIngesteld && !hintGesloten && <div className={styles.hint} role="dialog" aria-label="Bibliotheek instellen">

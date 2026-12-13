@@ -13,7 +13,7 @@ describe('BibliotheekKnop-hint', () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     render(<QueryClientProvider client={client}><BibliotheekKnop nzbId="nzb-1" /></QueryClientProvider>)
 
-    fireEvent.click(screen.getByRole('button', { name: 'In bibliotheek' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Aan bibliotheek toevoegen' }))
 
     const popover = await screen.findByRole('dialog', { name: 'Bibliotheek instellen' })
     expect(popover).toHaveTextContent('Stel eerst de bibliotheekmap en het serveradres in.')
