@@ -212,6 +212,8 @@ export const api = {
   spotsSyncStatus: () => haal<SpotSyncStatus>('/api/spots/sync'),
   spotsSyncStart: () => haal<SpotSyncStatus>('/api/spots/sync', { method: 'POST' }),
   spot: (messageId: string) => haal<SpotVolledig>(`/api/spots/${encodeURIComponent(messageId)}`),
+  spotPosterUrl: (messageId: string) => `/api/spots/${encodeURIComponent(messageId)}/poster`,
+  spotVersies: (messageId: string) => haal<{ messageId: string; titel: string; grootte: number }[]>(`/api/spots/${encodeURIComponent(messageId)}/versies`),
   spotReacties: (messageId: string) => haal<SpotReactie[]>(`/api/spots/${encodeURIComponent(messageId)}/reacties`),
   spotNzb: (messageId: string) => haal<NzbInfo>(`/api/spots/${encodeURIComponent(messageId)}/nzb`, { method: 'POST' }),
   spotAfbeeldingUrl: (messageId: string, breedte?: 200 | 400) => `/api/spots/${encodeURIComponent(messageId)}/afbeelding${breedte ? `?breedte=${breedte}` : ''}`,

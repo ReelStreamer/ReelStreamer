@@ -9,8 +9,8 @@ type Persoon = { naam: string; rol: string | null; foto: string | null; id: numb
 type Eigen = { messageId: string; titel: string; jaar: number | null; poster: string | null; waardering: number | null }
 type Extra = { regie: Persoon[]; cast: Persoon[]; verwant: Eigen[] }
 
-async function haalExtra(id: string): Promise<Extra> {
-  const antwoord = await fetch(`/api/spots/${encodeURIComponent(id)}/extra`)
+async function haalExtra(id: string, deel: 'cast' | 'meer'): Promise<Extra> {
+  const antwoord = await fetch(`/api/spots/${encodeURIComponent(id)}/extra?deel=${deel}`)
   if (!antwoord.ok) {
     const fout = (await antwoord.json().catch(() => null)) as { melding?: string } | null
     throw new Error(fout?.melding ?? 'Cast kon niet worden opgehaald.')
@@ -24,7 +24,7 @@ const Persoonkaart = ({ persoon, children }: { persoon: Persoon; children: React
     : <span className="detail-persoon">{children}</span>
 
 const CastEnMeer = ({ id, deel }: { id: string; deel: 'cast' | 'meer' }) => {
-  const extra = useQuery({ queryKey: ['spot-extra', id], queryFn: () => haalExtra(id), retry: false })
+  const extra = useQuery({ queryKey: ['spot-extra', id, deel], queryFn: () => haalExtra(id, deel), retry: false })
   if (deel === 'meer' && !extra.data) return null
   if (extra.isPending) return <p className="text-muted" role="status">Cast ophalen…</p>
   if (extra.isError)

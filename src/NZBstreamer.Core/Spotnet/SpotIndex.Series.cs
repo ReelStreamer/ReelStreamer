@@ -14,6 +14,10 @@ public sealed partial class SpotIndex
     // De groep is "titel|s01e02"; alles vóór "|s" hoort bij dezelfde serie.
     private const string Seriesleutel = "CASE WHEN instr(groep, '|s') > 0 THEN substr(groep, 1, instr(groep, '|s') - 1) ELSE groep END";
 
+    // Naam van de serie → TMDB-nummer, voor zover al gekoppeld: twee namen met hetzelfde nummer zijn één serie.
+    private const string Serienummers = "WITH nummer AS MATERIALIZED (SELECT " + Seriesleutel + " AS naam, MIN(f.serietmdbid) AS tv"
+        + " FROM spot_film f JOIN spots s ON s.messageid = f.spotid WHERE f.serietmdbid IS NOT NULL AND s.groep IS NOT NULL GROUP BY naam) ";
+
     // Als filter in het gewone overzicht: per serie de nieuwste spot die door de filters komt, met het aantal spots.
     private const string Partitie = "PARTITION BY COALESCE(" + Seriesleutel + ", s.id)";
     private static string PerSerieLijst(string filter) => $"""
@@ -25,26 +29,41 @@ public sealed partial class SpotIndex
 
     public SerieLijst Series(string? tekst, int pagina, int perPagina)
     {
+        var zoek = ReleaseNaam.Normaal(tekst ?? "");
+        // De hele lijst in een keer: elke pagina kost anders evenveel rekenwerk als alles.
+        var alle = OnthoudSeries(zoek, () => AlleSeriesRijen(zoek));
+        var per = Math.Clamp(perPagina, 1, 100);
+        var vanaf = (int)Math.Min(alle.Count, (Math.Max(1, pagina) - 1) * (long)per);
+        return new(alle.Count, alle.GetRange(vanaf, Math.Min(per, alle.Count - vanaf)));
+    }
+
+    private List<SerieRij> AlleSeriesRijen(string zoek)
+    {
         using var c = Open();
         using var cmd = c.CreateCommand();
-        var zoek = ReleaseNaam.Normaal(tekst ?? "");
         // MAX(datum) laat SQLite de overige kolommen uit de nieuwste spot nemen.
-        var basis = $"SELECT {Seriesleutel} AS sleutel, titel, messageid, MAX(datum) AS laatste, COUNT(DISTINCT groep) AS afleveringen, COUNT(*) AS spots"
-            + $" FROM spots WHERE {Seriefilter}{(zoek.Length > 0 ? " AND instr(groep, $q) > 0" : "")} GROUP BY sleutel";
-        cmd.CommandText = $"SELECT COUNT(*) FROM ({basis}); {basis} ORDER BY laatste DESC, sleutel LIMIT $n OFFSET $o;";
+        cmd.CommandText = Serienummers + $"SELECT {Seriesleutel} AS sleutel, titel, messageid, MAX(datum) AS laatste, COUNT(DISTINCT groep) AS afleveringen, COUNT(*) AS spots"
+            + $" FROM spots LEFT JOIN nummer ON nummer.naam = {Seriesleutel} WHERE {Seriefilter}{(zoek.Length > 0 ? " AND instr(groep, $q) > 0" : "")}"
+            + $" GROUP BY COALESCE(nummer.tv, {Seriesleutel}) ORDER BY laatste DESC, sleutel";
         cmd.Parameters.AddWithValue("$q", zoek);
-        var per = Math.Clamp(perPagina, 1, 100);
-        cmd.Parameters.AddWithValue("$n", per);
-        cmd.Parameters.AddWithValue("$o", (Math.Max(1, pagina) - 1) * (long)per);
         using var r = cmd.ExecuteReader();
-        r.Read();
-        var totaal = r.GetInt32(0);
-        r.NextResult();
         var lijst = new List<SerieRij>();
         while (r.Read())
             lijst.Add(new(r.GetString(0), ReleaseNaam.Lees(r.GetString(1)).Titel, r.GetInt32(4), r.GetInt32(5),
                 r.GetString(2), DateTimeOffset.FromUnixTimeSeconds(r.GetInt64(3))));
-        return new(totaal, lijst);
+        return lijst;
+    }
+
+    /// <summary>Alle namen waaronder deze serie voorkomt, volgens het TMDB-nummer.</summary>
+    private static List<string> NamenVanSerie(Microsoft.Data.Sqlite.SqliteConnection c, string sleutel)
+    {
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = Serienummers + "SELECT naam FROM nummer WHERE tv IN (SELECT tv FROM nummer WHERE naam = $k) AND naam <> $k";
+        cmd.Parameters.AddWithValue("$k", sleutel);
+        var namen = new List<string> { sleutel };
+        using var r = cmd.ExecuteReader();
+        while (r.Read()) namen.Add(r.GetString(0));
+        return namen;
     }
 
     public List<AfleveringSpot> Afleveringen(string sleutel)
@@ -53,14 +72,18 @@ public sealed partial class SpotIndex
         using var cmd = c.CreateCommand();
         // Bereik in plaats van LIKE: zo gebruikt SQLite de index op groep.
         cmd.CommandText = $"SELECT messageid, titel, grootte, datum FROM spots WHERE (groep = $k OR (groep >= $k || '|s' AND groep < $k || '|t')) AND {Seriefilter} ORDER BY datum DESC LIMIT 2000";
-        cmd.Parameters.AddWithValue("$k", sleutel);
-        using var r = cmd.ExecuteReader();
+        var k = cmd.Parameters.AddWithValue("$k", sleutel);
         var lijst = new List<AfleveringSpot>();
-        while (r.Read())
+        foreach (var serienaam in NamenVanSerie(c, sleutel))
         {
-            var naam = ReleaseNaam.Lees(r.GetString(1));
-            lijst.Add(new(r.GetString(0), r.GetString(1), naam.Seizoen, naam.Aflevering, naam.Resolutie, r.GetInt64(2),
-                DateTimeOffset.FromUnixTimeSeconds(r.GetInt64(3))));
+            k.Value = serienaam;
+            using var r = cmd.ExecuteReader();
+            while (r.Read())
+            {
+                var naam = ReleaseNaam.Lees(r.GetString(1));
+                lijst.Add(new(r.GetString(0), r.GetString(1), naam.Seizoen, naam.Aflevering, naam.Resolutie, r.GetInt64(2),
+                    DateTimeOffset.FromUnixTimeSeconds(r.GetInt64(3))));
+            }
         }
         return [.. lijst.OrderByDescending(a => a.Seizoen ?? -1).ThenBy(a => a.Aflevering ?? 0).ThenByDescending(a => a.Datum)];
     }

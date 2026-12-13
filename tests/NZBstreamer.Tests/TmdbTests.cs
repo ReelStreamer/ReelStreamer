@@ -55,6 +55,25 @@ public class TmdbTests
     }
 
     [Test]
+    public async Task ImdbNummer_GaatVoorTitel_EnValtTerugAlsTmdbHetNietKent()
+    {
+        var nep = new NepTmdb(r => r.RequestUri!.AbsolutePath switch
+        {
+            var p when p.EndsWith("/find/tt10872600") => (HttpStatusCode.OK, """{"movie_results":[{"id":634649}],"tv_results":[]}"""),
+            var p when p.Contains("/find/") => (HttpStatusCode.OK, """{"movie_results":[],"tv_results":[]}"""),
+            _ => Standaard(r),
+        });
+        var tmdb = new Tmdb(map, () => "abc123", () => "nl-NL", nep);
+
+        var opNummer = await tmdb.ZoekAsync("Verkeerde Naam 2021", "tt10872600");
+        Assert.That(opNummer!.TmdbId, Is.EqualTo(634649));
+        Assert.That(nep.Verzoeken.Any(v => v.RequestUri!.AbsolutePath.Contains("/search/")), Is.False);
+
+        var onbekend = await tmdb.ZoekAsync("Spider-Man.No.Way.Home.2021.1080p", "tt0000001");
+        Assert.That(onbekend!.TmdbId, Is.EqualTo(634649));
+    }
+
+    [Test]
     public async Task Film_LeestAllesEnBewaartInCache()
     {
         var nep = new NepTmdb(Standaard);

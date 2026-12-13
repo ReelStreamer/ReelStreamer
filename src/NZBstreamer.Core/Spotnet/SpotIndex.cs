@@ -73,6 +73,8 @@ public sealed partial class SpotIndex : IDisposable
         Voer(c, "CREATE INDEX IF NOT EXISTS spots_groep ON spots(groep, datum DESC)");
         VernieuwMuziekGroepen(c);
         VulGroepen(c);
+        MaakFilmTabel(c);
+        MaakIndexen(c);
     }
 
     private static bool HeeftKolom(SqliteConnection c, string tabel, string kolom)

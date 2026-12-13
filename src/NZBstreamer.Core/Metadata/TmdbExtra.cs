@@ -62,22 +62,28 @@ public sealed partial class Tmdb
     /// Welke verwante titels staan ook in de eigen spots? Vergelijkt de titel uit de spotnaam met de vertaalde en de
     /// originele titel; het jaar mag één schelen.
     /// </summary>
-    public static List<EigenSpot> InEigenSpots(IEnumerable<Verwant> verwant, SpotIndex index, int max = 12)
+    public static List<EigenSpot> InEigenSpots(IEnumerable<Verwant> verwant, SpotIndex index, int max = 12, string? soort = null)
     {
         var uit = new List<EigenSpot>();
         foreach (var v in verwant)
         {
             if (uit.Count >= max) break;
+            // Al gekoppeld: direct op nummer, zonder op titel te zoeken.
+            if (soort is not null && index.SpotVanFilm(soort, v.TmdbId) is { } gekoppeld)
+            {
+                uit.Add(new EigenSpot(gekoppeld, v.Titel, v.Jaar, v.Poster, v.Waardering));
+                continue;
+            }
             var namen = new[] { v.Titel, v.OrigineleTitel }.OfType<string>().Where(n => ReleaseNaam.Normaal(n).Length > 0).Distinct().ToList();
             foreach (var naam in namen)
             {
                 var doel = ReleaseNaam.Normaal(naam);
-                var spot = index.Zoek(new SpotZoekVraag(naam, Categorie: 0, PerPagina: 40, Veld: "titel")).Spots.FirstOrDefault(s =>
+                var spot = index.ZoekTitels(naam, categorie: 0).FirstOrDefault(s =>
                 {
                     var r = ReleaseNaam.Lees(s.Titel);
                     return ReleaseNaam.Normaal(r.Titel) == doel && (r.IsSerie || r.Jaar is null || v.Jaar is null || Math.Abs(r.Jaar.Value - v.Jaar.Value) <= 1);
                 });
-                if (spot is null) continue;
+                if (spot.MessageId is null) continue;
                 uit.Add(new EigenSpot(spot.MessageId, v.Titel, v.Jaar, v.Poster, v.Waardering));
                 break;
             }

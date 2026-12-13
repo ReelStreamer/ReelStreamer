@@ -1,7 +1,7 @@
 // Detailpagina in de opzet van de profielpagina van de template.
 // De werking (afspelen, NZB, SABnzbd, blokkeren) komt uit het oude scherm.
 import { useEffect, useState } from 'react'
-import { useNavigate, useParams, useSearchParams } from 'react-router'
+import { useNavigate, useParams } from 'react-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Badge, Button, Card, Form, Modal, Spinner } from 'react-bootstrap'
 import PageMeta from '@/components/PageMeta'
@@ -77,8 +77,6 @@ const DetailPagina = () => {
 const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
   const navigeer = useNavigate()
   const cache = useQueryClient()
-  const [adres] = useSearchParams()
-  const groep = adres.get('groep') ?? undefined
   // Bij muziek, boeken en series staat de lijst met nummers, boeken of afleveringen vooraan en meteen open.
   const isSerie = soort(f) === 'Series'
   // De categorie klopt niet altijd: een boek bij films of erotiek krijgt dan toch de lezer.
@@ -116,7 +114,7 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
   const info = metadata.data?.find((r) => r.messageId === id)?.info ?? null
   const reacties = useQuery({ queryKey: ['spot-reacties', id], queryFn: () => api.spotReacties(id), retry: false })
   const sab = useSabIngebouwd()
-  const versies = useQuery({ queryKey: ['spot-versies', groep], queryFn: () => api.spots({ groep, perPagina: 100 }), enabled: Boolean(groep), retry: false })
+  const versies = useQuery({ queryKey: ['spot-versies', id], queryFn: () => api.spotVersies(id), retry: false })
   // De NZB wordt pas opgehaald als je het tabblad Bestanden opent.
   const bestanden = useQuery({ queryKey: ['spot-nzb', id], queryFn: () => api.spotNzb(id), enabled: (tab === 'bestanden' || tab === 'muziek' || tab === 'boeken' || tab === 'afleveringen') && f.nzb.length > 0, retry: nzbOpnieuwProberen, retryDelay: poging => Math.min(800 * 2 ** poging, 4000) })
   const nfo = useQuery({
@@ -175,13 +173,14 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
   }, [vorige, volgende, blokkade])
 
   const intern = f.afbeelding.length > 0
-  const beeld = intern ? api.spotAfbeeldingUrl(id, 400) : extern ? f.afbeeldingUrl : info?.poster ?? null
-  const origineel = intern ? api.spotAfbeeldingUrl(id) : f.afbeeldingUrl
+  // De server kiest: wat al lokaal staat, anders de poster van internet, anders de afbeelding uit de spot.
+  const beeld = extern && f.afbeeldingUrl ? f.afbeeldingUrl : api.spotPosterUrl(id)
+  const origineel = intern ? api.spotAfbeeldingUrl(id) : beeld
   const website = f.website && /^https?:\/\//i.test(f.website) ? f.website : null
   // Afspelen en de bibliotheek alleen bij video, net als in de lijst; boeken, muziek en apps alleen downloaden.
   const isVideo = ['Films', 'Series', 'Erotiek'].includes(soort(f)) && !isBoek
   const geenNzb = !f.nzb.length || actie.isPending
-  const andere = versies.data?.spots.filter((v) => v.messageId !== id) ?? []
+  const andere = Array.isArray(versies.data) ? versies.data : []
   const cijfer = info?.waardering != null ? info.waardering.toLocaleString('nl-NL', { maximumFractionDigits: 1 }) : null
 
   const bladerKnoppen = (
@@ -212,7 +211,7 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
         <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
           <span className="text-muted">Ook beschikbaar als:</span>
           {andere.slice(0, 8).map((v) => (
-            <Button key={v.messageId} variant="outline-primary" size="sm" title={v.titel} onClick={() => void navigeer(`${spotAdres(v.messageId)}?groep=${encodeURIComponent(groep!)}`)}>
+            <Button key={v.messageId} variant="outline-primary" size="sm" title={v.titel} onClick={() => void navigeer(spotAdres(v.messageId))}>
               {/2160p|1080p|720p/i.exec(v.titel)?.[0] ?? 'Versie'} ({grootte(v.grootte)})
             </Button>
           ))}
@@ -260,14 +259,14 @@ const Inhoud = ({ id, f }: { id: string; f: SpotVolledig }) => {
           poster: (
             <Card className="detail-poster shadow-sm">
               <Card.Body className="p-0">
-                {beeld && !geenBeeld ? (
-                  <a href={origineel ?? beeld} target="_blank" rel="noopener noreferrer" title="Originele afbeelding openen">
-                    <img src={intern ? api.spotAfbeeldingUrl(id) : beeld} alt={`Afbeelding: ${f.titel}`} onError={() => setGeenBeeld(true)} />
+                {!geenBeeld ? (
+                  <a href={origineel} target="_blank" rel="noopener noreferrer" title="Originele afbeelding openen">
+                    <img src={beeld} alt={`Afbeelding: ${f.titel}`} onError={() => setGeenBeeld(true)} />
                   </a>
                 ) : (
                   <div className="detail-leeg" role="img" aria-label="Geen afbeelding">{f.titel.charAt(0).toUpperCase()}</div>
                 )}
-                {!intern && f.afbeeldingUrl && !extern && <Button variant="link" size="sm" onClick={() => { setGeenBeeld(false); setExtern(true) }}>Externe afbeelding tonen</Button>}
+                {geenBeeld && !intern && f.afbeeldingUrl && !extern && <Button variant="link" size="sm" onClick={() => { setGeenBeeld(false); setExtern(true) }}>Externe afbeelding tonen</Button>}
               </Card.Body>
               <Card.Footer className="sleepgreep d-flex flex-wrap gap-2 text-start" title="Sleep om de poster te verplaatsen">
                 {cijfer && <Badge bg="warning" text="dark" title={info?.stemmen != null ? `${info.stemmen.toLocaleString('nl-NL')} stemmen` : undefined}><Icoon naam="star" /> {cijfer}</Badge>}
