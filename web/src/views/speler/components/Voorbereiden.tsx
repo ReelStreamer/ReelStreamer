@@ -85,7 +85,7 @@ export function Voorbereiden({ titel, poster, status, reden, laden, stil, releas
   const transparantie = leesLaadschermTransparantie()
   return <section className={styles.wacht} style={{ '--wacht-achtergrond-alpha': 1 - transparantie / 100 } as CSSProperties}>
     {poster && <img className={styles.achtergrond} src={poster} alt="" />}
-    <div className={trailer ? `${styles.inhoud} ${styles.metTrailer}` : styles.inhoud}>
+    <div className={styles.inhoud}>
       {poster && <img className={styles.poster} src={poster} alt="" onError={e => { e.currentTarget.style.display = 'none' }} />}
       <div className={styles.tekst}>
         <h2>{titel}</h2>
@@ -98,7 +98,7 @@ export function Voorbereiden({ titel, poster, status, reden, laden, stil, releas
             <button type="button" className="btn btn-sm btn-outline-light" onClick={() => setTrailerNr(trailers.length)}>Naar de film</button>
           </div>
           <YouTubeTrailer id={trailer.youtube} titel={trailer.titel} onEinde={eindeTrailer} onFout={() => setTrailerNr(trailers.length)} />
-                  </div>}
+        </div>}
         {status && status.fase !== 'fout' && <ul className={styles.stappen}>
           {STAPPEN.map((stap, plek) => {
             const soort = plek < nu ? 'af' : plek === nu ? 'bezig' : 'later'

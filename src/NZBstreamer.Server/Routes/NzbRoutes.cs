@@ -32,8 +32,10 @@ internal static class NzbRoutes
             }
             catch (NzbFout e) { return Results.BadRequest(new Fouten(new() { ["nzb"] = e.Message })); }
         });
-        app.MapGet("/api/nzb/{id}", (string id, NzbOpslag opslag) =>
-            opslag.Lees(id) is { } nzb ? Results.Ok(NzbInfo.Van(id, nzb)) : Results.NotFound());
+        app.MapGet("/api/nzb/{id}", (string id, NzbOpslag opslag, SpotIndex index) =>
+            opslag.Lees(id) is { } nzb
+                ? Results.Ok(NzbInfo.Van(id, nzb) with { Titel = index.SpotVanNzb(id) is { } spot ? index.TitelVan(spot)?.Titel : null })
+                : Results.NotFound());
         app.MapGet("/api/nzb/{id}/bestand", (string id, NzbOpslag opslag) =>
             opslag.LeesBytes(id) is { } bytes ? Results.File(bytes, "application/x-nzb", $"{id}.nzb") : Results.NotFound());
     }
