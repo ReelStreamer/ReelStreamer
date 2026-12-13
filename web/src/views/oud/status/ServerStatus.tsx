@@ -5,6 +5,7 @@ import styles from './ServerStatus.module.css'
 import instellingenStijl from '../instellingen/Instellingen.module.css'
 import ComponentCard from '@/components/ComponentCard'
 import LiveVerkeer from '@/onderdelen/LiveVerkeer'
+import Verplaatsbaar from '@/components/Verplaatsbaar'
 import { Logboek, Verbruik } from './VerbruikEnLogboek'
 import { Alert, Badge, Button, Table } from 'react-bootstrap'
 
@@ -68,18 +69,18 @@ export function StatusOverzicht() {
           <p className="mb-1">Hier zie je of de server, het ophalen van spots, de plugins, de bibliotheek en de Usenet-controles goed werken, hoeveel er is gedownload en verstuurd, en wat de server meldt. De gegevens verversen elke 30 seconden.</p>
           <p className="mb-0"><strong>Waarom:</strong> als iets niet werkt, zie je hier snel welk onderdeel het is.</p>
         </div>
-        <div className={instellingenStijl.kolommen}>
-          <Paneel titel="Server" laden={server.isPending} fout={server.isError}>
+        <Verplaatsbaar opslag="status-panelen" blokken={{
+          server: <Paneel titel="Server" laden={server.isPending} fout={server.isError}>
             <p className="mb-1"><Badge bg={server.data?.status === 'ok' ? 'success' : 'danger'}>{server.data?.status === 'ok' ? 'Gezond' : 'Niet bereikbaar'}</Badge></p>
             {server.data?.versie && <p className="mb-0">Versie {server.data.versie}</p>}
-          </Paneel>
-          <Paneel titel="Video-omzetting" laden={video.isPending} fout={video.isError}>
+          </Paneel>,
+          video: <Paneel titel="Video-omzetting" laden={video.isPending} fout={video.isError}>
             {!video.data?.bericht ? <p className="mb-0">Nog geen omzetting geregistreerd.</p> : <>
               <p className="mb-1 text-break">{video.data.bericht}</p>
               <p className="mb-0 text-muted">Laatst geregistreerd: {datum(video.data.wanneer)}</p>
             </>}
-          </Paneel>
-          <Paneel titel="Spots" laden={spots.isPending} fout={spots.isError}>
+          </Paneel>,
+          spots: <Paneel titel="Spots" laden={spots.isPending} fout={spots.isError}>
             <p className="mb-1"><strong>{spots.data?.spots.toLocaleString('nl-NL') ?? 0}</strong> spots</p>
             <p className="text-muted">{spots.data?.bezig ? 'Synchronisatie bezig…' : datum(spots.data?.laatsteRonde ?? null)}</p>
             {spots.data?.fout && <Alert variant="danger">{spots.data.fout}</Alert>}
@@ -87,8 +88,8 @@ export function StatusOverzicht() {
               {synchroniseren.isPending ? 'Starten…' : 'Nu synchroniseren'}
             </Button>
             {synchroniseren.isError && <Alert variant="danger" className="mt-2 mb-0">Synchroniseren is niet gestart.</Alert>}
-          </Paneel>
-          <Paneel titel="Plugins" laden={plugins.isPending} fout={plugins.isError}>
+          </Paneel>,
+          plugins: <Paneel titel="Plugins" laden={plugins.isPending} fout={plugins.isError}>
             {!plugins.data?.length ? <p>Geen plugins geïnstalleerd.</p> : <Table responsive className="align-middle">
               <thead><tr><th>Plugin</th><th>Status</th><th className="text-end">Herstarts</th></tr></thead>
               <tbody>{plugins.data.map(plugin => <tr key={plugin.id}>
@@ -98,15 +99,15 @@ export function StatusOverzicht() {
               </tr>)}</tbody>
             </Table>}
             <a href="#/plugins">Pluginbeheer openen</a>
-          </Paneel>
-          <Paneel titel="Bibliotheek" laden={bibliotheekInstellingen.isPending || (ingesteld && bibliotheek.isPending)} fout={bibliotheekInstellingen.isError || (ingesteld && bibliotheek.isError && !nietIngesteld)}>
+          </Paneel>,
+          bibliotheek: <Paneel titel="Bibliotheek" laden={bibliotheekInstellingen.isPending || (ingesteld && bibliotheek.isPending)} fout={bibliotheekInstellingen.isError || (ingesteld && bibliotheek.isError && !nietIngesteld)}>
             {nietIngesteld ? <><p><Badge bg="secondary">Niet ingesteld</Badge></p><a href="#/instellingen?tab=bibliotheek">Bibliotheek instellen</a></> : <>
               <p className="mb-1"><strong>{bibliotheek.data?.length ?? 0}</strong> items</p>
               <p>{bibliotheek.data?.filter(item => item.automatisch).length ?? 0} automatisch toegevoegd</p>
               <a href="#/bibliotheek">Bibliotheek openen</a>
             </>}
-          </Paneel>
-          <Paneel titel="Usenet-check" laden={beschikbaarheid.isPending} fout={beschikbaarheid.isError}>
+          </Paneel>,
+          usenet: <Paneel titel="Usenet-check" laden={beschikbaarheid.isPending} fout={beschikbaarheid.isError}>
             {!uitslagen.length ? <p className="mb-0">Nog geen controles uitgevoerd.</p> : <Table hover responsive className="align-middle mb-0">
               <thead><tr><th>Uitslag</th><th className="text-end">Ontbrekend</th><th>Gecontroleerd</th></tr></thead>
               <tbody>{uitslagen.map(r => <tr key={r.nzbId}>
@@ -115,16 +116,20 @@ export function StatusOverzicht() {
                 <td className="text-nowrap">{datum(r.wanneer)}</td>
               </tr>)}</tbody>
             </Table>}
-          </Paneel>
-        </div>
-        <ComponentCard title={<h2>Live verkeer van NZBstreamer</h2>} toolbox zonderSluiten>
+          </Paneel>,
+          verkeer: <ComponentCard title={<h2>Live verkeer van NZBstreamer</h2>} toolbox zonderSluiten>
           <div className="panel-content">
             <p className="text-muted">Download van Usenet en upload van streams en bestanden. Elke twee seconden bijgewerkt.</p>
             <LiveVerkeer />
           </div>
-        </ComponentCard>
-        <Verbruik />
-        <Logboek />
+        </ComponentCard>,
+          verbruik: <Verbruik />,
+          logboek: <Logboek />,
+        }} kolommen={[
+          { naam: 'links', breedte: { xs: 12, lg: 6 }, standaard: ['server', 'spots', 'bibliotheek'] },
+          { naam: 'rechts', breedte: { xs: 12, lg: 6 }, standaard: ['video', 'plugins', 'usenet'] },
+          { naam: 'breed', breedte: { xs: 12 }, standaard: ['verkeer', 'verbruik', 'logboek'] },
+        ]} />
       </div>
     </ComponentCard>
   </main>
