@@ -16,7 +16,7 @@ public static class SpotArtikelen
 {
     private const int MaxDeel = 900_000;
 
-    public static IReadOnlyList<Artikel> Maak(RSA sleutel, SpotInvoer spot, byte[] nzb, long grootte, DateTimeOffset nu)
+    public static IReadOnlyList<Artikel> Maak(RSA sleutel, SpotInvoer spot, byte[] nzb, long grootte, DateTimeOffset nu, SpotAfbeelding? afbeelding = null)
     {
         var publiek = sleutel.ExportParameters(false);
         var modulus = SpotB64(publiek.Modulus!);
@@ -26,7 +26,10 @@ public static class SpotArtikelen
         var gecomprimeerd = Comprimeer(nzb);
         var delen = gecomprimeerd.Chunk(MaxDeel).ToList();
         var nzbIds = delen.Select((_, i) => $"{stam}.nzb{i + 1}@spot.net").ToList();
-        var xml = Encoding.ASCII.GetBytes(Xml(spot, grootte, nu, nzbIds));
+        var afbeeldingId = $"{stam}.cover@spot.net";
+        var image = afbeelding is null ? null : new XElement("Image", new XAttribute("Width", afbeelding.Breedte),
+            new XAttribute("Height", afbeelding.Hoogte), new XElement("Segment", afbeeldingId));
+        var xml = Encoding.ASCII.GetBytes(Xml(spot, grootte, nu, nzbIds, image));
 
         string Teken(byte[] data) => SpotB64(sleutel.SignData(data, HashAlgorithmName.SHA1, RSASignaturePadding.Pkcs1));
         var handtekening = Teken(Encoding.Latin1.GetBytes($"<{msgid}>"));
@@ -44,6 +47,7 @@ public static class SpotArtikelen
 
         var van = new[] { $"From: {spot.Afzender} <bestanden@spot.net>" };
         var uit = delen.Select((d, i) => new Artikel("alt.binaries.ftd", nzbIds[i], $"{stam} {i + 1}", van, BinaireRegels(d))).ToList();
+        if (afbeelding is not null) uit.Add(new("alt.binaries.ftd", afbeeldingId, $"{stam} cover", van, BinaireRegels(afbeelding.Data)));
         var tekst = spot.Omschrijving.ReplaceLineEndings("\n").Split('\n')
             .SelectMany(r => r.Length == 0 ? [""] : r.Chunk(220).Select(c => new string(c)))
             .Select(Encoding.UTF8.GetBytes).ToList();
@@ -51,7 +55,7 @@ public static class SpotArtikelen
         return uit;
     }
 
-    private static string Xml(SpotInvoer spot, long grootte, DateTimeOffset nu, List<string> nzbIds)
+    private static string Xml(SpotInvoer spot, long grootte, DateTimeOffset nu, List<string> nzbIds, XElement? image)
     {
         var categorie = new XElement("Category", $"{spot.Categorie:00}",
             spot.SubCats.Select(s => new XElement("Sub", $"{spot.Categorie:00}{s[0]}{int.Parse(s[1..]):00}")));
@@ -60,7 +64,7 @@ public static class SpotArtikelen
             new XElement("Tag", spot.Tag), new XElement("Size", grootte), new XElement("Title", spot.Titel),
             new XElement("Description", spot.Omschrijving.ReplaceLineEndings("\n").Replace("\n", "[br]")),
             spot.Website.Length > 0 ? new XElement("Website", spot.Website) : null,
-            categorie, new XElement("NZB", nzbIds.Select(id => new XElement("Segment", id))));
+            categorie, image, new XElement("NZB", nzbIds.Select(id => new XElement("Segment", id))));
         // Alleen ASCII op de draad: andere tekens als numerieke verwijzing.
         using var stroom = new MemoryStream();
         using (var schrijver = System.Xml.XmlWriter.Create(stroom, new() { Encoding = Encoding.ASCII, OmitXmlDeclaration = true }))

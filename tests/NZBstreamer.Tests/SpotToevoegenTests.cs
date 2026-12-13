@@ -35,6 +35,23 @@ public sealed class SpotToevoegenTests
     }
 
     [Test]
+    public void AfbeeldingKomtInDeSpot()
+    {
+        byte[] png = [0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A, 0, 0, 0, 13, .. "IHDR"u8, 0, 0, 1, 44, 0, 0, 0, 200];
+        var afbeelding = SpotAfbeelding.Lees(png)!;
+        using var sleutel = RSA.Create(1024);
+        var artikelen = SpotArtikelen.Maak(sleutel, Invoer, Nzb, 500, DateTimeOffset.UtcNow, afbeelding);
+        var volledig = SpotDetail.Lees(artikelen[^1].MessageId, artikelen[^1].Koppen.ToList())!;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That((volledig.AfbeeldingBreedte, volledig.AfbeeldingHoogte), Is.EqualTo(((int?)300, (int?)200)));
+            Assert.That(volledig.Afbeelding, Is.EqualTo(new[] { artikelen[^2].MessageId }));
+            Assert.That(SpotAfbeelding.Lees(new byte[100]), Is.Null);
+        });
+    }
+
+    [Test]
     public void OngeldigeInvoerWordtGeweigerd()
     {
         Assert.That(Invoer.Controleer(), Is.Null);

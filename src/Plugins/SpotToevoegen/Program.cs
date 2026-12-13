@@ -35,6 +35,18 @@ app.MapPost("/publiceren", async (HttpRequest req, CancellationToken ct) =>
     var nzb = buffer.ToArray();
     if (SpotInvoer.NzbGrootte(nzb) is not { } grootte) return Melding("Dit is geen bruikbare NZB.", 400);
 
+    SpotAfbeelding? afbeelding = null;
+    if (f.Files["afbeelding"] is { Length: > 0 } plaatje)
+    {
+        if (plaatje.Length <= SpotAfbeelding.MaxBytes)
+        {
+            using var inhoud = new MemoryStream();
+            await plaatje.CopyToAsync(inhoud, ct);
+            afbeelding = SpotAfbeelding.Lees(inhoud.ToArray());
+        }
+        if (afbeelding is null) return Melding("Kies een PNG- of JPEG-afbeelding van maximaal 900 kB.", 400);
+    }
+
     var i = await kern.InstellingenAsync(ct);
     string Tekst(string n) => i.TryGetValue(n, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() ?? "" : "";
     var poort = i.TryGetValue("poort", out var p) && p.ValueKind == JsonValueKind.Number ? p.GetInt32() : 563;
@@ -45,7 +57,7 @@ app.MapPost("/publiceren", async (HttpRequest req, CancellationToken ct) =>
     try
     {
         using var sleutel = SpotSleutel.Laad(kern.DataMap);
-        var artikelen = SpotArtikelen.Maak(sleutel, spot, nzb, grootte, DateTimeOffset.UtcNow);
+        var artikelen = SpotArtikelen.Maak(sleutel, spot, nzb, grootte, DateTimeOffset.UtcNow, afbeelding);
         // Niet de aanvraag volgen: halverwege afbreken laat losse artikelen achter.
         using var limiet = new CancellationTokenSource(TimeSpan.FromMinutes(5));
         await NntpPlaatser.PlaatsAsync(server, artikelen, limiet.Token);
