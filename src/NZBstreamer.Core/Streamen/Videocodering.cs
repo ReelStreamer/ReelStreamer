@@ -5,32 +5,61 @@ namespace NZBstreamer.Core.Streamen;
 /// <summary>Een H.264-encoder op de GPU. <paramref name="Voor"/> staat vóór -i, <paramref name="Na"/> erna.</summary>
 public sealed record GpuEncoder(string Naam, IReadOnlyList<string> Voor, IReadOnlyList<string> Na);
 
+public sealed record VideoBron(string Codec, string PixelFormaat, string KleurOverdracht)
+{
+    public bool IsHdr => KleurOverdracht is "smpte2084" or "arib-std-b67";
+}
+
 /// <summary>
 /// Beslist of het beeld voor de browser omgezet moet worden (bijv. HEVC of 10-bit H.264) en welke GPU-encoder
 /// dat op deze machine kan. Zonder werkende GPU wordt het beeld gekopieerd, zoals altijd.
 /// </summary>
 public static class Videocodering
 {
-    /// <summary>Uitvoer van ffprobe als "codec,pixelformaat".</summary>
-    public static bool BrowserKan(string probe)
+    /// <summary>Uitvoer van ffprobe als "codec,pixelformaat,kleurtransfer".</summary>
+    public static VideoBron LeesBron(string probe)
     {
         var d = probe.Trim().Split(',', StringSplitOptions.TrimEntries);
-        return d[0] switch
+        static string Waarde(string[] delen, int index) => delen.Length > index && delen[index] is not ("" or "N/A") ? delen[index] : "onbekend";
+        return new VideoBron(Waarde(d, 0), Waarde(d, 1), Waarde(d, 2));
+    }
+
+    public static bool BrowserKan(string probe) => BrowserKan(LeesBron(probe));
+
+    public static bool BrowserKan(VideoBron bron) => !bron.IsHdr && (bron.Codec switch
+    {
+        "onbekend" => true, // onbekend: niet gokken, gewoon kopiëren
+        "h264" => bron.PixelFormaat is "onbekend" or "yuv420p" or "yuvj420p",
+        "vp8" or "vp9" or "av1" => true,
+        _ => false,
+    });
+
+    public static string Logregel(VideoBron bron, GpuEncoder? encoder)
+    {
+        var gekozen = BrowserKan(bron) ? "kopiëren" : encoder?.Naam ?? "geen GPU (kopiëren)";
+        return $"Video-omzetting: broncodec {bron.Codec}, pixel-formaat {bron.PixelFormaat}, kleurtransfer {bron.KleurOverdracht}, encoder {gekozen}";
+    }
+
+    /// <summary>Filtert HDR naar SDR; VAAPI krijgt na de CPU-filters een NV12-frame op de GPU.</summary>
+    public static string Filter(GpuEncoder? encoder, bool hdr)
+    {
+        List<string> filters = [];
+        if (hdr)
         {
-            "" => true,   // onbekend: niet gokken, gewoon kopiëren
-            "h264" => d.Length < 2 || d[1] is "yuv420p" or "yuvj420p",
-            "vp8" or "vp9" or "av1" => true,
-            _ => false,
-        };
+            filters.AddRange(["zscale=transfer=linear:npl=100", "format=gbrpf32le", "tonemap=tonemap=hable:desat=0", "zscale=transfer=bt709:matrix=bt709:primaries=bt709:range=tv"]);
+        }
+        if (encoder?.Naam == "h264_vaapi") filters.AddRange(["format=nv12", "hwupload"]);
+        else if (hdr) filters.Add("format=yuv420p");
+        return string.Join(',', filters);
     }
 
     public static IEnumerable<GpuEncoder> Kandidaten(bool windows, IEnumerable<string> renderApparaten)
     {
-        yield return new("h264_nvenc", ["-hwaccel", "auto"], ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "23", "-b:v", "0", "-pix_fmt", "yuv420p"]);
-        yield return new("h264_qsv", ["-hwaccel", "auto"], ["-c:v", "h264_qsv", "-global_quality", "23", "-pix_fmt", "nv12"]);
-        if (windows) yield return new("h264_amf", ["-hwaccel", "auto"], ["-c:v", "h264_amf", "-rc", "cqp", "-qp_i", "23", "-qp_p", "23", "-pix_fmt", "yuv420p"]);
+        yield return new("h264_nvenc", [], ["-c:v", "h264_nvenc", "-preset", "p4", "-rc", "vbr", "-cq", "23", "-b:v", "0", "-pix_fmt", "yuv420p"]);
+        yield return new("h264_qsv", [], ["-c:v", "h264_qsv", "-global_quality", "23", "-pix_fmt", "nv12"]);
+        if (windows) yield return new("h264_amf", [], ["-c:v", "h264_amf", "-rc", "cqp", "-qp_i", "23", "-qp_p", "23", "-pix_fmt", "yuv420p"]);
         foreach (var apparaat in renderApparaten)
-            yield return new("h264_vaapi", ["-hwaccel", "auto", "-vaapi_device", apparaat], ["-vf", "format=nv12,hwupload", "-c:v", "h264_vaapi", "-qp", "23"]);
+            yield return new("h264_vaapi", ["-vaapi_device", apparaat], ["-c:v", "h264_vaapi", "-qp", "23"]);
     }
 
     /// <summary>De eerste encoder die echt een paar beelden kan coderen.</summary>
@@ -39,7 +68,7 @@ public static class Videocodering
         var apparaten = Directory.Exists("/dev/dri") ? Directory.GetFiles("/dev/dri", "renderD*") : [];
         foreach (var k in Kandidaten(OperatingSystem.IsWindows(), apparaten))
         {
-            List<string> a = ["-hide_banner", "-loglevel", "error", "-nostdin", .. k.Voor.SkipWhile(x => x is "-hwaccel" or "auto"),
+            List<string> a = ["-hide_banner", "-loglevel", "error", "-nostdin", .. k.Voor,
                 "-f", "lavfi", "-i", "color=black:s=256x256:r=25", "-frames:v", "5", .. k.Na, "-f", "null", "-"];
             if ((await DraaiAsync(ffmpeg, a, TimeSpan.FromSeconds(10)).ConfigureAwait(false)).Code == 0) return k;
         }

@@ -1719,7 +1719,7 @@ app.MapGet("/api/stream/{id}/download/{nr:int}",(string id,int nr,DownloadBeheer
 // Omzetten voor de browser (5.2): MP4 met AAC. ?start=seconden om door te spoelen. Bron = eigen /api/stream via
 // loopback (ffmpeg zoekt dan zelf met Range); zonder echte poort (tests) via stdin vanaf het begin.
 var omzetter = new Lazy<Omzetter?>(Omzetter.Zoek);
-app.MapGet("/api/stream/{id}/mp4", async (string id, string? bestand, string? wachtwoord, double? start, HttpContext ctx, NzbOpslag opslag, Verbindingen verbindingen, StreamSessies sessies, SpotVoorlader spots, BekendeWachtwoorden bekend, CancellationToken ct) =>
+app.MapGet("/api/stream/{id}/mp4", async (string id, string? bestand, string? wachtwoord, double? start, HttpContext ctx, NzbOpslag opslag, Verbindingen verbindingen, StreamSessies sessies, SpotVoorlader spots, BekendeWachtwoorden bekend, ILogger<Omzetter> logger, CancellationToken ct) =>
 {
     if (opslag.Lees(id) is not { } nzb) return Results.NotFound();
     if (!verbindingen.Ingesteld) return Results.Json(new Melding("Stel eerst een newsserver in."), ServerJson.Default.Melding, statusCode: 503);
@@ -1740,7 +1740,8 @@ app.MapGet("/api/stream/{id}/mp4", async (string id, string? bestand, string? wa
     var headers = ww is null ? new Dictionary<string, string>() : new() { ["X-Wachtwoord"] = ww };
     return Results.Stream(async uit =>
     {
-        await using (stroom) await o.ZetOmAsync(url, url is null ? stroom : null, start ?? 0, headers, uit, ct);
+        await using (stroom) await o.ZetOmAsync(url, url is null ? stroom : null, start ?? 0, headers, uit,
+            bericht => logger.LogInformation("{VideoOmzetting}", bericht), ct);
     }, "video/mp4");
 });
 

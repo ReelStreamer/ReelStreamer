@@ -137,7 +137,8 @@ const AppMenu = ({ menuItems, openKeys }: { menuItems: MenuItemType[]; openKeys?
   }
 
   useEffect(() => {
-    setTimeout(() => scrollToActiveLink(), 100)
+    const timer = window.setTimeout(scrollToActiveLink, 100)
+    return () => window.clearTimeout(timer)
   }, [])
 
   return (
