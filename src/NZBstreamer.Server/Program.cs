@@ -133,6 +133,7 @@ builder.Services.AddSingleton(sp => new PluginBeheer(data, () =>
     var a = sp.GetRequiredService<Microsoft.AspNetCore.Hosting.Server.IServer>().Features.Get<Microsoft.AspNetCore.Hosting.Server.Features.IServerAddressesFeature>()?.Addresses.FirstOrDefault() ?? "http://127.0.0.1:8100";
     return a.Replace("0.0.0.0", "127.0.0.1").Replace("[::]", "127.0.0.1").Replace("://+", "://127.0.0.1").Replace("://*", "://127.0.0.1");
 }, (tekst, fout) => sp.GetRequiredService<ILogger<PluginBeheer>>().LogError(fout, "{PluginFout}", tekst)));
+builder.Services.AddSingleton(sp => new PluginUpdates(data, Path.Combine(AppContext.BaseDirectory, "plugins"), sp.GetRequiredService<PluginBeheer>()));
 builder.Services.AddOpruimen();
 var app = builder.Build();
 var serverVersie = typeof(Program).Assembly.GetName().Version ?? new Version(0, 0);
