@@ -30,8 +30,6 @@ public class BestandsGrootteTests
         ["src/Plugins/Wensenlijst/Program.cs"] = 236,
         ["web/src/api/client.ts"] = 278,
         ["web/src/layouts/components/SettingsDrawer.tsx"] = 232,
-        ["web/src/views/detail/index.tsx"] = 370,
-        ["web/src/views/oud/plugins/Plugins.tsx"] = 353,
         ["web/src/views/setup/InstallatieWizard.tsx"] = 390,
         ["web/src/views/speler/components/Speler.tsx"] = 430,
         ["web/src/views/spots/index.tsx"] = 250,
