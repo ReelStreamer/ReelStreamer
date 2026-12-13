@@ -36,7 +36,7 @@ Stand: **open** = nog niet gedaan, **klaar** = opgelost.
 | 29 | 13-12 | Speler op een breed scherm | Gezien op screenshot: speler vult maar ongeveer 40% van de breedte, terwijl "Videospeler: 90% van het scherm" is ingesteld | Opmerking (gezien op screenshot) | .15 | klaar, nog niet uitgerold |
 | 30 | 13-12 | Wachtscherm, trailer (YouTube-venster) | Zwarte balken zo klein mogelijk: het trailervenster moet de beeldverhouding van de video volgen (16:9) in plaats van een hoog vlak (hoort bij #15) | Opmerking | .15 | klaar, nog niet uitgerold |
 | 31 | 13-12 | Meldingenvenster, tab Spots | Vóór elke regel een kleine poster tonen (nu alleen tekst) | Wens | .15 | klaar, nog niet uitgerold |
-| 32 | 13-12 | Meldingen, bureaubladmeldingen | Werken alleen via HTTPS. Keuze nog open: proxy in huis (advies), Cloudflare Tunnel of Tailscale | Vraag | .15 | open |
+| 32 | 13-12 | Meldingen, bureaubladmeldingen | Werken alleen via HTTPS. Keuze nog open: proxy in huis (advies), Cloudflare Tunnel of Tailscale | Vraag | .15 | klaar: HTTPS via Cloudflare op https://nzbs.vanburik.info (gecontroleerd 13-12, zonder aanmelden 401); meldingen nog in de browser toestaan |
 | 33 | 13-12 | Bovenbalk, knop AI-assistent (demo uit het sjabloon, "Hi Sunny") | Doet niets: uitschakelen | Opmerking | .15 | klaar, nog niet uitgerold |
 | 34 | 13-12 | Speler, video en audio | Volume (en dempen) onthouden | Wens | .15 | klaar, nog niet uitgerold |
 | 35 | 13-12 | Instellingen, "SABnzbd-verbinding" (todo) | SABnzbd is een plugin: de verbinding hoort bij de plugin (Pluginbeheer), niet als los tabblad in de serverinstellingen | Opmerking | .16 | klaar, nog niet uitgerold (tabblad alleen nog zichtbaar als SABnzbd zonder plugin in gebruik is) |
