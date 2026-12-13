@@ -12,7 +12,7 @@ public sealed record SpotZoekVraag(string? Tekst = null, int? Categorie = null, 
     string? Poster = null, int Pagina = 1, int PerPagina = 50, bool Gegroepeerd = false, string? Groep = null,
     string? Veld = null, string? Jaar = null, string? Sorteer = null, bool? Oplopend = null, bool Bewaard = false,
     IReadOnlyList<string>? BewaardeIds = null, DateTimeOffset? Sinds = null, double? MinimumCijfer = null,
-    IReadOnlyList<string>? SpotterIds = null, string? Beginletter = null, IReadOnlyList<string>? ZoekIds = null);
+    IReadOnlyList<string>? SpotterIds = null, string? Beginletter = null, IReadOnlyList<string>? ZoekIds = null, bool PerSerie = false);
 
 public sealed record SpotterAantal(string Poster, int Aantal);
 /// <summary>Nieuwe spots per categorie (zelfde sleutels als de webclient) en de actiefste spotters.</summary>
@@ -652,12 +652,12 @@ public sealed partial class SpotIndex : IDisposable
         // Snel bij 100k+ spots: geen venster over alles, maar langs de datum-index lopen en alleen rijen houden waarvan
         // geen nieuwere versie (die ook door het filter komt) bestaat. Versies alleen tellen voor de rijen op de pagina.
         var filterX = filter.Replace("s.", "x.");
-        var lijstje = !v.Gegroepeerd ? $"WITH k AS (SELECT s.*, 1 AS versies FROM spots s {filter})" : $"""
+        var lijstje = v.PerSerie ? PerSerieLijst(filter) : !v.Gegroepeerd ? $"WITH k AS (SELECT s.*, 1 AS versies FROM spots s {filter})" : $"""
             WITH k AS (SELECT s.*, CASE WHEN s.groep IS NULL THEN 1 ELSE (SELECT COUNT(*) FROM spots x INDEXED BY spots_groep {filterX} AND x.groep = s.groep) END AS versies
                        FROM spots s {filter} AND (s.groep IS NULL OR NOT EXISTS (SELECT 1 FROM spots x INDEXED BY spots_groep {filterX} AND x.groep = s.groep
                          AND (x.datum > s.datum OR (x.datum = s.datum AND x.id > s.id)))))
             """;
-        var telling = v.Gegroepeerd
+        var telling = v.PerSerie ? PerSerieTelling(filter) : v.Gegroepeerd
             ? $"SELECT COUNT(*) FROM (SELECT DISTINCT COALESCE(s.groep, s.id) FROM spots s {filter});"
             : $"SELECT COUNT(*) FROM spots s {filter};";
         var alleenEerste = "";

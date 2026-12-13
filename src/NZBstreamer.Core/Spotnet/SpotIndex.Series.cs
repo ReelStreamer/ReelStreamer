@@ -14,6 +14,15 @@ public sealed partial class SpotIndex
     // De groep is "titel|s01e02"; alles vóór "|s" hoort bij dezelfde serie.
     private const string Seriesleutel = "CASE WHEN instr(groep, '|s') > 0 THEN substr(groep, 1, instr(groep, '|s') - 1) ELSE groep END";
 
+    // Als filter in het gewone overzicht: per serie de nieuwste spot die door de filters komt, met het aantal spots.
+    private const string Partitie = "PARTITION BY COALESCE(" + Seriesleutel + ", s.id)";
+    private static string PerSerieLijst(string filter) => $"""
+        WITH n AS (SELECT s.*, COUNT(*) OVER ({Partitie}) AS versies, ROW_NUMBER() OVER ({Partitie} ORDER BY s.datum DESC, s.id DESC) AS nr
+                   FROM spots s {filter}),
+             k AS (SELECT * FROM n WHERE nr = 1)
+        """;
+    private static string PerSerieTelling(string filter) => $"SELECT COUNT(DISTINCT COALESCE({Seriesleutel}, s.id)) FROM spots s {filter};";
+
     public SerieLijst Series(string? tekst, int pagina, int perPagina)
     {
         using var c = Open();

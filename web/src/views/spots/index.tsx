@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Badge, Button, Card, Form, Spinner } from 'react-bootstrap'
+import { Badge, Button, Card, Spinner } from 'react-bootstrap'
 import PageMeta from '@/components/PageMeta'
 import { leesWeergave, schrijfWeergave, toonSpot } from '@/views/spots/filterState/weergaveInstellingen'
 import type { Categorie } from '@/api/typen'
-import SerieOverzicht from './series/SerieOverzicht'
 import FilterBalk from './FilterBalk'
 import { SUBFILTERS } from './filters'
 import SpotKaart from './SpotKaart'
@@ -32,7 +31,7 @@ async function json<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 const SpotsPagina = () => {
-  const [adres, zetAdres] = useSearchParams()
+  const [adres] = useSearchParams()
   const gekozen = CATEGORIEEN[adres.get('categorie') ?? '']
   const q = adres.get('q') ?? ''
   const perSerie = adres.get('categorie') === 'series' && adres.get('perSerie') === 'true'
@@ -113,6 +112,7 @@ const SpotsPagina = () => {
     const afbreken = new AbortController()
     const vraag = new URLSearchParams({ pagina: String(pagina), perPagina: String(weergave.perPagina), gegroepeerd: String(weergave.gegroepeerd) })
     if (gekozen) vraag.set('categorie', String(gekozen.categorie))
+    if (perSerie) vraag.set('perSerie', 'true')
     const codes = new Map<string, string[]>()
     for (const f of actief) if (f.code) codes.set(f.group!, [...(codes.get(f.group!) ?? []), f.code])
     const sub = [...(gekozen?.sub ? [gekozen.sub] : []), ...(!gekozen && adres.get('alleenSeries') === 'true' ? ['z1'] : []), ...[...codes.values()].map((c) => c.join('|'))]
@@ -183,8 +183,8 @@ const SpotsPagina = () => {
       <PageMeta title={gekozen?.naam ?? 'Spots'} />
       <div className="d-flex align-items-baseline gap-3 mb-3">
         <h1 className="subheader-title mb-0">{gekozen?.naam ?? 'Alle spots'}</h1>
-        {!bezig && <span className="text-muted">{opPagina.length > 0 ? `${zichtbaar.length.toLocaleString('nl-NL')} van ${spots.length.toLocaleString('nl-NL')} geladen spots` : `${totaal.toLocaleString('nl-NL')} spots`}</span>}
-        {gekozen?.naam === 'Series' && serieAantallen && <span className="text-muted">{serieAantallen.uniek.toLocaleString('nl-NL')} unieke series · {serieAantallen.totaal.toLocaleString('nl-NL')} spots</span>}
+        {!bezig && <span className="text-muted">{opPagina.length > 0 ? `${zichtbaar.length.toLocaleString('nl-NL')} van ${spots.length.toLocaleString('nl-NL')} geladen spots` : `${totaal.toLocaleString('nl-NL')} ${perSerie ? 'series' : 'spots'}`}</span>}
+        {gekozen?.naam === 'Series' && !perSerie && serieAantallen && <span className="text-muted">{serieAantallen.uniek.toLocaleString('nl-NL')} unieke series · {serieAantallen.totaal.toLocaleString('nl-NL')} spots</span>}
         {q && (
           <Badge bg="primary">
             Zoeken: {q} <Link className="text-white ms-1" to={gekozen ? `/?categorie=${adres.get('categorie')}` : '/'} aria-label="Zoekterm wissen">✕</Link>
@@ -192,10 +192,6 @@ const SpotsPagina = () => {
         )}
       </div>
 
-      {adres.get('categorie') === 'series' && <Form.Check type="switch" id="alleen-series" className="mb-3" label="Alleen series (elke serie één keer)" checked={perSerie}
-        onChange={(e) => { const nieuw = new URLSearchParams(adres); if (e.target.checked) nieuw.set('perSerie', 'true'); else nieuw.delete('perSerie'); zetAdres(nieuw) }} />}
-
-      {perSerie ? <SerieOverzicht q={q} /> : <>
       <FilterBalk
         subfilters={subfilters}
         favorieteSpotters={adres.get('favorieteSpotters') === 'true'}
@@ -234,7 +230,6 @@ const SpotsPagina = () => {
         {bezig && <Spinner animation="border" variant="primary" role="status" />}
         {meer && <Button onClick={() => setPagina((p) => p + 1)}>Meer laden</Button>}
       </div>
-      </>}
     </div>
   )
 }

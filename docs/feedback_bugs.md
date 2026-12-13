@@ -15,7 +15,7 @@ Stand: **open** = nog niet gedaan, **klaar** = opgelost.
 | 7 | 13-12 | Melding "Serverherstart aangekondigd" (`web/src/App.tsx`) | Melding blijft terugkomen of staan, ook als de update klaar is. Moet vanzelf verdwijnen zodra de server op de nieuwe versie draait | Bug | .15 | klaar, nog niet uitgerold |
 | 8 | 13-12 | Lokale media op LXC 130 | Schrijfrechten op `/mnt/media` tijdelijk uit (nodig om de server te starten, zie #5; kopie in `/root/lokalemedia.conf.uit`). Verplaatsen naar lokale media werkt nu niet | Bug | .15 | open |
 | 9 | 13-12 | Overzicht "Alle spots" | Laadt nog langzaam. Haal per categorie alleen de eerste 50 op, niet meer | Bug (snelheid) | .15 | open |
-| 10 | 13-12 | Series, schakelaars "Toon alleen series" en "Samenvoegen" | De schakelaar "Toon alleen series" staat niet op de pagina Series | Bug | .15 | open |
+| 10 | 13-12 | Series, schakelaar "Alleen series (elke serie één keer)" | Hoort op dezelfde regel als de andere filters (naast Samenvoegen). Aan = gewoon filter: werkt samen met de andere filters en toont resultaten in hetzelfde overzicht | Bug | .15 | klaar, nog niet uitgerold |
 | 11 | 13-12 | Alle overzichten | Eis: binnen 1 seconde zichtbaar; afbeeldingen mogen iets later komen (hoort bij #9) | Eis (snelheid) | .15 | open |
 | 12 | 13-12 | Overzichten, na het ophalen van nieuwe spots | Idee voor #9/#11: per categorie het resultaat (eerste 50) klaarzetten in een cache, opnieuw opbouwen zodra er nieuwe spots zijn | Wens (snelheid) | .15 | open |
 | 13 | 13-12 | Films, filter Resolutie "2160p / 4K" | Filteren geeft maar 2 resultaten ("2 van 50 geladen spots"). Vermoedelijk filtert het scherm alleen de 50 geladen spots; het filter moet over alle spots zoeken en dan 50 treffers tonen | Bug | .15 | open |
