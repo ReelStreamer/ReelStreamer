@@ -3,7 +3,6 @@ import AppLogo from '@/components/AppLogo'
 import AppMenu from '@/layouts/components/sidenav/components/AppMenu'
 import { menuItems } from '@/layouts/components/data'
 import SimplebarClient from '@/components/client-wrappers/SimplebarClient'
-import { basePath } from '@/helpers'
 import { menuVoorRol } from './menuFilter'
 import type { MenuItemType } from '@/types/layout.ts'
 import type { Categorie } from '@/api/typen'
@@ -164,11 +163,6 @@ const Sidenav = () => {
           )}
         </SimplebarClient>
 
-        <div className="nav-footer">
-          <svg className="sa-icon sa-thin">
-            <use href={`${basePath}/icons/sprite.svg#wifi`}></use>
-          </svg>
-        </div>
       </aside>
     </>
   )

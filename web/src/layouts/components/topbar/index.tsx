@@ -1,7 +1,6 @@
 import AppLogo from '@/components/AppLogo'
 import NotificationDropdown from '@/layouts/components/topbar/components/NotificationDropdown'
 import ProfileDropdown from '@/layouts/components/topbar/components/ProfileDropdown'
-import VirtualAssistant from '@/layouts/components/topbar/components/VirtualAssistant'
 import { useLayoutContext } from '@/context/useLayoutContext'
 import ToggleMobileMenu from '@/layouts/components/topbar/components/ToggleMobileMenu'
 import ToggleSidenav from '@/layouts/components/topbar/components/ToggleSidenav'
@@ -35,7 +34,6 @@ const Topbar = () => {
 
       <ThemeToggler />
 
-      <VirtualAssistant />
 
       <MaximizeScreen />
 

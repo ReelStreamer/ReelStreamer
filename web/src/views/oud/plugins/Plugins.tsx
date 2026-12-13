@@ -27,7 +27,8 @@ export function Plugins({ id }: { id?: string } = {}) {
   })
   const statusWijzigen = useMutation({
     mutationFn: ({ id, aan }: { id: string; aan: boolean }) => api.pluginStatusInstellen(id, aan),
-    onSuccess: async () => { await cache.invalidateQueries({ queryKey: ['plugin-status'] }) },
+    // Menu, knoppen en pluginpagina's lezen de pluginlijst bij het laden: ververs, dan klopt alles meteen.
+    onSuccess: () => window.location.reload(),
   })
   const statusPerId = new Map((statussen.data ?? []).map(status => [status.id, status]))
 
