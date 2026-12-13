@@ -6,6 +6,14 @@ services:
       dockerfile: Dockerfile.server
     ports:
       - "127.0.0.1:8100:8100"
+    # Optionele Intel/AMD VAAPI-encoding: haal de host-GID's op met
+    # `getent group video` en `getent group render`, stel VIDEO_GID/RENDER_GID in,
+    # en schakel deze regels in. Zonder GPU blijft kopiëren het fallbackgedrag.
+    # devices:
+    #   - /dev/dri:/dev/dri
+    # group_add:
+    #   - "${VIDEO_GID:-44}"
+    #   - "${RENDER_GID:-109}"
     volumes:
       - nzbstreamer-server-data:/data
     environment:
