@@ -28,6 +28,13 @@ Open: de echte productieplayer is nog niet bevestigd als werkend. Release `pc-v2
 - De encoderregel is tijdens een echte app-stream nog niet bevestigd. De statuskaart staat op productie maar is nog niet met een echte omzetting gevuld; GPU-doorgifte in Docker is gedocumenteerd, niet op een GPU-Dockerhost getest.
 - De productievalidatie vereist een ingelogde browsersessie en een bekende HEVC-release waarvan de stream op LXC 130 met de ingestelde newsserveraccount kan worden opgehaald.
 
+## Productiestoring en herstel
+
+- Op 13 december om 05:38 CET stopte de service op LXC 130 met exitcode 0; daardoor gaf de proxy HTTP 502 en weigerde poort 8100 verbindingen. De journal toont dat `MeilisearchZoeker.WachtOpTaakAsync` een `TaskCanceledException` kreeg na de 5-seconden-HTTP-time-out. Die uitzondering viel buiten de foutafhandeling van de achtergrondworker, waardoor .NET `StopHost` uitvoerde.
+- De Meilisearch-healthcheck vanaf LXC 130 antwoordt wel met `available`. De tijdelijke time-out in de herindexering mag dus de NZBstreamer-server niet stoppen.
+- De worker behandelt `TaskCanceledException` nu als tijdelijke Meilisearch-storing en plant een nieuwe poging; een regressietest simuleert een trage Meilisearch en controleert dat de worker blijft draaien. De snelle build slaagt met 512 .NET-tests en 79 webtests.
+- **Nog open:** release en uitrol van deze herstelpatch, healthcheck na herstart, en echte beschermde film afspelen/doorspoelen in een aangemelde browser. Op LXC 130 is de huidige service nog gestopt totdat de herstelrelease is uitgerold.
+
 ## Webplayer-regressie
 
 De MP4-terugval gaf eerder de cookie of scoped videosleutel niet door aan ffprobe/ffmpeg. De interne aanvraag neemt nu sessie of bearer-sleutel en archiefwachtwoord mee. De wijziging is gepubliceerd in `.13.7` en door regressietests gedekt. De aanvullende foutafhandeling is gepubliceerd in `.13.8`, en de retry bij de eerste NNTP-verbindingsfout in `.13.9`. De daadwerkelijke productie-afspeelfout blijft open tot de beschermde stream met een browser is gecontroleerd.
