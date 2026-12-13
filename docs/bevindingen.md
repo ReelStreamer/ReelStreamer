@@ -11,6 +11,26 @@ Bron: `bevindingen.docx`. De opdrachten zijn geordend van noodzakelijk naar bewu
 - Per werkpakket wordt hieronder vastgelegd wat is aangepast, welke commit erbij hoort en welke punten nog openstaan.
 - Er staan geen expliciete Don’t-items in de bron. Nieuwe ideeën buiten deze scope worden niet als opdracht beschouwd.
 
+## Stand na 13 december (release .14)
+
+Deze stand gaat voor op de "Open"-regels hieronder.
+
+| # | Onderwerp | Stand | Nog open |
+|---|---|---|---|
+| 1 | Instellingen en plugins | Uitgerold op LXC 130 | Controle met een gewone gebruiker |
+| 2 | Meilisearch | Werkt: 648.939 van 648.947 spots; zoeken met tikfout geeft resultaat; aantal zichtbaar in de instellingen | Terugval bij uitval en fuzzy groepering niet getest |
+| 3 | Overzichten | Series-overzicht toont elke serie één keer met seizoenen en afleveringen (de eerdere "unieke series" telde afleveringen) | Muziekalbums groeperen op tags |
+| 4 | Muziek en audio omzetten | Gebouwd | DTS en WAV niet in de browser afgespeeld |
+| 5 | Verbruik en snelheid | Klaar, met instelbare maximale snelheid voor down- en upload | - |
+| 6 | Live downloadvoortgang | Klaar | - |
+| 7 | Performance logging | Deels | Overige databasequery's en achtergrondtaken |
+| 8 | Spot toevoegen | Plugin gebouwd (bestanden, inpakken, PAR2) | Nog nooit echt iets geplaatst |
+| 9 | Splashscherm | Gebouwd | Niet beoordeeld |
+| 10 | Video-omzetting | Gecomprimeerde release downloaden, uitpakken en in de browser afspelen werkt (nodig: 7zip-rar) | Geluid en doorspoelen niet bevestigd; GPU-omzetting niet gecontroleerd |
+
+Daarnaast toegevoegd: plugin **Lokale media** met instelbare mappen en eigen soorten, en automatisch opruimen van
+downloads (schijfgrens, bewaartijd, bij sluiten van de speler).
+
 ## Must — eerst uitvoeren
 
 ### 1. Instellingen en plugin-architectuur (WP 2)
