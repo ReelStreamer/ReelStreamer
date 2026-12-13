@@ -81,7 +81,7 @@ public sealed record SpotExtra(NZBstreamer.Core.Metadata.Persoon[] Regie, NZBstr
 public sealed record SpotInfo(string MessageId, NZBstreamer.Core.Metadata.FilmInfo? Info);
 public sealed record WachtwoordVerzoek(string? Wachtwoord);
 public sealed record BlokkeerVerzoek(string? SpotterId, string? Poster, string? Reden);
-public sealed record NzbInfo(string Id, IReadOnlyList<NzbBestandInfo> Bestanden, string? Video, bool Wachtwoord = false)
+public sealed record NzbInfo(string Id, IReadOnlyList<NzbBestandInfo> Bestanden, string? Video, bool Wachtwoord = false, string? Titel = null)
 {
     public static NzbInfo Van(string id, NzbDocument nzb) => new(id,
         nzb.Bestanden.Select(b => new NzbBestandInfo(b.Bestandsnaam, b.TotaleGrootte, b.Segmenten.Count, b.OntbrekendeSegmenten.Count)).ToArray(),

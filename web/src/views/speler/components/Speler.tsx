@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Dropdown } from 'react-bootstrap'
 import { externeSpelers, useSpelerKeuze, systeem, type ExterneSpeler } from './externeSpelers'
@@ -10,6 +10,7 @@ import type { SpelerContext } from '../../../onderdelen/route'
 import { Voorbereiden } from './Voorbereiden'
 import { verschuifOndertitels } from './verschuifOndertitels'
 import { leesVensterMaten } from './vensterMaat'
+import { leesLaadschermTransparantie } from './spelerWeergave'
 import { bewaarOndertitelVoorkeur, leesOndertitelVoorkeur, type OndertitelVoorkeur } from '../../../onderdelen/voorkeuren'
 import { bouwOndertitelZoekvraag } from './onlineOndertitelZoekvraag'
 import styles from './Speler.module.css'
@@ -321,17 +322,21 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
     catch { setFout('Kopiëren is niet beschikbaar in deze browser.') }
   })
   const gb = (bytes: number) => (bytes / 1024 ** 3).toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
-  const titel = naam ? naam : context?.titel ? `${context.titel}${context.jaar ? ` (${context.jaar})` : ''}` : nzbInfo?.bestanden[0]?.naam ?? 'Afspelen'
+  const titel = naam ? naam : context?.titel ? `${context.titel}${context.jaar ? ` (${context.jaar})` : ''}` : nzbInfo?.titel ?? nzbInfo?.bestanden[0]?.naam ?? 'Afspelen'
   const bezig = Boolean(downloadLoopt) || starten.isPending
   const klem = vraagWachtwoord || Boolean(geenRuimte) || status.data?.fase === 'fout'
   const mislukt = status.data?.fase === 'fout' && !vraagWachtwoord
   const voorbereiden = trailerActief || !gedownload && (bezig || klem || laden || Boolean(fout && fout !== 'Gekopieerd'))
   // Tijdens downloaden of een vraag bestaat er nog niets om af te spelen.
   const geenVideo = !gedownload && (bezig || klem || Boolean(reden && !status.data))
-  const spelerMaat = vensterMaten.speler === 100 ? undefined : {
-    inset: '50% auto auto 50%', width: `${vensterMaten.speler}vw`, height: `${vensterMaten.speler}vh`,
-    transform: 'translate(-50%, -50%)', borderRadius: '12px',
-  }
+  // De zwarte achtergrond volgt dezelfde doorzichtigheid als het laadscherm; de inhoud schaalt mee met de spelergrootte.
+  const spelerMaat = {
+    '--speler-alpha': 1 - leesLaadschermTransparantie() / 100, '--speler-hoogte': `${vensterMaten.speler}vh`,
+    ...(vensterMaten.speler === 100 ? {} : {
+      inset: '50% auto auto 50%', width: `${vensterMaten.speler}vw`, height: `${vensterMaten.speler}vh`,
+      transform: 'translate(-50%, -50%)', borderRadius: '12px',
+    }),
+  } as CSSProperties
 
   return <div className={styles.scherm} style={spelerMaat} data-bs-theme="dark" role="dialog" aria-modal="true" aria-label="Videospeler">
     <header className={styles.kop}>
