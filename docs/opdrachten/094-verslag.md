@@ -23,3 +23,7 @@ Niet afgerond: LXC 130 draait `2026.12.13.10`, met de nieuwe menugroepen. De ins
 ## Nog nodig
 
 Controleer de tabindeling op LXC 130 met een beheerder- en gebruikersaccount. Tot die controle is opdracht 094 open.
+
+## Aparte pagina's
+
+Serverinstellingen en Persoonlijke instellingen hebben elk een eigen pagina en menugroep, zoals Pluginbeheer. Oude links naar persoonlijke tabs verwijzen door. De webbuild en alle 79 webtests slagen. De aparte pagina's moeten nog op LXC 130 worden uitgerold en met beide rollen worden gecontroleerd.

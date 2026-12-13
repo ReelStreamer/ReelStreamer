@@ -46,7 +46,7 @@ const appPages: RouteObject[] = [
       { path: '/meldingen', element: <Meldingen /> },
       { path: '/wensen', element: <Wensen /> },
       { path: '/titel/:soort/:id', element: <Titel /> },
-      ...['/instellingen', '/plugins', '/plugins/:id', '/status'].map((path) => ({ path, element: <OudScherm /> })),
+      ...['/instellingen', '/persoonlijke-instellingen', '/plugins', '/plugins/:id', '/status'].map((path) => ({ path, element: <OudScherm /> })),
       { path: '/bibliotheek', element: <BibliotheekPlugins /> },
       { path: '/404', element: <Page404 /> },
     ],
