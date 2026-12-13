@@ -826,6 +826,8 @@ app.MapDelete("/api/plugins/{id}", async (string id, bool? gegevens, PluginBehee
     return Results.NoContent();
 });
 // Kern-API voor plugins: alleen met het eigen token van de plugin (kop X-Plugin-Token).
+app.MapGet("/api/kern/snelheid", (HttpRequest req, PluginBeheer beheer, InstellingenOpslag opslag) => KernPlugin(req, beheer) is null
+    ? Results.Unauthorized() : Results.Json(opslag.LeesInstellingen().SnelheidOfStandaard, SnelheidJson.Default.SnelheidInstellingen));
 app.MapGet("/api/kern/instellingen", (HttpRequest req, PluginBeheer beheer, PluginInstellingen opslag) =>
     beheer.VanToken(req.Headers["X-Plugin-Token"].FirstOrDefault()) is { } m ? Results.Ok(opslag.VoorPlugin(m)) : Results.Unauthorized());
 PluginManifest? KernPlugin(HttpRequest req, PluginBeheer beheer) => beheer.VanToken(req.Headers["X-Plugin-Token"].FirstOrDefault());
@@ -958,6 +960,9 @@ var pluginHttp = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = fal
 app.Map("/api/plugin/{id}/{**pad}", async (string id, string? pad, HttpContext ctx, PluginBeheer beheer) =>
 {
     if (beheer.Adres(id) is not { } basis) { ctx.Response.StatusCode = 503; return; }
+    // Bestanden uploaden voor een spot mag groot zijn (route is alleen voor beheerders).
+    if (id == "spottoevoegen" && pad == "publiceren" && ctx.Features.Get<Microsoft.AspNetCore.Http.Features.IHttpMaxRequestBodySizeFeature>() is { IsReadOnly: false } grens)
+        grens.MaxRequestBodySize = null;
     using var vraag = new HttpRequestMessage(new HttpMethod(ctx.Request.Method), new Uri(basis, (pad ?? "") + ctx.Request.QueryString));
     if (ctx.Request.ContentLength > 0 || ctx.Request.Headers.TransferEncoding.Count > 0)
     {

@@ -23,6 +23,15 @@ fetch('categorieen.json').then(r => r.json()).then(categorieen => {
   toon()
 })
 
+async function volg(taak) {
+  for (;;) {
+    const s = await (await fetch('status/' + taak)).json()
+    status.textContent = s.klaar ? s.melding : s.fase + (s.totaal ? ` ${s.gedaan}/${s.totaal} delen (${Math.floor(100 * s.gedaan / s.totaal)}%)` : '…')
+    if (s.klaar) return
+    await new Promise(r => setTimeout(r, 2000))
+  }
+}
+
 formulier.addEventListener('submit', async e => {
   e.preventDefault()
   if (!confirm('Deze spot wordt openbaar op Usenet geplaatst en is niet terug te halen. Doorgaan?')) return
@@ -33,7 +42,9 @@ formulier.addEventListener('submit', async e => {
   status.textContent = 'Bezig met plaatsen…'
   try {
     const antwoord = await fetch('publiceren', { method: 'POST', body: gegevens })
-    status.textContent = (await antwoord.json()).melding
+    const uitslag = await antwoord.json()
+    if (!uitslag.taak) status.textContent = uitslag.melding
+    else await volg(uitslag.taak)
   } catch {
     status.textContent = 'Publiceren is niet bevestigd. Controleer Spotnet voordat je opnieuw probeert.'
   } finally {
