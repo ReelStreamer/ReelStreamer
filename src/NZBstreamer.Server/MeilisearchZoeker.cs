@@ -42,7 +42,7 @@ public sealed record MeilisearchInstellingenVerzoek(bool Aan, string Url, string
 public sealed record MeilisearchInstellingenStatus(bool Aan, string Url, string IndexNaam, bool SleutelIngesteld, string Status);
 
 /// <summary>Optionele Meilisearch-laag met batches, begrensde zoekacties, atomische herindexering en SQLite-fallback.</summary>
-public sealed class MeilisearchZoeker : BackgroundService
+public sealed partial class MeilisearchZoeker : BackgroundService
 {
     private sealed record Wijziging(IReadOnlyList<MeilisearchDocument> Toevoegen, IReadOnlyList<string> Verwijderen);
     private readonly SpotIndex index;

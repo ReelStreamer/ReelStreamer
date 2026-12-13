@@ -47,13 +47,19 @@ const Sidenav = () => {
     staleTime: 30_000,
     retry: false,
   })
+  const lokaleMedia = useQuery({
+    queryKey: ['plugin-beschikbaar', 'lokalemedia'],
+    queryFn: async () => (await fetch('/api/plugin/lokalemedia/beschikbaar')).ok,
+    staleTime: 30_000,
+    retry: false,
+  })
   const items = useMemo(() => {
     const verborgen = new Set<string>(CATEGORIEEN.filter((c) => !zichtbareCategorie(c.id as Categorie, weergave)).map((c) => c.id))
     const tellers: Record<string, number> = { ...aantallen }
     if (Object.keys(aantallen).length) tellers.alles = Object.entries(aantallen).reduce((som, [naam, n]) => (verborgen.has(naam) ? som : som + n), 0)
-    return menuVoorRol(menuItems.filter((item) => !verborgen.has(item.key) && (item.key !== 'spot-toevoegen' || spotToevoegen.data === true)), gewoon)
+    return menuVoorRol(menuItems.filter((item) => !verborgen.has(item.key) && (item.key !== 'spot-toevoegen' || spotToevoegen.data === true) && (item.key !== 'lokale-media' || lokaleMedia.data === true)), gewoon)
       .map((item) => (item.teller && item.teller in tellers ? { ...item, badge: { variant: 'secondary' as const, text: String(tellers[item.teller]) } } : item))
-  }, [aantallen, weergave, gewoon, spotToevoegen.data])
+  }, [aantallen, weergave, gewoon, spotToevoegen.data, lokaleMedia.data])
   const { filtered, openKeys } = useMemo<{ filtered: MenuItemType[]; openKeys: Set<string> }>(() => {
     if (!search.trim()) return { filtered: items, openKeys: new Set<string>() }
     const keyword = search.toLowerCase()

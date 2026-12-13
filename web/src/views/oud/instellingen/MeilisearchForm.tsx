@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert } from 'react-bootstrap'
 import { haal } from '@/api/client'
+import MeilisearchAantallen from './MeilisearchAantallen'
 
 type Status = { aan: boolean; url: string; indexNaam: string; sleutelIngesteld: boolean; status: string }
 
@@ -28,6 +29,7 @@ export default function MeilisearchForm() {
   if (q.isError && !q.data) return <Alert variant="danger">Meilisearch-instellingen konden niet worden geladen.</Alert>
   return <form onSubmit={verzend} className="d-grid gap-3" style={{ maxWidth: '42rem' }}>
     <p>Meilisearch is optioneel. Nieuwe spots worden in batches bijgewerkt; een volledige herindexering bouwt een tijdelijke index op en wisselt die daarna in één stap om. De omgevingsvariabelen <code>MEILI_URL</code> en <code>MEILI_MASTER_KEY</code> overschrijven de URL en sleutel; een ingestelde <code>MEILI_URL</code> schakelt Meilisearch in.</p>
+    <MeilisearchAantallen />
     <details>
       <summary>Meilisearch installeren en verbinden</summary>
       <div className="d-grid gap-2 mt-2">

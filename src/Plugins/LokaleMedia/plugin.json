@@ -1,0 +1,13 @@
+{
+  "id": "lokalemedia",
+  "naam": "Lokale media",
+  "versie": "0.2.0",
+  "programma": "lokalemedia",
+  "omschrijving": "Verplaatst een afgeronde download naar je eigen film-, serie- of muziekmap.",
+  "instellingen": [
+    { "sleutel": "films", "soort": "tekst", "label": "Filmmap op de server", "standaard": "/mnt/media/movies" },
+    { "sleutel": "series", "soort": "tekst", "label": "Seriemap op de server", "standaard": "/mnt/media/series" },
+    { "sleutel": "muziek", "soort": "tekst", "label": "Muziekmap op de server", "standaard": "/mnt/media/audio" },
+    { "sleutel": "regels", "soort": "tekst", "label": "Extra soorten (Naam=/map; Naam=/map)", "standaard": "" }
+  ]
+}
