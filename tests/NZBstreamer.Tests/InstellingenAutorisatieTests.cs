@@ -45,6 +45,7 @@ public class InstellingenAutorisatieTests
                 "/api/instellingen/updates",
                 "/api/instellingen/sabnzbd",
                 "/api/instellingen/meilisearch",
+                "/api/instellingen/video-omzetting",
                 "/api/instellingen/wensen-meldingen",
                 "/api/instellingen/blacklist",
             };
@@ -56,6 +57,8 @@ public class InstellingenAutorisatieTests
 
             using var toegestaan = await admin.GetAsync("/api/instellingen/verbindingen");
             Assert.That(toegestaan.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+            using var videoStatus = await admin.GetAsync("/api/instellingen/video-omzetting");
+            Assert.That(videoStatus.StatusCode, Is.EqualTo(HttpStatusCode.OK));
         }
         finally
         {

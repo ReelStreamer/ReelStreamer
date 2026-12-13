@@ -1,5 +1,6 @@
 # NZBstreamer Native AOT-server zonder ingebouwde webclient.
-# Optionele VAAPI-GPU: geef /dev/dri en de video-/render-groep door bij het starten; zie docker-compose.yml.
+# Optionele VAAPI-GPU: compose documenteert het doorgeven van /dev/dri en de hostgroepen video/render.
+# Zonder GPU blijft het standaardgedrag actief en wordt compatibele video gekopieerd.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 RUN apt-get update && apt-get install -y --no-install-recommends clang zlib1g-dev && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
