@@ -39,7 +39,7 @@ Stand: **open** = nog niet gedaan, **klaar** = opgelost.
 | 32 | 13-12 | Meldingen, bureaubladmeldingen | Werken alleen via HTTPS. Keuze nog open: proxy in huis (advies), Cloudflare Tunnel of Tailscale | Vraag | .15 | open |
 | 33 | 13-12 | Bovenbalk, knop AI-assistent (demo uit het sjabloon, "Hi Sunny") | Doet niets: uitschakelen | Opmerking | .15 | klaar, nog niet uitgerold |
 | 34 | 13-12 | Speler, video en audio | Volume (en dempen) onthouden | Wens | .15 | klaar, nog niet uitgerold |
-| 35 | 13-12 | Instellingen, "SABnzbd-verbinding" (todo) | SABnzbd is een plugin: de verbinding hoort bij de plugin (Pluginbeheer), niet als los tabblad in de serverinstellingen | Opmerking | .16 | open |
+| 35 | 13-12 | Instellingen, "SABnzbd-verbinding" (todo) | SABnzbd is een plugin: de verbinding hoort bij de plugin (Pluginbeheer), niet als los tabblad in de serverinstellingen | Opmerking | .16 | klaar, nog niet uitgerold (tabblad alleen nog zichtbaar als SABnzbd zonder plugin in gebruik is) |
 | 37 | 13-12 | Serverinstellingen, Bibliotheek | Bibliotheek hoort een plugin te zijn, niet een vast tabblad bij de serverinstellingen | Wens | .16 | open |
 | 38 | 13-12 | Serverinstellingen, Releasekeuze | Is een gebruikersinstelling: elke gebruiker kiest de eigen voorkeur | Wens | .16 | klaar, nog niet uitgerold |
 | 39 | 13-12 | Centrale blacklist | spotlist.store/spotnet/blacklist.xml geeft XML; die moet uitgelezen en opgeslagen worden | Bug | .16 | klaar, nog niet uitgerold |

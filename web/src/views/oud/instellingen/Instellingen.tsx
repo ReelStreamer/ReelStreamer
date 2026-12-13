@@ -1,5 +1,6 @@
 import Verplaatsbaar from '@/components/Verplaatsbaar'
 import KaartPluginKnoppen from './KaartPluginKnoppen'
+import { useSabIngebouwd } from '@/onderdelen/pluginActies'
 import { ReleasekeuzeFormulier } from './ReleasekeuzeFormulier'
 import Tip from './Tip'
 import ComponentCard from '@/components/ComponentCard'
@@ -157,6 +158,10 @@ export function Instellingen({ persoonlijk, gevraagdeTab }: { persoonlijk: boole
   const updates = useQuery({ queryKey: ['instellingen', 'updates'], queryFn: api.serverUpdates, enabled: tab === 'updates', retry: false, refetchOnWindowFocus: false })
   const sabnzbd = useQuery({ queryKey: ['instellingen', 'sabnzbd'], queryFn: api.sabnzbdInstellingen, enabled: tab === 'sabnzbd', retry: false, refetchOnWindowFocus: false })
 
+  // SABnzbd hoort bij de plugin; het oude tabblad blijft alleen voor wie het nog zonder plugin gebruikt.
+  const sabIngebouwd = useSabIngebouwd()
+  const serverTabs = SERVER_INSTELLINGEN_TABS.filter(([id]) => id !== 'sabnzbd' || sabIngebouwd || tab === 'sabnzbd')
+
   return (
     <main className={styles.scherm}>
       <ComponentCard title={<h2>{persoonlijk ? 'Persoonlijke instellingen' : 'Serverinstellingen'} <span className="fw-300"><i>{naam(tab)}</i></span></h2>} toolbox zonderSluiten>
@@ -164,7 +169,7 @@ export function Instellingen({ persoonlijk, gevraagdeTab }: { persoonlijk: boole
         {!persoonlijk && <section className={styles.tabGroep} aria-labelledby="serverinstellingen-kop">
           <h3 id="serverinstellingen-kop">Serverinstellingen</h3>
           <nav aria-label="Serverinstellingen" className="nav nav-tabs">
-            {SERVER_INSTELLINGEN_TABS.map(([id, label]) => <a key={id} className={`nav-link d-flex align-items-center text-body ${tab === id ? 'active' : ''}`} aria-current={tab === id ? 'page' : undefined} href={`#/instellingen?tab=${id}`}>
+            {serverTabs.map(([id, label]) => <a key={id} className={`nav-link d-flex align-items-center text-body ${tab === id ? 'active' : ''}`} aria-current={tab === id ? 'page' : undefined} href={`#/instellingen?tab=${id}`}>
               <svg className={`sa-icon me-2 ${styles.icoon}`} aria-hidden="true"><use href={`/icons/sprite.svg#${ICONEN[id]}`}></use></svg>{label}
             </a>)}
           </nav>
