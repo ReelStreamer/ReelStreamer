@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Badge, Button, Card, Spinner } from 'react-bootstrap'
+import { Badge, Button, Card, Form, Spinner } from 'react-bootstrap'
 import PageMeta from '@/components/PageMeta'
 import { leesWeergave, schrijfWeergave, toonSpot } from '@/views/spots/filterState/weergaveInstellingen'
 import type { Categorie } from '@/api/typen'
+import SerieOverzicht from './series/SerieOverzicht'
 import FilterBalk from './FilterBalk'
 import { SUBFILTERS } from './filters'
 import SpotKaart from './SpotKaart'
@@ -31,9 +32,10 @@ async function json<T>(url: string, init?: RequestInit): Promise<T> {
 }
 
 const SpotsPagina = () => {
-  const [adres] = useSearchParams()
+  const [adres, zetAdres] = useSearchParams()
   const gekozen = CATEGORIEEN[adres.get('categorie') ?? '']
   const q = adres.get('q') ?? ''
+  const perSerie = adres.get('categorie') === 'series' && adres.get('perSerie') === 'true'
   const [favorieteSpotters, setFavorieteSpotters] = useState(leesFavorieteSpotters)
   // Instellingen → Weergave; bij het openen van het scherm gelezen.
   const [weergave, setWeergave] = useState(leesWeergave)
@@ -190,6 +192,10 @@ const SpotsPagina = () => {
         )}
       </div>
 
+      {adres.get('categorie') === 'series' && <Form.Check type="switch" id="alleen-series" className="mb-3" label="Alleen series (elke serie één keer)" checked={perSerie}
+        onChange={(e) => { const nieuw = new URLSearchParams(adres); if (e.target.checked) nieuw.set('perSerie', 'true'); else nieuw.delete('perSerie'); zetAdres(nieuw) }} />}
+
+      {perSerie ? <SerieOverzicht q={q} /> : <>
       <FilterBalk
         subfilters={subfilters}
         favorieteSpotters={adres.get('favorieteSpotters') === 'true'}
@@ -228,6 +234,7 @@ const SpotsPagina = () => {
         {bezig && <Spinner animation="border" variant="primary" role="status" />}
         {meer && <Button onClick={() => setPagina((p) => p + 1)}>Meer laden</Button>}
       </div>
+      </>}
     </div>
   )
 }

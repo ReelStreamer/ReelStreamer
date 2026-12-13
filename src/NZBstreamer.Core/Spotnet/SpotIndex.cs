@@ -29,7 +29,7 @@ public sealed record Blokkade(string SpotterId, string? Poster, string? Reden, D
 /// Spots in SQLite (<c>data/spots.db</c>) met FTS5 voor snel zoeken op titel, tag en afzender. Eén schrijver
 /// (de sync), veel lezers; WAL-modus. Weinig geheugen: niets in RAM behalve de SQLite-cache.
 /// </summary>
-public sealed class SpotIndex : IDisposable
+public sealed partial class SpotIndex : IDisposable
 {
     private readonly string verbinding;
     private readonly SemaphoreSlim schrijven = new(1, 1);

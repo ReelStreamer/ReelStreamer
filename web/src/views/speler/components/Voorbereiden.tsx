@@ -85,19 +85,20 @@ export function Voorbereiden({ titel, poster, status, reden, laden, stil, releas
   const transparantie = leesLaadschermTransparantie()
   return <section className={styles.wacht} style={{ '--wacht-achtergrond-alpha': 1 - transparantie / 100 } as CSSProperties}>
     {poster && <img className={styles.achtergrond} src={poster} alt="" />}
-    <div className={styles.inhoud}>
+    <div className={trailer ? `${styles.inhoud} ${styles.metTrailer}` : styles.inhoud}>
       {poster && <img className={styles.poster} src={poster} alt="" onError={e => { e.currentTarget.style.display = 'none' }} />}
       <div className={styles.tekst}>
         <h2>{titel}</h2>
         <h3 role="status">{stil ? 'Afspelen mislukt' : 'Wordt voorbereid…'}</h3>
         {reden && <p className={styles.waarschuwing}><b>⚠ {/gecomprimeerd/i.test(reden) ? 'Archief is gecomprimeerd:' : reden}</b> {/gecomprimeerd/i.test(reden) && 'kan niet direct streamen. '}NZBstreamer downloadt hem eerst; daarna begint de film vanzelf.</p>}
         {laden && !status && <p>Laden… De eerste keer leest NZBstreamer de bestanden van de release. Dat kan tot een halve minuut duren.</p>}
-        {trailer && <div className="my-3" aria-label="Bioscooptrailer">
-          <p className="mb-2">{trailer.titel} · {trailer.soort}</p>
+        {trailer && <div className={styles.trailer} aria-label="Bioscooptrailer">
+          <div className="d-flex align-items-center justify-content-between gap-2">
+            <span>{trailer.titel} · {trailer.soort}</span>
+            <button type="button" className="btn btn-sm btn-outline-light" onClick={() => setTrailerNr(trailers.length)}>Naar de film</button>
+          </div>
           <YouTubeTrailer id={trailer.youtube} titel={trailer.titel} onEinde={eindeTrailer} onFout={() => setTrailerNr(trailers.length)} />
-          <button type="button" className="btn btn-sm btn-outline-light mt-2" onClick={() => setTrailerNr(trailers.length)}>Naar de film</button>
-          <p className="small mt-2 mb-0">Trailer via YouTube. De volgende trailer start alleen als de wachttijd nog minstens twee minuten is.</p>
-        </div>}
+                  </div>}
         {status && status.fase !== 'fout' && <ul className={styles.stappen}>
           {STAPPEN.map((stap, plek) => {
             const soort = plek < nu ? 'af' : plek === nu ? 'bezig' : 'later'
