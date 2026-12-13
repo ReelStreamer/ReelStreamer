@@ -71,7 +71,7 @@ export function Plugins({ id }: { id?: string } = {}) {
                     <td>{plugin.versie}</td>
                     <td>{badge(statusPerId.get(plugin.id))}</td>
                     <td><PluginBijwerken id={plugin.id} naam={plugin.naam} /></td>
-                    <td className="text-end"><Button size="sm" variant="outline-primary" href={`#/plugins/${encodeURIComponent(plugin.id)}`}>Instellen</Button></td>
+                    <td className="text-end text-nowrap"><Button size="sm" variant="outline-primary" className="me-2" href={`#/plugins/${encodeURIComponent(plugin.id)}`}>Instellen</Button><Button size="sm" variant="outline-danger" aria-label={`${plugin.naam} verwijderen`} onClick={() => { verwijderen.reset(); zetTeVerwijderen(plugin) }}>Verwijderen</Button></td>
                   </tr>)}</tbody>
                 </Table>}
               </Paneel>,
