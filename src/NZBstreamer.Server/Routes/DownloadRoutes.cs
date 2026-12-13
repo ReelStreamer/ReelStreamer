@@ -32,7 +32,7 @@ internal static class DownloadRoutes
             }).OrderByDescending(i => i.Datum).ToList()));
         // Eerst downloaden, dan afspelen (gecomprimeerde releases). Wachtwoord zoals bij /api/stream.
         var dl = app.MapGroup("/api/download/{id}");
-        dl.MapPost("", (string id, string? wachtwoord, bool? alles, HttpRequest req, NzbOpslag opslag, Verbindingen verbindingen, DownloadBeheer beheer, SpotVoorlader spots, SpotIndex index, InstellingenOpslag instellingen, BekendeWachtwoorden bekend, OpruimWorker opruimen) =>
+        dl.MapPost("", (string id, string? wachtwoord, bool? alles, HttpRequest req, NzbOpslag opslag, Verbindingen verbindingen, DownloadBeheer beheer, SpotVoorlader spots, SpotIndex index, InstellingenOpslag instellingen, BekendeWachtwoorden bekend, OpruimWorker opruimen, GebruikersOpslag users) =>
         {
             if (opslag.Lees(id) is not { } nzb) return Results.NotFound();
             if (!verbindingen.Ingesteld) return Results.Json(new Melding("Stel eerst een newsserver in."), ServerJson.Default.Melding, statusCode: 503);
@@ -41,7 +41,7 @@ internal static class DownloadRoutes
             // Te weinig ruimte (5.16): niet beginnen; geef de beste andere versie die wel past (de client opent die).
             if (beheer.Status(id) is null or { Fase: "fout" } && DownloadBeheer.Nodig(nzb) is var nodig && beheer.VrijeRuimte() is var vrij && vrij < nodig)
                 return Results.Json(new GeenRuimte($"Te weinig schijfruimte: {vrij >> 20} MB vrij, ongeveer {nodig >> 20} MB nodig.", nodig, vrij,
-                    ReleaseKeuze.Alternatief(index, id, instellingen.LeesInstellingen().ReleaseOfStandaard, vrij, DownloadBeheer.Factor)), ServerJson.Default.GeenRuimte, statusCode: 507);
+                    ReleaseKeuze.Alternatief(index, id, ReleaseVoorkeurRoutes.Van(req.HttpContext, users, instellingen), vrij, DownloadBeheer.Factor)), ServerJson.Default.GeenRuimte, statusCode: 507);
             var status = beheer.Start(id, nzb, WachtwoordKandidaten.MaakTot(bekend.Max, [ww, StreamSessies.WachtwoordUit(nzb)], WachtwoordKandidaten.UitTekst(spots.WachtwoordTekst(id)), bekend.Voor(id)), alles == true);
             return Results.Json(status, ServerJson.Default.DownloadStatus, statusCode: 202);
         });
