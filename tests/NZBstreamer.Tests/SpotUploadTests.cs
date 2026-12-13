@@ -76,3 +76,17 @@ public sealed class SpotUploadTests
         Assert.That(Ontvangst.VeiligeNaam(@"..\..\etc/-x;rm.mkv"), Is.EqualTo("x_rm.mkv"));
     }
 }
+
+public sealed class SpotInpakkenTests
+{
+    [Test]
+    public void DelenZonderCompressieEnAlIngepaktWordtOvergeslagen()
+    {
+        Assert.That(Inpakker.Argumenten(true, 50, "film", [new FileInfo("film.mkv")]).Take(8),
+            Is.EqualTo(new[] { "a", "-m0", "-ep1", "-y", "-idq", "-v50m", "--", "film.rar" }));
+        Assert.That(Inpakker.DeelMb(1L << 30), Is.EqualTo(50));
+        Assert.That(Inpakker.DeelMb(30L << 30), Is.EqualTo(250));
+        Assert.That(Inpakker.AlIngepakt([new FileInfo("a.part01.rar")]), Is.True);
+        Assert.That(Inpakker.AlIngepakt([new FileInfo("a.mkv")]), Is.False);
+    }
+}

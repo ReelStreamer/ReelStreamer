@@ -37,14 +37,10 @@ export const menuItems: MenuItemType[] = [
   { key: 'status', label: 'Server status', icon: '/icons/sprite.svg#activity', url: '/status' },
   { key: 'beheer', label: 'Beheer', isTitle: true },
   { key: 'gebruikers', label: 'Gebruikers', icon: '/icons/sprite.svg#users', url: '/gebruikers' },
-  {
-    key: 'instellingen', label: 'Instellingen', icon: '/icons/sprite.svg#settings', children: [
-      { key: 'instellingen-server', label: 'Serverinstellingen', children: serverInstellingen.map(linkInstelling('/instellingen')) },
-      { key: 'instellingen-persoonlijk', label: 'Persoonlijke instellingen', children: [
-        ...persoonlijkeInstellingen.map(linkInstelling('/persoonlijke-instellingen')),
-        { key: 'instellingen-pluginvoorkeuren', label: 'Mijn pluginvoorkeuren', url: '/mijn-voorkeuren' },
-      ] },
-      { key: 'instellingen-plugins', label: 'Pluginbeheer', children: [{ key: 'plugins-beheer', label: 'Overzicht en beheer', url: '/plugins' }] },
-    ],
-  },
+  { key: 'instellingen-server', label: 'Serverinstellingen', icon: '/icons/sprite.svg#settings', children: serverInstellingen.map(linkInstelling('/instellingen')) },
+  { key: 'instellingen-persoonlijk', label: 'Persoonlijke instellingen', icon: '/icons/sprite.svg#user', children: [
+    ...persoonlijkeInstellingen.map(linkInstelling('/persoonlijke-instellingen')),
+    { key: 'instellingen-pluginvoorkeuren', label: 'Mijn pluginvoorkeuren', url: '/mijn-voorkeuren' },
+  ] },
+  { key: 'instellingen-plugins', label: 'Pluginbeheer', icon: '/icons/sprite.svg#package', children: [{ key: 'plugins-beheer', label: 'Overzicht en beheer', url: '/plugins' }] },
 ]

@@ -7,7 +7,7 @@ namespace NZBstreamer.Plugins.SpotToevoegen;
 public sealed record TaakStatus(string Fase, int Gedaan, int Totaal, string Melding, bool Klaar);
 
 public sealed record Opdracht(SpotInvoer Spot, PlaatsServer Server, IReadOnlyList<FileInfo> Bestanden, byte[]? Nzb,
-    SpotAfbeelding? Afbeelding, int Par2Procent, string Werkmap, double MaxUploadMBs);
+    SpotAfbeelding? Afbeelding, int Par2Procent, string Werkmap, double MaxUploadMBs, bool Inpakken);
 
 /// <summary>Eén publicatie tegelijk, op de achtergrond: herstelbestanden, bestanden uploaden, spot plaatsen.</summary>
 public sealed class Publicatie(string dataMap)
@@ -39,8 +39,15 @@ public sealed class Publicatie(string dataMap)
             var nzb = o.Nzb;
             if (nzb is null)
             {
+                var map = Path.Combine(o.Werkmap, "bestanden");
+                var bestanden = o.Bestanden;
+                if (o.Inpakken)
+                {
+                    Meld("inpakken");
+                    (map, bestanden) = await Inpakker.PakInAsync(o.Werkmap, bestanden, limiet.Token);
+                }
                 Meld("herstelbestanden maken");
-                var alles = await Par2Maker.MaakAsync(Path.Combine(o.Werkmap, "bestanden"), o.Bestanden, o.Par2Procent, limiet.Token);
+                var alles = await Par2Maker.MaakAsync(map, bestanden, o.Par2Procent, limiet.Token);
                 var maker = new BestandArtikelen(o.Spot.Afzender);
                 var totaal = maker.AantalDelen(alles);
                 var gedaan = 0;

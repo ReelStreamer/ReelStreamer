@@ -77,6 +77,7 @@ public static class PubliceerRoute
         // Onbereikbare kern: liever niet uploaden dan de ingestelde limiet negeren.
         var limiet = await kern.GetAsync("snelheid", ct);
         var maxUpload = limiet.ValueKind == JsonValueKind.Object && limiet.TryGetProperty("maxUpload", out var m) ? m.GetDouble() : 0;
-        return (new(spot, server, f.Bestanden, nzb, afbeelding, par2, werk, maxUpload), "");
+        return (new(spot, server, f.Bestanden, nzb, afbeelding, par2, werk, maxUpload,
+            nzb is null && f.Tekst("inpakken") != "nee" && !Inpakker.AlIngepakt(f.Bestanden)), "");
     }
 }
