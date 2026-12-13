@@ -18,6 +18,8 @@ public sealed class DevLogin
 
     public bool Aan => adressen.Count > 0;
 
+    public bool Bevat(IPAddress adres) => adressen.Contains(Normaal(adres));
+
     public GebruikerSessie? Sessie(HttpContext ctx, GebruikersOpslag opslag)
     {
         if (!Aan || !Toegestaan(ctx.Connection.RemoteIpAddress, ctx.Request.Headers["X-Forwarded-For"].ToString(), ctx.Request.Host.Host))

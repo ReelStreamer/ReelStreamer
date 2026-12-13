@@ -5,11 +5,14 @@ namespace NZBstreamer.Server;
 
 /// <summary>
 /// Achter een proxy: neem het adres van de bezoeker en http/https over uit X-Forwarded-*. Een proxy op dezelfde
-/// computer is vanzelf vertrouwd; andere alleen als ze zijn opgegeven (los adres of reeks zoals 10.0.0.0/8).
-/// Een heel netwerk vanzelf vertrouwen zou iedereen daarop een ander adres laten kiezen.
+/// computer is altijd vertrouwd, het eigen netwerk standaard ook. Van buiten alleen wat is opgegeven: alles
+/// vertrouwen zou iedere bezoeker zelf zijn adres laten kiezen.
 /// </summary>
 internal static class VertrouwdeProxies
 {
+    /// <summary>De adresreeksen die alleen op een eigen netwerk voorkomen.</summary>
+    public const string EigenNetwerk = "10.0.0.0/8,172.16.0.0/12,192.168.0.0/16,fc00::/7";
+
     public static string[] Delen(string? lijst)
         => (lijst ?? "").Split([',', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
 
@@ -18,7 +21,7 @@ internal static class VertrouwdeProxies
     {
         if (!deel.Contains('/')) return IPAddress.TryParse(deel, out _);
         return System.Net.IPNetwork.TryParse(deel, out var reeks)
-            && reeks.PrefixLength >= (reeks.BaseAddress.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork ? 8 : 29);
+            && reeks.PrefixLength >= (reeks.BaseAddress.AddressFamily == System.Net.Sockets.AddressFamily.InterNetwork ? 8 : reeks.BaseAddress.IsIPv6UniqueLocal ? 7 : 29);
     }
 
     public static ForwardedHeadersOptions Opties(string? lijst)

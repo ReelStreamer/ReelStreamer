@@ -134,7 +134,8 @@ builder.Services.AddSingleton(sp => new PluginBeheer(data, () =>
 }, (tekst, fout) => sp.GetRequiredService<ILogger<PluginBeheer>>().LogError(fout, "{PluginFout}", tekst)));
 builder.Services.AddSingleton(sp => new PluginUpdates(data, Path.Combine(AppContext.BaseDirectory, "plugins"), sp.GetRequiredService<PluginBeheer>()));
 builder.Services.AddOpruimen();
-builder.Services.AddSingleton(sp => new ProxyBeheer(data, builder.Configuration["VertrouwdeProxies"], sp.GetRequiredService<ILoggerFactory>()));
+builder.Services.AddSingleton(sp => new ProxyBeheer(data, builder.Configuration["VertrouwdeProxies"], sp.GetRequiredService<ILoggerFactory>(),
+    beschermd: new DevLogin(builder.Configuration["DevLogin"]).Bevat));
 var app = builder.Build();
 var serverVersie = typeof(Program).Assembly.GetName().Version ?? new Version(0, 0);
 app.Logger.LogInformation("NZBstreamer-server versie {Versie} gestart", serverVersie);
