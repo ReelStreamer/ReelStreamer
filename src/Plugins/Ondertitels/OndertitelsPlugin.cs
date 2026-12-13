@@ -41,9 +41,17 @@ app.MapGet("/zoek", async (string titel, int? jaar, int? seizoen, int? afleverin
     var voorkeurstalen = (string.IsNullOrWhiteSpace(talen) ? Lijst("talen", "nl,en") : talen.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(t => t.ToLowerInvariant()).Distinct().Take(5).ToList())
         .Where(t => t.Length is 2 or 5 && t.All(c => char.IsAsciiLetter(c) || c == '-')).ToList();
     if (voorkeurstalen.Count == 0) voorkeurstalen = Lijst("talen", "nl,en");
-    var volgorde = Lijst("volgorde", "opensubtitles,subdl,subsource");
+    var volgorde = Lijst("volgorde", "opensubtitles,subdl,subsource,bazarr");
     try { return Results.Ok(await zoeker.ZoekAsync(new Zoekvraag(titel, jaar, seizoen, aflevering, imdb, tmdb, release, hash, tvdb), voorkeurstalen, volgorde, ct)); }
     catch (BronFout e) { return Results.Problem(e.Message, statusCode: e.Status); }
+});
+
+app.MapGet("/test", async (string bron, CancellationToken ct) =>
+{
+    gelezen = DateTime.MinValue; // net opgeslagen sleutels meteen gebruiken
+    await Lees();
+    try { return Results.Ok(new Uitslag(await zoeker.TestAsync(bron, ct))); }
+    catch (BronFout e) { return Results.Json(new Uitslag(e.Message), OndertitelJson.Default.Uitslag, statusCode: e.Status); }
 });
 
 app.MapGet("/ondertitel/{id}", async (string id, CancellationToken ct) =>
@@ -55,3 +63,5 @@ app.MapGet("/ondertitel/{id}", async (string id, CancellationToken ct) =>
 });
 
 app.Run();
+
+public sealed record Uitslag(string Melding);

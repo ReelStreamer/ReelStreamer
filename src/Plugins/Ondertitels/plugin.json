@@ -1,7 +1,7 @@
 {
   "id": "ondertitels",
   "naam": "Ondertitels",
-  "versie": "0.3.0",
+  "versie": "0.4.0",
   "programma": "ondertitels",
   "omschrijving": "Zoekt ondertitels online (OpenSubtitles, Subdl, SubSource en optioneel Bazarr) als de release er zelf geen heeft.",
   "gebruikersInstellingen": [

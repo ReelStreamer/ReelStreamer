@@ -8,6 +8,7 @@ import { Alert, Badge, Button, Form, Modal, Table } from 'react-bootstrap'
 import TmdbSleutel from '@/views/wensen/TmdbSleutel'
 import Verplaatsbaar from '@/components/Verplaatsbaar'
 import MediamappenForm from './MediamappenForm'
+import { OndertitelBronnen } from './OndertitelBronnen'
 import { BeschikbarePlugins, PluginBijwerken } from './PluginBijwerken'
 
 function Paneel({ titel, children }: { titel: string; children: ReactNode }) {
@@ -146,7 +147,9 @@ function PluginFormulier({ plugin }: { plugin: PluginManifest }) {
 
   const gewijzigd = Object.keys(wijzigingen).length > 0
   return <form className={styles.velden} onSubmit={e => { e.preventDefault(); if (gewijzigd) opslaan.mutate(wijzigingen) }}>
-    {plugin.instellingen?.map(instelling => <PluginVeld key={instelling.sleutel} instelling={instelling}
+    {plugin.instellingen?.map(instelling => plugin.id === 'ondertitels' && instelling.sleutel === 'volgorde'
+      ? <OndertitelBronnen key={instelling.sleutel} waarde={String(Object.hasOwn(wijzigingen, instelling.sleutel) ? wijzigingen[instelling.sleutel] : basis[instelling.sleutel] ?? instelling.standaard ?? '')} onChange={waarde => wijzig(instelling.sleutel, waarde)} />
+      : <PluginVeld key={instelling.sleutel} instelling={instelling}
       waarde={Object.hasOwn(wijzigingen, instelling.sleutel) ? wijzigingen[instelling.sleutel] : basis[instelling.sleutel] ?? instelling.standaard ?? ''}
       gewijzigd={Object.hasOwn(wijzigingen, instelling.sleutel)}
       geheimIngesteld={geheimen[instelling.sleutel] === true}

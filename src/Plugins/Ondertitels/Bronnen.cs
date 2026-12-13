@@ -18,28 +18,47 @@ public interface IBron
 }
 
 /// <summary>
-/// Meerdere bronnen op volgorde van voorkeur. Resultaten samengevoegd: taal, hash, release, bronvolgorde, niet voor
-/// slechthorenden, downloads. Een bron die faalt, wordt overgeslagen; falen ze allemaal, dan komt de eerste fout terug.
+/// Meerdere bronnen om de beurt, op volgorde van voorrang: zodra er iets in de eerste taal is, wordt er niet verder
+/// gezocht. Bronnen die niet in de volgorde staan zijn uitgezet (lege volgorde = allemaal). Een bron die faalt, wordt
+/// overgeslagen; falen ze allemaal, dan komt de eerste fout terug.
 /// </summary>
 public sealed class Zoeker(IReadOnlyList<IBron> bronnen)
 {
     public async Task<List<Gevonden>> ZoekAsync(Zoekvraag v, IReadOnlyList<string> talen, IReadOnlyList<string> volgorde, CancellationToken ct = default)
     {
-        var actief = bronnen.Where(b => b.Ingesteld).OrderBy(b => Plek(volgorde, b.Code)).ToList();
+        var actief = bronnen.Where(b => b.Ingesteld && (volgorde.Count == 0 || Plek(volgorde, b.Code) < volgorde.Count))
+            .OrderBy(b => Plek(volgorde, b.Code)).ToList();
         if (actief.Count == 0) throw new BronFout("Vul eerst een API-sleutel in bij de plugininstellingen.", 503);
-        var taken = actief.Select(async (b, i) =>
+        var gevonden = new List<(int Prio, Gevonden G)>();
+        var fouten = new List<BronFout>();
+        for (var prio = 0; prio < actief.Count; prio++)
         {
-            try { return (Prio: i, Lijst: await b.ZoekAsync(v, talen, ct).ConfigureAwait(false), Fout: (BronFout?)null); }
-            catch (BronFout e) { return (Prio: i, Lijst: new List<Gevonden>(), Fout: e); }
-            catch (Exception e) when (e is HttpRequestException or JsonException || (e is TaskCanceledException && !ct.IsCancellationRequested))
-            { return (Prio: i, Lijst: new List<Gevonden>(), Fout: new BronFout($"{b.Code} is niet bereikbaar.")); }
-        }).ToList();
-        var uit = await Task.WhenAll(taken).ConfigureAwait(false);
-        if (uit.All(u => u.Fout is not null)) throw uit[0].Fout!;
-        return uit.SelectMany(u => u.Lijst.Select(g => (u.Prio, g)))
-            .OrderBy(x => Plek(talen, x.g.Taal)).ThenByDescending(x => x.g.HashKlopt).ThenByDescending(x => x.g.Score)
-            .ThenBy(x => x.Prio).ThenBy(x => x.g.Slechthorend).ThenByDescending(x => x.g.Downloads)
-            .Select(x => x.g).Take(50).ToList();
+            try { gevonden.AddRange((await VraagAsync(actief[prio], v, talen, ct).ConfigureAwait(false)).Select(g => (prio, g))); }
+            catch (BronFout e) { fouten.Add(e); }
+            if (gevonden.Any(x => talen.Count == 0 || Plek(talen, x.G.Taal) == 0)) break;
+        }
+        if (gevonden.Count == 0 && fouten.Count == actief.Count) throw fouten[0];
+        return gevonden
+            .OrderBy(x => Plek(talen, x.G.Taal)).ThenByDescending(x => x.G.HashKlopt).ThenByDescending(x => x.G.Score)
+            .ThenBy(x => x.Prio).ThenBy(x => x.G.Slechthorend).ThenByDescending(x => x.G.Downloads)
+            .Select(x => x.G).Take(50).ToList();
+    }
+
+    /// <summary>Werkt deze bron? Zoekt een bekende film, buiten de zoekcache om.</summary>
+    public async Task<string> TestAsync(string code, CancellationToken ct = default)
+    {
+        if (bronnen.FirstOrDefault(b => b.Code == code) is not { } bron) throw new BronFout("Onbekende bron.", 404);
+        if (!bron.Ingesteld) throw new BronFout("Vul eerst de gegevens van deze bron in en sla ze op.", 503);
+        var vraag = new Zoekvraag("The Matrix", 1999, ImdbId: "tt0133093", TmdbId: 603, Release: "test-" + Guid.NewGuid().ToString("N"));
+        var lijst = await VraagAsync(bron, vraag, ["en"], ct).ConfigureAwait(false);
+        return $"Verbinding werkt ({lijst.Count} ondertitels voor een testfilm).";
+    }
+
+    private static async Task<List<Gevonden>> VraagAsync(IBron bron, Zoekvraag v, IReadOnlyList<string> talen, CancellationToken ct)
+    {
+        try { return await bron.ZoekAsync(v, talen, ct).ConfigureAwait(false); }
+        catch (Exception e) when (e is HttpRequestException or JsonException || (e is TaskCanceledException && !ct.IsCancellationRequested))
+        { throw new BronFout($"{bron.Code} is niet bereikbaar."); }
     }
 
     public async Task<string?> HaalAsync(string id, CancellationToken ct = default) =>

@@ -132,7 +132,9 @@ public class OndertitelBronnenTests
             new Vaste("d", false, () => [G("d:1")]),
         ]);
         var lijst = await z.ZoekAsync(new Zoekvraag("x"), ["nl"], ["b", "a"]);
-        Assert.That(lijst.Select(g => g.Id), Is.EqualTo(new[] { "b:2", "b:1", "a:1" }));
+        Assert.That(lijst.Select(g => g.Id), Is.EqualTo(new[] { "b:2", "b:1" }), "gevonden bij de eerste bron: niet verder zoeken");
+        Assert.That((await z.ZoekAsync(new Zoekvraag("x"), ["en", "nl"], ["b", "a"])).Select(g => g.Id), Is.EqualTo(new[] { "b:2", "b:1", "a:1" }), "eerste taal niet gevonden: volgende bron");
+        Assert.That((await z.ZoekAsync(new Zoekvraag("x"), ["nl"], ["a"])).Select(g => g.Id), Is.EqualTo(new[] { "a:1" }), "uitgezette bron doet niet mee");
         Assert.That(await z.HaalAsync("b:2"), Is.EqualTo("b"));
         Assert.That(await z.HaalAsync("onbekend"), Is.Null);
         Assert.ThrowsAsync<BronFout>(() => new Zoeker([new Vaste("c", true, () => throw new BronFout("stuk"))]).ZoekAsync(new("x"), ["nl"], []));
