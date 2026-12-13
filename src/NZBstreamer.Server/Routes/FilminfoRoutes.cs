@@ -63,7 +63,7 @@ internal static class FilminfoRoutes
             try
             {
                 await Parallel.ForEachAsync(ids, new ParallelOptions { MaxDegreeOfParallelism = 4, CancellationToken = ct }, async (id, c) =>
-                    uit[id] = index.TitelVan(id) is { Categorie: 0 } s ? await tmdb.ZoekAsync(s.Titel, c) : null);
+                    uit[id] = index.TitelVan(id) is { Categorie: 0 } s ? await tmdb.ZoekAsync(s.Titel, index.ImdbVan(id), c) : null);
             }
             catch (NZBstreamer.Core.Metadata.TmdbFout e) when (e.Status == System.Net.HttpStatusCode.Unauthorized)
             { return Results.Json(new Melding(e.Message), ServerJson.Default.Melding, statusCode: 503); }
@@ -71,7 +71,7 @@ internal static class FilminfoRoutes
             return Results.Ok(ids.Select(i => new SpotInfo(i, uit.GetValueOrDefault(i))).ToList());
         });
         // Cast en "meer zoals dit" voor de detailpagina; verwante titels alleen als er ook een eigen spot van is.
-        app.MapGet("/api/spots/{messageId}/extra", async (string messageId, SpotIndex index, InstellingenOpslag opslag, NZBstreamer.Core.Metadata.Tmdb tmdb, CancellationToken ct) =>
+        app.MapGet("/api/spots/{messageId}/extra", async (string messageId, string? deel, SpotIndex index, InstellingenOpslag opslag, NZBstreamer.Core.Metadata.Tmdb tmdb, CancellationToken ct) =>
         {
             if (!opslag.LeesInstellingen().MetadataOfStandaard.Aan || !tmdb.Ingesteld)
                 return Results.Json(new Melding("Posters staan uit of er is geen TMDB-sleutel."), ServerJson.Default.Melding, statusCode: 503);
@@ -79,15 +79,19 @@ internal static class FilminfoRoutes
             if (index.TitelVan(messageId) is not { Categorie: 0 } s) return Results.Ok(leeg);
             try
             {
-                if (await tmdb.ZoekAsync(s.Titel, ct) is not { } info) return Results.Ok(leeg);
+                if (await index.KoppelAsync(tmdb, messageId, s.Titel, ct) is not { } info) return Results.Ok(leeg);
                 var extra = await tmdb.ExtraAsync(info, ct);
-                return Results.Ok(new SpotExtra(extra.Regie, extra.Cast, NZBstreamer.Core.Metadata.Tmdb.InEigenSpots(extra.Verwant, index)));
+                // deel=cast slaat het zoeken in de eigen spots over, zodat de cast niet op "meer zoals dit" wacht.
+                var meer = deel == "cast" ? [] : NZBstreamer.Core.Metadata.Tmdb.InEigenSpots(extra.Verwant, index, soort: info.Soort);
+                return Results.Ok(new SpotExtra(extra.Regie, extra.Cast, meer));
             }
             catch (NZBstreamer.Core.Metadata.TmdbFout e) when (e.Status == System.Net.HttpStatusCode.Unauthorized)
             { return Results.Json(new Melding(e.Message), ServerJson.Default.Melding, statusCode: 503); }
             catch (Exception e) when (e is NZBstreamer.Core.Metadata.TmdbFout or HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested)
             { return Results.Json(new Melding("TMDB niet bereikbaar."), ServerJson.Default.Melding, statusCode: 502); }
         });
+        // Andere versies van dezelfde film of aflevering.
+        app.MapGet("/api/spots/{messageId}/versies", (string messageId, SpotIndex index) => Results.Ok(index.Versies(messageId)));
         app.MapGet("/api/spots/{messageId}/steam", async (string messageId,int? appid,SpotIndex index,InstellingenOpslag opslag,GebruikersOpslag users,HttpContext ctx,ISteamApi steam,CancellationToken ct) =>
         {
             var spot=index.TitelVan(messageId);

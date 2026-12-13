@@ -99,6 +99,7 @@ builder.Services.AddSingleton(sp => new MeilisearchZoeker(sp.GetRequiredService<
     sp.GetRequiredService<ILogger<MeilisearchZoeker>>(), sp.GetRequiredService<LokaleMeilisearchWorker>()));
 builder.Services.AddHostedService(sp => sp.GetRequiredService<MeilisearchZoeker>());
 builder.Services.AddHostedService<SpotRetentieWorker>();
+builder.Services.AddHostedService<FilmKoppelWorker>();
 builder.Services.AddSingleton(sp => new AfbeeldingCache(Path.Combine(data, "afbeeldingen"), () => sp.GetRequiredService<Verbindingen>().Overzicht,
     () => sp.GetRequiredService<Verbindingen>().Sync, () => NZBstreamer.Core.Downloaden.Programma.Zoek(["ffmpeg"], [])));
 builder.Services.AddSingleton(sp => new SpotSync(sp.GetRequiredService<SpotIndex>(), () => sp.GetRequiredService<Verbindingen>().Overzicht,
@@ -166,6 +167,7 @@ app.MapPluginProxyRoutes(data);
 app.MapMeldingInstellingenRoutes();
 app.MapBronInstellingenRoutes(data);
 app.MapFilminfoRoutes();
+app.MapPosterRoutes();
 app.MapPersoonRoutes();
 app.MapBibliotheekRoutes();
 app.MapAlgemeenInstellingenRoutes();

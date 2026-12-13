@@ -37,13 +37,38 @@ public sealed class AfbeeldingCache(string map, Func<IOverzichtBron> koppen, Fun
     public async Task<Afbeelding?> HaalAsync(string messageId, int? breedte, CancellationToken ct = default)
     {
         var id = messageId.Trim().Trim('<', '>');
-        var sleutel = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(id)))[..32];
-        var basis = Path.Combine(map, sleutel[..2], sleutel);
+        var basis = Basis(id);
         var origineel = await Gedeeld(basis, () => OrigineelAsync(id, basis)).WaitAsync(ct).ConfigureAwait(false);
         if (origineel is null || breedte is null) return origineel;
         var b = Breedtes.FirstOrDefault(x => x >= breedte, Breedtes[^1]);
         var klein = $"{basis}-{b}.jpg";
         return await Gedeeld(klein, () => VerkleinAsync(origineel, klein, b)).WaitAsync(ct).ConfigureAwait(false) ?? origineel;
+    }
+
+    /// <summary>Wat al op schijf staat voor deze spot: de poster van internet, anders de spotafbeelding. Haalt niets op.</summary>
+    public Afbeelding? Lokaal(string messageId)
+    {
+        var basis = Basis(messageId);
+        foreach (var naam in new[] { basis + "-poster", basis })
+            foreach (var (ext, type) in Typen)
+                if (File.Exists(naam + ext)) { Raak(naam + ext); return new(naam + ext, type); }
+        return null;
+    }
+
+    /// <summary>Bewaart een poster van internet bij deze spot; null als het geen afbeelding is.</summary>
+    public async Task<Afbeelding?> BewaarPosterAsync(string messageId, byte[] bytes)
+    {
+        if (Soort(bytes) is not { } type) return null;
+        var pad = Basis(messageId) + "-poster" + Typen.First(t => t.Type == type).Ext;
+        Directory.CreateDirectory(Path.GetDirectoryName(pad)!);
+        await SchrijfAsync(pad, bytes).ConfigureAwait(false);
+        return new(pad, type);
+    }
+
+    private string Basis(string messageId)
+    {
+        var sleutel = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(messageId.Trim().Trim('<', '>'))))[..32];
+        return Path.Combine(map, sleutel[..2], sleutel);
     }
 
     private Task<Afbeelding?> Gedeeld(string sleutel, Func<Task<Afbeelding?>> maak)
