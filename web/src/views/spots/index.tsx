@@ -237,7 +237,7 @@ const SpotsPagina = () => {
       )}
 
       {/* onder het zoeken: wat er (nog) niet is op de wensenlijst zetten */}
-      {q && !bezig && !meer && <Treffers stil leeg={!fout && zichtbaar.length === 0} tekst={q} soort={adres.get('categorie') === 'beeld' ? 'film' : adres.get('categorie') === 'series' ? 'serie' : ''} />}
+      {q && !bezig && !meer && <Treffers stil kaarten={weergave.indeling !== 'lijst'} leeg={!fout && zichtbaar.length === 0} tekst={q} soort={adres.get('categorie') === 'beeld' ? 'film' : adres.get('categorie') === 'series' ? 'serie' : ''} />}
 
       <div className="text-center my-3" ref={onderkant}>
         {bezig && <Spinner animation="border" variant="primary" role="status" />}

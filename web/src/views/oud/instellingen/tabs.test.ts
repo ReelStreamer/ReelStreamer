@@ -22,6 +22,7 @@ describe('instellingengroepen', () => {
     expect(persoonlijkIds).toContain('speler')
     expect(persoonlijkIds).toContain('weergave')
     expect(persoonlijkIds).toContain('filters')
+    expect(persoonlijkIds).toContain('release')
     expect(serverIds.filter(id => persoonlijkeSet.has(id))).toEqual([])
   })
 })

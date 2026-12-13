@@ -1,9 +1,10 @@
 // TMDB-treffers met de knop "Op wensenlijst"; ook onder de zoekresultaten van de spots.
-import { useState } from 'react'
+import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Badge, Button, Card, ListGroup } from 'react-bootstrap'
 import { ApiFout, haal } from '@/api/client'
+import TrefferKaart from './TrefferKaart'
 
 export const WENSEN = '/api/plugin/wensenlijst'
 export type Treffer = { tmdbId: number; soort: 'film' | 'serie'; titel: string; jaar: number | null; poster: string | null; omschrijving: string; releaseDatum: string | null; wensId: number | null; spot: string | null }
@@ -12,7 +13,7 @@ export const wensToevoegen = (wens: { titel: string; soort: string; jaar?: numbe
   haal<unknown>(`${WENSEN}/wensen`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(wens) })
 
 // stil: onder de spots alleen iets tonen als er treffers zijn; leeg: er zijn geen spots, dan altijd uitleg of een knop.
-const Treffers = ({ tekst, soort = '', stil, leeg }: { tekst: string; soort?: string; stil?: boolean; leeg?: boolean }) => {
+const Treffers = ({ tekst, soort = '', stil, leeg, kaarten }: { tekst: string; soort?: string; stil?: boolean; leeg?: boolean; kaarten?: boolean }) => {
   const [gezet, setGezet] = useState('')
   const cache = useQueryClient()
   const [fout, setFout] = useState('')
@@ -69,7 +70,11 @@ const Treffers = ({ tekst, soort = '', stil, leeg }: { tekst: string; soort?: st
     <>
       {stil && <h2 className="h5 mt-4">Niet gevonden wat je zocht?</h2>}
       {fout && <Alert variant="danger">{fout}</Alert>}
-      <ListGroup>
+      {kaarten ? (
+        <div className="spotwand" style={{ '--hoogte': '22rem' } as CSSProperties}>
+          {treffers.map((t) => <TrefferKaart key={`${t.soort}-${t.tmdbId}`} treffer={t} bezig={bezig === t.tmdbId} voegToe={() => void voegToe(t)} />)}
+        </div>
+      ) : <ListGroup>
         {treffers.map((t) => (
           <ListGroup.Item key={`${t.soort}-${t.tmdbId}`} className="d-flex align-items-start gap-3">
             <Link to={`/titel/${t.soort}/${t.tmdbId}`} aria-label={t.titel}>
@@ -86,7 +91,7 @@ const Treffers = ({ tekst, soort = '', stil, leeg }: { tekst: string; soort?: st
             </Button>
           </ListGroup.Item>
         ))}
-      </ListGroup>
+      </ListGroup>}
     </>
   )
 }

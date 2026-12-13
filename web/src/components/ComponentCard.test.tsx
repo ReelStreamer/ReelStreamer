@@ -1,4 +1,4 @@
-import { render, waitFor } from '@testing-library/react'
+import { fireEvent, render, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import ComponentCard from './ComponentCard'
 import { STANDAARD_WEERGAVE, schrijfWeergave } from '@/views/spots/filterState/weergaveInstellingen'
@@ -20,5 +20,17 @@ describe('ComponentCard knopvoorkeuren', () => {
 
     await waitFor(() => expect(container.querySelector('[data-action="panel-collapse"]')).not.toBeInTheDocument())
     expect(container.querySelector('[data-action="panel-fullscreen"]')).toBeVisible()
+  })
+})
+
+describe('ComponentCard onthoudt ingeklapt', () => {
+  it('ook zonder eigen cookienaam, na opnieuw openen van het scherm', async () => {
+    const eerste = render(<ComponentCard title={<h2>Taken <span>3</span></h2>} toolbox>Inhoud</ComponentCard>)
+    fireEvent.click(eerste.container.querySelector('[data-action="panel-collapse"]')!)
+    eerste.unmount()
+
+    const { container } = render(<ComponentCard title={<h2>Taken <span>4</span></h2>} toolbox>Inhoud</ComponentCard>)
+
+    await waitFor(() => expect(container.querySelector('.panel-expand-icon')).toBeInTheDocument())
   })
 })

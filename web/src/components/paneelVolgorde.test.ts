@@ -4,7 +4,7 @@ import { pasPaneelVolgordeToe } from './paneelVolgorde'
 
 describe('paneelvolgorde', () => {
   it('herstelt alleen de opgeslagen volgorde van panelen op hetzelfde scherm', () => {
-    zetVolgordeVan('volgorde', ['tweede-1', 'eerste-1'])
+    zetVolgordeVan('volgorde', ['tweede-1', 'eerste-1'], '')
     const container = document.createElement('div')
     const maakPaneel = (id: string, titel: string) => {
       const wrapper = document.createElement('div')

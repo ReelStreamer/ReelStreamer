@@ -1,12 +1,12 @@
 export const SERVER_INSTELLINGEN_TABS = [
   ['verbindingen', 'Verbindingen'], ['achtergrond', 'Achtergrond'], ['geblokkeerd', 'Geblokkeerd'], ['wachtwoorden', 'Wachtwoorden'],
-  ['posters', 'Posters (TMDB)'], ['controle', 'Usenet-controle'], ['release', 'Releasekeuze'], ['bibliotheek', 'Bibliotheek'],
-  ['downloadmap', 'Downloadmap'], ['updates', 'Updates'], ['sabnzbd', 'SABnzbd'], ['meenemen', 'Meenemen'],
+  ['posters', 'Posters (TMDB)'], ['controle', 'Usenet-controle'], ['bibliotheek', 'Bibliotheek'],
+  ['downloadmap', 'Downloadmap'], ['updates', 'Updates'], ['sabnzbd', 'SABnzbd'], ['meenemen', 'Import / export'],
   ['wensmeldingen', 'Wensmeldingen'], ['meilisearch', 'Quicksearch'], ['onderhoud', 'Onderhoud'],
 ] as const
 
 export const PERSOONLIJKE_INSTELLINGEN_TABS = [
-  ['speler', 'Speler'], ['weergave', 'Weergave'], ['filters', 'Zoekprofielen'],
+  ['speler', 'Speler'], ['weergave', 'Weergave'], ['release', 'Releasekeuze'], ['filters', 'Zoekprofielen'],
 ] as const
 
 export const INSTELLINGEN_TABS = [...SERVER_INSTELLINGEN_TABS, ...PERSOONLIJKE_INSTELLINGEN_TABS] as const
