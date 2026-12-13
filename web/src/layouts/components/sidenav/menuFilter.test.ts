@@ -12,8 +12,8 @@ describe('downloadoverzicht in navigatie', () => {
   it('zet server-, persoonlijke en plugininstellingen los in het menu', () => {
     const groep = (key: string) => menuItems.find(x => x.key === key)!
     expect(menuItems.map(x => x.key)).not.toContain('instellingen')
-    expect(groep('instellingen-server').children?.map(x => x.key)).toContain('instellingen-meilisearch')
-    expect(groep('instellingen-persoonlijk').children?.map(x => x.key)).toContain('instellingen-pluginvoorkeuren')
+    expect(groep('instellingen-server').url).toBe('/instellingen')
+    expect(groep('instellingen-persoonlijk').url).toBe('/persoonlijke-instellingen')
     expect(groep('instellingen-plugins').url).toBe('/plugins')
   })
 

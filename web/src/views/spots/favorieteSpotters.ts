@@ -1,8 +1,10 @@
+import { koekjesOpslag } from '../../helpers/koekje'
+import { eigenNaam } from '../../helpers/volgorde'
 const SLEUTEL = 'nzbstreamer-favoriete-spotters'
 
 export function leesFavorieteSpotters(): string[] {
   try {
-    const raw = localStorage.getItem(SLEUTEL)
+    const raw = koekjesOpslag.getItem(eigenNaam(SLEUTEL)) ?? localStorage.getItem(SLEUTEL)
     const waarde: unknown = raw ? JSON.parse(raw) : []
     if (!Array.isArray(waarde)) return []
     return [...new Set(waarde.filter((id): id is string => typeof id === 'string' && /^[a-zA-Z0-9_-]{1,64}$/.test(id)))].slice(0, 100)
@@ -17,5 +19,5 @@ export function wisselFavorieteSpotter(huidig: string[], id: string): string[] {
 }
 
 export function schrijfFavorieteSpotters(ids: string[]): void {
-  try { localStorage.setItem(SLEUTEL, JSON.stringify(ids.slice(0, 100))) } catch { /* opslag kan door browserinstellingen zijn geblokkeerd */ }
+  try { koekjesOpslag.setItem(eigenNaam(SLEUTEL), JSON.stringify(ids.slice(0, 100))) } catch { /* opslag kan door browserinstellingen zijn geblokkeerd */ }
 }

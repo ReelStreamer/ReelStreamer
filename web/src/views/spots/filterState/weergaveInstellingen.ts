@@ -1,4 +1,5 @@
 import type { Categorie } from '../../../api/typen'
+import { koekjesOpslag } from '../../../helpers/koekje'
 
 export const WEERGAVE_SLEUTEL = 'nzbstreamer.weergave'
 export const WEERGAVE_EVENT = 'nzbstreamer:weergave'
@@ -38,7 +39,7 @@ export const STANDAARD_WEERGAVE: SpotWeergaveInstellingen = {
 
 export function leesWeergave(): SpotWeergaveInstellingen {
   try {
-    const ruweWaarde = localStorage.getItem(WEERGAVE_SLEUTEL)
+    const ruweWaarde = koekjesOpslag.getItem(WEERGAVE_SLEUTEL)
     if (ruweWaarde) {
       const waarde = JSON.parse(ruweWaarde) as Partial<SpotWeergaveInstellingen>
       if (waarde.versie !== 1) return STANDAARD_WEERGAVE
@@ -60,14 +61,14 @@ export function leesWeergave(): SpotWeergaveInstellingen {
         kolomvolgorde: Array.isArray(waarde.kolomvolgorde) ? waarde.kolomvolgorde : [],
       }
     }
-    return { ...STANDAARD_WEERGAVE, gegroepeerd: localStorage.getItem('nzbstreamer.spots.gegroepeerd') !== 'false' }
+    return { ...STANDAARD_WEERGAVE, gegroepeerd: koekjesOpslag.getItem('nzbstreamer.spots.gegroepeerd') !== 'false' }
   } catch {
     return STANDAARD_WEERGAVE
   }
 }
 
 export function schrijfWeergave(waarde: SpotWeergaveInstellingen) {
-  localStorage.setItem(WEERGAVE_SLEUTEL, JSON.stringify(waarde))
+  koekjesOpslag.setItem(WEERGAVE_SLEUTEL, JSON.stringify(waarde))
   window.dispatchEvent(new CustomEvent(WEERGAVE_EVENT, { detail: waarde }))
 }
 

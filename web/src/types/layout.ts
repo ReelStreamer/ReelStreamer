@@ -36,6 +36,7 @@ export interface LayoutType extends LayoutState {
 }
 
 export type MenuItemType = {
+  elkeTab?: boolean // blijft geselecteerd op elk tabblad (?tab=…) van deze pagina
   kleur?: string
   teller?: string
   key: string

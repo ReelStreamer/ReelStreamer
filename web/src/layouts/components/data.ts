@@ -5,19 +5,6 @@ const icoon = (naam: string) => `/icons/sprite.svg#${naam}`
 const categorie = (key: string, label: string, naam: string, kleur: string, teller: string, url = `/?categorie=${key}`): MenuItemType =>
   ({ key, label, icon: icoon(naam), kleur, teller, url })
 
-type InstellingNavigatie = [id: string, label: string]
-const linkInstelling = (pad: string) => ([id, label]: InstellingNavigatie) => ({ key: `instellingen-${id}`, label, url: id === 'verbindingen' ? pad : `${pad}?tab=${id}` })
-
-const serverInstellingen: InstellingNavigatie[] = [
-  ['verbindingen', 'Verbindingen'], ['achtergrond', 'Achtergrond'], ['geblokkeerd', 'Geblokkeerd'], ['wachtwoorden', 'Wachtwoorden'],
-  ['posters', 'Posters (TMDB)'], ['controle', 'Usenet-controle'], ['release', 'Releasekeuze'],
-  ['bibliotheek', 'Bibliotheek'], ['downloadmap', 'Downloadmap'], ['updates', 'Updates'], ['meenemen', 'Meenemen'],
-  ['wensmeldingen', 'Wensmeldingen'], ['meilisearch', 'Quicksearch'], ['onderhoud', 'Onderhoud'],
-]
-const persoonlijkeInstellingen: InstellingNavigatie[] = [
-  ['speler', 'Speler'], ['weergave', 'Weergave'], ['filters', 'Zoekprofielen'],
-]
-
 export const menuItems: MenuItemType[] = [
   { key: 'categorieen', label: 'Categorieën', isTitle: true },
   categorie('alles', 'Alles', 'globe', '#3b82f6', 'alles', '/'),
@@ -38,10 +25,7 @@ export const menuItems: MenuItemType[] = [
   { key: 'status', label: 'Server status', icon: '/icons/sprite.svg#activity', url: '/status' },
   { key: 'beheer', label: 'Beheer', isTitle: true },
   { key: 'gebruikers', label: 'Gebruikers', icon: '/icons/sprite.svg#users', url: '/gebruikers' },
-  { key: 'instellingen-server', label: 'Serverinstellingen', icon: '/icons/sprite.svg#settings', children: serverInstellingen.map(linkInstelling('/instellingen')) },
-  { key: 'instellingen-persoonlijk', label: 'Persoonlijke instellingen', icon: '/icons/sprite.svg#user', children: [
-    ...persoonlijkeInstellingen.map(linkInstelling('/persoonlijke-instellingen')),
-    { key: 'instellingen-pluginvoorkeuren', label: 'Mijn pluginvoorkeuren', url: '/mijn-voorkeuren' },
-  ] },
+  { key: 'instellingen-server', label: 'Serverinstellingen', icon: '/icons/sprite.svg#settings', url: '/instellingen', elkeTab: true },
+  { key: 'instellingen-persoonlijk', label: 'Persoonlijke instellingen', icon: '/icons/sprite.svg#user', url: '/persoonlijke-instellingen', elkeTab: true },
   { key: 'instellingen-plugins', label: 'Pluginbeheer', icon: '/icons/sprite.svg#package', url: '/plugins' },
 ]
