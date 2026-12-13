@@ -6,7 +6,7 @@ Stand: **open** = nog niet gedaan, **klaar** = opgelost.
 
 | # | Datum | Waar | Wat | Soort | Versie | Stand |
 |---|---|---|---|---|---|---|
-| 1 | 13-12 | Paars vlak met afspeelknop (scherm nog te bevestigen) | De naam "NZBstreamer" ontbreekt naast het logo | Opmerking | .13 | open |
+| 1 | 13-12 | Paars vlak met afspeelknop (scherm nog te bevestigen) | De naam "NZBstreamer" ontbreekt naast het logo | Opmerking | .13 | gesloten: naam staat er, alleen verborgen bij ingeklapt menu; zo goed |
 | 2 | 13-12 | Alle detailpagina's, tabbladen (Afleveringen, Beschrijving, Bestanden in NZB, Ruwe NFO) | Tabbladen kunnen verslepen (links/rechts). De volgorde bewaren; bij openen van de pagina is het eerste tabblad actief | Wens | .13 | klaar, nog niet uitgerold |
 | 3 | 13-12 | Nieuwe pagina: persoon (acteur), voorbeeld JustWatch-pagina van James Cromwell | Personenpagina met foto, naam, biografie ("Lees meer") en de films waarin die persoon speelt ("Bekend van", posters). Klik op een film gaat naar de bijbehorende spot; films zonder spot grijs tonen (akkoord) | Wens | .13 | klaar, nog niet uitgerold (klik op een naam bij Cast en regie) |
 | 4 | 13-12 | Zijbalk, linksonder onder Pluginbeheer | Icoontje (wifi-teken) zonder duidelijke functie. Heeft het geen functie, dan weghalen | Opmerking | .13 | klaar, nog niet uitgerold |
