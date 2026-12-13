@@ -46,7 +46,7 @@ Stand: **open** = nog niet gedaan, **klaar** = opgelost.
 | 40 | 13-12 | Nieuwsserver, Snelheidstest | Paneel is niet te verslepen (Snelheidslimiet ook niet) | Bug | .16 | klaar, nog niet uitgerold |
 | 41 | 13-12 | Instellingen, Wachtwoorden | De wachtwoordentabel is een paneel en versleepbaar | Bug | .16 | klaar, nog niet uitgerold |
 | 42 | 13-12 | Instellingen, Downloadmap | Automatisch opruimen is een paneel | Wens | .16 | klaar, nog niet uitgerold |
-| 43 | 13-12 | Lokale media | Hoort onder Serverinstellingen (nog te bepalen: alleen de instellingen of ook het menu-item) | Wens | .16 | open, wacht op keuze |
+| 43 | 13-12 | Lokale media | Is een plugin met instellingen op de server: die horen onder Pluginbeheer. Tabblad Mediamappen bij de serverinstellingen vervalt | Wens | .16 | klaar, nog niet uitgerold |
 | 44 | 13-12 | Status | Panelen zijn niet te verslepen | Bug | .16 | klaar, nog niet uitgerold |
 | 36 | 13-12 | Mediamappen (todo, hoort bij #6) | Elke 5 minuten de mediamappen controleren, buiten de gewone verwerking om. Werkt een map niet: die functie in slaapstand, later opnieuw testen en dan vanzelf weer activeren. De server draait altijd door | Wens | .16 | open |
 | 28 | 13-12 | Persoonlijke instellingen, tab Speler, "Transparantie laadscherm" (75%) | Lijkt niet te werken: het laadscherm is niet doorzichtig. Bedoeld: de zwarte achtergrond (rond de speler/het laadscherm) moet doorzichtig zijn (screenshots: groot zwart vlak rond speler en wachtscherm) | Bug | .15 | klaar, nog niet uitgerold |

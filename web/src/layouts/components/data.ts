@@ -11,7 +11,7 @@ const linkInstelling = (pad: string) => ([id, label]: InstellingNavigatie) => ({
 const serverInstellingen: InstellingNavigatie[] = [
   ['verbindingen', 'Verbindingen'], ['achtergrond', 'Achtergrond'], ['geblokkeerd', 'Geblokkeerd'], ['wachtwoorden', 'Wachtwoorden'],
   ['posters', 'Posters (TMDB)'], ['controle', 'Usenet-controle'], ['release', 'Releasekeuze'],
-  ['bibliotheek', 'Bibliotheek'], ['downloadmap', 'Downloadmap'], ['mediamappen', 'Mediamappen'], ['updates', 'Updates'], ['sabnzbd', 'SABnzbd'], ['meenemen', 'Meenemen'],
+  ['bibliotheek', 'Bibliotheek'], ['downloadmap', 'Downloadmap'], ['updates', 'Updates'], ['sabnzbd', 'SABnzbd'], ['meenemen', 'Meenemen'],
   ['wensmeldingen', 'Wensmeldingen'], ['meilisearch', 'Quicksearch'], ['onderhoud', 'Onderhoud'],
 ]
 const persoonlijkeInstellingen: InstellingNavigatie[] = [
