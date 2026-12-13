@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spot toevoegen</title>
+<style>:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}body{max-width:48rem;margin:1rem auto;padding:0 1rem}
+label{display:block;margin:.6rem 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.4rem}textarea{min-height:9rem}
+fieldset{margin:.8rem 0}#groepen label{display:inline-block;margin:0 .8rem .3rem 0}#groepen input{display:inline;width:auto}button{font:inherit;padding:.5rem 1rem}</style></head>
+<body><h1>Spot toevoegen</h1>
+<form id="spot">
+<label>Titel<input name="titel" maxlength="120" required></label>
+<label>Omschrijving<textarea name="omschrijving" maxlength="9500" required></textarea></label>
+<label>Categorie<select name="categorie" id="categorie"></select></label>
+<div id="groepen"></div>
+<label>Afzender<input name="afzender" maxlength="30" required></label>
+<label>Tag (optioneel)<input name="tag" maxlength="25"></label>
+<label>Website (optioneel)<input name="website" type="url"></label>
+<label>NZB<input name="nzb" type="file" accept=".nzb" required></label>
+<button type="submit">Publiceren op Spotnet</button>
+<p role="status" id="status"></p>
+</form><script src="formulier.js"></script></body></html>
