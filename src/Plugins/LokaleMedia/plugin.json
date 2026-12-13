@@ -1,13 +1,17 @@
 {
   "id": "lokalemedia",
   "naam": "Lokale media",
-  "versie": "0.2.0",
+  "versie": "0.3.0",
   "programma": "lokalemedia",
-  "omschrijving": "Verplaatst een afgeronde download naar je eigen film-, serie- of muziekmap.",
+  "omschrijving": "Verplaatst afgeronde downloads naar je eigen mediamappen en houdt bij wat daar staat.",
   "instellingen": [
     { "sleutel": "films", "soort": "tekst", "label": "Filmmap op de server", "standaard": "/mnt/media/movies" },
     { "sleutel": "series", "soort": "tekst", "label": "Seriemap op de server", "standaard": "/mnt/media/series" },
     { "sleutel": "muziek", "soort": "tekst", "label": "Muziekmap op de server", "standaard": "/mnt/media/audio" },
+    { "sleutel": "boeken", "soort": "tekst", "label": "Boekenmap op de server", "standaard": "" },
+    { "sleutel": "apps", "soort": "tekst", "label": "Appsmap op de server", "standaard": "" },
+    { "sleutel": "spellen", "soort": "tekst", "label": "Spellenmap op de server", "standaard": "" },
+    { "sleutel": "erotiek", "soort": "tekst", "label": "Erotiekmap op de server", "standaard": "" },
     { "sleutel": "regels", "soort": "tekst", "label": "Extra soorten (Naam=/map; Naam=/map)", "standaard": "" }
   ]
 }

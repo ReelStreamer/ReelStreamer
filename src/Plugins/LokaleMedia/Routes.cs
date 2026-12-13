@@ -16,9 +16,19 @@ public static class Routes
         app.MapGet("/", () => Pagina("pagina.html", "text/html; charset=utf-8"));
         app.MapGet("/pagina.js", () => Pagina("pagina.js", "text/javascript; charset=utf-8"));
         app.MapGet("/status", () => Results.Json(verplaatsing.Stand, PluginJson.Default.Voortgang));
+        var index = new MediaIndex(TimeSpan.FromMinutes(5));
+        app.MapGet("/bestanden", async (bool? opnieuw, CancellationToken ct) =>
+        {
+            var instellingen = await kern.InstellingenAsync(ct);
+            var vast = new[] { ("films", "Films"), ("series", "Series"), ("muziek", "Muziek") }
+                .Select(s => new Regel(s.Item2, Tekst(instellingen, s.Item1) ?? "")).Where(m => m.Map.Length > 0);
+            var mappen = vast.Concat(Regels.Alle(s => Tekst(instellingen, s))).ToList();
+            return Results.Json(await index.LeesAsync(mappen, opnieuw == true, ct), PluginJson.Default.ListMapInhoud);
+        });
         app.MapGet("/downloads", async (CancellationToken ct) =>
         {
-            var regels = Regels.Lees(Tekst(await kern.InstellingenAsync(ct), "regels"));
+            var instellingen = await kern.InstellingenAsync(ct);
+            var regels = Regels.Alle(s => Tekst(instellingen, s));
             var lijst = (await Downloads.LeesAsync(kern, ct)).Select(d => Keuze(d, regels)).ToList();
             return Results.Json(new Overzicht(regels, lijst), PluginJson.Default.Overzicht);
         });
@@ -31,7 +41,7 @@ public static class Routes
             catch (JsonException) { o = null; }
             if (o?.Soort is null || o.Map is null) return Melding("Ongeldige aanvraag.", 400);
             var instellingen = await kern.InstellingenAsync(ct);
-            var regel = Regels.Lees(Tekst(instellingen, "regels")).FirstOrDefault(r => r.Naam == o.Soort);
+            var regel = Regels.Alle(s => Tekst(instellingen, s)).FirstOrDefault(r => r.Naam == o.Soort);
             if (regel is null && !Soorten.Contains(o.Soort)) return Melding("Onbekende soort.", 400);
             var hoofdmap = regel?.Map ?? Tekst(instellingen, o.Soort);
             // Een eigen map mag nog niet bestaan; de vaste mappen wel (een typefout maakt anders een nieuwe).
