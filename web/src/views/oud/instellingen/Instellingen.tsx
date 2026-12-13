@@ -24,6 +24,7 @@ import ServerMapKiezer from '@/onderdelen/ServerMapKiezer'
 import MeilisearchForm from './MeilisearchForm'
 import SnelheidForm from './SnelheidForm'
 import MediamappenForm from './MediamappenForm'
+import OpruimForm from './OpruimForm'
 
 const queryKey = ['instellingen', 'verbindingen'] as const
 const getalvelden = [
@@ -232,6 +233,7 @@ export function Instellingen({ persoonlijk, gevraagdeTab }: { persoonlijk: boole
         {downloadMap.isPending && <p role="status">Downloadmap laden…</p>}
         {downloadMap.isError && !downloadMap.data && <div role="alert"><p>De downloadmap kon niet worden geladen.</p><button className="btn btn-sm btn-outline-primary" type="button" onClick={() => void downloadMap.refetch()}>Opnieuw proberen</button></div>}
         {downloadMap.data && <DownloadMapForm bron={downloadMap.data} bijwerken={waarden => cache.setQueryData(['instellingen', 'downloadmap'], waarden)} />}
+        <OpruimForm />
       </section>}
       {tab === 'updates' && <section id="updates-paneel" aria-label={naam('updates')} className={styles.paneel}>
         {updates.isPending && <p role="status">Update-instellingen laden…</p>}

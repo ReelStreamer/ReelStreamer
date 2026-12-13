@@ -23,4 +23,15 @@ button.knop, select.knop { width: auto; max-width: 12rem; padding: 6px 14px; bor
 .af strong { color: #4ade80; }
 .bezig strong { color: #fbbf24; }
 .later strong { color: #64748b; }
+/* Tijdens een trailer: iets groter en passend in het venster, met de poster ernaast; alleen de lopende stap eronder. */
+.vlak:has(.metTrailer) { width: min(1600px, 100%); height: calc(100vh - 90px); max-height: none; aspect-ratio: auto; }
+.metTrailer { gap: 3%; padding: 0 3%; }
+.metTrailer .poster { max-width: 28%; }
+.metTrailer h3, .metTrailer .waarschuwing, .metTrailer .af, .metTrailer .later { display: none; }
+.metTrailer .tekst { display: flex; flex-direction: column; gap: 8px; height: 100%; padding: 14px 0; overflow: hidden; }
+.metTrailer h2 { flex: none; font-size: clamp(18px, 1.8vw, 30px); }
+.metTrailer .stappen { flex: none; max-width: none; margin: 0; }
+.trailer { display: flex; flex: 1; flex-direction: column; gap: 8px; min-height: 0; }
+.trailer > :global(.ratio) { flex: 1; min-height: 0; }
+.trailer > :global(.ratio)::before { display: none; }
 @media (max-width: 700px) { .poster { display: none; } .vlak { aspect-ratio: auto; height: 76vh; } }

@@ -157,6 +157,10 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
     videoRef.current?.pause()
     window.open(adres, '_blank', venster ? 'popup,width=1100,height=760' : undefined)
   }
+  // Speler weg (Sluiten, Escape of terug): de server wist de download als dat is ingesteld.
+  useEffect(() => () => {
+    void Promise.resolve(fetch(`/api/download/${encodeURIComponent(releaseId)}/gesloten`, { method: 'POST', keepalive: true })).catch(() => {})
+  }, [releaseId])
   const sluit = useCallback(() => {
     if (standalone) window.close()
     else history.back()

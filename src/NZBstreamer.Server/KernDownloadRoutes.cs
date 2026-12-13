@@ -27,6 +27,13 @@ public static class KernDownloadRoutes
                 .Select(id => Lees(id, downloads, index)).Where(d => d.Bestanden.Count > 0).ToList();
             return Results.Json(lijst, KernDownloadJson.Default.ListKernDownload);
         });
+        // De plugin meldt dat hij de bestanden gaat verplaatsen: zolang niet automatisch opruimen.
+        app.MapPost("/api/kern/downloads/{id}/bezet", (string id, HttpRequest req, PluginBeheer beheer, DownloadGebruik gebruik) =>
+        {
+            if (!Toegestaan(req, beheer)) return Results.Unauthorized();
+            gebruik.Bescherm(id, TimeSpan.FromHours(6));
+            return Results.Json(new Melding("Bezet."), KernDownloadJson.Default.Melding);
+        });
         // Na het wegzetten van de bestanden: alleen een lege download wordt echt gewist.
         app.MapPost("/api/kern/downloads/{id}/opruimen", (string id, HttpRequest req, PluginBeheer beheer, DownloadBeheer downloads) =>
         {

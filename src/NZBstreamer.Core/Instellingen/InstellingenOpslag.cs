@@ -65,10 +65,14 @@ public sealed record ServerUpdateInstellingen(bool Automatisch = false);
 /// <summary>Maximale snelheid naar de newsserver in MB/s; 0 = onbeperkt.</summary>
 public sealed record SnelheidInstellingen(double MaxDownload = 0, double MaxUpload = 0);
 
+/// <summary>Automatisch downloads wissen: te volle schijf, te oud (uren) of na het sluiten van de speler; 0/false = uit.</summary>
+public sealed record OpruimInstellingen(int VanafProcent = 0, int BewaarUren = 0, bool WisBijSluiten = false);
+
 public sealed record MeilisearchInstellingen(bool Aan = false, string Url = "", string IndexNaam = "nzbstreamer");
 
-public sealed record Instellingen(VerbindingInstellingen Verbindingen, AchtergrondInstellingen? Achtergrond = null, ReleaseVoorkeur? Release = null, WachtwoordInstellingen? Wachtwoorden = null, MetadataInstellingen? Metadata = null, ControleInstellingen? Controle = null, BibliotheekInstellingen? Bibliotheek = null, SabnzbdInstellingen? Sabnzbd = null, string Bijnaam = "Anoniem", string BlacklistUrl = "https://spotlist.store/spotnet/blacklist.xml", WensMeldingenInstellingen? WensMeldingen = null, string? DownloadMap = null, ServerUpdateInstellingen? ServerUpdates = null, MeilisearchInstellingen? Meilisearch = null, SnelheidInstellingen? Snelheid = null)
+public sealed record Instellingen(VerbindingInstellingen Verbindingen, AchtergrondInstellingen? Achtergrond = null, ReleaseVoorkeur? Release = null, WachtwoordInstellingen? Wachtwoorden = null, MetadataInstellingen? Metadata = null, ControleInstellingen? Controle = null, BibliotheekInstellingen? Bibliotheek = null, SabnzbdInstellingen? Sabnzbd = null, string Bijnaam = "Anoniem", string BlacklistUrl = "https://spotlist.store/spotnet/blacklist.xml", WensMeldingenInstellingen? WensMeldingen = null, string? DownloadMap = null, ServerUpdateInstellingen? ServerUpdates = null, MeilisearchInstellingen? Meilisearch = null, SnelheidInstellingen? Snelheid = null, OpruimInstellingen? Opruimen = null)
 {
+    [JsonIgnore] public OpruimInstellingen OpruimenOfStandaard => Opruimen ?? new();
     [JsonIgnore] public SnelheidInstellingen SnelheidOfStandaard => Snelheid ?? new();
     public static Instellingen Standaard { get; } = new(new VerbindingInstellingen());
 

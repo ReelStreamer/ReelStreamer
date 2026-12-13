@@ -3,6 +3,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ListGroup } from 'react-bootstrap'
 import ComponentCard from '@/components/ComponentCard'
+import SeizoenRij from './SeizoenRij'
 
 type Spot = { messageId: string; titel: string }
 type Deel = { naam: string; seizoen: number; aflevering: number | null }
@@ -68,18 +69,7 @@ const Seizoenen = ({ id, titel }: { id: string; titel: string }) => {
             {heel && <Link className="btn btn-sm btn-outline-secondary mb-3" to={adres(heel)}>Heel seizoen {hier.seizoen}</Link>}
           </>
         )}
-        {overige.map(([seizoen, delen]) => (
-          <div key={seizoen} className="d-flex align-items-start gap-3 mb-2">
-            <strong className="text-nowrap pt-1" style={{ minWidth: '6rem' }}>Seizoen {seizoen}</strong>
-            <div className="d-flex flex-wrap gap-1">
-              {[...delen].sort((x, y) => x[0] - y[0]).map(([aflevering, spot]) => (
-                <Link key={aflevering} to={adres(spot)} title={spot.titel} className={`btn btn-sm ${spot.messageId === id ? 'btn-primary' : 'btn-outline-secondary'}`} aria-current={spot.messageId === id ? 'page' : undefined}>
-                  {aflevering ? `E${twee(aflevering)}` : 'Hele seizoen'}
-                </Link>
-              ))}
-            </div>
-          </div>
-        ))}
+        {overige.map(([seizoen, delen]) => <SeizoenRij key={seizoen} seizoen={seizoen} delen={delen} huidig={id} />)}
       </div>
     </ComponentCard>
   )

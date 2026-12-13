@@ -133,6 +133,7 @@ builder.Services.AddSingleton(sp => new PluginBeheer(data, () =>
     var a = sp.GetRequiredService<Microsoft.AspNetCore.Hosting.Server.IServer>().Features.Get<Microsoft.AspNetCore.Hosting.Server.Features.IServerAddressesFeature>()?.Addresses.FirstOrDefault() ?? "http://127.0.0.1:8100";
     return a.Replace("0.0.0.0", "127.0.0.1").Replace("[::]", "127.0.0.1").Replace("://+", "://127.0.0.1").Replace("://*", "://127.0.0.1");
 }, (tekst, fout) => sp.GetRequiredService<ILogger<PluginBeheer>>().LogError(fout, "{PluginFout}", tekst)));
+builder.Services.AddOpruimen();
 var app = builder.Build();
 var serverVersie = typeof(Program).Assembly.GetName().Version ?? new Version(0, 0);
 app.Logger.LogInformation("NZBstreamer-server versie {Versie} gestart", serverVersie);
@@ -252,6 +253,8 @@ app.UseSwaggerUI(o =>
         """));
 });
 
+app.UseDownloadGebruik();
+
 // Leg trage API-aanroepen vast zonder querystrings of streamverkeer in het logboek op te nemen.
 app.Use(async (ctx, next) =>
 {
@@ -343,6 +346,8 @@ app.Use(async (ctx, next) =>
 app.MapSnelheid();
 app.MapKernDownloads();
 app.MapMeilisearchAantallen();
+app.MapOpruimen();
+app.MapSeries();
 app.MapGet("/api/verbruik/totalen", (string? per, VerbruikOpslag v) => Results.Ok(v.Totalen(per is "week" or "maand" ? per : "dag")));
 app.MapGet("/api/verbruik/live", (HttpContext ctx, VerbruikOpslag v) =>
 {
@@ -1789,11 +1794,12 @@ app.MapGet("/api/download", (DownloadBeheer beheer, NzbOpslag opslag, SpotIndex 
     }).OrderByDescending(i => i.Datum).ToList()));
 // Eerst downloaden, dan afspelen (gecomprimeerde releases). Wachtwoord zoals bij /api/stream.
 var dl = app.MapGroup("/api/download/{id}");
-dl.MapPost("", (string id, string? wachtwoord, bool? alles, HttpRequest req, NzbOpslag opslag, Verbindingen verbindingen, DownloadBeheer beheer, SpotVoorlader spots, SpotIndex index, InstellingenOpslag instellingen, BekendeWachtwoorden bekend) =>
+dl.MapPost("", (string id, string? wachtwoord, bool? alles, HttpRequest req, NzbOpslag opslag, Verbindingen verbindingen, DownloadBeheer beheer, SpotVoorlader spots, SpotIndex index, InstellingenOpslag instellingen, BekendeWachtwoorden bekend, OpruimWorker opruimen) =>
 {
     if (opslag.Lees(id) is not { } nzb) return Results.NotFound();
     if (!verbindingen.Ingesteld) return Results.Json(new Melding("Stel eerst een newsserver in."), ServerJson.Default.Melding, statusCode: 503);
     var ww = req.Headers["X-Wachtwoord"].FirstOrDefault() ?? wachtwoord;
+    if (beheer.Status(id) is null or { Fase: "fout" }) opruimen.Ruim(DownloadBeheer.Nodig(nzb));
     // Te weinig ruimte (5.16): niet beginnen; geef de beste andere versie die wel past (de client opent die).
     if (beheer.Status(id) is null or { Fase: "fout" } && DownloadBeheer.Nodig(nzb) is var nodig && beheer.VrijeRuimte() is var vrij && vrij < nodig)
         return Results.Json(new GeenRuimte($"Te weinig schijfruimte: {vrij >> 20} MB vrij, ongeveer {nodig >> 20} MB nodig.", nodig, vrij,

@@ -26,6 +26,7 @@ public sealed class Verplaatsing(Kern kern)
         {
             var totaal = Math.Max(1, stappen.Sum(s => s.Grootte));
             long klaar = 0;
+            await kern.PostAsync($"downloads/{download.Id}/bezet");
             foreach (var stap in stappen)
                 await Verplaatser.VerplaatsAsync(stap.Bron, stap.Doelmap, n => stand = stand with { Procent = (int)(100 * (klaar += n) / totaal) }, default);
             await kern.PostAsync($"downloads/{download.Id}/opruimen");
