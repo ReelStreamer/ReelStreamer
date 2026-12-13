@@ -12,7 +12,7 @@ public sealed record SpotZoekVraag(string? Tekst = null, int? Categorie = null, 
     string? Poster = null, int Pagina = 1, int PerPagina = 50, bool Gegroepeerd = false, string? Groep = null,
     string? Veld = null, string? Jaar = null, string? Sorteer = null, bool? Oplopend = null, bool Bewaard = false,
     IReadOnlyList<string>? BewaardeIds = null, DateTimeOffset? Sinds = null, double? MinimumCijfer = null,
-    IReadOnlyList<string>? SpotterIds = null, string? Beginletter = null, IReadOnlyList<string>? ZoekIds = null, bool PerSerie = false);
+    IReadOnlyList<string>? SpotterIds = null, string? Beginletter = null, IReadOnlyList<string>? ZoekIds = null, bool PerSerie = false, IReadOnlyList<string>? Extra = null);
 
 public sealed record SpotterAantal(string Poster, int Aantal);
 /// <summary>Nieuwe spots per categorie (zelfde sleutels als de webclient) en de actiefste spotters.</summary>
@@ -621,6 +621,7 @@ public sealed partial class SpotIndex : IDisposable
             }
             waar.Add("(" + string.Join(" OR ", voorwaarden) + ")");
         }
+        if (v.Extra is { Count: > 0 } extra) VoegExtraFiltersToe(c, cmd, extra, waar);
         if (!string.IsNullOrWhiteSpace(v.Groep)) { waar.Add("s.groep = $k"); cmd.Parameters.AddWithValue("$k", v.Groep); }
         if (v.BewaardeIds is { } ids)
         {

@@ -107,6 +107,28 @@ public class GroeperenTests
     }
 
     [Test]
+    public async Task ExtraFilters_ZoekenInAlleSpots()
+    {
+        using var index = new SpotIndex(map);
+        await index.BewaarAsync("free.pt", 10, [
+            Kop("1@s", "Film A 2160p", 3),
+            Kop("2@s", "Film B 4K Remux", 2),
+            Kop("3@s", "Film C 1080p", 0),
+        ], []);
+        int Totaal(params string[] extra) => index.Zoek(new SpotZoekVraag(PerPagina: 1, Extra: extra)).Totaal;
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(Totaal("2160p"), Is.EqualTo(2));
+            Assert.That(Totaal("2160p", "1080p"), Is.EqualTo(3));
+            Assert.That(Totaal("groot"), Is.EqualTo(0));
+            Assert.That(Totaal("24u"), Is.EqualTo(1));
+            Assert.That(Totaal("onbekend'; DROP TABLE spots;--"), Is.EqualTo(3));
+            Assert.That(index.Zoek(new SpotZoekVraag(Gegroepeerd: true, Extra: ["2160p"])).Totaal, Is.EqualTo(2));
+        });
+    }
+
+    [Test]
     public async Task OudeDatabase_KrijgtGroepBijOpenen()
     {
         using (var index = new SpotIndex(map))

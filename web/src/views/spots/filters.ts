@@ -1,7 +1,7 @@
 // Subfilters per categorie uit de vorige webclient; gebruikt door de huidige spotsweergave.
-import type { Categorie, Spot } from '@/api/typen'
+import type { Categorie } from '@/api/typen'
 
-type SubFilter = { id: string; label: string; code?: string; group?: string; match?: (spot: Spot, all: Spot[]) => boolean }
+type SubFilter = { id: string; label: string; code?: string; group?: string }
 const codeFilters = (groep: string, codes: [string, string][]): SubFilter[] => codes.map(([code, label]) => ({ id: code, code, group: groep, label: `${groep} · ${label}` }))
 const videoFilters = [
   ...codeFilters('Formaat', [['a0', 'DivX'], ['a1', 'WMV'], ['a2', 'MPG'], ['a3', 'DVD5'], ['a4', 'HD other'], ['a6', 'Blu-ray'], ['a7', 'HD-DVD'], ['a8', 'WMVHD'], ['a9', 'x264'], ['a10', 'DVD9'], ['a14', '3D'], ['a15', 'UHD']]),
@@ -25,9 +25,9 @@ const gameFilters: SubFilter[] = [
   ...codeFilters('Platform', [['a0', 'Windows'], ['a1', 'Mac'], ['a2', 'Linux'], ['a3', 'PlayStation'], ['a4', 'PlayStation 2'], ['a5', 'PSP'], ['a6', 'Xbox'], ['a7', 'Xbox 360'], ['a8', 'Gameboy Advance'], ['a9', 'GameCube'], ['a10', 'Nintendo DS'], ['a11', 'Wii'], ['a12', 'PS3'], ['a13', 'Windows Phone'], ['a14', 'iOS'], ['a15', 'Android'], ['a16', '3DS'], ['a17', 'PS4'], ['a18', 'Xbox One']]),
   ...codeFilters('Uitgave', [['b1', 'Rip'], ['b2', 'Retail'], ['b3', 'DLC'], ['b5', 'Patch'], ['b6', 'Crack']]),
   ...codeFilters('Genre', [['c0', 'Actie'], ['c1', 'Avontuur'], ['c2', 'Strategie'], ['c3', 'Rollenspel'], ['c4', 'Simulatie'], ['c5', 'Race'], ['c6', 'Vliegen'], ['c7', 'Shooter'], ['c8', 'Platform'], ['c9', 'Sport'], ['c10', 'Jeugd'], ['c11', 'Puzzel'], ['c13', 'Bordspel'], ['c14', 'Kaarten'], ['c15', 'Educatie'], ['c16', 'Muziek'], ['c17', 'Familie']]),
-  { id: 'game_update', label: 'Update / DLC', match: s => /update|patch|hotfix|\bdlc\b|addon/i.test(s.titel) },
-  { id: 'game_vr', label: 'VR', match: s => /\bvr\b|virtual reality|oculus|steamvr|psvr/i.test(s.titel) },
-  { id: 'game_nl', label: 'Nederlands', match: s => /\b(nl|nld|nederlands|dutch|nlsubs?)\b/i.test(s.titel) },
+  { id: 'game_update', label: 'Update / DLC' },
+  { id: 'game_vr', label: 'VR' },
+  { id: 'game_nl', label: 'Nederlands' },
 ]
 const appFilters = [
   ...codeFilters('Platform', [['a0', 'Windows'], ['a1', 'Mac'], ['a2', 'Linux'], ['a3', 'OS/2'], ['a4', 'Windows Phone'], ['a5', 'Navigatie'], ['a6', 'iOS'], ['a7', 'Android']]),
@@ -35,19 +35,19 @@ const appFilters = [
 ]
 const eroticFilters = codeFilters('Genre', [['d72', 'Bi'], ['d73', 'Lesbisch'], ['d74', 'Homo'], ['d75', 'Hetero'], ['d76', 'Amateur'], ['d77', 'Groep'], ['d78', 'POV'], ['d79', 'Solo'], ['d80', 'Jong (18+)'], ['d81', 'Soft'], ['d82', 'Fetisj'], ['d83', 'Mature'], ['d84', 'BBW'], ['d85', 'SM'], ['d86', 'Hard'], ['d87', 'Dark'], ['d88', 'Hentai'], ['d89', 'Buiten']])
 const latestFilters: SubFilter[] = [
-  { id: 'laatste_update', label: 'Laatste update', match: (s, all) => Date.parse(s.datum) >= Math.max(...all.map(x => Date.parse(x.datum))) - 4 * 3_600_000 },
-  { id: 'vandaag', label: 'Vandaag', match: (s, all) => new Date(s.datum).toDateString() === new Date(Math.max(...all.map(x => Date.parse(x.datum)))).toDateString() },
-  { id: '24u', label: 'Laatste 24 uur', match: (s, all) => Date.parse(s.datum) >= Math.max(...all.map(x => Date.parse(x.datum))) - 86_400_000 },
-  { id: '7d', label: 'Laatste 7 dagen', match: (s, all) => Date.parse(s.datum) >= Math.max(...all.map(x => Date.parse(x.datum))) - 7 * 86_400_000 },
-  { id: 'reacties', label: 'Met reacties', match: s => (s.reacties ?? 0) > 0 },
-  { id: 'populair', label: 'Populair (5+)', match: s => (s.reacties ?? 0) >= 5 },
-  { id: 'groot', label: 'Groter dan 10 GB', match: s => s.grootte >= 10 * 1024 ** 3 },
+  { id: 'laatste_update', label: 'Laatste update' },
+  { id: 'vandaag', label: 'Vandaag' },
+  { id: '24u', label: 'Laatste 24 uur' },
+  { id: '7d', label: 'Laatste 7 dagen' },
+  { id: 'reacties', label: 'Met reacties' },
+  { id: 'populair', label: 'Populair (5+)' },
+  { id: 'groot', label: 'Groter dan 10 GB' },
 ]
 const resolutieFilters: SubFilter[] = [
-  { id: '2160p', label: '2160p / 4K', match: s => /2160p|\b4k\b/i.test(`${s.titel} ${s.tag}`) || s.subCats.includes('a15') },
-  { id: '1080p', label: '1080p', match: s => /1080p|1080i/i.test(`${s.titel} ${s.tag}`) },
-  { id: '720p', label: '720p', match: s => /720p/i.test(`${s.titel} ${s.tag}`) },
-  { id: 'x265', label: 'x265 / HEVC', match: s => /x265|h265|hevc/i.test(`${s.titel} ${s.tag}`) },
+  { id: '2160p', label: '2160p / 4K' },
+  { id: '1080p', label: '1080p' },
+  { id: '720p', label: '720p' },
+  { id: 'x265', label: 'x265 / HEVC' },
 ]
 const filterLabel = (filter: SubFilter) => filter.group ? filter.label.slice(filter.group.length + 3) : filter.label
 const filterGroep = (filter: SubFilter) => {
@@ -60,7 +60,7 @@ const filterGroep = (filter: SubFilter) => {
 }
 const SUBFILTERS: Record<Categorie | 'alles', SubFilter[]> = {
   alles: latestFilters,
-  beeld: [...videoFilters, ...resolutieFilters], series: [...videoFilters, ...resolutieFilters, { id: 'seizoen', label: 'Compleet seizoen', match: s => /compleet|complete|season|seizoen/i.test(s.titel) }],
+  beeld: [...videoFilters, ...resolutieFilters], series: [...videoFilters, ...resolutieFilters, { id: 'seizoen', label: 'Compleet seizoen' }],
   boeken: bookFilters, muziek: musicFilters, spellen: gameFilters, applicaties: appFilters,
   erotiek: [...videoFilters.filter(filter => !filter.code?.startsWith('d')), ...eroticFilters, ...resolutieFilters],
 }
