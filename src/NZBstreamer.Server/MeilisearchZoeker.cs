@@ -1,5 +1,7 @@
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading.Channels;
@@ -30,7 +32,7 @@ internal sealed record MeilisearchZoekVerzoek(string Q, int Limit, int Offset, s
     bool ShowRankingScore, string[] AttributesToRetrieve, string[]? Sort = null);
 internal sealed record MeilisearchZoekAntwoord(IReadOnlyList<MeilisearchHit> Hits, int EstimatedTotalHits);
 internal sealed record MeilisearchHit(string MessageId, string? Groep, double? RankingScore);
-internal sealed record MeilisearchDocument(string MessageId, string Titel, string Tag, string Poster, int Categorie,
+internal sealed record MeilisearchDocument(string Id, string MessageId, string Titel, string Tag, string Poster, int Categorie,
     string[] SubCats, long Grootte, long Datum, string? SpotterId, string? Groep);
 internal sealed record MeilisearchIndexCreate(string Uid, string PrimaryKey);
 internal sealed record MeilisearchIndexInstellingen(string[] SearchableAttributes, string[] FilterableAttributes, string[] SortableAttributes);
@@ -162,7 +164,7 @@ public sealed class MeilisearchZoeker : BackgroundService
                     await VerstuurJsonAsync(config, HttpMethod.Post, $"indexes/{Uri.EscapeDataString(config.IndexNaam)}/documents", new[] { doc with { Groep = groep } }, ct).ConfigureAwait(false);
         }
         if (wijziging.Verwijderen.Count > 0)
-            await VerstuurJsonAsync(config, HttpMethod.Post, $"indexes/{Uri.EscapeDataString(config.IndexNaam)}/documents/delete-batch", wijziging.Verwijderen.ToArray(), ct).ConfigureAwait(false);
+            await VerstuurJsonAsync(config, HttpMethod.Post, $"indexes/{Uri.EscapeDataString(config.IndexNaam)}/documents/delete-batch", wijziging.Verwijderen.Select(MaakDocumentId).ToArray(), ct).ConfigureAwait(false);
         klok.Stop();
         if (klok.Elapsed >= TimeSpan.FromSeconds(1))
             logger.LogWarning("Trage Meilisearch-indexeringsbatch: toevoegen {Toevoegen}, verwijderen {Verwijderen}, {DuurMs} ms", wijziging.Toevoegen.Count, wijziging.Verwijderen.Count, klok.ElapsedMilliseconds);
@@ -251,7 +253,7 @@ public sealed class MeilisearchZoeker : BackgroundService
     private async Task MaakIndexAsync(Config config, string naam, CancellationToken ct)
     {
         using var create = MaakVerzoek(config, HttpMethod.Post, "indexes");
-        create.Content = JsonContent.Create(new MeilisearchIndexCreate(naam, "messageId"), MeilisearchJson.Default.MeilisearchIndexCreate);
+        create.Content = JsonContent.Create(new MeilisearchIndexCreate(naam, "id"), MeilisearchJson.Default.MeilisearchIndexCreate);
         using var antwoord = await http.SendAsync(create, ct).ConfigureAwait(false); antwoord.EnsureSuccessStatusCode();
         await WachtOpTaakAsync(config, await TaakUidAsync(antwoord, ct).ConfigureAwait(false), ct).ConfigureAwait(false);
     }
@@ -358,8 +360,9 @@ public sealed class MeilisearchZoeker : BackgroundService
         return filters.Count == 0 ? null : filters.ToArray();
     }
 
-    private static MeilisearchDocument Omzetten(SpotKop s) => new(s.MessageId, s.Titel, s.Tag, s.Poster, s.Categorie, s.SubCats.ToArray(), s.Grootte, s.Datum.ToUnixTimeSeconds(), s.SpotterId, SpotIndex.Groepsleutel(s.Categorie, s.Titel));
-    private static MeilisearchDocument Omzetten(SpotRij s) => new(s.MessageId, s.Titel, s.Tag, s.Poster, s.Categorie, s.SubCats.ToArray(), s.Grootte, s.Datum.ToUnixTimeSeconds(), s.SpotterId, s.Groep);
+    internal static string MaakDocumentId(string messageId) => Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(messageId))).ToLowerInvariant();
+    private static MeilisearchDocument Omzetten(SpotKop s) => new(MaakDocumentId(s.MessageId), s.MessageId, s.Titel, s.Tag, s.Poster, s.Categorie, s.SubCats.ToArray(), s.Grootte, s.Datum.ToUnixTimeSeconds(), s.SpotterId, SpotIndex.Groepsleutel(s.Categorie, s.Titel));
+    private static MeilisearchDocument Omzetten(SpotRij s) => new(MaakDocumentId(s.MessageId), s.MessageId, s.Titel, s.Tag, s.Poster, s.Categorie, s.SubCats.ToArray(), s.Grootte, s.Datum.ToUnixTimeSeconds(), s.SpotterId, s.Groep);
     private sealed record Config(string Url, string? ApiKey, string IndexNaam);
     public override void Dispose()
     {
