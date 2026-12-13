@@ -10,6 +10,7 @@ import type { SpelerContext } from '../../../onderdelen/route'
 import { Voorbereiden } from './Voorbereiden'
 import { verschuifOndertitels } from './verschuifOndertitels'
 import { leesVensterMaten } from './vensterMaat'
+import { onthoudVolume } from '../../../onderdelen/volume'
 import { leesLaadschermTransparantie } from './spelerWeergave'
 import { bewaarOndertitelVoorkeur, leesOndertitelVoorkeur, type OndertitelVoorkeur } from '../../../onderdelen/voorkeuren'
 import { bouwOndertitelZoekvraag } from './onlineOndertitelZoekvraag'
@@ -45,6 +46,7 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
   const [omgezet, setOmgezet] = useState(false)
   const [mp4Start, setMp4Start] = useState(0)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const koppelVideo = useCallback((video: HTMLVideoElement | null) => { videoRef.current = video; onthoudVolume(video) }, [])
   const { keuze: spelerKeuze } = useSpelerKeuze()
   const downloadKey = ['download', releaseId] as const
   const status = useQuery({
@@ -376,7 +378,7 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
     </div>}
 
     <main className={styles.vlak}>
-      {!geenVideo && !trailerActief && <video ref={videoRef} key={url} className={styles.video} src={url} controls autoPlay onCanPlay={() => { setLaden(false); if (wachtwoordIngevoerd) setWachtwoordIngevoerd(false) }} onError={() => void videoFout()}>
+      {!geenVideo && !trailerActief && <video ref={koppelVideo} key={url} className={styles.video} src={url} controls autoPlay onCanPlay={() => { setLaden(false); if (wachtwoordIngevoerd) setWachtwoordIngevoerd(false) }} onError={() => void videoFout()}>
         {ondertitels.map(ondertitel => <track ref={verschuifOndertitels(verschuiving)} key={ondertitel.id} kind="subtitles" src={api.ondertitelUrl(releaseId, ondertitel)} srcLang={ondertitel.taal ?? undefined} label={ondertitel.label} default={ondertitelKeuze === ondertitel.id} />)}
         {onlineGeselecteerd && <track ref={verschuifOndertitels(verschuiving)} key={`online-${onlineGeselecteerd.id}`} kind="subtitles" src={api.onlineOndertitelUrl(onlineGeselecteerd.id)} srcLang={onlineGeselecteerd.taal} label={`${onlineGeselecteerd.taal} · ${onlineGeselecteerd.naam}`} default={onlineActief} />}
       </video>}

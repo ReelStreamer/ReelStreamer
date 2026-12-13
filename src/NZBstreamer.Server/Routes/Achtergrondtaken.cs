@@ -74,6 +74,20 @@ internal static class Achtergrondtaken
                 catch (OperationCanceledException) { }
             }));
 
+        // Totalen van de overzichten klaarzetten (alle spots tellen duurt seconden), kort na het opstarten.
+        if (app.Configuration.GetValue("SpotSyncMinuten", 1) > 0)
+            app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(async () =>
+            {
+                try
+                {
+                    await Task.Delay(TimeSpan.FromSeconds(3), app.Lifetime.ApplicationStopping);
+                    app.Services.GetRequiredService<SpotIndex>().VoorverwarmOverzichten();
+                }
+                catch (OperationCanceledException) { }
+                catch (Exception e) when (e is Microsoft.Data.Sqlite.SqliteException or ObjectDisposedException)
+                { app.Logger.LogWarning("Overzichten vooraf tellen is niet gelukt ({Fout})", e.GetType().Name); }
+            }));
+
         // Centrale blacklist: eens per dag vernieuwen als er een adres is ingesteld.
         app.Lifetime.ApplicationStarted.Register(() => _ = Task.Run(async () =>
             {
