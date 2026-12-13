@@ -14,6 +14,8 @@ import { BibliotheekFormulier } from './BibliotheekFormulier'
 import { DownloadMapForm } from './DownloadMapForm'
 import { ServerUpdatesForm } from './ServerUpdatesForm'
 import { SabnzbdFormulier } from './SabnzbdFormulier'
+import { ProxyFormulier } from './ProxyFormulier'
+import { proxiesApi } from '@/api/proxies'
 
 function Verbindingen() {
   const [vraag, bijwerken] = useInstelling(queryKey, () => verbindingenApi.lees())
@@ -58,7 +60,12 @@ function Sabnzbd() {
   return <Laad vraag={vraag} laden="SABnzbd-instellingen laden…" mislukt="SABnzbd-instellingen konden niet worden geladen.">{(b) => <SabnzbdFormulier bron={b} bijwerken={bijwerken} />}</Laad>
 }
 
+function Proxy() {
+  const [vraag] = useInstelling(['instellingen', 'proxies'], proxiesApi.lees)
+  return <Laad vraag={vraag} laden="Proxy-instellingen laden…" mislukt="De proxy-instellingen konden niet worden geladen.">{(b) => <ProxyFormulier bron={b} />}</Laad>
+}
+
 export const ServerTabs = {
   verbindingen: Verbindingen, posters: Posters, controle: Controle, bibliotheek: Bibliotheek,
-  downloadmap: Downloadmap, updates: Updates, sabnzbd: Sabnzbd,
+  downloadmap: Downloadmap, updates: Updates, sabnzbd: Sabnzbd, proxy: Proxy,
 }

@@ -1,7 +1,7 @@
 export const SERVER_INSTELLINGEN_TABS = [
   ['verbindingen', 'Verbindingen'], ['achtergrond', 'Achtergrond'], ['geblokkeerd', 'Geblokkeerd'], ['wachtwoorden', 'Wachtwoorden'],
   ['posters', 'Posters (TMDB)'], ['controle', 'Usenet-controle'], ['bibliotheek', 'Bibliotheek'],
-  ['downloadmap', 'Downloadmap'], ['updates', 'Updates'], ['sabnzbd', 'SABnzbd'], ['meenemen', 'Import / export'],
+  ['downloadmap', 'Downloadmap'], ['updates', 'Updates'], ['sabnzbd', 'SABnzbd'], ['proxy', 'Proxy'], ['meenemen', 'Import / export'],
   ['wensmeldingen', 'Wensmeldingen'], ['meilisearch', 'Quicksearch'], ['onderhoud', 'Onderhoud'],
 ] as const
 
