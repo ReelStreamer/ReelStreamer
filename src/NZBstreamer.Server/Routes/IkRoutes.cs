@@ -25,7 +25,7 @@ internal static class IkRoutes
         {
             if (ctx.Items[GebruikersOpslag.ContextSleutel] is not GebruikerSessie sessie) return Results.Unauthorized();
             var uid = sessie.Gebruiker.Id;
-            var plugins = PluginCatalogus.Lees(Path.Combine(data, "plugins")).Plugins
+            var plugins = PluginHulp.Alle(data)
                 .Where(p => p.GebruikersInstellingen is { Count: > 0 }).Select(p => PluginHulp.VoorkeurenVoorClient(p, uid, users)).ToArray();
             return Results.Ok(plugins);
         });

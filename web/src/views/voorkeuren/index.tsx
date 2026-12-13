@@ -44,6 +44,7 @@ const Voorkeuren = () => {
       })
       await cache.invalidateQueries({ queryKey: ['mijn-pluginvoorkeuren'] })
       await cache.invalidateQueries({ queryKey: ['mijn-pluginvoorkeur'] })
+      await cache.invalidateQueries({ queryKey: ['plugin-acties'] })
       setOpgeslagen(plugin.id)
     } catch (e) {
       setMelding((e as Error).message)

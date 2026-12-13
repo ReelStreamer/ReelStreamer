@@ -1,7 +1,7 @@
 {
   "id": "embystreamer",
   "naam": "EmbyStreamer",
-  "versie": "1.0.0",
+  "versie": "1.1.0",
   "programma": "embystreamer",
   "omschrijving": "Voegt NZBstreamer-releases toe aan Emby via streambestanden.",
   "gebeurtenissen": ["spots-nieuw"],
@@ -10,6 +10,9 @@
     { "sleutel": "serverAdres", "soort": "tekst", "label": "Serveradres", "standaard": "" },
     { "sleutel": "embyAdres", "soort": "tekst", "label": "Emby-adres", "standaard": "" },
     { "sleutel": "apiSleutel", "soort": "geheim", "label": "Emby API-sleutel" }
+  ],
+  "gebruikersInstellingen": [
+    { "sleutel": "knop", "soort": "aan", "label": "Knop Emby tonen", "standaard": false }
   ],
   "acties": [
     { "id": "toevoeg", "label": "Emby", "icoon": "plus", "bij": "spot", "rol": "gebruiker" },

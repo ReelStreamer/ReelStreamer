@@ -1,7 +1,7 @@
 {
   "id": "plexstreamer",
   "naam": "PlexStreamer",
-  "versie": "1.0.0",
+  "versie": "1.1.0",
   "programma": "plexstreamer",
   "omschrijving": "Toont NZBstreamer-films als virtuele videobestanden in Plex.",
   "gebeurtenissen": ["spots-nieuw"],
@@ -12,6 +12,9 @@
     { "sleutel": "plexAdres", "soort": "tekst", "label": "Plex-adres", "standaard": "" },
     { "sleutel": "plexToken", "soort": "geheim", "label": "Plex-token" },
     { "sleutel": "plexOnderdeel", "soort": "tekst", "label": "Plex-bibliotheekonderdeel", "standaard": "1" }
+  ],
+  "gebruikersInstellingen": [
+    { "sleutel": "knop", "soort": "aan", "label": "Knop Plex tonen", "standaard": false }
   ],
   "acties": [
     { "id": "toevoeg", "label": "Plex", "icoon": "plus", "bij": "spot", "rol": "gebruiker" },

@@ -1,7 +1,7 @@
 {
   "id": "kodistreamer",
   "naam": "KodiStreamer",
-  "versie": "1.0.0",
+  "versie": "1.1.0",
   "programma": "kodistreamer",
   "omschrijving": "Voegt NZBstreamer-releases toe aan Kodi via VideoLibrary.Scan.",
   "gebeurtenissen": ["spots-nieuw"],
@@ -11,6 +11,9 @@
     { "sleutel": "kodiAdres", "soort": "tekst", "label": "Kodi-adres", "standaard": "" },
     { "sleutel": "gebruikersnaam", "soort": "tekst", "label": "Gebruikersnaam", "standaard": "" },
     { "sleutel": "wachtwoord", "soort": "geheim", "label": "Wachtwoord" }
+  ],
+  "gebruikersInstellingen": [
+    { "sleutel": "knop", "soort": "aan", "label": "Knop Kodi tonen", "standaard": false }
   ],
   "acties": [
     { "id": "toevoeg", "label": "Kodi", "icoon": "plus", "bij": "spot", "rol": "gebruiker" },
