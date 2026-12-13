@@ -60,3 +60,7 @@ Stand: **open** = nog niet gedaan, **klaar** = opgelost.
 | 28 | 13-12 | Persoonlijke instellingen, tab Speler, "Transparantie laadscherm" (75%) | Lijkt niet te werken: het laadscherm is niet doorzichtig. Bedoeld: de zwarte achtergrond (rond de speler/het laadscherm) moet doorzichtig zijn (screenshots: groot zwart vlak rond speler en wachtscherm) | Bug | .15 | klaar, nog niet uitgerold |
 | 53 | 13-12 | Speler, Hanging By A Wire (gecomprimeerde RAR, Xvid-AVI) | Na het downloaden speelt de film niet af | Fout | .17 | klaar en getest op .21: gedownloade video wordt omgezet, oude codecs zonder GPU op de processor |
 | 54 | 13-12 | Database | Per spot onthouden welke film het is (TMDB/IMDb), zodat versies bij elkaar staan | Wens | | gebouwd, nog niet uitgerold: tabel spot_film (spotid, parentspotid, imdbid, tmdbid, parenttmdbid, parentimdbid), vullen op de achtergrond, versies op de detailpagina |
+| 55 | 13-12 | Database | Games en muziek ook een nummer geven (Steam-/GOG-nummer, MusicBrainz); de geopende spot gaat voor | Wens | | gebouwd, nog niet uitgerold |
+| 56 | 13-12 | Instellingen, Achtergrond | Planner voor alles wat op een timer draait, zoals de geplande taken in Jellyfin (nu starten, stoppen, uren, voortgang) | Wens | | gebouwd, nog niet uitgerold |
+| 57 | 13-12 | Series | Eerste pagina van de serielijst duurde 9 seconden | Fout | | opgelost, nog niet uitgerold |
+| 58 | 13-12 | Steam-paneel | Steam-score werd niet gevonden: de oude applijst van Steam bestaat niet meer | Fout | | opgelost, nog niet uitgerold |

@@ -20,6 +20,7 @@ public sealed partial class SpotIndex
         foreach (var sub in (string[])["z0", "z1", "z2", "z3"]) vragen.Add(new(Categorie: 0, SubCats: [sub], Gegroepeerd: true));
         foreach (var categorie in (int[])[1, 2, 3]) vragen.Add(new(Categorie: categorie, Gegroepeerd: true));
         foreach (var vraag in vragen) Zoek(vraag with { PerPagina = 1 });
+        Series(null, 1, 1);      // de eerste keer groeperen duurt seconden
     }
 
     // Grootte en schrijftijd van database en WAL: verandert bij elke wijziging, zonder een verbinding open te houden.

@@ -89,6 +89,10 @@ public sealed partial class SpotIndex : IDisposable
     {
         var c = new SqliteConnection(verbinding);
         c.Open();
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = "ATTACH DATABASE $f AS films";
+        cmd.Parameters.AddWithValue("$f", Path.Combine(Path.GetDirectoryName(c.DataSource)!, "films.db"));
+        cmd.ExecuteNonQuery();
         return c;
     }
 
