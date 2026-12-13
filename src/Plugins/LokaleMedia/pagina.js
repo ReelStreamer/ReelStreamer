@@ -49,5 +49,24 @@ async function toon() {
   }
 }
 
+const mappen = document.getElementById('mappen')
+const indexeer = document.getElementById('indexeer')
+
+async function toonMappen(opnieuw) {
+  indexeer.disabled = true
+  try {
+    const inhoud = await (await fetch(`bestanden${opnieuw ? '?opnieuw=true' : ''}`)).json()
+    mappen.replaceChildren(...inhoud.map(m => element('details', {},
+      element('summary', { textContent: `${m.soort}: ${m.fout ?? `${m.bestanden.length} bestanden`}` }),
+      element('small', { textContent: m.map }),
+      ...m.bestanden.map(b => element('small', { textContent: `${b.pad} (${(b.grootte / 1e9).toFixed(2)} GB)` })))))
+  } catch {
+    mappen.replaceChildren(element('p', { textContent: 'De mappen konden niet worden gelezen.' }))
+  }
+  indexeer.disabled = false
+}
+
+indexeer.addEventListener('click', () => toonMappen(true))
 toon()
+toonMappen(false)
 volg()

@@ -21,4 +21,5 @@ public sealed record Opdracht(string Id, string Soort, string Map);
 [JsonSerializable(typeof(Overzicht))]
 [JsonSerializable(typeof(Opdracht))]
 [JsonSerializable(typeof(Voortgang))]
+[JsonSerializable(typeof(List<MapInhoud>))]
 internal sealed partial class PluginJson : JsonSerializerContext;

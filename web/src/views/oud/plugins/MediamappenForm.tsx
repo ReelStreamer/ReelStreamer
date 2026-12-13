@@ -8,6 +8,10 @@ const VELDEN = [
   ['films', 'Filmmap', '/mnt/media/movies'],
   ['series', 'Seriemap', '/mnt/media/series'],
   ['muziek', 'Muziekmap', '/mnt/media/audio'],
+  ['boeken', 'Boekenmap', ''],
+  ['apps', 'Appsmap', ''],
+  ['spellen', 'Spellenmap', ''],
+  ['erotiek', 'Erotiekmap', ''],
 ] as const
 
 /** De mappen van de plugin Lokale media, te bewerken onder Pluginbeheer. */
@@ -34,7 +38,7 @@ export default function MediamappenForm() {
 
   return <form onSubmit={verzend} className="d-grid gap-3" style={{ maxWidth: '42rem' }}>
     {VELDEN.map(([veld, label, standaard]) => <label key={veld}>{label}
-      <input className="form-control" value={waarde(veld, standaard)} required onChange={e => { opslaan.reset(); setGewijzigd({ ...gewijzigd, [veld]: e.target.value }) }} />
+      <input className="form-control" value={waarde(veld, standaard)} required={standaard !== ''} placeholder={standaard === '' ? 'Leeg = niet gebruiken' : undefined} onChange={e => { opslaan.reset(); setGewijzigd({ ...gewijzigd, [veld]: e.target.value }) }} />
     </label>)}
     <ExtraSoorten waarde={waarde('regels', '')} onChange={regels => { opslaan.reset(); setGewijzigd({ ...gewijzigd, regels }) }} />
     <p className="small text-muted mb-0">Dit zijn mappen op de server. NZBstreamer moet er in mogen schrijven; draait hij als beveiligde Linux-dienst, dan moet een nieuwe map daar ook worden toegestaan.</p>
