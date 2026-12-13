@@ -27,6 +27,7 @@ import ServerMapKiezer from '@/onderdelen/ServerMapKiezer'
 import MeilisearchForm from './MeilisearchForm'
 import SnelheidForm from './SnelheidForm'
 import OpruimForm from './OpruimForm'
+import TakenPaneel from './TakenPaneel'
 
 const queryKey = ['instellingen', 'verbindingen'] as const
 const getalvelden = [
@@ -205,6 +206,7 @@ export function Instellingen({ persoonlijk, gevraagdeTab }: { persoonlijk: boole
         {achtergrond.isPending && <p role="status">Achtergrondinstellingen laden…</p>}
         {achtergrond.isError && !achtergrond.data && <div role="alert"><p>De achtergrondinstellingen konden niet worden geladen.</p><button className="btn btn-sm btn-outline-primary" type="button" onClick={() => void achtergrond.refetch()}>Opnieuw proberen</button></div>}
         {achtergrond.data && <AchtergrondFormulier bron={achtergrond.data} bijwerken={waarden => cache.setQueryData(['instellingen', 'achtergrond'], waarden)} />}
+        <TakenPaneel />
       </section>}
       {tab === 'geblokkeerd' && <section id="geblokkeerd-paneel" aria-label={naam('geblokkeerd')} className={styles.paneel}>
         {geblokkeerd.isPending && <p role="status">Geblokkeerde spotters laden…</p>}

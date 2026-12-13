@@ -137,6 +137,8 @@ using NZBstreamer.Server;
 [JsonSerializable(typeof(InfoVerzoek))]
 [JsonSerializable(typeof(ArchiefInhoud))]
 [JsonSerializable(typeof(SpotExtra))]
+[JsonSerializable(typeof(List<TaakStatus>))]
+[JsonSerializable(typeof(TaakInstelling))]
 [JsonSerializable(typeof(List<NZBstreamer.Core.Spotnet.SpotVersie>))]
 [JsonSerializable(typeof(List<SpotInfo>))]
 [JsonSerializable(typeof(ServerMelding))]

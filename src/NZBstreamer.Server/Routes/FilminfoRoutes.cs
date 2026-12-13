@@ -91,7 +91,11 @@ internal static class FilminfoRoutes
             { return Results.Json(new Melding("TMDB niet bereikbaar."), ServerJson.Default.Melding, statusCode: 502); }
         });
         // Andere versies van dezelfde film of aflevering.
-        app.MapGet("/api/spots/{messageId}/versies", (string messageId, SpotIndex index) => Results.Ok(index.Versies(messageId)));
+        app.MapGet("/api/spots/{messageId}/versies", async (string messageId, SpotIndex index, Koppelaar koppelaar, CancellationToken ct) =>
+        {
+            await koppelaar.BijOpenenAsync(index, messageId, ct);      // games en muziek: de geopende spot gaat voor
+            return Results.Ok(index.Versies(messageId));
+        });
         app.MapGet("/api/spots/{messageId}/steam", async (string messageId,int? appid,SpotIndex index,InstellingenOpslag opslag,GebruikersOpslag users,HttpContext ctx,ISteamApi steam,CancellationToken ct) =>
         {
             var spot=index.TitelVan(messageId);

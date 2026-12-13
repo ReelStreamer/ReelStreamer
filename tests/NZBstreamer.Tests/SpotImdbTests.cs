@@ -40,7 +40,7 @@ public class SpotImdbTests
         await index.ZetFilmAsync(new("p@s", "serie", SerieTmdbId: 5, Seizoen: 1));
         await index.ZetFilmAsync(new("b@s", "serie", 12, SerieTmdbId: 5, Seizoen: 1, Aflevering: 2));
 
-        using (var c = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(map, "spots.db")};Pooling=False"))
+        using (var c = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(map, "films.db")};Pooling=False"))
         {
             c.Open();
             using var cmd = c.CreateCommand();
@@ -57,7 +57,7 @@ public class SpotImdbTests
     {
         var map = Directory.CreateTempSubdirectory("films").FullName;
         using var index = new SpotIndex(map);
-        SpotKop Spot(string id, string titel) => new(id, titel, "", "p", 0, ["a9"], 1000, DateTimeOffset.UtcNow, 7, true, "S");
+        SpotKop Spot(string id, string titel) => new(id, titel, "", "p", 0, ["z0"], 1000, DateTimeOffset.UtcNow, 7, true, "S");
         await index.BewaarAsync("free.pt", 10, [Spot("1@s", "Heat 1995 1080p"), Spot("2@s", "Vuur 1995 2160p"), Spot("3@s", "Heat 1995 720p")], []);
         Assert.That(index.FilmsTeKoppelen(10), Has.Count.EqualTo(3));
 
@@ -100,7 +100,7 @@ public class SpotKoppelenTests
         await NZBstreamer.Core.Metadata.TmdbKoppelen.KoppelAsync(index, tmdb, "p@s", "Show S03");
         await NZBstreamer.Core.Metadata.TmdbKoppelen.KoppelAsync(index, tmdb, "a@s", "Show S03E04");
 
-        using (var c = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(map, "spots.db")};Pooling=False"))
+        using (var c = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(map, "films.db")};Pooling=False"))
         {
             c.Open();
             using var cmd = c.CreateCommand();
@@ -125,6 +125,111 @@ public class LokalePosterTests
         await cache.BewaarPosterAsync("1@s", [0xFF, 0xD8, 0xFF, 0xD9]);
 
         Assert.That(cache.Lokaal("<1@s>")!.Pad, Does.EndWith("-poster.jpg"));
+        try { Directory.Delete(map, true); } catch (IOException) { }
+    }
+}
+
+public class AndereNamenTests
+{
+    [Test]
+    public void AkaEnExtraJaartal_GevenEenTweedeKans() => Assert.Multiple(() =>
+    {
+        Assert.That(NZBstreamer.Core.Metadata.Tmdb.AndereNamen("Jagten aka The Hunt"), Is.EqualTo(new[] { "Jagten", "The Hunt" }));
+        Assert.That(NZBstreamer.Core.Metadata.Tmdb.AndereNamen("The Amateur 2025"), Is.EqualTo(new[] { "The Amateur" }));
+        Assert.That(NZBstreamer.Core.Metadata.Tmdb.AndereNamen("Bullit Train 3D"), Is.EqualTo(new[] { "Bullit Train" }));
+        Assert.That(NZBstreamer.Core.Metadata.Tmdb.AndereNamen("Heat"), Is.Empty);
+    });
+}
+
+public class PlannerTests
+{
+    [Test]
+    public void Namen_VoorSteamEnMusicBrainz() => Assert.Multiple(() =>
+    {
+        Assert.That(NZBstreamer.Core.Metadata.SteamWinkel.SpelNaam("Hades.II.v1.0-TENOKE"), Is.EqualTo("Hades II"));
+        Assert.That(NZBstreamer.Core.Metadata.SteamWinkel.SpelNaam("Cyberpunk 2077 [FitGirl Repack]"), Is.EqualTo("Cyberpunk 2077"));
+        Assert.That(NZBstreamer.Core.Metadata.MusicBrainz.Lees("Queen - Jazz (1978) FLAC"), Is.EqualTo(("Queen", "Jazz")));
+        Assert.That(NZBstreamer.Core.Metadata.MusicBrainz.Lees("Verzamel top 40"), Is.Null);
+    });
+
+    [Test]
+    public void Uren_OokOverMiddernacht() => Assert.Multiple(() =>
+    {
+        var nacht = new NZBstreamer.Server.TaakInstelling(true, 23, 6);
+        Assert.That(new[] { nacht.MagNu(23), nacht.MagNu(2), nacht.MagNu(6), nacht.MagNu(12) }, Is.EqualTo(new[] { true, true, false, false }));
+        Assert.That(new NZBstreamer.Server.TaakInstelling().MagNu(12), Is.True);
+        Assert.That(new NZBstreamer.Server.TaakInstelling(false).MagNu(12), Is.False);
+    });
+}
+
+public class TaakLoopTests
+{
+    private sealed class Wachter : NZBstreamer.Server.IAchtergrondTaak
+    {
+        public readonly TaskCompletionSource Begonnen = new(), Afgebroken = new();
+        public string Id => "wacht";
+        public string Naam => "Wacht";
+        public async Task<int> RondeAsync(bool handmatig, CancellationToken ct)
+        {
+            Begonnen.TrySetResult();
+            try { await Task.Delay(Timeout.Infinite, ct); }
+            finally { Afgebroken.TrySetResult(); }
+            return 0;
+        }
+    }
+
+    [Test]
+    public async Task NuStartenEnStoppen()
+    {
+        var map = Directory.CreateTempSubdirectory().FullName;
+        var taak = new Wachter();
+        var lus = new NZBstreamer.Server.TaakLoop(taak, new NZBstreamer.Server.PlannerOpslag(map), Microsoft.Extensions.Logging.Abstractions.NullLogger.Instance);
+        using var stop = new CancellationTokenSource();
+        var draait = lus.DraaiAsync(automatisch: false, stop.Token);
+
+        lus.NuStarten();
+        await taak.Begonnen.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.That(lus.Status().Bezig, Is.True);
+        lus.Stop();
+        await taak.Afgebroken.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.That(lus.Status().Gestopt, Is.True);
+
+        await stop.CancelAsync();
+        await draait.WaitAsync(TimeSpan.FromSeconds(5));
+        Directory.Delete(map, true);
+    }
+}
+
+public class KoppelaarTests
+{
+    private sealed class NepWinkel : HttpMessageHandler
+    {
+        public int Vragen;
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage verzoek, CancellationToken ct)
+        {
+            Vragen++;
+            return Task.FromResult(new HttpResponseMessage { Content = new StringContent("""{"items":[{"id":1145350,"name":"Hades II"}]}""") });
+        }
+    }
+
+    [Test]
+    public async Task GeopendeGame_WordtMeteenGekoppeld_EnMaarEenKeer()
+    {
+        var map = Directory.CreateTempSubdirectory("koppel").FullName;
+        using var index = new SpotIndex(map);
+        SpotKop Spot(string id, string titel) => new(id, titel, "", "p", 2, [], 1000, DateTimeOffset.UtcNow, 7, true, "S");
+        await index.BewaarAsync("free.pt", 10, [Spot("a@s", "Hades II v1.0"), Spot("b@s", "Hades.II.Repack")], []);
+        var winkel = new NepWinkel();
+        using var http = new HttpClient(winkel);
+        var koppelaar = new NZBstreamer.Server.Koppelaar(new(http), new(http), new(http));
+
+        await koppelaar.BijOpenenAsync(index, "a@s", default);
+        await koppelaar.BijOpenenAsync(index, "a@s", default);
+        await koppelaar.BijOpenenAsync(index, "b@s", default);
+
+        Assert.That(winkel.Vragen, Is.EqualTo(1));
+        Assert.That(index.Versies("a@s").Select(v => v.MessageId), Is.EqualTo(new[] { "b@s" }));
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
         try { Directory.Delete(map, true); } catch (IOException) { }
     }
 }

@@ -7,9 +7,8 @@ using NZBstreamer.Core.Instellingen;
 namespace NZBstreamer.Server;
 
 public sealed class ServerUpdateWorker(InstellingenOpslag instellingen, ServerUpdateBeheer updates, ActieveStreams streams,
-    IHostApplicationLifetime lifetime, string dataMap, ILogger<ServerUpdateWorker> logger) : BackgroundService
+    IHostApplicationLifetime lifetime, string dataMap, ILogger<ServerUpdateWorker> logger)
 {
-    private static readonly TimeSpan ControlePeriode = TimeSpan.FromHours(6);
     private static readonly TimeSpan WachtOpStream = TimeSpan.FromSeconds(5);
     private static readonly TimeSpan Aankondiging = TimeSpan.FromSeconds(20);
     private readonly SemaphoreSlim updateSlot = new(1, 1);
@@ -40,31 +39,20 @@ public sealed class ServerUpdateWorker(InstellingenOpslag instellingen, ServerUp
         finally { updateSlot.Release(); }
     }
 
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
+    /// <summary>Alleen kijken of er een nieuwe versie is.</summary>
+    public Task ControleerAsync(CancellationToken ct) => updates.ControleerAsync(ct);
+
+    /// <summary>Installeren als er iets nieuws is: vanzelf alleen bij automatisch bijwerken, met de knop altijd.</summary>
+    public async Task BijwerkenAsync(bool handmatig, CancellationToken ct)
     {
-        await Task.Delay(TimeSpan.FromSeconds(10), stoppingToken).ConfigureAwait(false);
-        while (!stoppingToken.IsCancellationRequested)
+        if (!handmatig && !instellingen.LeesInstellingen().ServerUpdatesOfStandaard.Automatisch) return;
+        if (!await updateSlot.WaitAsync(TimeSpan.Zero, ct).ConfigureAwait(false)) return;
+        try
         {
-            try
-            {
-                var status = await updates.ControleerAsync(stoppingToken).ConfigureAwait(false);
-                if (status.Fase == "beschikbaar" && instellingen.LeesInstellingen().ServerUpdatesOfStandaard.Automatisch)
-                {
-                    if (await updateSlot.WaitAsync(TimeSpan.Zero, stoppingToken).ConfigureAwait(false))
-                    {
-                        try
-                        {
-                            if (instellingen.LeesInstellingen().ServerUpdatesOfStandaard.Automatisch)
-                                await WerkBijAsync(status, stoppingToken).ConfigureAwait(false);
-                        }
-                        finally { updateSlot.Release(); }
-                    }
-                }
-            }
-            catch (OperationCanceledException) when (stoppingToken.IsCancellationRequested) { return; }
-            catch (Exception e) { logger.LogError(e, "Automatische serverupdate is mislukt: {Foutsoort}", e.GetType().Name); }
-            await Task.Delay(ControlePeriode, stoppingToken).ConfigureAwait(false);
+            var status = await updates.ControleerAsync(ct).ConfigureAwait(false);
+            if (status.Fase == "beschikbaar") await WerkBijAsync(status, ct, handmatig).ConfigureAwait(false);
         }
+        finally { updateSlot.Release(); }
     }
 
     private async Task WerkBijAsync(ServerUpdateStatus status, CancellationToken ct, bool handmatig = false)

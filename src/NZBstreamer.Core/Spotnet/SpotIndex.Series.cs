@@ -42,16 +42,33 @@ public sealed partial class SpotIndex
         using var c = Open();
         using var cmd = c.CreateCommand();
         // MAX(datum) laat SQLite de overige kolommen uit de nieuwste spot nemen.
-        cmd.CommandText = Serienummers + $"SELECT {Seriesleutel} AS sleutel, titel, messageid, MAX(datum) AS laatste, COUNT(DISTINCT groep) AS afleveringen, COUNT(*) AS spots"
-            + $" FROM spots LEFT JOIN nummer ON nummer.naam = {Seriesleutel} WHERE {Seriefilter}{(zoek.Length > 0 ? " AND instr(groep, $q) > 0" : "")}"
-            + $" GROUP BY COALESCE(nummer.tv, {Seriesleutel}) ORDER BY laatste DESC, sleutel";
+        cmd.CommandText = $"SELECT {Seriesleutel} AS sleutel, titel, messageid, MAX(datum) AS laatste, COUNT(DISTINCT groep) AS afleveringen, COUNT(*) AS spots"
+            + $" FROM spots WHERE {Seriefilter}{(zoek.Length > 0 ? " AND instr(groep, $q) > 0" : "")} GROUP BY sleutel ORDER BY laatste DESC, sleutel";
         cmd.Parameters.AddWithValue("$q", zoek);
-        using var r = cmd.ExecuteReader();
+        var nummers = SerieNummersPerNaam(c);
+        var plek = new Dictionary<long, int>();
         var lijst = new List<SerieRij>();
+        using var r = cmd.ExecuteReader();
         while (r.Read())
-            lijst.Add(new(r.GetString(0), ReleaseNaam.Lees(r.GetString(1)).Titel, r.GetInt32(4), r.GetInt32(5),
-                r.GetString(2), DateTimeOffset.FromUnixTimeSeconds(r.GetInt64(3))));
+        {
+            var rij = new SerieRij(r.GetString(0), ReleaseNaam.Lees(r.GetString(1)).Titel, r.GetInt32(4), r.GetInt32(5),
+                r.GetString(2), DateTimeOffset.FromUnixTimeSeconds(r.GetInt64(3)));
+            // Samenvoegen hier en niet in SQL: dat scheelt seconden. De nieuwste naam staat vooraan en blijft.
+            if (!nummers.TryGetValue(rij.Sleutel, out var tv)) { lijst.Add(rij); continue; }
+            if (!plek.TryGetValue(tv, out var i)) { plek[tv] = lijst.Count; lijst.Add(rij); continue; }
+            lijst[i] = lijst[i] with { Afleveringen = lijst[i].Afleveringen + rij.Afleveringen, Spots = lijst[i].Spots + rij.Spots };
+        }
         return lijst;
+    }
+
+    private static Dictionary<string, long> SerieNummersPerNaam(Microsoft.Data.Sqlite.SqliteConnection c)
+    {
+        using var cmd = c.CreateCommand();
+        cmd.CommandText = Serienummers + "SELECT naam, tv FROM nummer";
+        using var r = cmd.ExecuteReader();
+        var uit = new Dictionary<string, long>(StringComparer.Ordinal);
+        while (r.Read()) uit[r.GetString(0)] = r.GetInt64(1);
+        return uit;
     }
 
     /// <summary>Alle namen waaronder deze serie voorkomt, volgens het TMDB-nummer.</summary>

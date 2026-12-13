@@ -56,7 +56,6 @@ builder.Services.AddSingleton(sp => new ServerUpdateBeheer(data,
     typeof(Program).Assembly.GetName().Version ?? new Version(0, 0)));
 builder.Services.AddSingleton(sp => new ServerUpdateWorker(sp.GetRequiredService<InstellingenOpslag>(), sp.GetRequiredService<ServerUpdateBeheer>(),
     sp.GetRequiredService<ActieveStreams>(), sp.GetRequiredService<IHostApplicationLifetime>(), data, sp.GetRequiredService<ILogger<ServerUpdateWorker>>()));
-builder.Services.AddHostedService(sp => sp.GetRequiredService<ServerUpdateWorker>());
 builder.Services.AddSingleton(_ =>
 {
     var opslag = new GebruikersOpslag(data);
@@ -98,8 +97,7 @@ builder.Services.AddHostedService(sp => sp.GetRequiredService<LokaleMeilisearchW
 builder.Services.AddSingleton(sp => new MeilisearchZoeker(sp.GetRequiredService<SpotIndex>(), instellingenOpslag,
     sp.GetRequiredService<ILogger<MeilisearchZoeker>>(), sp.GetRequiredService<LokaleMeilisearchWorker>()));
 builder.Services.AddHostedService(sp => sp.GetRequiredService<MeilisearchZoeker>());
-builder.Services.AddHostedService<SpotRetentieWorker>();
-builder.Services.AddHostedService<FilmKoppelWorker>();
+builder.Services.AddPlanner(data, builder.Configuration.GetValue("SpotSyncMinuten", 1) > 0);
 builder.Services.AddSingleton(sp => new AfbeeldingCache(Path.Combine(data, "afbeeldingen"), () => sp.GetRequiredService<Verbindingen>().Overzicht,
     () => sp.GetRequiredService<Verbindingen>().Sync, () => NZBstreamer.Core.Downloaden.Programma.Zoek(["ffmpeg"], [])));
 builder.Services.AddSingleton(sp => new SpotSync(sp.GetRequiredService<SpotIndex>(), () => sp.GetRequiredService<Verbindingen>().Overzicht,
@@ -168,6 +166,7 @@ app.MapMeldingInstellingenRoutes();
 app.MapBronInstellingenRoutes(data);
 app.MapFilminfoRoutes();
 app.MapPosterRoutes();
+app.MapPlannerRoutes();
 app.MapPersoonRoutes();
 app.MapBibliotheekRoutes();
 app.MapAlgemeenInstellingenRoutes();

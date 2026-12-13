@@ -74,6 +74,7 @@ public sealed partial class Tmdb : IDisposable
 
         var info = r.IsSerie ? await ZoekSoortAsync("tv", r.Titel, null, t, ct)
             : await ZoekSoortAsync("movie", r.Titel, r.Jaar, t, ct) ?? (r.Jaar is null ? null : await ZoekSoortAsync("movie", r.Titel, null, t, ct));
+        info ??= await ZoekAndereNaamAsync(r, t, ct);
         Bewaar(k, info);
         return info;
     }

@@ -19,7 +19,7 @@ public class SteamApiTests
             Assert.That(handler.Vragen,Has.Count.EqualTo(3));
             var again=await api.ZoekAsync("andere titel",620,"key-geheim");
             Assert.That(again,Is.EqualTo(info));Assert.That(handler.Vragen,Has.Count.EqualTo(3));
-            Assert.That(handler.Vragen[0].Query,Does.Contain("key-geheim"));
+            Assert.That(handler.Vragen.Any(v=>v.Query.Contains("key-geheim")),Is.False);
         }
         finally{Directory.Delete(data,true);}
     }
@@ -45,7 +45,7 @@ public class SteamApiTests
         protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage req,CancellationToken ct)
         {
             var u=req.RequestUri!;Vragen.Add(u);string json;
-            if(u.Host=="api.steampowered.com")json="""{"applist":{"apps":[{"appid":620,"name":"Portal 2"}]}}""";
+            if(u.AbsolutePath.Contains("storesearch"))json="""{"items":[{"id":620,"name":"Portal 2"}]}""";
             else if(u.AbsolutePath.Contains("appdetails"))json="""{"620":{"success":true,"data":{"name":"Portal 2","screenshots":[{"path_full":"https://cdn.example/1.jpg"},{"path_full":"http://bad.example/x.jpg"}]}}}""";
             else if(u.AbsolutePath.Contains("appreviews"))json="""{"query_summary":{"total_positive":980,"total_negative":20}}""";
             else return Task.FromResult(new HttpResponseMessage(HttpStatusCode.NotFound));

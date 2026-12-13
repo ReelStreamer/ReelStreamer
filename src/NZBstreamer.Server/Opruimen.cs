@@ -9,8 +9,8 @@ namespace NZBstreamer.Server;
 [JsonSerializable(typeof(Melding))]
 internal sealed partial class OpruimJson : JsonSerializerContext;
 
-/// <summary>Kijkt elke vijf minuten of de downloadschijf te vol is.</summary>
-public sealed class OpruimWorker(Opruimer opruimer, InstellingenOpslag instellingen, ILogger<OpruimWorker> logger) : BackgroundService
+/// <summary>Wist oude downloads als de schijf te vol is; de planner roept dit elke vijf minuten aan.</summary>
+public sealed class OpruimWorker(Opruimer opruimer, InstellingenOpslag instellingen, ILogger<OpruimWorker> logger)
 {
     public void Ruim(long nodig = 0)
     {
@@ -39,12 +39,6 @@ public sealed class OpruimWorker(Opruimer opruimer, InstellingenOpslag instellin
             catch (Exception e) when (e is IOException or UnauthorizedAccessException) { logger.LogWarning(e, "Wissen na sluiten is mislukt"); }
         });
     }
-
-    protected override async Task ExecuteAsync(CancellationToken stoppingToken)
-    {
-        using var klok = new PeriodicTimer(TimeSpan.FromMinutes(5));
-        while (await klok.WaitForNextTickAsync(stoppingToken)) Ruim();
-    }
 }
 
 public static class OpruimRoutes
@@ -54,7 +48,6 @@ public static class OpruimRoutes
         services.AddSingleton<DownloadGebruik>(_ => new DownloadGebruik());
         services.AddSingleton(sp => new Opruimer(sp.GetRequiredService<DownloadBeheer>(), sp.GetRequiredService<DownloadGebruik>()));
         services.AddSingleton<OpruimWorker>();
-        services.AddHostedService(sp => sp.GetRequiredService<OpruimWorker>());
         return services;
     }
 
