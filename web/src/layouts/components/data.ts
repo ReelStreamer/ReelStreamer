@@ -6,7 +6,7 @@ const categorie = (key: string, label: string, naam: string, kleur: string, tell
   ({ key, label, icon: icoon(naam), kleur, teller, url })
 
 type InstellingNavigatie = [id: string, label: string]
-const linkInstelling = ([id, label]: InstellingNavigatie) => ({ key: `instellingen-${id}`, label, url: id === 'verbindingen' ? '/instellingen' : `/instellingen?tab=${id}` })
+const linkInstelling = (pad: string) => ([id, label]: InstellingNavigatie) => ({ key: `instellingen-${id}`, label, url: id === 'verbindingen' ? pad : `${pad}?tab=${id}` })
 
 const serverInstellingen: InstellingNavigatie[] = [
   ['verbindingen', 'Verbindingen'], ['achtergrond', 'Achtergrond'], ['geblokkeerd', 'Geblokkeerd'], ['wachtwoorden', 'Wachtwoorden'],
@@ -39,9 +39,9 @@ export const menuItems: MenuItemType[] = [
   { key: 'gebruikers', label: 'Gebruikers', icon: '/icons/sprite.svg#users', url: '/gebruikers' },
   {
     key: 'instellingen', label: 'Instellingen', icon: '/icons/sprite.svg#settings', children: [
-      { key: 'instellingen-server', label: 'Serverinstellingen', children: serverInstellingen.map(linkInstelling) },
-      { key: 'instellingen-persoonlijk', label: 'Persoonlijk en dit apparaat', children: [
-        ...persoonlijkeInstellingen.map(linkInstelling),
+      { key: 'instellingen-server', label: 'Serverinstellingen', children: serverInstellingen.map(linkInstelling('/instellingen')) },
+      { key: 'instellingen-persoonlijk', label: 'Persoonlijke instellingen', children: [
+        ...persoonlijkeInstellingen.map(linkInstelling('/persoonlijke-instellingen')),
         { key: 'instellingen-pluginvoorkeuren', label: 'Mijn pluginvoorkeuren', url: '/mijn-voorkeuren' },
       ] },
       { key: 'instellingen-plugins', label: 'Pluginbeheer', children: [{ key: 'plugins-beheer', label: 'Overzicht en beheer', url: '/plugins' }] },
