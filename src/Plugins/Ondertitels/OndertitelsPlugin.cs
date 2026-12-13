@@ -34,6 +34,8 @@ var zoeker = new Zoeker(
     new Bazarr(http, cache, () => Tekst("bazarrUrl"), () => Tekst("bazarrApiSleutel"), () => Aan("bazarrAan")),
 ]);
 
+var archief = new OndertitelArchief(Path.Combine(kern.DataMap, "bewaard"));
+
 app.MapGet("/zoek", async (string titel, int? jaar, int? seizoen, int? aflevering, string? imdb, int? tmdb, string? release, string? hash, int? tvdb, string? talen, CancellationToken ct) =>
 {
     if (string.IsNullOrWhiteSpace(titel) || titel.Length > 200) return Results.BadRequest();
@@ -42,8 +44,17 @@ app.MapGet("/zoek", async (string titel, int? jaar, int? seizoen, int? afleverin
         .Where(t => t.Length is 2 or 5 && t.All(c => char.IsAsciiLetter(c) || c == '-')).ToList();
     if (voorkeurstalen.Count == 0) voorkeurstalen = Lijst("talen", "nl,en");
     var volgorde = Lijst("volgorde", "opensubtitles,subdl,subsource,bazarr");
-    try { return Results.Ok(await zoeker.ZoekAsync(new Zoekvraag(titel, jaar, seizoen, aflevering, imdb, tmdb, release, hash, tvdb), voorkeurstalen, volgorde, ct)); }
-    catch (BronFout e) { return Results.Problem(e.Message, statusCode: e.Status); }
+    var vraag = new Zoekvraag(titel, jaar, seizoen, aflevering, imdb, tmdb, release, hash, tvdb);
+    var bewaard = archief.Lees(vraag, voorkeurstalen);
+    var zelfde = bewaard.Where(x => x.ZelfdeRelease).Select(x => x.G).ToList();
+    if (zelfde.Count > 0) return Results.Ok(zelfde);
+    try
+    {
+        var lijst = await zoeker.ZoekAsync(vraag, voorkeurstalen, volgorde, ct);
+        archief.Onthoud(vraag, lijst);
+        return Results.Ok(lijst.Concat(bewaard.Select(x => x.G)).ToList());
+    }
+    catch (BronFout e) { return bewaard.Count > 0 ? Results.Ok(bewaard.Select(x => x.G).ToList()) : Results.Problem(e.Message, statusCode: e.Status); }
 });
 
 app.MapGet("/test", async (string bron, CancellationToken ct) =>
@@ -56,8 +67,15 @@ app.MapGet("/test", async (string bron, CancellationToken ct) =>
 
 app.MapGet("/ondertitel/{id}", async (string id, CancellationToken ct) =>
 {
+    if (archief.Haal(id) is { } bewaardeVtt) return Results.Text(bewaardeVtt, "text/vtt; charset=utf-8");
     await Lees();
-    try { return await zoeker.HaalAsync(id, ct) is { } vtt ? Results.Text(vtt, "text/vtt; charset=utf-8") : Results.NotFound(); }
+    try
+    {
+        if (await zoeker.HaalAsync(id, ct) is not { } vtt) return Results.NotFound();
+        try { archief.Bewaar(id, vtt); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException) { } // afspelen gaat voor
+        return Results.Text(vtt, "text/vtt; charset=utf-8");
+    }
     catch (BronFout e) { return Results.Problem(e.Message, statusCode: e.Status); }
     catch (HttpRequestException) { return Results.Problem("Ondertitel ophalen mislukt.", statusCode: 502); }
 });
