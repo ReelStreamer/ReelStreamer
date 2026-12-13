@@ -129,9 +129,9 @@ export const api = {
   },
   metadataTesten: () => haal<{ melding: string }>('/api/instellingen/metadata/test', { method: 'POST' }),
   spotsInfo: (ids: string[]) => haal<SpotInfo[]>('/api/spots/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) }),
-  releaseVoorkeur: () => haal<ReleaseVoorkeur>('/api/instellingen/release'),
+  releaseVoorkeur: () => haal<ReleaseVoorkeur>('/api/ik/release'),
   releaseVoorkeurOpslaan: async (waarden: ReleaseVoorkeur) => {
-    const r = await fetch('/api/instellingen/release', { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(waarden) })
+    const r = await fetch('/api/ik/release', { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(waarden) })
     if (!r.ok) {
       let melding = `Releasevoorkeur opslaan mislukt (${r.status}).`
       let fouten: Record<string, string> | undefined

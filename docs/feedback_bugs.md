@@ -41,7 +41,7 @@ Stand: **open** = nog niet gedaan, **klaar** = opgelost.
 | 34 | 13-12 | Speler, video en audio | Volume (en dempen) onthouden | Wens | .15 | klaar, nog niet uitgerold |
 | 35 | 13-12 | Instellingen, "SABnzbd-verbinding" (todo) | SABnzbd is een plugin: de verbinding hoort bij de plugin (Pluginbeheer), niet als los tabblad in de serverinstellingen | Opmerking | .16 | open |
 | 37 | 13-12 | Serverinstellingen, Bibliotheek | Bibliotheek hoort een plugin te zijn, niet een vast tabblad bij de serverinstellingen | Wens | .16 | open |
-| 38 | 13-12 | Serverinstellingen, Releasekeuze | Is een gebruikersinstelling: elke gebruiker kiest de eigen voorkeur | Wens | .16 | open |
+| 38 | 13-12 | Serverinstellingen, Releasekeuze | Is een gebruikersinstelling: elke gebruiker kiest de eigen voorkeur | Wens | .16 | klaar, nog niet uitgerold |
 | 39 | 13-12 | Centrale blacklist | spotlist.store/spotnet/blacklist.xml geeft XML; die moet uitgelezen en opgeslagen worden | Bug | .16 | klaar, nog niet uitgerold |
 | 40 | 13-12 | Nieuwsserver, Snelheidstest | Paneel is niet te verslepen (Snelheidslimiet ook niet) | Bug | .16 | klaar, nog niet uitgerold |
 | 41 | 13-12 | Instellingen, Wachtwoorden | De wachtwoordentabel is een paneel en versleepbaar | Bug | .16 | klaar, nog niet uitgerold |

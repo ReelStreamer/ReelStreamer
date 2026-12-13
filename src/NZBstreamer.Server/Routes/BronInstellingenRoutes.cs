@@ -22,14 +22,12 @@ internal static class BronInstellingenRoutes
         app.MapGet("/api/instellingen/release", (InstellingenOpslag opslag) => opslag.LeesInstellingen().ReleaseOfStandaard);
         app.MapPut("/api/instellingen/release", (ReleaseVoorkeur r, InstellingenOpslag opslag) =>
         {
-            var fouten = new Dictionary<string, string>();
-            if (r.MaxResolutie is not (480 or 576 or 720 or 1080 or 2160)) fouten["maxResolutie"] = "Kies 480, 576, 720, 1080 of 2160.";
-            if (r.Codec is not (null or "H.264" or "H.265" or "AV1")) fouten["codec"] = "Kies H.264, H.265, AV1 of geen voorkeur.";
-            if (r.MaxGrootteGb is < 1 or > 1000) fouten["maxGrootteGb"] = "Kies 1 tot 1000 GB, of leeg voor geen grens.";
+            var fouten = ReleaseVoorkeurRoutes.Fouten(r);
             if (fouten.Count > 0) return Results.BadRequest(new Fouten(fouten));
             opslag.Bewaar(opslag.LeesInstellingen() with { Release = r }, opslag.LeesGeheimen());
             return Results.NoContent();
         });
+        app.MapReleaseVoorkeur();
         // Centrale blacklist: adres instellen (leeg = uit, lijst gewist) en nu bijwerken.
         BlacklistDto Blacklist(InstellingenOpslag opslag, SpotIndex index)
         {
@@ -159,8 +157,8 @@ internal static class BronInstellingenRoutes
             try { var q = await SabnzbdApi.WachtrijAsync(url, sleutel, ct); return Results.Ok(new TestUitslag(true, null, $"Verbonden met SABnzbd ({q.Items.Count} taken in de wachtrij)", 0)); }
             catch (SabnzbdFout e) { return Results.Json(new TestUitslag(false, null, e.Message, 0), ServerJson.Default.TestUitslag, statusCode: 502); }
         });
-        app.MapGet("/api/spots/beste", (string groep, SpotIndex index, InstellingenOpslag opslag) =>
-            ReleaseKeuze.Kies(index.Zoek(new SpotZoekVraag(Groep: groep, PerPagina: 200)).Spots, opslag.LeesInstellingen().ReleaseOfStandaard) is { } s
+        app.MapGet("/api/spots/beste", (string groep, HttpContext ctx, SpotIndex index, InstellingenOpslag opslag, GebruikersOpslag users) =>
+            ReleaseKeuze.Kies(index.Zoek(new SpotZoekVraag(Groep: groep, PerPagina: 200)).Spots, ReleaseVoorkeurRoutes.Van(ctx, users, opslag)) is { } s
                 ? Results.Ok(s)
                 : Results.Json(new Melding("Geen versie past binnen je voorkeuren (resolutie of grootte)."), ServerJson.Default.Melding, statusCode: 404));
     }

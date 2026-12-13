@@ -51,7 +51,7 @@ internal static class Achtergrondtaken
                                     var nzbs = app.Services.GetRequiredService<NzbOpslag>();
                                     var tmdb = app.Services.GetRequiredService<NZBstreamer.Core.Metadata.Tmdb>();
                                     await new NZBstreamer.Core.Bibliotheek.AutoBibliotheek(index, app.Services.GetRequiredService<NZBstreamer.Core.Bibliotheek.StrmBibliotheek>())
-                                        .RondeAsync(inst.BibliotheekOfStandaard, inst.ReleaseOfStandaard,
+                                        .RondeAsync(inst.BibliotheekOfStandaard, ReleaseVoorkeurRoutes.Van(null, app.Services.GetRequiredService<GebruikersOpslag>(), opslag),
                                             async (mid, c) =>
                                             {
                                                 try { var (u, id, _) = await SpotNzb.HaalAsync(voorlader, verbindingen.Sync, nzbs, index, mid, c); return u == SpotNzbUitslag.Ok ? id : null; }

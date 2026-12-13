@@ -82,8 +82,8 @@ internal static class KernRoutes
             catch(Exception e) when(e is NZBstreamer.Core.Metadata.TmdbFout or HttpRequestException or TaskCanceledException)
             {return Results.Json(new Melding("Bioscooptrailers zijn niet beschikbaar."),ServerJson.Default.Melding,statusCode:502);}
         });
-        app.MapGet("/api/kern/spots/beste", (HttpRequest req, PluginBeheer beheer, SpotIndex index, string? groep, InstellingenOpslag instellingen) =>
-            KernPlugin(req, beheer) is null ? Results.Unauthorized() : string.IsNullOrEmpty(groep) ? Results.BadRequest() : ReleaseKeuze.Kies(index.Zoek(new SpotZoekVraag(Groep: groep, PerPagina: 200)).Spots, instellingen.LeesInstellingen().ReleaseOfStandaard) is { } beste ? Results.Ok(beste) : Results.NotFound());
+        app.MapGet("/api/kern/spots/beste", (HttpRequest req, PluginBeheer beheer, SpotIndex index, string? groep, InstellingenOpslag instellingen, GebruikersOpslag users) =>
+            KernPlugin(req, beheer) is null ? Results.Unauthorized() : string.IsNullOrEmpty(groep) ? Results.BadRequest() : ReleaseKeuze.Kies(index.Zoek(new SpotZoekVraag(Groep: groep, PerPagina: 200)).Spots, ReleaseVoorkeurRoutes.Van(null, users, instellingen)) is { } beste ? Results.Ok(beste) : Results.NotFound());
         app.MapGet("/api/kern/spots/{messageId}", async (string messageId, HttpRequest req, PluginBeheer beheer, Verbindingen verbindingen, SpotVoorlader voorlader, CancellationToken ct) =>
             KernPlugin(req, beheer) is null ? Results.Unauthorized() : !verbindingen.Ingesteld ? Results.StatusCode(503) : await voorlader.DetailAsync(messageId, ct) is { } detail ? Results.Ok(detail) : Results.NotFound());
         app.MapGet("/api/kern/spots/{messageId}/metadata", async (string messageId, HttpRequest req, PluginBeheer beheer, SpotIndex index, InstellingenOpslag settings, NZBstreamer.Core.Metadata.Tmdb tmdb, CancellationToken ct) =>

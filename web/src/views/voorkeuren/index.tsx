@@ -6,6 +6,8 @@ import PageMeta from '@/components/PageMeta'
 import { haal } from '@/api/client'
 import type { PluginGebruikersVoorkeuren } from '@/api/typen'
 import { useAanmelding } from '@/onderdelen/aanmelding'
+import { api } from '@/api/client'
+import { ReleasekeuzeFormulier } from '@/views/oud/instellingen/ReleasekeuzeFormulier'
 
 type Waarden = Record<string, unknown>
 
@@ -18,6 +20,7 @@ const Voorkeuren = () => {
     enabled: aanmelding?.accountsAan === true && aanmelding.aangemeld,
     retry: false,
   })
+  const release = useQuery({ queryKey: ['instellingen', 'release'], queryFn: api.releaseVoorkeur, enabled: aanmelding?.accountsAan === true && aanmelding.aangemeld, retry: false })
   const [concept, setConcept] = useState<Record<string, Waarden>>({})
   const [melding, setMelding] = useState('')
   const [opgeslagen, setOpgeslagen] = useState('')
@@ -56,6 +59,7 @@ const Voorkeuren = () => {
       <PageMeta title="Mijn pluginvoorkeuren" />
       <h1 className="subheader-title mb-2">Mijn pluginvoorkeuren</h1>
       <p className="text-muted">Deze keuzes gelden alleen voor jouw account. Serverinstellingen beheert een administrator.</p>
+      {release.data && <ReleasekeuzeFormulier bron={release.data} bijwerken={waarden => cache.setQueryData(['instellingen', 'release'], waarden)} />}
       {melding && <Alert variant="danger">{melding}</Alert>}
       {query.isPending && <Spinner animation="border" role="status" />}
       {query.isError && <Alert variant="danger">Pluginvoorkeuren konden niet worden geladen.</Alert>}
