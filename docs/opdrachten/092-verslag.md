@@ -2,30 +2,25 @@
 
 ## Status
 
-Niet afgerond: de player werkt op productie nog niet betrouwbaar. Release `pc-v2026.12.13.7` is geïnstalleerd; de healthcheck meldt die versie en de service draait.
+Open: de echte productieplayer is nog niet bevestigd als werkend. Release `pc-v2026.12.13.8` draait op LXC 130; healthcheck meldt `2026.12.13.8` en service `nzbstreamer` is actief.
 
 ## Gecontroleerd
 
-- `pc-v2026.12.13.7` is via de bestaande updater geïnstalleerd op LXC 130 vanaf Proxmox-node 97. `/api/health` meldt `2026.12.13.7`; service `nzbstreamer` is actief.
-- LXC 130 heeft `/dev/dri/card1`, `/dev/dri/renderD128` en `/dev/kfd`; `/usr/bin/ffmpeg` is aanwezig.
-- `nzbstreamer` is lid van de groepen `video` en `render`. Een korte synthetische H.264-encode met `h264_vaapi`, uitgevoerd als `nzbstreamer`, eindigde succesvol.
-- De server-ffmpeg bevat `h264_vaapi`, `h264_nvenc`, AAC, DTS (`dca`) en PCM-decoders.
-- De complete snelle build voor `.13.7` slaagde: 508 .NET-tests en 79 webtests.
-- GHCR-image `.13.7` is gepubliceerd met amd64- en arm64-manifesten.
-- De terugvalroute gaf ongevangen NNTP-, segment- en interne time-outfouten als HTTP 500. De routes geven die nu terug als 502/504 met een veilige melding; de regressietest voor een ontbrekend segment en alle 509 .NET-tests slagen. Deze correctie is nog niet gepubliceerd.
+- `pc-v2026.12.13.8` is met de checksum-verifiërende updater op LXC 130 geïnstalleerd. De updater heeft de healthcheck afgewacht; daarna bevestigden `/api/health` en `systemctl` respectievelijk versie `.13.8` en een actieve service.
+- LXC 130 heeft `/dev/dri/card1`, `/dev/dri/renderD128` en `/dev/kfd`; `ffmpeg` en `ffprobe` zijn aanwezig. De gebruiker `nzbstreamer` heeft de groepen `video` en `render`.
+- Een synthetische H.264-encode met `h264_vaapi`, uitgevoerd als `nzbstreamer`, eindigde succesvol op LXC 130.
+- De releasebuild slaagde met 509 .NET-tests en 79 webtests. De regressietest controleert dat een ontbrekend eerste segment een nette HTTP 502 oplevert; de webtest controleert terugval van de oorspronkelijke stream naar MP4.
+- De server geeft NNTP-, segment- en interne time-outfouten nu als HTTP 502/504 terug. Dit maakt fouten herkenbaar, maar bewijst niet dat de upstreamverbinding of film werkt.
+- Een aanvullende fout in de pool is hersteld: time-out tijdens het openen van de eerste verbinding/begroeting krijgt nu één nieuwe poging zolang de HTTP-aanvraag zelf niet is afgebroken. De nepserver-regressietest en volledige snelle build slagen (510 .NET-tests, 79 webtests); deze nieuwe wijziging wacht nog op publicatie en uitrol.
 
 ## Niet gecontroleerd en open
 
-- De door de eigenaar aangeleverde MRL gaf na uitrol HTTP 500. De serverlog toont een `OperationCanceledException` tijdens `TcpClient.ConnectAsync` naar de newsserver. Losse TCP/TLS-probes als `nzbstreamer` bereikten alle vijf DNS-adressen, maar testen de accountlogin niet. De nieuwe foutafhandeling voorkomt een onduidelijke 500 maar kan de afspeelstoring zelf niet bevestigen of oplossen.
-- De automatische veiligheidscontrole heeft een diagnostische helper geweigerd die de opgeslagen NNTP-accountgegevens zou gebruiken om in te loggen. De precieze afspeelfout kan daardoor niet met die account worden nagebootst.
-- Afspelen en doorspoelen in Chrome en Edge op LXC 130 zijn niet gecontroleerd.
-- HDR-tonemapping en de gekozen encoderregel tijdens een echte app-stream zijn niet gecontroleerd.
-- De weergave van de encoderregel op de serverstatuspagina en de GPU-doorgifte-instructies voor Docker zijn niet gecontroleerd.
+- De eerder door de eigenaar aangeleverde productie-MRL faalde op `.13.7` met HTTP 500; de log wees op een time-out bij `TcpClient.ConnectAsync`. De wijziging naar 502/504 is op `.13.8` uitgerold, maar dezelfde beschermde filmstream is daarna niet opnieuw afgespeeld.
+- Losse TCP/TLS-probes bereikten de newsserveradressen, maar de login met de ingestelde account is niet getest. Een diagnostische helper die de opgeslagen accountgegevens zou gebruiken is door de automatische veiligheidscontrole geweigerd; die controle is niet omzeild.
+- Afspelen en doorspoelen van een bekende HEVC-film in Chrome en Edge op productie zijn niet gecontroleerd. Ook HDR-tonemapping en de encoderkeuze tijdens een echte stream ontbreken.
+- De encoderregel is tijdens een echte app-stream niet in het beheerlogboek of de statuspagina bevestigd. GPU-doorgifte naar Docker is niet getest.
+- De productievalidatie vereist een ingelogde browsersessie en een bekende HEVC-release waarvan de stream op LXC 130 met de ingestelde newsserveraccount kan worden opgehaald.
 
-Voor afronding is een werkende NNTP-login op LXC 130 en een bekend HEVC-release-ID nodig; daarna moet een ingelogde browsercontrole in Chrome of Edge inclusief doorspoelen slagen.
+## Webplayer-regressie
 
-## Webplayer-regressie gevonden
-
-Bij de MP4-terugval werden de cookie of scoped videosleutel van de browseraanvraag niet meegestuurd naar de interne ffprobe/ffmpeg-aanvraag. Daardoor kon de omzetter de beschermde stream niet lezen. De interne aanvraag geeft nu de sessie of bearer-sleutel door en behoudt het archiefwachtwoord. Een integratietest controleert een externe stream met scoped sleutel; een webtest controleert dat de speler eerst de oorspronkelijke stream probeert en na een codec-fout naar MP4 omschakelt.
-
-De authenticatiefout in de ffprobe/ffmpeg-terugval is gebouwd, getest en gepubliceerd in `pc-v2026.12.13.7` (Windows- en Linux-assets); de Docker-image is multi-arch gepubliceerd. De release is op LXC 130 geïnstalleerd, maar de player bleef op de aangeleverde productie-MRL HTTP 500 geven. Een aanvullende lokale foutafhandeling met regressietest voorkomt 500 bij NNTP- en segmentfouten; die correctie moet nog worden gepubliceerd. De afspeelstoring zelf blijft open tot NNTP-login en browser zijn gecontroleerd.
+De MP4-terugval gaf eerder de cookie of scoped videosleutel niet door aan ffprobe/ffmpeg. De interne aanvraag neemt nu sessie of bearer-sleutel en archiefwachtwoord mee. De wijziging is gepubliceerd in `.13.7` en door regressietests gedekt. De aanvullende foutafhandeling is gepubliceerd in `.13.8`; de daadwerkelijke productie-afspeelfout blijft open tot de beschermde stream met een browser is gecontroleerd.
