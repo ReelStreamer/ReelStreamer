@@ -53,9 +53,7 @@ internal static class ToegangMiddleware
             if ((HttpMethods.IsPost(ctx.Request.Method) || HttpMethods.IsPut(ctx.Request.Method) || HttpMethods.IsDelete(ctx.Request.Method) || HttpMethods.IsPatch(ctx.Request.Method))
                 && ctx.Request.Headers.Origin.Count > 0)
             {
-                var origin = ctx.Request.Headers.Origin.ToString();
-                var eigen = $"{ctx.Request.Scheme}://{ctx.Request.Host}";
-                if (!string.Equals(origin.TrimEnd('/'), eigen.TrimEnd('/'), StringComparison.OrdinalIgnoreCase)) { ctx.Response.StatusCode = 403; return; }
+                if (!EigenOorsprong(ctx.Request)) { ctx.Response.StatusCode = 403; return; }
             }
             if (pad == "/api/aanmelden/status" && HttpMethods.IsGet(ctx.Request.Method))
             {
@@ -99,5 +97,13 @@ internal static class ToegangMiddleware
             }
             finally { if (sessie.SessieHash is not null) System.Security.Cryptography.CryptographicOperations.ZeroMemory(sessie.SessieHash); }
         });
+    }
+
+    /// <summary>Zelfde host als de aanvraag; https mag ook als een proxy de TLS afhandelt en wij zelf http krijgen.</summary>
+    private static bool EigenOorsprong(HttpRequest request)
+    {
+        var origin = request.Headers.Origin.ToString().TrimEnd('/');
+        return string.Equals(origin, $"{request.Scheme}://{request.Host}", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(origin, $"https://{request.Host}", StringComparison.OrdinalIgnoreCase);
     }
 }

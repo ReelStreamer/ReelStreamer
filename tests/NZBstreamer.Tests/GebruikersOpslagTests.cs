@@ -79,6 +79,11 @@ public sealed class GebruikersOpslagTests
             using var foreign = new HttpRequestMessage(HttpMethod.Post, "/api/gebruikers") { Content = JsonContent.Create(new { naam = "user", wachtwoord = "een-lang-wachtwoord", rol = "gebruiker" }) };
             foreign.Headers.Add("Origin", "https://evil.example");
             Assert.That((await client.SendAsync(foreign)).StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
+            // Achter een https-proxy komt de aanvraag als http binnen met een https-oorsprong van dezelfde host.
+            using var viaProxy = new HttpRequestMessage(HttpMethod.Post, "/api/aanmelden") { Content = JsonContent.Create(new { naam = "beheer", wachtwoord = "een-lang-wachtwoord" }) };
+            viaProxy.Headers.Add("Origin", "https://localhost");
+            using var proxyClient = factory.CreateClient();
+            Assert.That((await proxyClient.SendAsync(viaProxy)).StatusCode, Is.EqualTo(HttpStatusCode.OK));
             var toegevoegd = await client.PostAsJsonAsync("/api/gebruikers", new { naam = "kijker", wachtwoord = "nog-een-lang-wachtwoord", rol = "gebruiker" });
             Assert.That(toegevoegd.StatusCode, Is.EqualTo(HttpStatusCode.Created));
             using var userClient = factory.CreateClient();
