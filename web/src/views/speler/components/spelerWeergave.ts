@@ -29,6 +29,17 @@ export function bewaarBufferSeconden(waarde: number) {
   try { localStorage.setItem(SLEUTEL_BUFFER, String(veilig)) } catch { /* opslag kan door browserinstellingen zijn geblokkeerd */ }
 }
 
+const SLEUTEL_SLIM = 'nzbstreamer.speler.buffer.slim'
+
+/** Slim: eerder beginnen als het laden sneller gaat dan het afspelen. */
+export function leesBufferSlim(): boolean {
+  try { return localStorage.getItem(SLEUTEL_SLIM) === 'ja' } catch { return false }
+}
+
+export function bewaarBufferSlim(slim: boolean) {
+  try { localStorage.setItem(SLEUTEL_SLIM, slim ? 'ja' : 'nee') } catch { /* opslag kan door browserinstellingen zijn geblokkeerd */ }
+}
+
 export function leesLaadschermTransparantie(): number {
   let rauw: string | null
   try { rauw = localStorage.getItem(SLEUTEL_LAADDOORZICHT) } catch { return STANDAARD_LAADTRANSPARANTIE }
