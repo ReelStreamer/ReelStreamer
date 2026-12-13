@@ -19,7 +19,7 @@ Deze stand gaat voor op de "Open"-regels hieronder.
 |---|---|---|---|
 | 1 | Instellingen en plugins | Uitgerold op LXC 130 | Controle met een gewone gebruiker |
 | 2 | Meilisearch | Werkt: 648.939 van 648.947 spots; zoeken met tikfout geeft resultaat; aantal zichtbaar in de instellingen | Terugval bij uitval en fuzzy groepering niet getest |
-| 3 | Overzichten | Series-overzicht toont elke serie één keer met seizoenen en afleveringen (de eerdere "unieke series" telde afleveringen) | Muziekalbums groeperen op tags |
+| 3 | Overzichten | Series-overzicht toont elke serie één keer met seizoenen en afleveringen (de eerdere "unieke series" telde afleveringen) | Muziekalbums worden op titel samengevoegd (formaat, bitrate, remaster, releasegroep); tags pas na afspelen bekend, dus niet gebruikt |
 | 4 | Muziek en audio omzetten | Gebouwd | DTS en WAV niet in de browser afgespeeld |
 | 5 | Verbruik en snelheid | Klaar, met instelbare maximale snelheid voor down- en upload | - |
 | 6 | Live downloadvoortgang | Klaar | - |

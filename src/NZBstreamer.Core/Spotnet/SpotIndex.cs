@@ -1,5 +1,4 @@
 using Microsoft.Data.Sqlite;
-using System.Text.RegularExpressions;
 
 namespace NZBstreamer.Core.Spotnet;
 
@@ -72,6 +71,7 @@ public sealed partial class SpotIndex : IDisposable
         if (!HeeftKolom(c, "spots", "groep")) Voer(c, "ALTER TABLE spots ADD COLUMN groep TEXT");
         if (!HeeftKolom(c, "sync", "eerste")) Voer(c, "ALTER TABLE sync ADD COLUMN eerste INTEGER");
         Voer(c, "CREATE INDEX IF NOT EXISTS spots_groep ON spots(groep, datum DESC)");
+        VernieuwMuziekGroepen(c);
         VulGroepen(c);
     }
 
@@ -81,42 +81,6 @@ public sealed partial class SpotIndex : IDisposable
         cmd.CommandText = $"SELECT COUNT(*) FROM pragma_table_info('{tabel}') WHERE name = $k";
         cmd.Parameters.AddWithValue("$k", kolom);
         return Convert.ToInt32(cmd.ExecuteScalar()) > 0;
-    }
-
-    private static readonly Regex MuziekFormaatTussenHaakjes = new(@"(?:\[[^\]]*(?:mp3|flac|aac|alac|wav|wma|aiff|ape|dts|opus|ogg|m4a|\d{2,3}\s?kbps|\d{2,3}bit|\d{2,3}(?:\.\d)?khz)[^\]]*\]|\([^\)]*(?:mp3|flac|aac|alac|wav|wma|aiff|ape|dts|opus|ogg|m4a|\d{2,3}\s?kbps|\d{2,3}bit|\d{2,3}(?:\.\d)?khz)[^\)]*\))", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-    private static readonly Regex MuziekFormaat = new(@"\b(?:mp3|flac|aac|alac|wav|wma|aiff|ape|dts|opus|ogg|m4a|lossless|hi[ -]?res|\d{2,3}\s?kbps|\d{2,3}bit|\d{2,3}(?:\.\d)?khz)\b", RegexOptions.IgnoreCase | RegexOptions.Compiled);
-
-    /// <summary>Groepsleutel voor films/afleveringen en muziekalbums met verschillende audioformaten.</summary>
-    public static string? Groepsleutel(int categorie, string titel)
-    {
-        if (categorie == 0) return ReleaseNaam.Lees(titel).Sleutel;
-        if (categorie != 1) return null;
-        var album = ReleaseNaam.Normaal(MuziekFormaat.Replace(MuziekFormaatTussenHaakjes.Replace(titel, " "), " "));
-        return album.Length >= 4 ? "muziek|" + album : null;
-    }
-
-    /// <summary>Spots van vóór de groepering (of na een betere lezer) alsnog een groep geven, in blokken.</summary>
-    private static void VulGroepen(SqliteConnection c)
-    {
-        while (true)
-        {
-            var rijen = new List<(long Id, string? Groep)>();
-            using (var sel = c.CreateCommand())
-            {
-                sel.CommandText = "SELECT id, messageid, titel, categorie FROM spots WHERE groep IS NULL AND categorie IN (0,1) LIMIT 5000";
-                using var r = sel.ExecuteReader();
-                while (r.Read()) rijen.Add((r.GetInt64(0), Groepsleutel(r.GetInt32(3), r.GetString(2)) ?? "spot|" + r.GetString(1)));
-            }
-            if (rijen.Count == 0) return;
-            using var t = c.BeginTransaction();
-            using var upd = c.CreateCommand();
-            upd.Transaction = t;
-            upd.CommandText = "UPDATE spots SET groep = $g WHERE id = $i";
-            var g = upd.Parameters.Add("$g", SqliteType.Text);
-            var i = upd.Parameters.Add("$i", SqliteType.Integer);
-            foreach (var (id, groep) in rijen) { g.Value = groep; i.Value = id; upd.ExecuteNonQuery(); }
-            t.Commit();
-        }
     }
 
     private SqliteConnection Open()
