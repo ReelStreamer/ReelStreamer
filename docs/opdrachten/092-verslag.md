@@ -2,7 +2,7 @@
 
 ## Status
 
-Open: de echte productieplayer is nog niet bevestigd als werkend. Release `pc-v2026.12.13.10` draait op LXC 130; healthcheck meldt `2026.12.13.10` en service `nzbstreamer` is actief.
+Open: de echte productieplayer is nog niet bevestigd als werkend. Release `pc-v2026.12.13.11` draait op LXC 130; de proxy-healthcheck meldt `2026.12.13.11` en service `nzbstreamer` is actief.
 
 ## Gecontroleerd
 
@@ -33,7 +33,8 @@ Open: de echte productieplayer is nog niet bevestigd als werkend. Release `pc-v2
 - Op 13 december om 05:38 CET stopte de service op LXC 130 met exitcode 0; daardoor gaf de proxy HTTP 502 en weigerde poort 8100 verbindingen. De journal toont dat `MeilisearchZoeker.WachtOpTaakAsync` een `TaskCanceledException` kreeg na de 5-seconden-HTTP-time-out. Die uitzondering viel buiten de foutafhandeling van de achtergrondworker, waardoor .NET `StopHost` uitvoerde.
 - De Meilisearch-healthcheck vanaf LXC 130 antwoordt wel met `available`. De tijdelijke time-out in de herindexering mag dus de NZBstreamer-server niet stoppen.
 - De worker behandelt `TaskCanceledException` nu als tijdelijke Meilisearch-storing en plant een nieuwe poging; een regressietest simuleert een trage Meilisearch en controleert dat de worker blijft draaien. De snelle build slaagt met 512 .NET-tests en 79 webtests.
-- **Nog open:** release en uitrol van deze herstelpatch, healthcheck na herstart, en echte beschermde film afspelen/doorspoelen in een aangemelde browser. Op LXC 130 is de huidige service nog gestopt totdat de herstelrelease is uitgerold.
+- Release `pc-v2026.12.13.11` is gepubliceerd en via de checksum-controlerende LXC-updater uitgerold. De externe proxy en de lokale healthcheck op LXC 130 antwoorden HTTP 200 met versie `.13.11`; systemd meldt `active`, nul herstarts en geen fouten na de uitrol.
+- De releasebrowserrooktest doorloopt de wizard, opent een testspot en bereikt de speler; hij speelt geen film af. **Nog open:** een echte beschermde HEVC-film afspelen en doorspoelen in een aangemelde browser, de encoderregel tijdens die omzetting controleren en de Docker-GPU-doorgifte op een GPU-host testen.
 
 ## Webplayer-regressie
 
