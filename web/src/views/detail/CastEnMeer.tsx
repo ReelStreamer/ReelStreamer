@@ -1,4 +1,5 @@
 // Regisseur, cast en "meer zoals dit" (alleen titels waarvan je ook zelf een spot hebt).
+import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Card } from 'react-bootstrap'
 import ComponentCard from '@/components/ComponentCard'
@@ -17,6 +18,11 @@ async function haalExtra(id: string): Promise<Extra> {
   return (await antwoord.json()) as Extra
 }
 
+const Persoonkaart = ({ persoon, children }: { persoon: Persoon; children: ReactNode }) =>
+  persoon.id
+    ? <Link className="detail-persoon" to={`/persoon/${persoon.id}`}>{children}</Link>
+    : <span className="detail-persoon">{children}</span>
+
 const CastEnMeer = ({ id, deel }: { id: string; deel: 'cast' | 'meer' }) => {
   const extra = useQuery({ queryKey: ['spot-extra', id], queryFn: () => haalExtra(id), retry: false })
   if (deel === 'meer' && !extra.data) return null
@@ -34,12 +40,11 @@ const CastEnMeer = ({ id, deel }: { id: string; deel: 'cast' | 'meer' }) => {
         <ComponentCard title={<h2>Cast en regie</h2>} toolbox zonderSluiten onthoud="nzbs_paneel_cast">
         <div className="panel-content detail-rij">
           {personen.map((p, i) => (
-            <a key={`${p.naam}-${i}`} className="detail-persoon" href={p.id ? `https://www.themoviedb.org/person/${p.id}` : undefined}
-              target="_blank" rel="noopener noreferrer" title={p.id ? `${p.naam} op TMDB` : undefined}>
+            <Persoonkaart key={`${p.naam}-${i}`} persoon={p}>
               {p.foto ? <img src={p.foto} alt="" loading="lazy" /> : <span className="detail-letter" aria-hidden="true">{p.naam.charAt(0)}</span>}
               <strong>{p.naam}</strong>
               {p.rol && <small className="text-muted">{p.rol}</small>}
-            </a>
+            </Persoonkaart>
           ))}
         </div>
         </ComponentCard>
