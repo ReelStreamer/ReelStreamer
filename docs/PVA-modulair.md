@@ -59,15 +59,32 @@ Gevolg: een plugin toevoegen of veranderen betekent ook de kern en de web-app aa
 
 ## 4. Waar we naartoe willen
 
-### 4.1 Drie soorten onderdelen
+### 4.1 De regel (besluit eigenaar, 13 december)
 
-| Soort | Wanneer | Voorbeelden |
-|---|---|---|
-| **Klasse** | één taak binnen een module | `SessieOpslag`, `BlokkadeOpslag` |
-| **Module** | hoort altijd bij de app, eigen map en eigen registratie | Spots, NNTP, Downloaden, Streamen, Gebruikers |
-| **Plugin** | je kunt zonder, of het koppelt met iets van buiten | Ondertitels, Jellyfin, Bibliotheek, SABnzbd |
+**Alles wat je kunt uitzetten zonder de basis kapot te maken, is een plugin.** Dan kun je het vervangen of verbeteren zonder dat de kern kapot gaat.
 
-Regel: **alleen een plugin maken als je het uit moet kunnen zetten.** Een plugin is een apart proces en kost geheugen, een installatiepakket en onderhoud. Verder is een module genoeg.
+| Soort | Wanneer |
+|---|---|
+| **Kern** | zonder dit werkt de app niet |
+| **Plugin** | al het andere |
+| **Module** en **klasse** | de indeling binnen de kern en binnen een plugin |
+
+**Voorstel voor de verdeling** (nog na te lopen):
+
+| Blijft kern | Wordt plugin (nu nog in de kern) |
+|---|---|
+| Gebruikers, aanmelden, toegang | Bibliotheek en automatische bibliotheek (#37) |
+| Instellingen en geheimen | SABnzbd (de rest die nog in de kern zit) |
+| Newsserver (NNTP), yEnc, NZB | Filminfo en posters (TMDB, cijfers, cast, personen, Steam) |
+| Spots ophalen, opslaan en eenvoudig zoeken | Zoeken met Meilisearch |
+| Downloaden en uitpakken | Omzetten voor de browser (ffmpeg) |
+| Rechtstreeks afspelen | Meldingen |
+| Pluginplatform | Beschikbaarheidscontrole, centrale blacklist, snelheidstest |
+| Basisschermen van de web-app | Verbruik en logboek, opruimen, wachtwoordenboek |
+
+Elke plugin is een eigen proces en kost wat geheugen. Kleine onderdelen die bij elkaar horen komen daarom in één plugin (bijvoorbeeld "Onderhoud": opruimen, verbruik en snelheidstest).
+
+**Vervangbaar betekent: een vaste afspraak.** Per functie leggen we vast welke aanroepen een plugin moet aanbieden, met een versienummer en een test. Elke plugin die daaraan voldoet kan de andere vervangen. Valt een plugin weg of crasht die, dan verdwijnt alleen die functie.
 
 ### 4.2 Hoe een module eruitziet (server)
 
@@ -110,27 +127,25 @@ Elke stap eindigt met: tests groen, commit, en waar nodig een korte controle in 
 | Fase | Wat | Omvang | Risico | Klaar als |
 |---|---|---|---|---|
 | 0 | Demopagina's weg (**gedaan**). Daarna ongebruikte pakketten uit `package.json`: fullcalendar, react-hook-form, yup, react-simple-typewriter, copy-to-clipboard | klein | laag | web bouwt, tests groen |
-| 1 | Vangnet: test die waarschuwt bij nieuwe bestanden boven 200 regels, en test dat elke route een toegangsregel heeft | klein | laag | beide tests in `build.ps1` |
+| 1 | Vangnet: test op bestanden boven 200 regels, test dat elke route een toegangsregel heeft, en test dat de basis werkt **zonder plugins** | klein | laag | tests in `build.ps1` |
 | 2 | Web splitsen: `Instellingen.tsx` (één bestand per tabblad), dan `Speler.tsx`, `Plugins.tsx`, detailpagina, installatiewizard | groot | middel | alles onder 200 regels |
-| 3 | Web in modules: eigen `api.ts`, routes en menu per module | middel | middel | `client.ts` is opgedeeld |
-| 4 | Server in modules: registratie, routes en toegang per module | middel | **hoog** (toegang) | `Program.cs` is een modulelijst; toegangstests groen |
-| 5 | Grote klassen splitsen: `GebruikersOpslag`, `SpotIndex`, `DownloadBeheer`, `PluginBeheer`, `MeilisearchZoeker` | groot | middel | alles onder 200 regels |
-| 6 | Plugins beschrijven zichzelf (`menu`, `tabbladen`, `levert`); vaste namen eruit | groot | middel | geen pluginnaam meer in kern en web |
-| 7 | Bibliotheek als plugin (**punt #37**) en SABnzbd helemaal uit de kern | middel | **hoog** (bestaande `.strm`-bestanden moeten blijven werken) | uit te zetten zonder restjes |
-| 8 | Desktop-app en de grote bestanden in plugins (`PlexStreamer`, `Ondertitels`, `Wensenlijst`) | middel | laag | alles onder 200 regels |
+| 3 | Modules in web en server: eigen routes, aanroepen, registratie en toegang per onderdeel | groot | **hoog** (toegang) | `Program.cs` en `client.ts` zijn opgedeeld |
+| 4 | Vaste afspraken voor plugins: `plugin.json` krijgt `menu`, `tabbladen` en `levert`; vaste pluginnamen uit kern en web | groot | middel | een plugin toevoegen raakt de kern niet |
+| 5 | Onderdelen naar plugins, één per keer: Bibliotheek (**#37**), SABnzbd, filminfo, meldingen, Meilisearch, omzetten, onderhoud | zeer groot | **hoog** (bestaande gegevens en `.strm`-bestanden moeten blijven werken) | elk onderdeel kan uit zonder restjes |
+| 6 | Grote klassen splitsen: `GebruikersOpslag`, `SpotIndex`, `DownloadBeheer`, `PluginBeheer`, desktop-app en grote plugins | groot | middel | alles onder 200 regels |
 
-**Waarom #37 pas in fase 7:** nu verhuizen betekent dat de bibliotheek daarna nog een keer op de schop gaat zodra `levert` er is. Wil je hem toch eerder, dan kan dat na fase 4.
+**Bijwerken mag niets kosten:** bij de eerste start na een verhuizing installeert de server de nieuwe plugin zelf en neemt instellingen en gegevens over.
 
 ## 6. Werkafspraken tijdens de ombouw
 
 - Eén fase tegelijk, in kleine commits. Geen nieuwe functies in dezelfde commit als verplaatsen.
 - Eerst synchroniseren (`git fetch`), dan werken.
 - `web/` is normaal van Codex: per fase afspreken wie het doet, zodat niet twee mensen hetzelfde bestand verbouwen.
-- Na fase 2, 4, 6 en 7 een release, zodat fouten niet opstapelen.
+- Na fase 2, 3, 4 en na elk verhuisd onderdeel in fase 5 een release, zodat fouten niet opstapelen.
 - Database en instellingen blijven hetzelfde; bijwerken mag nooit gegevens kosten.
 
 ## 7. Nog te beslissen
 
-1. Mag fase 7 (Bibliotheek) wachten tot na fase 6? (Advies: ja.)
-2. Wie doet de web-fases 2 en 3: Claude of Codex?
-3. Desktop-app: blijft die? Zo niet, dan vervalt een deel van fase 8.
+1. Klopt de verdeling in 4.1? Vooral: moeten downloaden en rechtstreeks afspelen in de kern blijven?
+2. Wie doet het web-werk: Claude of Codex?
+3. Desktop-app: blijft die? Zo niet, dan vervalt een deel van fase 6.
