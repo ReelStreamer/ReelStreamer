@@ -34,6 +34,7 @@ Open: de echte productieplayer is nog niet bevestigd als werkend. Release `pc-v2
 - De Meilisearch-healthcheck vanaf LXC 130 antwoordt wel met `available`. De tijdelijke time-out in de herindexering mag dus de NZBstreamer-server niet stoppen.
 - De worker behandelt `TaskCanceledException` nu als tijdelijke Meilisearch-storing en plant een nieuwe poging; een regressietest simuleert een trage Meilisearch en controleert dat de worker blijft draaien. De snelle build slaagt met 512 .NET-tests en 79 webtests.
 - Release `pc-v2026.12.13.11` is gepubliceerd en via de checksum-controlerende LXC-updater uitgerold. De externe proxy en de lokale healthcheck op LXC 130 antwoorden HTTP 200 met versie `.13.11`; systemd meldt `active`, nul herstarts en geen fouten na de uitrol.
+- De Docker-workflow voor `.13.11` is geslaagd; het GHCR-manifest is gecontroleerd en bevat `linux/amd64` en `linux/arm64`.
 - De releasebrowserrooktest doorloopt de wizard, opent een testspot en bereikt de speler; hij speelt geen film af. **Nog open:** een echte beschermde HEVC-film afspelen en doorspoelen in een aangemelde browser, de encoderregel tijdens die omzetting controleren en de Docker-GPU-doorgifte op een GPU-host testen.
 
 ## Webplayer-regressie
