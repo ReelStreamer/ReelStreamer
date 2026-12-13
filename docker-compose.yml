@@ -3,9 +3,11 @@ services:
     image: ghcr.io/strammermax/nzbstreamer:latest
     ports:
       - "127.0.0.1:8100:8100"
-    # Optionele Intel/AMD VAAPI-encoding: haal de host-GID's op met
-    # `getent group video` en `getent group render`, stel VIDEO_GID/RENDER_GID in,
-    # en schakel deze regels in. Zonder GPU blijft kopiëren het fallbackgedrag.
+    # Optionele Intel/AMD VAAPI-encoding: zorg op de Docker-host voor VAAPI-drivers
+    # en /dev/dri/renderD*. Haal de GID's op met `getent group video` en
+    # `getent group render`, schakel devices/group_add in en start Compose met
+    # VIDEO_GID="$(getent group video | cut -d: -f3)" RENDER_GID="$(getent group render | cut -d: -f3)" docker compose up -d.
+    # Zonder deze doorgifte blijft kopiëren het fallbackgedrag.
     # devices:
     #   - /dev/dri:/dev/dri
     # group_add:

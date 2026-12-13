@@ -97,6 +97,23 @@ docker compose up -d
 
 Open <http://localhost:8100>. Compose bindt standaard alleen aan `127.0.0.1`; instellingen en database staan in het volume `nzbstreamer-data`. Als je de binding naar je LAN wijzigt, stel dan eerst een beheeraccount in. PlexStreamer vraagt extra FUSE/WinFsp-configuratie en werkt niet met de gewone Docker-instellingen.
 
+### Intel/AMD GPU voor video
+
+VAAPI-transcodering is optioneel. De Linux-host moet de GPU-driver hebben en `/dev/dri/renderD*` aanbieden. Haal de groeps-ID's op de host op:
+
+```sh
+getent group video
+getent group render
+```
+
+Schakel in `docker-compose.yml` de regels onder `devices` en `group_add` in en start Compose met de GID's van die host:
+
+```sh
+VIDEO_GID="$(getent group video | cut -d: -f3)" RENDER_GID="$(getent group render | cut -d: -f3)" docker compose up -d
+```
+
+Zonder GPU-doorgifte blijft NZBstreamer video kopiëren wanneer de browser het bronformaat aankan. De container gebruikt de GPU niet automatisch; de hostdevice en beide groepen moeten toegankelijk zijn voor de container.
+
 ## Vanuit de broncode bouwen
 
 Op Windows met .NET 10, Node.js, PowerShell 7 en de C++-bouwtools:

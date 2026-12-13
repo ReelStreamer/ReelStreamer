@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiFout, api } from '../../../api/client'
-import type { BibliotheekInstellingen, BibliotheekItem, PluginStatus, SpotSyncStatus, Uitslag } from '../../../api/typen'
+import type { BibliotheekInstellingen, BibliotheekItem, PluginStatus, SpotSyncStatus, Uitslag, VideoOmzettingStatus } from '../../../api/typen'
 import styles from './ServerStatus.module.css'
 import instellingenStijl from '../instellingen/Instellingen.module.css'
 import ComponentCard from '@/components/ComponentCard'
@@ -47,6 +47,7 @@ const datum = (waarde: string | null) => waarde && Number.isFinite(Date.parse(wa
 export function StatusOverzicht() {
   const cache = useQueryClient()
   const server = useQuery({ queryKey: ['dashboard-server'], queryFn: api.gezondheid, ...kaartQuery })
+  const video = useQuery<VideoOmzettingStatus>({ queryKey: ['dashboard-video-omzetting'], queryFn: api.videoOmzettingStatus, ...kaartQuery })
   const spots = useQuery<SpotSyncStatus>({ queryKey: ['dashboard-spots'], queryFn: api.spotsSyncStatus, ...kaartQuery })
   const plugins = useQuery<PluginStatus[]>({ queryKey: ['dashboard-plugins'], queryFn: api.pluginStatus, ...kaartQuery })
   const bibliotheekInstellingen = useQuery<BibliotheekInstellingen>({ queryKey: ['dashboard-bibliotheek-instellingen'], queryFn: api.bibliotheekInstellingen, ...kaartQuery })
@@ -71,6 +72,12 @@ export function StatusOverzicht() {
           <Paneel titel="Server" laden={server.isPending} fout={server.isError}>
             <p className="mb-1"><Badge bg={server.data?.status === 'ok' ? 'success' : 'danger'}>{server.data?.status === 'ok' ? 'Gezond' : 'Niet bereikbaar'}</Badge></p>
             {server.data?.versie && <p className="mb-0">Versie {server.data.versie}</p>}
+          </Paneel>
+          <Paneel titel="Video-omzetting" laden={video.isPending} fout={video.isError}>
+            {!video.data?.bericht ? <p className="mb-0">Nog geen omzetting geregistreerd.</p> : <>
+              <p className="mb-1 text-break">{video.data.bericht}</p>
+              <p className="mb-0 text-muted">Laatst geregistreerd: {datum(video.data.wanneer)}</p>
+            </>}
           </Paneel>
           <Paneel titel="Spots" laden={spots.isPending} fout={spots.isError}>
             <p className="mb-1"><strong>{spots.data?.spots.toLocaleString('nl-NL') ?? 0}</strong> spots</p>

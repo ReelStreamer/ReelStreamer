@@ -1,6 +1,6 @@
 // API-laag: schermen gebruiken alleen `api`. Nu nepdata (nep.ts); straks de server (zelfde typen).
 import * as nep from './nep'
-import type { AchtergrondInstellingen, BekendWachtwoord, BibliotheekInstellingen, BibliotheekItem, Beschikbaarheid, Blacklist, Blokkade, ControleInstellingen, DownloadMapInstellingen, DownloadStatus, ExportImportVoorbeeld, GeenRuimte, GevondenOndertitel, MetadataInstellingen, MetadataWijziging, MovieHash, NzbInfo, Ondertitel, PluginImport, PluginInstallatie, PluginManifest, PluginStatus, PluginWaarden, ReleaseVoorkeur, SabnzbdInstellingen, SabnzbdToevoeging, SabnzbdWachtrij, ServerUpdates, ServerUpdateStatus, Spot, SpotInfo, SpotLijst, SpotVraag, SpotSyncStatus, SpotVolledig, SpotReactie, SteamSleutelStatus, SteamSpelInfo, TestInrichtingVoorbeeld, TestUitslag, Uitslag, WachtwoordInstellingen } from './typen'
+import type { AchtergrondInstellingen, BekendWachtwoord, BibliotheekInstellingen, BibliotheekItem, Beschikbaarheid, Blacklist, Blokkade, ControleInstellingen, DownloadMapInstellingen, DownloadStatus, ExportImportVoorbeeld, GeenRuimte, GevondenOndertitel, MetadataInstellingen, MetadataWijziging, MovieHash, NzbInfo, Ondertitel, PluginImport, PluginInstallatie, PluginManifest, PluginStatus, PluginWaarden, ReleaseVoorkeur, SabnzbdInstellingen, SabnzbdToevoeging, SabnzbdWachtrij, ServerUpdates, ServerUpdateStatus, Spot, SpotInfo, SpotLijst, SpotVraag, SpotSyncStatus, SpotVolledig, SpotReactie, SteamSleutelStatus, SteamSpelInfo, TestInrichtingVoorbeeld, TestUitslag, Uitslag, VideoOmzettingStatus, WachtwoordInstellingen } from './typen'
 
 type ApiErrorBody = { melding?: string; detail?: string; fouten?: Record<string, string> }
 
@@ -48,6 +48,7 @@ export interface Gezondheid { status: string; versie: string }
 
 export const api = {
   gezondheid: () => haal<Gezondheid>('/api/health'),
+  videoOmzettingStatus: () => haal<VideoOmzettingStatus>('/api/instellingen/video-omzetting'),
   installatieWizardStarten: () => haal<void>('/api/instellen/start', { method: 'POST' }),
   accountModusWijzigen: (waarden: { modus: 'een' | 'meerdere'; naam?: string; wachtwoord?: string; bevestiging?: string }) => haal<{ accountsAan: boolean; aangemeld: boolean; naam: string | null; rol: string | null }>('/api/instellingen/modus', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(waarden) }),
   instellingenExporteren: async (wachtwoord: string) => {

@@ -123,6 +123,7 @@ export interface Uitslag {
   compleet: boolean
   percentage: number
 }
+export interface VideoOmzettingStatus { bericht: string | null; wanneer: string | null }
 export interface Beschikbaarheid extends Uitslag {
   alternatief: Spot | null   // alleen bij gaten: beste andere versie van dezelfde film
 }

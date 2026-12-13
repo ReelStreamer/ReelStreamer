@@ -51,6 +51,7 @@ await new InstallatieWizard(Console.In, Console.Out).ProbeerInrichtingBestandAsy
 var instellingenOpslag = new InstellingenOpslag(data);
 builder.Services.AddSingleton(instellingenOpslag);
 builder.Services.AddSingleton<ActieveStreams>();
+builder.Services.AddSingleton<VideoOmzettingStatus>();
 builder.Services.AddSingleton(sp => new ServerUpdateBeheer(data,
     typeof(Program).Assembly.GetName().Version ?? new Version(0, 0)));
 builder.Services.AddSingleton(sp => new ServerUpdateWorker(sp.GetRequiredService<InstellingenOpslag>(), sp.GetRequiredService<ServerUpdateBeheer>(),
@@ -1351,6 +1352,8 @@ app.MapPut("/api/instellingen/achtergrond", (AchtergrondInstellingen a, Instelli
 });
 app.MapGet("/api/instellingen/meilisearch", (MeilisearchZoeker meilisearch) =>
     Results.Json(meilisearch.Status(), ServerJson.Default.MeilisearchInstellingenStatus));
+app.MapGet("/api/instellingen/video-omzetting", (VideoOmzettingStatus status) =>
+    Results.Json(status.Lees(), ServerJson.Default.VideoOmzettingStatusSnapshot));
 app.MapPut("/api/instellingen/meilisearch", async (MeilisearchInstellingenVerzoek v, MeilisearchZoeker meilisearch, CancellationToken ct) =>
 {
     if (v.Url is null || v.Url.Length > 512 || v.IndexNaam is null || v.IndexNaam.Length is < 1 or > 128 ||
@@ -1720,7 +1723,7 @@ app.MapGet("/api/stream/{id}/download/{nr:int}",(string id,int nr,DownloadBeheer
 // Omzetten voor de browser (5.2): MP4 met AAC. ?start=seconden om door te spoelen. Bron = eigen /api/stream via
 // loopback (ffmpeg zoekt dan zelf met Range); zonder echte poort (tests) via stdin vanaf het begin.
 var omzetter = new Lazy<Omzetter?>(Omzetter.Zoek);
-app.MapGet("/api/stream/{id}/mp4", async (string id, string? bestand, string? wachtwoord, double? start, HttpContext ctx, NzbOpslag opslag, Verbindingen verbindingen, StreamSessies sessies, SpotVoorlader spots, BekendeWachtwoorden bekend, ILogger<Omzetter> logger, CancellationToken ct) =>
+app.MapGet("/api/stream/{id}/mp4", async (string id, string? bestand, string? wachtwoord, double? start, HttpContext ctx, NzbOpslag opslag, Verbindingen verbindingen, StreamSessies sessies, SpotVoorlader spots, BekendeWachtwoorden bekend, ILogger<Omzetter> logger, VideoOmzettingStatus videoStatus, CancellationToken ct) =>
 {
     if (opslag.Lees(id) is not { } nzb) return Results.NotFound();
     if (!verbindingen.Ingesteld) return Results.Json(new Melding("Stel eerst een newsserver in."), ServerJson.Default.Melding, statusCode: 503);
@@ -1745,7 +1748,7 @@ app.MapGet("/api/stream/{id}/mp4", async (string id, string? bestand, string? wa
     return Results.Stream(async uit =>
     {
         await using (stroom) await o.ZetOmAsync(url, url is null ? stroom : null, start ?? 0, headers, uit,
-            bericht => logger.LogInformation("{VideoOmzetting}", bericht), ct);
+            bericht => { videoStatus.Bewaar(bericht); logger.LogInformation("{VideoOmzetting}", bericht); }, ct);
     }, "video/mp4");
 });
 
@@ -2061,6 +2064,7 @@ public sealed record VerbindingenWijziging(string? Host, int Poort, bool Ssl, st
 [JsonSerializable(typeof(ControleInstellingen))]
 [JsonSerializable(typeof(MeilisearchInstellingenVerzoek))]
 [JsonSerializable(typeof(MeilisearchInstellingenStatus))]
+[JsonSerializable(typeof(VideoOmzettingStatusSnapshot))]
 [JsonSerializable(typeof(MetadataWijziging))]
 [JsonSerializable(typeof(MetadataTestVerzoek))]
 [JsonSerializable(typeof(InfoVerzoek))]
