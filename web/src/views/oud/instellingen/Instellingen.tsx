@@ -101,7 +101,7 @@ const INTRO: Record<InstellingenTab, [wat: string, waarom: string]> = {
   filters: ['Hier bewaar je persoonlijke zoekcombinaties en pas je ze toe op de spotlijst.', 'Zo kun je met één klik terug naar je vaste zoekfilters.'],
   onderhoud: ['Hier wis je gekozen delen van de spotdatabase of afbeeldingcache.', 'Je ziet eerst hoeveel ruimte en items worden geraakt; accounts en downloads blijven staan.'],
   wensmeldingen: ['Stel optionele e-mail- en Telegrammeldingen voor gevonden wensen in.', 'Deze kanalen staan standaard uit; geheimen worden op de server bewaard.'],
-  meilisearch: ['Koppel optioneel een Meilisearch-server voor fuzzy search en typfoutcorrectie.', 'Als Meilisearch uitstaat of niet bereikbaar is, zoekt NZBstreamer verder met SQLite.'],
+  meilisearch: ['Koppel optioneel een Quicksearch-server voor fuzzy search en typfoutcorrectie.', 'Als Quicksearch uitstaat of niet bereikbaar is, zoekt NZBstreamer verder met SQLite.'],
 }
 
 const naam = (tab: InstellingenTab) => INSTELLINGEN_TABS.find(([id]) => id === tab)![1]
