@@ -16,6 +16,16 @@ public sealed class DevLoginTests
         Assert.That(new DevLogin("192.168.1.47").Toegestaan(IPAddress.Parse(verbinding), doorgestuurd, host), Is.EqualTo(verwacht));
 
     [Test]
+    public void InterneOmzettingHoudtHetAdresVanDeKijker()
+    {
+        var ctx = new Microsoft.AspNetCore.Http.DefaultHttpContext();
+        ctx.Connection.RemoteIpAddress = IPAddress.Loopback;
+        ctx.Request.Headers["X-Forwarded-For"] = "192.168.1.47";
+        var koppen = StreamAuthenticatie.MaakKoppen(ctx.Request, null);
+        Assert.That(new DevLogin("192.168.1.47").Toegestaan(IPAddress.Loopback, koppen["X-Forwarded-For"], "127.0.0.1"), Is.True);
+    }
+
+    [Test]
     public void StaatStandaardUit()
     {
         Assert.That(new DevLogin(null).Aan, Is.False);

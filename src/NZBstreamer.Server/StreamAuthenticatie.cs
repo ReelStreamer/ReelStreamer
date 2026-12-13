@@ -19,6 +19,19 @@ internal static class StreamAuthenticatie
         else if (request.Query["sleutel"].FirstOrDefault() is { Length: > 0 } sleutel)
             headers["Authorization"] = "Bearer " + sleutel;
 
+        // Zonder cookie of sleutel (DevLogin): geef het adres van de kijker door, anders is de interne aanvraag 127.0.0.1.
+        if (!headers.ContainsKey("Cookie") && !headers.ContainsKey("Authorization") && Kijker(request) is { } kijker)
+            headers["X-Forwarded-For"] = kijker;
+
         return headers;
+    }
+
+    private static string? Kijker(HttpRequest request)
+    {
+        var verbinding = request.HttpContext.Connection.RemoteIpAddress;
+        var doorgestuurd = request.Headers["X-Forwarded-For"].ToString();
+        if (verbinding is not null && System.Net.IPAddress.IsLoopback(verbinding) && doorgestuurd.Length > 0)
+            return doorgestuurd.Split(',')[^1].Trim();
+        return verbinding?.ToString();
     }
 }
