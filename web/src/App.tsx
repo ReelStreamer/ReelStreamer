@@ -18,6 +18,17 @@ const ServerUpdateWaarschuwing = () => {
     stroom.addEventListener('server-update', waarschuwing)
     return () => stroom.close()
   }, [])
+  // De melding kan opnieuw binnenkomen: verdwijnt zodra de server al op de nieuwe versie draait.
+  useEffect(() => {
+    if (!update?.nieuwsteVersie) return
+    let weg = false
+    const controleer = () => void fetch('/api/health').then(r => r.json()).then((h: { versie?: string }) => {
+      if (!weg && h.versie === update.nieuwsteVersie) zetUpdate(null)
+    }).catch(() => { /* De server herstart nog. */ })
+    controleer()
+    const timer = window.setInterval(controleer, 5000)
+    return () => { weg = true; window.clearInterval(timer) }
+  }, [update])
   if (!update) return null
   return <div className="alert alert-warning position-fixed top-0 start-50 translate-middle-x mt-3 shadow" role="alert" aria-live="assertive" style={{ zIndex: 1100, width: 'min(46rem, calc(100vw - 2rem))' }}>
     <div className="d-flex justify-content-between align-items-start gap-3"><span><strong>Serverherstart aangekondigd.</strong> NZBstreamer werkt bij naar versie {update.nieuwsteVersie ?? 'de nieuwste versie'} en start zo opnieuw.</span><button type="button" className="btn-close" aria-label="Melding sluiten" onClick={() => zetUpdate(null)} /></div>
