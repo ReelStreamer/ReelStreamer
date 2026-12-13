@@ -5,7 +5,9 @@ using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.Extensions.DependencyInjection;
 using NZBstreamer.Core.Instellingen;
+using NZBstreamer.Server;
 
 namespace NZBstreamer.Tests;
 
@@ -100,6 +102,22 @@ public class StreamApiTests
             Assert.That(r.Headers.AcceptRanges, Does.Contain("bytes"));
             Assert.That(await r.Content.ReadAsByteArrayAsync(), Is.EqualTo(film));
         });
+    }
+
+    [Test]
+    public async Task ExterneSpelerKanStreamenMetVideosleutel()
+    {
+        var users = fabriek.Services.GetRequiredService<GebruikersOpslag>();
+        var admin = users.EersteGebruiker("beheer", "een-lang-testwachtwoord", IPAddress.Loopback, null, [], new ReleaseVoorkeur()).Gebruiker!;
+        using var login = await client.PostAsJsonAsync("/api/aanmelden", new { naam = "beheer", wachtwoord = "een-lang-testwachtwoord" });
+        Assert.That(login.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
+        var id = await UploadAsync(Nzb());
+        var sleutel = users.VervangBibliotheekSleutel(admin.Id, id).Sleutel;
+        using var stream = await client.GetAsync($"/api/stream/{id}?sleutel={Uri.EscapeDataString(sleutel)}");
+
+        Assert.That(stream.StatusCode, Is.EqualTo(HttpStatusCode.OK), await stream.Content.ReadAsStringAsync());
+        Assert.That(await stream.Content.ReadAsByteArrayAsync(), Is.EqualTo(film));
     }
 
     [Test]

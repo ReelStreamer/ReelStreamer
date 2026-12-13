@@ -1,9 +1,37 @@
 using NZBstreamer.Core.Streamen;
+using Microsoft.AspNetCore.Http;
+using NZBstreamer.Server;
 
 namespace NZBstreamer.Tests;
 
 public class VideocoderingTests
 {
+    [Test]
+    public void InterneOmzettingNeemtDeBrowserSessieMee()
+    {
+        var request = new DefaultHttpContext().Request;
+        request.Headers.Cookie = $"{GebruikersOpslag.SessieCookie}=test-sessie";
+
+        var koppen = StreamAuthenticatie.MaakKoppen(request, "rar-wachtwoord");
+
+        Assert.Multiple(() =>
+        {
+            Assert.That(koppen["Cookie"], Is.EqualTo($"{GebruikersOpslag.SessieCookie}=test-sessie"));
+            Assert.That(koppen["X-Wachtwoord"], Is.EqualTo("rar-wachtwoord"));
+        });
+    }
+
+    [Test]
+    public void InterneOmzettingNeemtEenVideosleutelAlsBearerMee()
+    {
+        var request = new DefaultHttpContext().Request;
+        request.QueryString = new QueryString("?sleutel=test-videosleutel");
+
+        var koppen = StreamAuthenticatie.MaakKoppen(request, null);
+
+        Assert.That(koppen["Authorization"], Is.EqualTo("Bearer test-videosleutel"));
+    }
+
     [TestCase("h264,yuv420p", true)]
     [TestCase("h264,yuv420p10le", false)]
     [TestCase("hevc,yuv420p10le", false)]

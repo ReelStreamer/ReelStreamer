@@ -1737,7 +1737,7 @@ app.MapGet("/api/stream/{id}/mp4", async (string id, string? bestand, string? wa
         stroom = Stream.Null;
         url = $"{lus}/api/stream/{id}" + (bestand is null ? "" : "?bestand=" + Uri.EscapeDataString(bestand));
     }
-    var headers = ww is null ? new Dictionary<string, string>() : new() { ["X-Wachtwoord"] = ww };
+    var headers = StreamAuthenticatie.MaakKoppen(ctx.Request, ww);
     return Results.Stream(async uit =>
     {
         await using (stroom) await o.ZetOmAsync(url, url is null ? stroom : null, start ?? 0, headers, uit,

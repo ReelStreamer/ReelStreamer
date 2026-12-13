@@ -19,3 +19,9 @@ Niet afgerond. De LXC-hardware en VAAPI-encoder zijn gecontroleerd, maar de vide
 - De weergave van die regel op de serverstatuspagina en de GPU-doorgifte-instructies voor Docker zijn niet gecontroleerd.
 
 Voor afronding is een ingelogde browser/testaccount op NZBstreamer nodig, plus een bekend HEVC-release-ID dat op de server kan worden afgespeeld. Deel geen wachtwoord in de repository of het verslag.
+
+## Webplayer-regressie gevonden
+
+Bij de MP4-terugval werden de cookie of scoped videosleutel van de browseraanvraag niet meegestuurd naar de interne ffprobe/ffmpeg-aanvraag. Daardoor kon de omzetter de beschermde stream niet lezen. De interne aanvraag geeft nu de sessie of bearer-sleutel door en behoudt het archiefwachtwoord. Een integratietest controleert een externe stream met scoped sleutel; een webtest controleert dat de speler eerst de oorspronkelijke stream probeert en na een codec-fout naar MP4 omschakelt.
+
+De fout is lokaal gebouwd en getest, maar nog niet op LXC 130 geïnstalleerd of via een browser op productie bevestigd. Vanuit deze sessie zijn node 97 en 98 niet bereikbaar via SSH of Proxmox-beheer; de health-check op LXC 130 meldt nog `2026.12.13.6` en een anonieme streamaanvraag blijft terecht afgeschermd.
