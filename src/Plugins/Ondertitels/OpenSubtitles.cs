@@ -194,6 +194,7 @@ internal sealed record OsDownload([property: JsonPropertyName("link")] string? L
 [JsonSerializable(typeof(OsDownloadVraag))]
 [JsonSerializable(typeof(OsDownload))]
 [JsonSerializable(typeof(List<Gevonden>))]
+[JsonSerializable(typeof(Uitslag))]
 [JsonSerializable(typeof(SubdlAntwoord))]
 [JsonSerializable(typeof(SsAntwoord))]
 [JsonSerializable(typeof(List<SsFilm>))]
