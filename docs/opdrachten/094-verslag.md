@@ -2,7 +2,7 @@
 
 ## Status
 
-Niet afgerond: de wijziging is lokaal gebouwd en getest, maar niet op LXC 130 gepubliceerd of gecontroleerd.
+Niet afgerond: `pc-v2026.12.13.6` is via de bestaande updater op LXC 130 geïnstalleerd. `/api/health` meldt versie `2026.12.13.6` en de service is actief. De instellingenpagina is nog niet met een beheerder- en gebruikersaccount in de productiebrowser gecontroleerd.
 
 ## Gedaan
 
@@ -23,4 +23,4 @@ Niet afgerond: de wijziging is lokaal gebouwd en getest, maar niet op LXC 130 ge
 
 ## Nog nodig
 
-Publiceer de wijziging en controleer de tabindeling op LXC 130 met een beheerder- en gebruikersaccount. Tot die controle is opdracht 094 open.
+Controleer de tabindeling op LXC 130 met een beheerder- en gebruikersaccount. Tot die controle is opdracht 094 open.
