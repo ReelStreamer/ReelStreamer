@@ -1,7 +1,10 @@
 import { useState } from 'react'
-import { Button } from 'react-bootstrap'
+import { Button, Dropdown } from 'react-bootstrap'
 import { useWeergave } from '@/views/spots/filterState/useWeergave'
-import { usePluginActies, voerActieUit } from './pluginActies'
+import { usePluginActies, voerActieUit, type PluginActie } from './pluginActies'
+
+// De mediaspelers komen samen in één knop "Naar mediaspeler".
+const SPELERS = ['jellystreamer', 'plexstreamer', 'embystreamer', 'kodistreamer']
 
 type Props = { messageId?: string; nzbId?: string; categorie?: number; className?: string; variant?: string; verborgen?: string[] }
 
@@ -11,16 +14,29 @@ const PluginActieKnoppen = ({ messageId, nzbId, categorie, className = '', varia
   const acties = usePluginActies(nzbId ? 'nzb' : 'spot', categorie)
   const [bezig, setBezig] = useState('')
   const uit = [...(useWeergave().verborgenKnoppen ?? []), ...verborgen]
-  return acties.filter((a) => !uit.includes(`${a.plugin}/${a.id}`)).map((a) => {
-    const sleutel = `${a.plugin}/${a.id}`
-    return (
-      <Button key={sleutel} size="sm" variant={variant} className={`${className} text-nowrap`} disabled={bezig === sleutel}
-        onClick={() => { setBezig(sleutel); void voerActieUit(a, nzbId ? { nzbId } : { messageId }).finally(() => setBezig('')) }}>
-        {a.icoon && <><svg className="sa-icon kaart-icoon d-inline-block align-text-bottom" aria-hidden="true"><use href={`/icons/sprite.svg#${a.icoon}`}></use></svg>{' '}</>}
-        {a.label}
+  const zichtbaar = acties.filter((a) => !uit.includes(`${a.plugin}/${a.id}`))
+  const spelers = zichtbaar.filter((a) => SPELERS.includes(a.plugin))
+  const voerUit = (a: PluginActie) => {
+    setBezig(`${a.plugin}/${a.id}`)
+    void voerActieUit(a, nzbId ? { nzbId } : { messageId }).finally(() => setBezig(''))
+  }
+  const teken = (naam: string) => <><svg className="sa-icon kaart-icoon d-inline-block align-text-bottom" aria-hidden="true"><use href={`/icons/sprite.svg#${naam}`}></use></svg>{' '}</>
+
+  return <>
+    {zichtbaar.filter((a) => !SPELERS.includes(a.plugin)).map((a) => (
+      <Button key={`${a.plugin}/${a.id}`} size="sm" variant={variant} className={`${className} text-nowrap`} disabled={bezig === `${a.plugin}/${a.id}`} onClick={() => voerUit(a)}>
+        {a.icoon && teken(a.icoon)}{a.label}
       </Button>
-    )
-  })
+    ))}
+    {spelers.length > 0 && (
+      <Dropdown className="d-inline-block">
+        <Dropdown.Toggle size="sm" variant={variant} className={`${className} text-nowrap`} disabled={bezig !== ''}>{teken('plus')}Naar mediaspeler</Dropdown.Toggle>
+        <Dropdown.Menu popperConfig={{ strategy: 'fixed' }} renderOnMount>
+          {spelers.map((a) => <Dropdown.Item key={`${a.plugin}/${a.id}`} onClick={() => voerUit(a)}>{a.label}</Dropdown.Item>)}
+        </Dropdown.Menu>
+      </Dropdown>
+    )}
+  </>
 }
 
 export default PluginActieKnoppen

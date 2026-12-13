@@ -69,7 +69,7 @@ const Rij = ({ spot, info, bewaard, favorieteSpotter, sab, wisselBewaard, wissel
         {sab && <Button size="sm" className="me-1" variant="success" disabled={bezig} title="Naar SABnzbd" onClick={() => void doe('sab')}>SAB</Button>}
         <PluginActieKnoppen messageId={spot.messageId} categorie={spot.categorie} className="me-1" variant="success" />
         <Button size="sm" className="me-1" variant="outline-primary" disabled={bezig} title="NZB-bestand downloaden" onClick={() => void doe('nzb')}>NZB</Button>
-        <Button size="sm" variant={bewaard ? 'warning' : 'outline-secondary'} aria-pressed={bewaard} title={bewaard ? 'Niet meer bewaren' : 'Bewaren'} onClick={() => wisselBewaard(spot.messageId)}>★</Button>
+        <Button size="sm" variant={bewaard ? 'warning' : 'outline-secondary'} aria-pressed={bewaard} title={bewaard ? 'Geen favoriet meer' : 'Favoriet'} onClick={() => wisselBewaard(spot.messageId)}>★</Button>
         {spot.spotterId && <Button size="sm" className="ms-1" variant={favorieteSpotter ? 'warning' : 'outline-secondary'} aria-pressed={favorieteSpotter} title={favorieteSpotter ? 'Spotter niet meer volgen' : 'Spotter als favoriet markeren'} aria-label={`${favorieteSpotter ? 'Spotter niet meer volgen' : 'Spotter als favoriet markeren'}: ${spot.poster}`} onClick={() => { if (spot.spotterId) wisselSpotter(spot.spotterId) }}>☆</Button>}
       </td>
     </tr>

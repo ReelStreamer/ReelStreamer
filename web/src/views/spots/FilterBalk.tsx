@@ -75,7 +75,7 @@ const FilterBalk = ({ subfilters, gegroepeerd, zetGegroepeerd, indeling, zetInde
           <option value="">Alle beginletters</option>
           {'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#'.split('').map((letter) => <option key={letter} value={letter}>{letter === '#' ? 'Overig' : letter}</option>)}
         </Form.Select>
-        <Button size="sm" variant={bewaard ? 'warning' : 'outline-secondary'} aria-pressed={bewaard} onClick={() => zet('bewaard', bewaard ? '' : 'true')}>★ Bewaard</Button>
+        <Button size="sm" variant={bewaard ? 'warning' : 'outline-secondary'} aria-pressed={bewaard} onClick={() => zet('bewaard', bewaard ? '' : 'true')}>★ Favorieten</Button>
         <Button size="sm" variant={favorieteSpotters ? 'warning' : 'outline-secondary'} aria-pressed={favorieteSpotters} onClick={() => zet('favorieteSpotters', favorieteSpotters ? '' : 'true')}>★ Spotters</Button>
         {adres.get('categorie') === 'series' && <Form.Check type="switch" id="filter-per-serie" className="mb-0" label="Alleen series" title="Elke serie één keer" checked={adres.get('perSerie') === 'true'} onChange={(e) => zet('perSerie', e.target.checked ? 'true' : '')} />}
         {!adres.get('categorie') && <Form.Check type="switch" id="filter-alleen-series" className="mb-0" label="Toon alleen series" checked={alleenSeries} onChange={(e) => zet('alleenSeries', e.target.checked ? 'true' : '')} />}
