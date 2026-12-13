@@ -14,7 +14,7 @@ Open: de echte productieplayer is nog niet bevestigd als werkend. Release `pc-v2
 - Een aanvullende fout in de pool is hersteld: time-out tijdens het openen van de eerste verbinding/begroeting krijgt nu één nieuwe poging zolang de HTTP-aanvraag zelf niet is afgebroken. Deze reparatie zit in `.13.9`; nepserver-regressietest en snelle build slagen (510 .NET-tests, 79 webtests).
 - De `.13.10`-release bevat de admin-afgeschermde API en statuskaart voor de laatst gekozen encoderregel en tijd, plus Docker-VAAPI-doorgifte-instructies in Docker Compose en README. Autorisatie en statusopslag zijn getest; volledige build slaagde met 511 .NET-tests en 79 webtests. De lint meldt bestaande waarschuwingen maar geen fouten. Compose-configuratievalidatie slaagt.
 - De nieuwe statusroute op LXC 130 antwoordt 401 zonder aanmeldsessie; de lokale autorisatietest bevestigt 403 voor een viewer en 200 voor een beheerder.
-- De `.13.9`-GHCR-manifest is gecontroleerd en bevat linux/amd64 en linux/arm64; de `.13.10`-workflow loopt nog. De Docker-engine op de ontwikkel-pc draait niet, dus containerstart en GPU-doorgifte zijn niet lokaal getest.
+- De `.13.10`-GHCR-manifest is gecontroleerd en bevat linux/amd64 en linux/arm64. De Docker-engine op de ontwikkel-pc draait niet, dus containerstart en GPU-doorgifte zijn niet lokaal getest.
 - Op LXC 130 slaagde een synthetische HDR-test met expliciete PQ/BT.2020-bronmetadata door de tonemapfilters en VAAPI-encoder. Dit controleert de filterketen, niet een echte HDR-film.
 - Na uitrol van `.13.10` slaagde opnieuw de synthetische H.264-VAAPI-encode als gebruiker `nzbstreamer`.
 - De releasebrowserrooktest doorliep de eerste wizard, opende een testspot en kwam bij de speler; er werd geen film afgespeeld.
