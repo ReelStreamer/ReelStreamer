@@ -233,3 +233,33 @@ public class KoppelaarTests
         try { Directory.Delete(map, true); } catch (IOException) { }
     }
 }
+
+public class FilmTabelUpgradeTests
+{
+    [Test]
+    public async Task TabelUitVersie22_InSpotsDb_GaatNaarFilmsDb()
+    {
+        var map = Directory.CreateTempSubdirectory("upgrade").FullName;
+        using (var oud = new SpotIndex(map))
+            await oud.BewaarAsync("free.pt", 10, [new("a@s", "Heat 1995", "", "p", 0, ["z0"], 1000, DateTimeOffset.UtcNow, 7, true, "S")], []);
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        File.Delete(Path.Combine(map, "films.db"));
+        using (var c = new Microsoft.Data.Sqlite.SqliteConnection($"Data Source={Path.Combine(map, "spots.db")};Pooling=False"))
+        {
+            c.Open();
+            using var cmd = c.CreateCommand();
+            cmd.CommandText = """
+                CREATE TABLE spot_film (spotid TEXT PRIMARY KEY, parentspotid TEXT, soort TEXT, imdbid TEXT, tmdbid INTEGER, parenttmdbid INTEGER,
+                  parentimdbid TEXT, serietmdbid INTEGER, seizoen INTEGER, aflevering INTEGER, zeker INTEGER NOT NULL, gezocht INTEGER NOT NULL);
+                INSERT INTO spot_film (spotid, soort, tmdbid, zeker, gezocht) VALUES ('a@s', 'film', 949, 1, 1);
+                """;
+            cmd.ExecuteNonQuery();
+        }
+
+        using var index = new SpotIndex(map);
+
+        Assert.That(index.SpotVanFilm("film", 949), Is.EqualTo("a@s"));
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        try { Directory.Delete(map, true); } catch (IOException) { }
+    }
+}

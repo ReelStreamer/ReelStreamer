@@ -64,3 +64,4 @@ Stand: **open** = nog niet gedaan, **klaar** = opgelost.
 | 56 | 13-12 | Instellingen, Achtergrond | Planner voor alles wat op een timer draait, zoals de geplande taken in Jellyfin (nu starten, stoppen, uren, voortgang) | Wens | | gebouwd, nog niet uitgerold |
 | 57 | 13-12 | Series | Eerste pagina van de serielijst duurde 9 seconden | Fout | | opgelost, nog niet uitgerold |
 | 58 | 13-12 | Steam-paneel | Steam-score werd niet gevonden: de oude applijst van Steam bestaat niet meer | Fout | | opgelost, nog niet uitgerold |
+| 59 | 13-12 | Server | Na de update van .22 naar .23 startte de server niet meer (duplicate column name: steamid) | Fout | | opgelost in .24 |
