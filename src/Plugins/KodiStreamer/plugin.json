@@ -1,7 +1,7 @@
 {
   "id": "kodistreamer",
   "naam": "KodiStreamer",
-  "versie": "1.1.0",
+  "versie": "1.1.1",
   "programma": "kodistreamer",
   "omschrijving": "Voegt NZBstreamer-releases toe aan Kodi via VideoLibrary.Scan.",
   "gebeurtenissen": ["spots-nieuw"],

@@ -262,6 +262,7 @@ export const api = {
   // Zonder nummers: alles.
   downloadZipUrl: (id: string, naam: string, nummers: number[] = []) =>
     `/api/download/${encodeURIComponent(id)}/zip?${new URLSearchParams([['naam', naam], ...nummers.map((n) => ['nr', String(n)])])}`,
+  downloadMp4Url: (id: string, start = 0, nr?: number) => `/api/download/${encodeURIComponent(id)}/mp4${queryString({ start: String(start), nr: nr === undefined ? undefined : String(nr) })}`,
   downloadStreamUrl: (id: string) => `/api/download/${encodeURIComponent(id)}/stream`,
   ondertitels: (id: string) => haal<Ondertitel[]>(`/api/stream/${encodeURIComponent(id)}/ondertitels`),
   ondertitelUrl: (_id: string, ondertitel: Ondertitel) => ondertitel.url,

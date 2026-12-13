@@ -1,7 +1,7 @@
 {
   "id": "embystreamer",
   "naam": "EmbyStreamer",
-  "versie": "1.1.0",
+  "versie": "1.1.1",
   "programma": "embystreamer",
   "omschrijving": "Voegt NZBstreamer-releases toe aan Emby via streambestanden.",
   "gebeurtenissen": ["spots-nieuw"],

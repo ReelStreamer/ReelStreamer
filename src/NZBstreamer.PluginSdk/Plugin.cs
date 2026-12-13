@@ -87,11 +87,35 @@ public static class Plugin
         return b;
     }
 
-    /// <summary>Voegt <c>GET /health</c> toe (de kern wacht daarop bij het starten).</summary>
+    /// <summary>
+    /// Voegt <c>GET /health</c> toe (de kern wacht daarop bij het starten) en vangt fouten op: een mislukte aanvraag
+    /// geeft een melding die de app kan tonen, de plugin blijft draaien.
+    /// </summary>
     public static WebApplication MetHealth(this WebApplication app)
     {
+        app.Use(FoutmeldingAsync);
         app.MapGet("/health", (RequestDelegate)(c => c.Response.WriteAsync("ok")));
         return app;
+    }
+
+    public static async Task FoutmeldingAsync(HttpContext ctx, RequestDelegate volgende)
+    {
+        try { await volgende(ctx); }
+        catch (Exception e) when (!ctx.Response.HasStarted && !ctx.RequestAborted.IsCancellationRequested)
+        {
+            // Alleen soort en plek loggen: de tekst van een fout kan een adres met sleutel bevatten.
+            Console.Error.WriteLine($"{ctx.Request.Path}: {e.GetType().Name}\n{e.StackTrace}");
+            var (status, melding) = e switch
+            {
+                IOException or UnauthorizedAccessException => (500, "Een bestand of map is niet bereikbaar."),
+                HttpRequestException or TaskCanceledException => (502, "De andere server is niet bereikbaar."),
+                System.Text.Json.JsonException => (502, "Onverwacht antwoord ontvangen."),
+                _ => (500, "Er ging iets mis in deze plugin. Zie het serverlog."),
+            };
+            ctx.Response.StatusCode = status;
+            ctx.Response.ContentType = "application/json";
+            await System.Text.Json.JsonSerializer.SerializeAsync(ctx.Response.Body, new ActieAntwoord(melding), SdkJson.Default.ActieAntwoord, ctx.RequestAborted);
+        }
     }
 
     public static WebApplication MapGebeurtenis(this WebApplication app, Func<string, int, CancellationToken, Task> handler)

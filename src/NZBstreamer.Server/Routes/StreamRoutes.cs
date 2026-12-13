@@ -89,6 +89,15 @@ internal static class StreamRoutes
             }, "video/mp4");
         });
 
+        // Gedownloade video die de browser niet aankan (Xvid-AVI, WMV): vanaf schijf omzetten. ?nr= kiest een bestand.
+        app.MapGet("/api/download/{id}/mp4", (string id, int? nr, double? start, DownloadBeheer beheer, ILogger<Omzetter> logger, VideoOmzettingStatus videoStatus, CancellationToken ct) =>
+        {
+            if (!NzbOpslag.GeldigId(id) || (nr is { } n ? beheer.BestandPad(id, n) : beheer.VideoPad(id)) is not { } pad) return Results.NotFound();
+            if (omzetter.Value is not { } o) return Results.Json(new Melding("ffmpeg ontbreekt; zet het in tools/ of installeer het."), ServerJson.Default.Melding, statusCode: 501);
+            return Results.Stream(uit => o.ZetOmAsync(pad, null, start ?? 0, new Dictionary<string, string>(), uit,
+                bericht => { videoStatus.Bewaar(bericht); logger.LogInformation("{VideoOmzetting}", bericht); }, ct), "video/mp4");
+        });
+
         static string? LoopbackAdres(HttpContext ctx)
         {
             if (ctx.Connection.LocalPort == 0) return null;                  // TestServer: geen echte poort

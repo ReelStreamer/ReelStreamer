@@ -1,7 +1,7 @@
 {
   "id": "sabnzbd",
   "naam": "SABnzbd",
-  "versie": "1.0.0",
+  "versie": "1.0.1",
   "programma": "sabnzbd",
   "omschrijving": "Stuurt spots en NZB's naar SABnzbd en beheert de wachtrij.",
   "instellingen": [

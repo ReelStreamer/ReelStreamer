@@ -1,7 +1,7 @@
 {
   "id": "jellystreamer",
   "naam": "JellyStreamer",
-  "versie": "1.1.0",
+  "versie": "1.1.1",
   "programma": "jellystreamer",
   "omschrijving": "Voegt NZBstreamer-releases toe aan Jellyfin via streambestanden.",
   "gebeurtenissen": ["spots-nieuw"],

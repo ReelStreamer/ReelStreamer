@@ -1,7 +1,7 @@
 {
   "id": "muziek",
   "naam": "Muziek",
-  "versie": "1.0.0",
+  "versie": "1.0.1",
   "programma": "muziek",
   "omschrijving": "Maakt een afspeellijst van audiobestanden in een release.",
   "gebruikersRoutes": [

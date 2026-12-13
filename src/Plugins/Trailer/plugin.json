@@ -1,7 +1,7 @@
 {
   "id": "trailer",
   "naam": "Bioscooptrailers",
-  "versie": "1.1.0",
+  "versie": "1.1.1",
   "programma": "trailer",
   "omschrijving": "Toont trailers van films die nu of binnenkort in Nederland draaien.",
   "gebruikersRoutes": [
