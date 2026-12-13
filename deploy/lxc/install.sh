@@ -26,6 +26,8 @@ fi
 command -v apt-get >/dev/null 2>&1 || { echo "De serverinstallatie verwacht een Debian-LXC met apt-get." >&2; exit 1; }
 apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y 7zip par2 ffmpeg unzip ca-certificates wget curl python3 sudo
+# Zonder 7zip-rar (Debian non-free) kan 7-Zip gecomprimeerde RAR-bestanden niet uitpakken.
+DEBIAN_FRONTEND=noninteractive apt-get install -y 7zip-rar || echo "7zip-rar niet geinstalleerd: zet non-free aan en draai apt-get install 7zip-rar."
 
 plugins=""
 if [ -d "$bron/plugins" ]; then

@@ -22,8 +22,18 @@ De server zoekt ze in deze volgorde: `tools/<os>/`, dan `tools/`, dan `PATH`.
 
 Op Linux installeer je ze met de pakketbeheerder:
 ```sh
-sudo apt install 7zip par2 ffmpeg
+sudo apt install 7zip 7zip-rar par2 ffmpeg
 ```
+`7zip-rar` is nodig: zonder dat pakket mislukt het uitpakken van gecomprimeerde RAR-bestanden met
+"Unsupported Method" (in de app: "7-Zip code 2"). Op Debian staat het in `non-free`, op Ubuntu in `multiverse`.
+
+De plugin **Lokale media** verplaatst downloads naar je eigen mappen. Draait NZBstreamer als systemd-dienst met
+`ProtectSystem=strict`, sta die mappen dan toe in `/etc/systemd/system/nzbstreamer.service.d/lokalemedia.conf`:
+```ini
+[Service]
+ReadWritePaths=-/mnt/media/movies -/mnt/media/series -/mnt/media/audio
+```
+Daarna `systemctl daemon-reload` en `systemctl restart nzbstreamer`.
 
 ## Starten
 ```powershell
