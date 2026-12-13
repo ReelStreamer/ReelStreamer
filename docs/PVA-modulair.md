@@ -77,7 +77,7 @@ Gevolg: een plugin toevoegen of veranderen betekent ook de kern en de web-app aa
 | Instellingen en geheimen | SABnzbd (de rest die nog in de kern zit) |
 | Newsserver (NNTP), yEnc, NZB | Filminfo en posters (TMDB, cijfers, cast, personen, Steam) |
 | Spots ophalen, opslaan en eenvoudig zoeken | Zoeken met Meilisearch |
-| Downloaden en uitpakken | Omzetten voor de browser (ffmpeg) |
+| Downloaden en uitpakken | Transcoding voor alle clients (ffmpeg), zie 4.1a |
 | Rechtstreeks afspelen | Meldingen |
 | Pluginplatform | Beschikbaarheidscontrole, centrale blacklist, snelheidstest |
 | Basisschermen van de web-app | Verbruik en logboek, opruimen, wachtwoordenboek |
@@ -85,6 +85,17 @@ Gevolg: een plugin toevoegen of veranderen betekent ook de kern en de web-app aa
 Elke plugin is een eigen proces en kost wat geheugen. Kleine onderdelen die bij elkaar horen komen daarom in één plugin (bijvoorbeeld "Onderhoud": opruimen, verbruik en snelheidstest).
 
 **Vervangbaar betekent: een vaste afspraak.** Per functie leggen we vast welke aanroepen een plugin moet aanbieden, met een versienummer en een test. Elke plugin die daaraan voldoet kan de andere vervangen. Valt een plugin weg of crasht die, dan verdwijnt alleen die functie.
+
+### 4.1a Transcoding geldt voor alle clients
+
+Een browser is maar één client; VLC, Kodi, Jellyfin, Plex, Emby en een tv zijn dat ook. Transcoding hoort daarom niet bij de webspeler, maar is een dienst bij het streamen:
+
+1. De client geeft een **profiel** mee: welke beeld- en geluidsformaten, resolutie en bitrate hij aankan.
+2. De kern kijkt wat er in het bestand zit.
+3. Past het bij het profiel, dan gaat het bestand ongewijzigd door.
+4. Past het niet, dan zet de plugin **Transcoding** alleen om wat nodig is (vaak alleen het geluid).
+
+Zonder de plugin krijgt elke client het originele bestand. Er zijn standaardprofielen per client, en de gebruiker kan er een kiezen. Voor streamen en voor gedownloade of lokale bestanden is het dezelfde dienst.
 
 ### 4.2 Hoe een module eruitziet (server)
 
@@ -131,7 +142,7 @@ Elke stap eindigt met: tests groen, commit, en waar nodig een korte controle in 
 | 2 | Web splitsen: `Instellingen.tsx` (één bestand per tabblad), dan `Speler.tsx`, `Plugins.tsx`, detailpagina, installatiewizard | groot | middel | alles onder 200 regels |
 | 3 | Modules in web en server: eigen routes, aanroepen, registratie en toegang per onderdeel | groot | **hoog** (toegang) | `Program.cs` en `client.ts` zijn opgedeeld |
 | 4 | Vaste afspraken voor plugins: `plugin.json` krijgt `menu`, `tabbladen` en `levert`; vaste pluginnamen uit kern en web | groot | middel | een plugin toevoegen raakt de kern niet |
-| 5 | Onderdelen naar plugins, één per keer: Bibliotheek (**#37**), SABnzbd, filminfo, meldingen, Meilisearch, omzetten, onderhoud | zeer groot | **hoog** (bestaande gegevens en `.strm`-bestanden moeten blijven werken) | elk onderdeel kan uit zonder restjes |
+| 5 | Onderdelen naar plugins, één per keer: Bibliotheek (**#37**), SABnzbd, filminfo, meldingen, Meilisearch, transcoding, onderhoud | zeer groot | **hoog** (bestaande gegevens en `.strm`-bestanden moeten blijven werken) | elk onderdeel kan uit zonder restjes |
 | 6 | Grote klassen splitsen: `GebruikersOpslag`, `SpotIndex`, `DownloadBeheer`, `PluginBeheer`, desktop-app en grote plugins | groot | middel | alles onder 200 regels |
 
 **Bijwerken mag niets kosten:** bij de eerste start na een verhuizing installeert de server de nieuwe plugin zelf en neemt instellingen en gegevens over.
