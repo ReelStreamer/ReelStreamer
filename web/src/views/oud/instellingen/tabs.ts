@@ -2,7 +2,7 @@ export const SERVER_INSTELLINGEN_TABS = [
   ['verbindingen', 'Verbindingen'], ['achtergrond', 'Achtergrond'], ['geblokkeerd', 'Geblokkeerd'], ['wachtwoorden', 'Wachtwoorden'],
   ['posters', 'Posters (TMDB)'], ['controle', 'Usenet-controle'], ['release', 'Releasekeuze'], ['bibliotheek', 'Bibliotheek'],
   ['downloadmap', 'Downloadmap'], ['mediamappen', 'Mediamappen'], ['updates', 'Updates'], ['sabnzbd', 'SABnzbd'], ['meenemen', 'Meenemen'],
-  ['wensmeldingen', 'Wensmeldingen'], ['meilisearch', 'Meilisearch'], ['onderhoud', 'Onderhoud'],
+  ['wensmeldingen', 'Wensmeldingen'], ['meilisearch', 'Quicksearch'], ['onderhoud', 'Onderhoud'],
 ] as const
 
 export const PERSOONLIJKE_INSTELLINGEN_TABS = [

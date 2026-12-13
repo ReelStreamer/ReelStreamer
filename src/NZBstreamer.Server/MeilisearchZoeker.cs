@@ -246,7 +246,7 @@ public sealed partial class MeilisearchZoeker : BackgroundService
         }
         actieveConfig = $"{config.Url}|{config.IndexNaam}";
         laatsteHerindex = DateTimeOffset.UtcNow;
-        statusTekst = "Meilisearch-index beschikbaar";
+        statusTekst = "Quicksearch-index beschikbaar";
         klok.Stop();
         if (klok.Elapsed >= TimeSpan.FromSeconds(5))
             logger.LogWarning("Trage Meilisearch-herindexering: {Spots} spots, {DuurMs} ms", huidigAantal, klok.ElapsedMilliseconds);

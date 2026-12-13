@@ -25,8 +25,8 @@ describe('Menu', () => {
     expect(actief('/instellingen')).toEqual(['Verbindingen'])
   })
 
-  it('opent de onderverdeelde serverinstellingen op de gekozen Meilisearch-tab', async () => {
+  it('opent de onderverdeelde serverinstellingen op de gekozen Quicksearch-tab', async () => {
     render(<MemoryRouter initialEntries={['/instellingen?tab=meilisearch']}><AppMenu menuItems={menuItems} /></MemoryRouter>)
-    expect(await screen.findByRole('link', { name: 'Meilisearch' })).toHaveClass('active')
+    expect(await screen.findByRole('link', { name: 'Quicksearch' })).toHaveClass('active')
   })
 })

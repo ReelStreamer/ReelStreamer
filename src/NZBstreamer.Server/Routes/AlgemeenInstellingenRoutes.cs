@@ -40,7 +40,7 @@ internal static class AlgemeenInstellingenRoutes
                 v.IndexNaam.Any(ch => !char.IsAsciiLetterOrDigit(ch) && ch is not ('_' or '-')))
                 return Results.BadRequest(new Melding("Vul een geldige URL en een indexnaam met letters, cijfers, _ of - in."));
             if (v.Aan && (!Uri.TryCreate(v.Url, UriKind.Absolute, out var u) || u.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(u.UserInfo) || !string.IsNullOrEmpty(u.Query) || !string.IsNullOrEmpty(u.Fragment)))
-                return Results.BadRequest(new Melding("De Meilisearch-URL moet een http- of https-adres zonder gebruikersnaam of query zijn."));
+                return Results.BadRequest(new Melding("De Quicksearch-URL moet een http- of https-adres zonder gebruikersnaam of query zijn."));
             if (v.ApiSleutel is { Length: > 2000 }) return Results.BadRequest(new Melding("De API-sleutel is te lang."));
             await meilisearch.OpslaanAsync(v, ct);
             return Results.Json(meilisearch.Status(), ServerJson.Default.MeilisearchInstellingenStatus);
