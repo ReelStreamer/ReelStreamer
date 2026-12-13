@@ -39,7 +39,7 @@ public sealed partial class StreamSessies(Func<IArtikelBron> bron, TimeSpan? hou
         var lui = sessies.GetOrAdd(sessiesleutel, _ => new Lazy<Task<Sessie>>(() => MaakAsync(nzb, bestand, kandidaten)));
         Sessie s;
         try { s = await lui.Value.WaitAsync(ct).ConfigureAwait(false); }
-        catch when (lui.Value.IsFaulted) { sessies.TryRemove(new(sessiesleutel, lui)); throw; }
+        catch when (lui.Value.IsFaulted || lui.Value.IsCanceled) { sessies.TryRemove(new(sessiesleutel, lui)); throw; }
         Interlocked.Exchange(ref s.LaatstGebruikt, Environment.TickCount64);
         return (await s.Open().ConfigureAwait(false), s.Info);
     }

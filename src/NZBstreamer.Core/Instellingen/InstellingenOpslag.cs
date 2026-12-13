@@ -62,10 +62,14 @@ public sealed record WensMeldingenInstellingen(bool EmailAan = false, string Hos
 public sealed record ServerUpdateInstellingen(bool Automatisch = false);
 
 /// <summary>Optionele Meilisearch-zoeklaag; de API-sleutel wordt apart in secrets.json bewaard.</summary>
+/// <summary>Maximale snelheid naar de newsserver in MB/s; 0 = onbeperkt.</summary>
+public sealed record SnelheidInstellingen(double MaxDownload = 0, double MaxUpload = 0);
+
 public sealed record MeilisearchInstellingen(bool Aan = false, string Url = "", string IndexNaam = "nzbstreamer");
 
-public sealed record Instellingen(VerbindingInstellingen Verbindingen, AchtergrondInstellingen? Achtergrond = null, ReleaseVoorkeur? Release = null, WachtwoordInstellingen? Wachtwoorden = null, MetadataInstellingen? Metadata = null, ControleInstellingen? Controle = null, BibliotheekInstellingen? Bibliotheek = null, SabnzbdInstellingen? Sabnzbd = null, string Bijnaam = "Anoniem", string BlacklistUrl = "https://spotlist.store/spotnet/blacklist.xml", WensMeldingenInstellingen? WensMeldingen = null, string? DownloadMap = null, ServerUpdateInstellingen? ServerUpdates = null, MeilisearchInstellingen? Meilisearch = null)
+public sealed record Instellingen(VerbindingInstellingen Verbindingen, AchtergrondInstellingen? Achtergrond = null, ReleaseVoorkeur? Release = null, WachtwoordInstellingen? Wachtwoorden = null, MetadataInstellingen? Metadata = null, ControleInstellingen? Controle = null, BibliotheekInstellingen? Bibliotheek = null, SabnzbdInstellingen? Sabnzbd = null, string Bijnaam = "Anoniem", string BlacklistUrl = "https://spotlist.store/spotnet/blacklist.xml", WensMeldingenInstellingen? WensMeldingen = null, string? DownloadMap = null, ServerUpdateInstellingen? ServerUpdates = null, MeilisearchInstellingen? Meilisearch = null, SnelheidInstellingen? Snelheid = null)
 {
+    [JsonIgnore] public SnelheidInstellingen SnelheidOfStandaard => Snelheid ?? new();
     public static Instellingen Standaard { get; } = new(new VerbindingInstellingen());
 
     /// <summary>Nooit null (oude settings.json zonder dit blok krijgt de standaard).</summary>

@@ -37,6 +37,7 @@ public sealed class NntpVerbinding : IAsyncDisposable
                 await ssl.AuthenticateAsClientAsync(new SslClientAuthenticationOptions { TargetHost = inst.Host }, limiet.Token).ConfigureAwait(false);
                 stroom = ssl;
             }
+            if (inst.Limiet is { } rem) stroom = new LimietStream(stroom, rem);
             if (inst.BytesOntvangen is { } tel) stroom = new TelStream(stroom, tel);
             var v = new NntpVerbinding(tcp, stroom, inst.Timeout);
             var (code, tekst) = await v.LeesStatusAsync(ct).ConfigureAwait(false);

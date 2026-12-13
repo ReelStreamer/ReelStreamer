@@ -4,6 +4,7 @@ import ApexChartClient from '@/components/client-wrappers/ApexChartClient'
 import { haal } from '@/api/client'
 import { useAanmelding } from '@/onderdelen/aanmelding'
 import { Button, OverlayTrigger, Popover } from 'react-bootstrap'
+import { snelheidSleutel, type Snelheid } from '@/views/oud/instellingen/SnelheidForm'
 
 type Meting = { meting: number; ontvangen: number; verzonden: number; meetreeks: string }
 type Punt = { tijd: number; download: number; upload: number }
@@ -64,7 +65,10 @@ export default function LiveVerkeer({ compact = false }: { compact?: boolean }) 
     },
   })
 
+  const limiet = useQuery({ queryKey: snelheidSleutel, enabled: compact && magBekijken, retry: false, queryFn: () => haal<Snelheid>('/api/instellingen/snelheid') })
+
   if (!magBekijken) return null
+  const maximum = (waarde?: number) => waarde ? mb(waarde) : 'onbeperkt'
   const punten = data?.punten ?? []
   const actueel = punten.at(-1)
   const piekDownload = Math.max(0, ...punten.map(p => p.download))
@@ -82,6 +86,7 @@ export default function LiveVerkeer({ compact = false }: { compact?: boolean }) 
       <Popover.Body>
         <div className="d-flex justify-content-between gap-3 mb-2"><span>Download: {totalen.data ? grootte(totalen.data.gedownload) : 'laden…'}</span><span>Upload: {totalen.data ? grootte(totalen.data.geserveerd) : 'laden…'}</span></div>
         <div className="small text-muted mb-2">Actueel: ↓ {mb(actueel.download)} · ↑ {mb(actueel.upload)}<br />Piek gemeten: ↓ {mb(piekDownload)} · ↑ {mb(piekUpload)}</div>
+        <div className="small text-muted mb-2">Maximum: ↓ {maximum(limiet.data?.maxDownload)} · ↑ {maximum(limiet.data?.maxUpload)}</div>
         <ApexChartClient type="area" height={180} width="100%" series={series} getOptions={volledigeOpties} />
       </Popover.Body>
     </Popover>

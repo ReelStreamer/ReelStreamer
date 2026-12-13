@@ -10,7 +10,7 @@ public sealed record TestUitslag(bool Ok, int? Code, string Melding, long Ms);
 /// Beheert twee pools op dezelfde newsserver: <see cref="Sync"/> (spots/reacties) en <see cref="Stream"/> (streamen/downloaden).
 /// Samen nooit meer dan het maximum van het abonnement. Na een wijziging worden de pools vervangen.
 /// </summary>
-public sealed class Verbindingen(InstellingenOpslag opslag, IUsenetVerbruik? verbruik = null) : IAsyncDisposable
+public sealed class Verbindingen(InstellingenOpslag opslag, IUsenetVerbruik? verbruik = null, Snelheidslimiet? limiet = null) : IAsyncDisposable
 {
     private readonly Lock slot = new();
     private (NntpPool Sync, NntpPool Stream)? pools;
@@ -31,7 +31,7 @@ public sealed class Verbindingen(InstellingenOpslag opslag, IUsenetVerbruik? ver
             if (string.IsNullOrWhiteSpace(v.Host)) throw new InvalidOperationException("Er is nog geen newsserver ingesteld.");
             var ww = opslag.LeesGeheimen().NewsWachtwoord;
             Action<long>? tel = verbruik is null ? null : verbruik.BytesOntvangen;
-            var nntp = Maak(v, ww, Math.Max(v.SyncVerbindingen, v.StreamVerbindingen)) with { BytesOntvangen = tel };
+            var nntp = Maak(v, ww, Math.Max(v.SyncVerbindingen, v.StreamVerbindingen)) with { BytesOntvangen = tel, Limiet = limiet };
             pools = (new NntpPool(nntp with { MaxVerbindingen = Math.Max(1, v.SyncVerbindingen) }), new NntpPool(nntp with { MaxVerbindingen = Math.Max(1, v.StreamVerbindingen) }));
             return pools.Value;
         }

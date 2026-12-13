@@ -37,7 +37,7 @@ public sealed class MeilisearchTests
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseUrls($"http://127.0.0.1:{port}");
         await using var fake = builder.Build();
-        fake.MapGet("/stats/{index}", async (CancellationToken ct) =>
+        fake.MapGet("/indexes/{index}/stats", async (CancellationToken ct) =>
         {
             await Task.Delay(TimeSpan.FromSeconds(3), ct);
             return Results.Ok(new { numberOfDocuments = 0 });

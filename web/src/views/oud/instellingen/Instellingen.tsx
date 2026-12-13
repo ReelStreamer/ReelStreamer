@@ -22,6 +22,7 @@ import { useAanmelding } from '../../../onderdelen/aanmelding'
 import { bewaarVensterMaten, leesVensterMaten, type VensterMaten } from '../../speler/components/vensterMaat'
 import ServerMapKiezer from '@/onderdelen/ServerMapKiezer'
 import MeilisearchForm from './MeilisearchForm'
+import SnelheidForm from './SnelheidForm'
 
 const queryKey = ['instellingen', 'verbindingen'] as const
 const getalvelden = [
@@ -1060,6 +1061,7 @@ function Formulier({ bron, bijwerken }: { bron: Verbindingen; bijwerken: (waarde
   const toonIngesteld = bron.wachtwoordIngesteld && !wijzigWachtwoord
   function gebruikVerbindingen(aantal: number) { wijzig('maxVerbindingen', String(aantal)) }
   return (
+    <>
     <form noValidate onSubmit={event => { event.preventDefault(); void uitvoeren('opslaan') }}>
       <InstellingenPanelen opslag="verbindingen" blokken={{
       "Newsserver": <Paneel titel="Newsserver"><fieldset disabled={bezig !== null} className={styles.velden}>
@@ -1122,6 +1124,8 @@ function Formulier({ bron, bijwerken }: { bron: Verbindingen; bijwerken: (waarde
         ? <p role="status">{test.melding} ({test.ms} ms)</p>
         : <p role="alert" className={styles.fout}>{test.melding}{test.code !== null && ` (code ${test.code})`}</p>)}
     </form>
+    <Paneel titel="Snelheidslimiet"><SnelheidForm /></Paneel>
+    </>
   )
 }
 
