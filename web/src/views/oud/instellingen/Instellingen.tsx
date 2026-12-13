@@ -1,6 +1,7 @@
 import Verplaatsbaar from '@/components/Verplaatsbaar'
 import KaartPluginKnoppen from './KaartPluginKnoppen'
 import { useSabIngebouwd } from '@/onderdelen/pluginActies'
+import { GenreKeuze } from './GenreKeuze'
 import { ReleasekeuzeFormulier } from './ReleasekeuzeFormulier'
 import Tip from './Tip'
 import ComponentCard from '@/components/ComponentCard'
@@ -670,6 +671,7 @@ function WeergaveInstellingenFormulier() {
       <legend className="visually-hidden">Subcategorieën</legend>
       {CATEGORIEEN.filter(c => CATEGORIE_SUBCODE[c.id]).map(c => <label key={c.id}><span className="form-check form-switch d-inline-block mb-0 me-2 align-middle"><input role="switch" className="form-check-input" type="checkbox" checked={waarden.subcategorieen[c.id as keyof SpotWeergaveInstellingen['subcategorieen']]} onChange={e => wijzigSub(c.id as keyof SpotWeergaveInstellingen['subcategorieen'], e.target.checked)} /></span> {c.naam}</label>)}
     </fieldset></Paneel>,
+      "Genres": <Paneel titel="Genres"><GenreKeuze verborgen={waarden.verborgenGenres ?? []} wijzig={verborgenGenres => wijzig({ ...waarden, verborgenGenres })} /></Paneel>,
       "Lijst": <Paneel titel="Lijst"><div className={styles.formulier}>
     <div className={styles.veld}>
       <label className="form-label" htmlFor="weergave-indeling">Standaardweergave<Tip bij="weergave-indeling" /></label>
@@ -703,7 +705,7 @@ function WeergaveInstellingenFormulier() {
 
 
 
-    <button className="btn btn-sm btn-outline-primary" type="button" onClick={() => wijzig({ ...STANDAARD_WEERGAVE, hoofdcategorieen: { ...STANDAARD_WEERGAVE.hoofdcategorieen }, subcategorieen: { ...STANDAARD_WEERGAVE.subcategorieen }, kaartvelden: { ...STANDAARD_WEERGAVE.kaartvelden }, verborgenKnoppen: [] })}>Standaard herstellen</button>
+    <button className="btn btn-sm btn-outline-primary" type="button" onClick={() => wijzig({ ...STANDAARD_WEERGAVE, hoofdcategorieen: { ...STANDAARD_WEERGAVE.hoofdcategorieen }, subcategorieen: { ...STANDAARD_WEERGAVE.subcategorieen }, kaartvelden: { ...STANDAARD_WEERGAVE.kaartvelden }, verborgenKnoppen: [], verborgenGenres: [] })}>Standaard herstellen</button>
     <p>Wijzigingen worden op dit apparaat meteen bewaard.</p>
   </div>
 }

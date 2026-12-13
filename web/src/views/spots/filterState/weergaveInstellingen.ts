@@ -17,6 +17,7 @@ export type SpotWeergaveInstellingen = {
   toonPaneelVolledigScherm?: boolean
   kaartvelden: { imdb: boolean; reacties: boolean; grootte: boolean; afzender: boolean; datum: boolean; ster: boolean; nzb: boolean; ddl: boolean; speel: boolean; sab: boolean }
   verborgenKnoppen?: string[] // pluginknoppen (plugin/actie) die niet op de kaart staan
+  verborgenGenres?: string[] // genrecodes van films, series en erotiek die niet getoond worden
   lijstkolommen?: string[] // extra kolommen in de lijstweergave
   kolomvolgorde?: string[]
 }
@@ -54,6 +55,7 @@ export function leesWeergave(): SpotWeergaveInstellingen {
         toonPaneelVolledigScherm: waarde.toonPaneelVolledigScherm === true,
         kaartvelden: { ...STANDAARD_WEERGAVE.kaartvelden, ...waarde.kaartvelden },
         verborgenKnoppen: Array.isArray(waarde.verborgenKnoppen) ? waarde.verborgenKnoppen : [],
+        verborgenGenres: Array.isArray(waarde.verborgenGenres) ? waarde.verborgenGenres : [],
         lijstkolommen: Array.isArray(waarde.lijstkolommen) ? waarde.lijstkolommen : [],
         kolomvolgorde: Array.isArray(waarde.kolomvolgorde) ? waarde.kolomvolgorde : [],
       }
@@ -84,10 +86,12 @@ export function zichtbareCategorie(categorie: Categorie, waarde: SpotWeergaveIns
 export function toonSpot(spot: { categorie: number; subCats: string[] }, waarde: SpotWeergaveInstellingen) {
   const hoofd = API_HOOFDCATEGORIE[spot.categorie]
   if (!hoofd || !waarde.hoofdcategorieen[hoofd]) return false
+  // Genrecodes betekenen bij muziek iets anders: alleen categorie 0 (beeld).
+  if (spot.categorie === 0 && waarde.verborgenGenres?.some((code) => spot.subCats.includes(code))) return false
   const sub = Object.entries(CATEGORIE_SUBCODE).filter(([, code]) => spot.subCats.includes(code!))
   return sub.every(([categorie]) => waarde.subcategorieen[categorie as keyof SpotWeergaveInstellingen['subcategorieen']])
 }
 
 export function filteringActief(waarde: SpotWeergaveInstellingen) {
-  return Object.values(waarde.hoofdcategorieen).some(aan => !aan) || Object.values(waarde.subcategorieen).some(aan => !aan)
+  return Object.values(waarde.hoofdcategorieen).some(aan => !aan) || Object.values(waarde.subcategorieen).some(aan => !aan) || Boolean(waarde.verborgenGenres?.length)
 }
