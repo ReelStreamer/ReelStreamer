@@ -22,8 +22,8 @@ internal static class KernRoutes
         // Kern-API voor plugins: alleen met het eigen token van de plugin (kop X-Plugin-Token).
         app.MapGet("/api/kern/snelheid", (HttpRequest req, PluginBeheer beheer, InstellingenOpslag opslag) => KernPlugin(req, beheer) is null
             ? Results.Unauthorized() : Results.Json(opslag.LeesInstellingen().SnelheidOfStandaard, SnelheidJson.Default.SnelheidInstellingen));
-        app.MapGet("/api/kern/instellingen", (HttpRequest req, PluginBeheer beheer, PluginInstellingen opslag) =>
-            beheer.VanToken(req.Headers["X-Plugin-Token"].FirstOrDefault()) is { } m ? Results.Ok(opslag.VoorPlugin(m)) : Results.Unauthorized());
+        app.MapGet("/api/kern/instellingen", (HttpRequest req, PluginBeheer beheer, PluginInstellingen opslag, InstellingenOpslag kern) =>
+            beheer.VanToken(req.Headers["X-Plugin-Token"].FirstOrDefault()) is { } m ? Results.Ok(NieuwsAccount.Vul(m.Id, opslag.VoorPlugin(m), kern)) : Results.Unauthorized());
         PluginManifest? KernPlugin(HttpRequest req, PluginBeheer beheer) => beheer.VanToken(req.Headers["X-Plugin-Token"].FirstOrDefault());
         app.MapPost("/api/kern/meldingen", async (HttpRequest req, PluginBeheer beheer, MeldingenOpslag opslag, IWensMeldingenVerzender verzender, CancellationToken ct) =>
         {

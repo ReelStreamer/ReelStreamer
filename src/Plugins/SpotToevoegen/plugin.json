@@ -1,12 +1,13 @@
 {
   "id": "spottoevoegen",
   "naam": "Spot toevoegen",
-  "versie": "0.3.1",
+  "versie": "0.3.2",
   "programma": "spottoevoegen",
   "omschrijving": "Plaatst een Spotnet-spot en uploadt de bestanden, met herstelbestanden (par2).",
   "instellingen": [
-    { "sleutel": "host", "soort": "tekst", "label": "Nieuwsserver om te plaatsen (TLS)", "standaard": "" },
+    { "sleutel": "host", "soort": "tekst", "label": "Nieuwsserver om te plaatsen (TLS), bij Eweka post.eweka.nl", "standaard": "" },
     { "sleutel": "poort", "soort": "getal", "label": "TLS-poort", "standaard": 563, "min": 1, "max": 65535 },
+    { "sleutel": "zelfdeAccount", "soort": "aan", "label": "Zelfde account als Verbindingen (gebruikersnaam en wachtwoord hieronder worden dan niet gebruikt)", "standaard": false },
     { "sleutel": "gebruiker", "soort": "tekst", "label": "Gebruikersnaam", "standaard": "" },
     { "sleutel": "wachtwoord", "soort": "geheim", "label": "Wachtwoord" }
   ]
