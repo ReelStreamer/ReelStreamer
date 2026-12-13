@@ -6,6 +6,7 @@ import styles from '../instellingen/Instellingen.module.css'
 import ComponentCard from '@/components/ComponentCard'
 import { Alert, Badge, Button, Form, Modal, Table } from 'react-bootstrap'
 import TmdbSleutel from '@/views/wensen/TmdbSleutel'
+import Verplaatsbaar from '@/components/Verplaatsbaar'
 import MediamappenForm from './MediamappenForm'
 import { BeschikbarePlugins, PluginBijwerken } from './PluginBijwerken'
 
@@ -60,8 +61,8 @@ export function Plugins({ id }: { id?: string } = {}) {
             {statusWijzigen.isError && <Alert variant="danger">{statusWijzigen.error.message || 'Pluginstatus wijzigen is mislukt.'}</Alert>}
             {id && plugins.data && !gekozen && <Alert variant="warning">Deze plugin is niet geïnstalleerd.</Alert>}
 
-            {!id && <>
-              {plugins.data && <Paneel titel="Geïnstalleerde plugins">
+            {!id && <PluginBeheer extra={{
+              geinstalleerd: plugins.data && <Paneel titel="Geïnstalleerde plugins">
                 {plugins.data.length === 0 ? <p className="mb-0">Nog geen plugins. Installeer er hieronder een.</p> : <Table hover responsive className="align-middle mb-0">
                   <thead><tr><th>Naam</th><th>Versie</th><th>Status</th><th>Bijwerken</th><th><span className="visually-hidden">Acties</span></th></tr></thead>
                   <tbody>{plugins.data.map(plugin => <tr key={plugin.id}>
@@ -72,10 +73,9 @@ export function Plugins({ id }: { id?: string } = {}) {
                     <td className="text-end"><Button size="sm" variant="outline-primary" href={`#/plugins/${encodeURIComponent(plugin.id)}`}>Instellen</Button></td>
                   </tr>)}</tbody>
                 </Table>}
-              </Paneel>}
-              <Paneel titel="Beschikbare plugins"><BeschikbarePlugins /></Paneel>
-              <PluginBeheer />
-            </>}
+              </Paneel>,
+              beschikbaar: <Paneel titel="Beschikbare plugins"><BeschikbarePlugins /></Paneel>,
+            }} />}
 
             {gekozen && <div className={styles.kolommen}>
               <Paneel titel="Plugin">
@@ -214,7 +214,7 @@ function lagereVersie(nieuw: string, oud: string) {
   return false
 }
 
-function PluginBeheer() {
+function PluginBeheer({ extra }: { extra: Record<string, ReactNode> }) {
   const cache = useQueryClient()
   const invoer = useRef<HTMLInputElement>(null)
   const importInvoer = useRef<HTMLInputElement>(null)
@@ -279,13 +279,18 @@ function PluginBeheer() {
   const importGeldig = Boolean(bestand && importWachtwoord.length > 0)
   return <section aria-label="Pluginbeheer">
     {melding && <Alert variant={meldingIsFout ? 'danger' : 'success'} role={meldingIsFout ? 'alert' : 'status'}>{melding}</Alert>}
-    <div className={styles.kolommen}>
-      <Paneel titel="Plugin installeren">
+    <Verplaatsbaar opslag="plugin-panelen" kolommen={[
+      { naam: 'breed', breedte: { xs: 12 }, standaard: ['geinstalleerd', 'beschikbaar'] },
+      { naam: 'links', breedte: { xs: 12, lg: 6 }, standaard: ['installeren', 'importeren'] },
+      { naam: 'rechts', breedte: { xs: 12, lg: 6 }, standaard: ['exporteren'] },
+    ]} blokken={{
+      ...extra,
+      installeren: <Paneel titel="Plugin installeren">
         <Form.Label htmlFor="plugin-zip">{installeren.isPending ? 'Installeren…' : 'Zipbestand van de plugin'}</Form.Label>
         <input ref={invoer} id="plugin-zip" className="form-control" type="file" accept=".zip,application/zip" aria-label="Plugin-zipbestand kiezen" disabled={installeren.isPending} onChange={e => selecteerZip(e.target.files?.[0])} />
         <Form.Text>Bestaat de plugin al, dan wordt hij bijgewerkt. De instellingen blijven staan.</Form.Text>
-      </Paneel>
-      <Paneel titel="Instellingen exporteren">
+      </Paneel>,
+      exporteren: <Paneel titel="Instellingen exporteren">
         <form className={styles.velden} onSubmit={e => { e.preventDefault(); if (exportGeldig) { installeren.reset(); importeren.reset(); zetMelding(''); zetMeldingIsFout(false); exporteren.mutate(wachtwoord) } }}>
           <div><Form.Label htmlFor="plugin-export-wachtwoord">Wachtwoord (minimaal 8 tekens)</Form.Label>
             <Form.Control id="plugin-export-wachtwoord" type="password" autoComplete="new-password" value={wachtwoord} onChange={e => zetWachtwoord(e.target.value)} /></div>
@@ -293,8 +298,8 @@ function PluginBeheer() {
             <Form.Control id="plugin-export-herhaal" type="password" autoComplete="new-password" value={herhaal} onChange={e => zetHerhaal(e.target.value)} /></div>
           <div><Button type="submit" disabled={!exportGeldig || exporteren.isPending}>{exporteren.isPending ? 'Exporteren…' : 'Instellingen exporteren'}</Button></div>
         </form>
-      </Paneel>
-      <Paneel titel="Instellingen importeren">
+      </Paneel>,
+      importeren: <Paneel titel="Instellingen importeren">
         <form className={styles.velden} onSubmit={e => { e.preventDefault(); if (bestand && importGeldig) { installeren.reset(); exporteren.reset(); zetMelding(''); zetMeldingIsFout(false); importeren.mutate({ file: bestand, pass: importWachtwoord }) } }}>
           <div><Form.Label htmlFor="plugin-import-bestand">Exportbestand</Form.Label>
             <input ref={importInvoer} id="plugin-import-bestand" className="form-control" type="file" accept=".nzbsp" onChange={e => zetBestand(e.target.files?.[0] ?? null)} /></div>
@@ -302,8 +307,8 @@ function PluginBeheer() {
             <Form.Control id="plugin-import-wachtwoord" type="password" autoComplete="new-password" value={importWachtwoord} onChange={e => zetImportWachtwoord(e.target.value)} /></div>
           <div><Button type="submit" disabled={!importGeldig || importeren.isPending}>{importeren.isPending ? 'Importeren…' : 'Importeren'}</Button></div>
         </form>
-      </Paneel>
-    </div>
+      </Paneel>,
+    }} />
   </section>
 }
 
