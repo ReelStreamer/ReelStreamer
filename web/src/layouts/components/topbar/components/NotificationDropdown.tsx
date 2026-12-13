@@ -102,8 +102,9 @@ const NotificationDropdown = () => {
           <Tab eventKey="server" title="Server"><Lijst meldingen={alle.filter(beheer)} leeg="Niets te melden over de server" gelezen={gelezen} /></Tab>
           <Tab eventKey="spots" title="Spots">
             {!spots.data?.spots.length ? <Leeg icoon="radio" tekst="Geen nieuwe spots" /> : <div className="list-group list-group-flush" style={{ maxHeight: '22rem', overflowY: 'auto' }}>
-              {spots.data.spots.slice(0, 10).map(spot => <Dropdown.Item as={Link} to={`/detail/${encodeURIComponent(spot.messageId)}`} key={spot.messageId} className="list-group-item text-wrap">
-                <span className="d-block fw-bold">{spot.titel}</span><span className="small text-muted">{spot.tag} · {new Date(spot.datum).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' })}</span>
+              {spots.data.spots.slice(0, 10).map(spot => <Dropdown.Item as={Link} to={`/detail/${encodeURIComponent(spot.messageId)}`} key={spot.messageId} className="list-group-item text-wrap d-flex align-items-start gap-2">
+                <img src={`/api/spots/${encodeURIComponent(spot.messageId)}/afbeelding?breedte=400`} alt="" width={32} height={46} loading="lazy" className="rounded flex-shrink-0 object-fit-cover" onError={e => { e.currentTarget.style.visibility = 'hidden' }} />
+                <span><span className="d-block fw-bold">{spot.titel}</span><span className="small text-muted">{spot.tag} · {new Date(spot.datum).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' })}</span></span>
               </Dropdown.Item>)}
             </div>}
           </Tab>

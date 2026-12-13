@@ -31,6 +31,16 @@ public class BlacklistTests
     private string Ids() => string.Concat(index.Zoek(new SpotZoekVraag()).Spots.Select(s => s.MessageId[..1]).Order());
 
     [Test]
+    public async Task XmlMetSleutels_WordtSpotterIds()
+    {
+        var sleutel = Enumerable.Range(1, 48).Select(i => (byte)i).ToArray();
+        await index.BewaarAsync("free.pt", 11, [Kop("d@s", SpotFormaat.SpotterId(sleutel))], []);
+        var nep = new Nep { Tekst = $"<Keys>\r\n  <Key Name=\"x\">{Convert.ToBase64String(sleutel)}</Key>\r\n  <Key Name=\"kapot\">abc!</Key>\r\n</Keys>" };
+        Assert.That(await new CentraleBlacklist(index, nep).BijwerkenAsync("https://example.org/blacklist.xml"), Is.EqualTo(1));
+        Assert.That(Ids(), Is.EqualTo("abc"));
+    }
+
+    [Test]
     public async Task VerbergtSpotters_FoutHoudtOudeLijst_LeegWist()
     {
         var nep = new Nep { Tekst = "\uFEFF# lijst\r\nSpam1\r\nSpam2 ; reden\r\n\r\n!!\r\n" };

@@ -25,8 +25,7 @@ function Velden({ bron }: { bron: Opruimen }) {
   })
   const verzend = (e: FormEvent) => { e.preventDefault(); opslaan.mutate({ vanafProcent: Number(procent), bewaarUren: Number(duur) * eenheid, wisBijSluiten }) }
 
-  return <form onSubmit={verzend} onChange={() => opslaan.reset()} className="d-grid gap-2 mt-4" style={{ maxWidth: '42rem' }}>
-    <h3 className="fs-6 fw-500">Automatisch opruimen</h3>
+  return <form onSubmit={verzend} onChange={() => opslaan.reset()} className="d-grid gap-2">
     <label>Opruimen als de schijf voller is dan (%, 0 = uit)
       <input className="form-control" type="number" min={0} max={99} required value={procent} onChange={e => setProcent(e.target.value)} />
     </label>

@@ -48,7 +48,7 @@ export default function MeilisearchForm() {
     <label className="form-check"><input className="form-check-input" type="checkbox" checked={aan} onChange={e => setAan(e.target.checked)} /> <span className="form-check-label">Quicksearch gebruiken</span></label>
     <label>Server-URL<input className="form-control" type="url" placeholder="http://meilisearch:7700" value={url} onChange={e => setUrl(e.target.value)} /></label>
     <label>Indexnaam<input className="form-control" value={indexNaam} onChange={e => setIndexNaam(e.target.value)} /></label>
-    <label>API-sleutel{q.data?.sleutelIngesteld && <span className="small text-muted"> (ingesteld; leeg laten om te behouden)</span>}<input className="form-control" type="password" autoComplete="new-password" value={apiSleutel} onChange={e => setApiSleutel(e.target.value)} /></label>
+    <label>API-sleutel<input className="form-control" type="password" autoComplete="new-password" placeholder={q.data?.sleutelIngesteld ? '******' : undefined} value={apiSleutel} onChange={e => setApiSleutel(e.target.value)} /></label>
     {q.data?.sleutelIngesteld && <label className="form-check"><input className="form-check-input" type="checkbox" checked={sleutelWissen} onChange={e => setSleutelWissen(e.target.checked)} /> <span className="form-check-label">Opgeslagen API-sleutel wissen</span></label>}
     {melding && <Alert variant={opslaan.isError ? 'danger' : 'info'} role="status">{melding}</Alert>}
     <div><button className="btn btn-primary" type="submit" disabled={opslaan.isPending}>{opslaan.isPending ? 'Opslaan…' : 'Opslaan en indexeren'}</button></div>

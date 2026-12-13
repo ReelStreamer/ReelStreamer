@@ -1,4 +1,4 @@
-// Aan/uit voor de knoppen die plugins op de kaart zetten.
+// Aan/uit voor de knoppen van plugins (kaart, lijst en detailpagina).
 import { usePluginActies } from '../../../onderdelen/pluginActies'
 
 const KaartPluginKnoppen = ({ verborgen, wijzig }: { verborgen: string[]; wijzig: (verborgen: string[]) => void }) =>

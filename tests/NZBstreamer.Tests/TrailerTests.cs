@@ -96,11 +96,10 @@ public sealed class TrailerTests
     [Test]
     public async Task PluginRouteGeeftGebruikersvormEnFiltertAlGezieneTrailer()
     {
-        var aan = true;
         long? ontvangenId = null;
         var (kern, kernUrl) = await StartApiAsync(app =>
         {
-            app.MapGet("/api/kern/instellingen", (HttpRequest req) => req.Headers["X-Plugin-Token"] == "trailer-token" ? Results.Json(new { aan }) : Results.Unauthorized());
+            app.MapGet("/api/kern/instellingen", (HttpRequest req) => req.Headers["X-Plugin-Token"] == "trailer-token" ? Results.Json(new { }) : Results.Unauthorized());
             app.MapGet("/api/kern/tmdb/bioscoop", (long? tmdb, HttpRequest req) =>
             {
                 if (req.Headers["X-Plugin-Token"] != "trailer-token") return Results.Unauthorized();
@@ -131,10 +130,6 @@ public sealed class TrailerTests
             Assert.That(ontvangenId, Is.EqualTo(42));
             Assert.That(antwoord.GetProperty("trailers").GetArrayLength(), Is.EqualTo(1));
             Assert.That(antwoord.GetProperty("trailers")[0].GetProperty("youtube").GetString(), Is.EqualTo("fresh1"));
-
-            aan = false;
-            var uit = await client.GetFromJsonAsync<JsonElement>("/trailers?tmdb=42");
-            Assert.That(uit.GetProperty("trailers").GetArrayLength(), Is.Zero);
         }
         finally
         {

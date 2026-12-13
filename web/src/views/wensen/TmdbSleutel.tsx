@@ -68,7 +68,7 @@ const TmdbSleutel = () => {
       {/* pas tonen als de server dit kent */}
       {q.data.cijferSleutelIngesteld !== undefined && (
         <Form className="d-flex flex-wrap gap-2 mt-2" onSubmit={(e) => void cijfersOpslaan(e)}>
-          <Form.Control className="flex-grow-1 w-auto" type="password" autoComplete="new-password" aria-label="MDBList-sleutel" placeholder={q.data.cijferSleutelIngesteld ? 'MDBList-sleutel is ingesteld; typ om te wijzigen' : 'MDBList-sleutel (voor IMDb en Rotten Tomatoes)'} value={cijfers} onChange={(e) => setCijfers(e.target.value)} />
+          <Form.Control className="flex-grow-1 w-auto" type="password" autoComplete="new-password" aria-label="MDBList-sleutel" placeholder={q.data.cijferSleutelIngesteld ? '******' : 'MDBList-sleutel (voor IMDb en Rotten Tomatoes)'} value={cijfers} onChange={(e) => setCijfers(e.target.value)} />
           <Button type="submit" disabled={!cijfers.trim()}>Opslaan</Button>
         </Form>
       )}

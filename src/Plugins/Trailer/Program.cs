@@ -11,8 +11,6 @@ var kern = app.Services.GetRequiredService<Kern>();
 using var http = new HttpClient { Timeout = TimeSpan.FromSeconds(7) };
 app.MapGet("/trailers", async (long? tmdb, string? spot, string? nzb, string? gezien, CancellationToken ct) =>
 {
-    var instellingen = await kern.InstellingenAsync(ct);
-    if (instellingen.TryGetValue("aan", out var aan) && aan.ValueKind == JsonValueKind.False) return Results.Ok(new TrailerAntwoord([]));
     var uitgesloten = (gezien ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Take(100).ToHashSet(StringComparer.Ordinal);
     if (spot is { Length: > 0 and <= 250 })
     {

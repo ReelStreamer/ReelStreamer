@@ -179,7 +179,7 @@ function PluginVeld({ instelling, waarde, gewijzigd, geheimIngesteld, fout, onCh
     </Form.Select>
   } else if (instelling.soort === 'geheim') {
     veld = <div className="input-group">
-      <Form.Control id={id} type="password" autoComplete="new-password" placeholder={geheimIngesteld && !gewijzigd ? 'Ingevuld' : undefined} value={String(waarde ?? '')} {...aria} onChange={e => onChange(e.target.value)} />
+      <Form.Control id={id} type="password" autoComplete="new-password" placeholder={geheimIngesteld && !gewijzigd ? '******' : undefined} value={String(waarde ?? '')} {...aria} onChange={e => onChange(e.target.value)} />
       {geheimIngesteld && <Button variant="outline-danger" onClick={onWissen}>Wissen</Button>}
     </div>
   } else {
