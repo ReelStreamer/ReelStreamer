@@ -25,13 +25,13 @@ export default function WensMeldingen() {
       <Form.Check name="emailAan" type="switch" label="E-mailmeldingen aan" defaultChecked={bron.email.aan} />
       <div className="row g-2 mt-1">{([['host', 'SMTP-host', bron.email.host], ['poort', 'Poort', String(bron.email.poort)], ['gebruiker', 'Gebruikersnaam', bron.email.gebruiker ?? ''], ['afzender', 'Afzender', bron.email.afzender ?? ''], ['geadresseerde', 'Ontvanger', bron.email.geadresseerde ?? '']] as const).map(([naam, label, waarde]) => <label className="col-md-6" key={naam}>{label}<input className="form-control" name={naam} defaultValue={waarde} /></label>)}</div>
       <Form.Check name="tls" type="switch" label="TLS gebruiken" defaultChecked={bron.email.tls} />
-      <label className="d-block mt-2">SMTP-wachtwoord<input className="form-control" name="smtpWachtwoord" type="password" autoComplete="new-password" placeholder={bron.email.sleutelIngesteld ? 'Ingesteld; leeg laten om te behouden' : 'Optioneel'} /></label>
+      <label className="d-block mt-2">SMTP-wachtwoord<input className="form-control" name="smtpWachtwoord" type="password" autoComplete="new-password" placeholder={bron.email.sleutelIngesteld ? '******' : 'Optioneel'} /></label>
       {bron.email.sleutelIngesteld && <Form.Check name="wisSmtp" label="SMTP-wachtwoord wissen" />}
       <Button className="mt-3" variant="outline-primary" type="button" onClick={() => void testen('email')}>Test e-mail</Button>
     </Card.Body></Card>
     <Card><Card.Body><Card.Title>Telegram</Card.Title><Form.Check name="telegramAan" type="switch" label="Telegrammeldingen aan" defaultChecked={bron.telegram.aan} />
-      <label className="d-block mt-2">Bot-token<input className="form-control" name="botToken" type="password" autoComplete="new-password" placeholder={bron.telegram.botTokenIngesteld ? 'Ingesteld; leeg laten om te behouden' : 'Bot-token'} /></label>
-      <label className="d-block mt-2">Chat-id<input className="form-control" name="chatId" defaultValue="" placeholder={bron.telegram.chatIdIngesteld ? 'Ingesteld; leeg laten om te behouden' : 'Chat-id'} /></label>
+      <label className="d-block mt-2">Bot-token<input className="form-control" name="botToken" type="password" autoComplete="new-password" placeholder={bron.telegram.botTokenIngesteld ? '******' : 'Bot-token'} /></label>
+      <label className="d-block mt-2">Chat-id<input className="form-control" name="chatId" defaultValue="" placeholder={bron.telegram.chatIdIngesteld ? '******' : 'Chat-id'} /></label>
       {(bron.telegram.botTokenIngesteld || bron.telegram.chatIdIngesteld) && <Form.Check name="wisTelegram" label="Telegramgegevens wissen" />}
       <Button className="mt-3" variant="outline-primary" type="button" onClick={() => void testen('telegram')}>Test Telegram</Button>
     </Card.Body></Card>

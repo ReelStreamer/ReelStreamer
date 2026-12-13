@@ -17,7 +17,7 @@ describe('Wensmeldingen geheimen', () => {
     })
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     render(<QueryClientProvider client={client}><WensMeldingen /></QueryClientProvider>)
-    expect(await screen.findAllByPlaceholderText('Ingesteld; leeg laten om te behouden')).toHaveLength(3)
+    expect(await screen.findAllByPlaceholderText('******')).toHaveLength(3)
     fireEvent.click(screen.getByRole('button', { name: 'Meldingsinstellingen opslaan' }))
     await waitFor(() => expect(haal).toHaveBeenCalledWith('/api/instellingen/wensen-meldingen', expect.objectContaining({ method: 'PUT', body: expect.stringContaining('"smtpWachtwoord":null') })))
     expect(screen.getByText('SMTP-wachtwoord wissen')).toBeVisible()

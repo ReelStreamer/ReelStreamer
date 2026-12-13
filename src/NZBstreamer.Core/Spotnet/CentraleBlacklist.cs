@@ -1,11 +1,14 @@
+using System.Xml;
+using System.Xml.Linq;
+
 namespace NZBstreamer.Core.Spotnet;
 
 /// <summary>De bron van de blacklist was niet bruikbaar; de oude lijst blijft staan.</summary>
 public sealed class BlacklistFout(string melding) : Exception(melding);
 
 /// <summary>
-/// Centrale Spotnet-blacklist: een tekstbestand met per regel een spotter-id (spam/malware), van een adres dat de
-/// gebruiker zelf instelt. Spots en reacties van die spotters verdwijnen uit de lijsten, naast de eigen blokkades.
+/// Centrale Spotnet-blacklist van een adres dat de gebruiker zelf instelt: een tekstbestand met per regel een
+/// spotter-id, of XML met publieke sleutels (&lt;Keys&gt;&lt;Key&gt;base64&lt;/Key&gt;&lt;/Keys&gt;). Spots en reacties van die spotters verdwijnen uit de lijsten, naast de eigen blokkades.
 /// </summary>
 public sealed class CentraleBlacklist(SpotIndex index, HttpMessageHandler? handler = null)
 {
@@ -18,15 +21,34 @@ public sealed class CentraleBlacklist(SpotIndex index, HttpMessageHandler? handl
     /// <summary>Ids uit de tekst: eerste woord per regel; lege regels en commentaar (#, //) tellen niet.</summary>
     internal static List<string> Lees(string tekst)
     {
+        if (tekst.TrimStart('\uFEFF', ' ', '\r', '\n', '\t').StartsWith('<')) return LeesSleutels(tekst);
         var uit = new HashSet<string>(StringComparer.Ordinal);
         foreach (var regel in tekst.Split('\n'))
         {
             var r = regel.Trim().TrimStart('\uFEFF');
             if (r.Length == 0 || r.StartsWith('#') || r.StartsWith("//", StringComparison.Ordinal)) continue;
-            if (r.StartsWith('<')) throw new BlacklistFout("Het adres geeft een webpagina terug, geen lijst.");
             var id = r.Split([' ', '\t', ';', ','], 2)[0];
             if (id.Length is >= 3 and <= 64 && id.All(c => char.IsAsciiLetterOrDigit(c) || "+/=_-".Contains(c))) uit.Add(id);
         }
+        return [.. uit];
+    }
+
+    /// <summary>XML-lijst: elke sleutel wordt de spotter-id; onleesbare sleutels tellen niet.</summary>
+    private static List<string> LeesSleutels(string tekst)
+    {
+        const string webpagina = "Het adres geeft een webpagina terug, geen lijst.";
+        XElement wortel;
+        try
+        {
+            using var lezer = XmlReader.Create(new StringReader(tekst.TrimStart('\uFEFF', ' ', '\r', '\n', '\t')),
+                new XmlReaderSettings { DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null });
+            wortel = XElement.Load(lezer);
+        }
+        catch (XmlException) { throw new BlacklistFout(webpagina); }
+        if (wortel.Name.LocalName != "Keys") throw new BlacklistFout(webpagina);
+        var uit = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var sleutel in wortel.Elements("Key"))
+            if (SpotFormaat.Base64Bytes(sleutel.Value.Trim()) is { Length: >= 16 } bytes) uit.Add(SpotFormaat.SpotterId(bytes));
         return [.. uit];
     }
 

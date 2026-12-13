@@ -7,10 +7,7 @@
   "gebruikersRoutes": [
     { "methode": "GET", "pad": "/trailers" }
   ],
-  "instellingen": [
-    { "sleutel": "aan", "soort": "aan", "label": "Bioscooptrailers tonen", "standaard": true, "uitleg": "Maakt verbinding met TMDB of KinoCheck en YouTube om trailers op te halen." }
-  ],
   "gebruikersInstellingen": [
-    { "sleutel": "tonen", "soort": "aan", "label": "Trailers voor mij tonen", "standaard": true }
+    { "sleutel": "tonen", "soort": "aan", "label": "Bioscooptrailers tonen", "standaard": true, "uitleg": "Haalt trailers op bij TMDB of KinoCheck en YouTube terwijl je op een film wacht." }
   ]
 }
