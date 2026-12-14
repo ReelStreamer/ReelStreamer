@@ -1,6 +1,6 @@
 // API-laag: schermen gebruiken alleen `api`. Nu nepdata (nep.ts); straks de server (zelfde typen).
 import * as nep from './nep'
-import type { AchtergrondInstellingen, BekendWachtwoord, BibliotheekInstellingen, BibliotheekItem, Beschikbaarheid, Blacklist, Blokkade, ControleInstellingen, DownloadMapInstellingen, DownloadStatus, ExportImportVoorbeeld, GeenRuimte, GevondenOndertitel, MetadataInstellingen, MetadataWijziging, MovieHash, NzbInfo, Ondertitel, PluginImport, PluginInstallatie, PluginManifest, PluginStatus, PluginWaarden, ReleaseVoorkeur, SabnzbdInstellingen, SabnzbdToevoeging, SabnzbdWachtrij, ServerUpdates, ServerUpdateStatus, Spot, SpotInfo, SpotLijst, SpotVraag, SpotSyncStatus, SpotVolledig, SpotReactie, SteamSleutelStatus, SteamSpelInfo, TestInrichtingVoorbeeld, TestUitslag, Uitslag, VideoOmzettingStatus, WachtwoordInstellingen } from './typen'
+import type { AchtergrondInstellingen, BekendWachtwoord, Beschikbaarheid, Blacklist, Blokkade, ControleInstellingen, DownloadMapInstellingen, DownloadStatus, ExportImportVoorbeeld, GeenRuimte, GevondenOndertitel, MetadataInstellingen, MetadataWijziging, MovieHash, NzbInfo, Ondertitel, PluginImport, PluginInstallatie, PluginManifest, PluginStatus, PluginWaarden, ReleaseVoorkeur, SabnzbdInstellingen, SabnzbdToevoeging, SabnzbdWachtrij, ServerUpdates, ServerUpdateStatus, Spot, SpotInfo, SpotLijst, SpotVraag, SpotSyncStatus, SpotVolledig, SpotReactie, SteamSleutelStatus, SteamSpelInfo, TestInrichtingVoorbeeld, TestUitslag, Uitslag, VideoOmzettingStatus, WachtwoordInstellingen } from './typen'
 
 type ApiErrorBody = { melding?: string; detail?: string; fouten?: Record<string, string> }
 
@@ -69,22 +69,6 @@ export const api = {
   blacklist: () => haal<Blacklist>('/api/instellingen/blacklist'),
   blacklistOpslaan: (url: string) => haal<Blacklist>('/api/instellingen/blacklist', { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify({ url }) }),
   blacklistBijwerken: () => haal<Blacklist>('/api/instellingen/blacklist/bijwerken', { method: 'POST' }),
-  bibliotheekInstellingen: () => haal<BibliotheekInstellingen>('/api/instellingen/bibliotheek'),
-  bibliotheekInstellingenOpslaan: async (waarden: BibliotheekInstellingen) => {
-    const r = await fetch('/api/instellingen/bibliotheek', { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(waarden) })
-    if (!r.ok) {
-      let melding = `Bibliotheekinstellingen opslaan mislukt (${r.status}).`
-      let fouten: Record<string, string> | undefined
-      try { const data = await r.json() as ApiErrorBody; melding = data.melding ?? melding; fouten = data.fouten } catch {}
-      throw new ApiFout(r.status, melding, fouten)
-    }
-  },
-  bibliotheek: () => haal<BibliotheekItem[]>('/api/bibliotheek'),
-  bibliotheekToevoegen: (nzbId: string) => haal<BibliotheekItem>('/api/bibliotheek', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ nzbId }) }),
-  bibliotheekVerwijderen: async (nzbId: string) => {
-    const r = await fetch(`/api/bibliotheek/${encodeURIComponent(nzbId)}`, { method: 'DELETE', headers: { Accept: 'application/json' } })
-    if (!r.ok && r.status !== 404) throw new ApiFout(r.status, await foutMelding(r, `Verwijderen uit bibliotheek mislukt (${r.status}).`))
-  },
   beschikbaarheidLijst: () => haal<Uitslag[]>('/api/beschikbaarheid'),
   beschikbaarheid: async (id: string): Promise<Beschikbaarheid | null> => {
     const pad = `/api/nzb/${encodeURIComponent(id)}/beschikbaarheid`

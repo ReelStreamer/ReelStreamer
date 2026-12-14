@@ -298,9 +298,6 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
     const adres = new URL(extern)
     const aanmelding = await cache.fetchQuery({ queryKey: ['aanmelding'], queryFn: () => haal<Aanmelding>('/api/aanmelden/status') })
     if (aanmelding.accountsAan) {
-      // Een nieuwe sleutel zou het bibliotheekbestand van deze video ongeldig maken.
-      const inBibliotheek = await api.bibliotheek().then(items => items.some(i => i.nzbId === releaseId), () => false)
-      if (inBibliotheek) throw new Error('Deze video staat in de bibliotheek; speel hem af via je mediaspeler.')
       adres.searchParams.set('sleutel', (await streamSleutel(releaseId)).sleutel)
     }
     return adres.toString()

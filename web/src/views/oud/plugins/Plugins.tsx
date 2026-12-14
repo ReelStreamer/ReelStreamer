@@ -6,7 +6,6 @@ import { type PluginManifest, type PluginStatus } from '../../../api/typen'
 import styles from '../instellingen/Instellingen.module.css'
 import ComponentCard from '@/components/ComponentCard'
 import { Alert, Badge, Button, Table } from 'react-bootstrap'
-import TmdbSleutel from '@/views/wensen/TmdbSleutel'
 import SleepTabs from '@/components/SleepTabs'
 import MappenForm from './MappenForm'
 import StreamerBibliotheek, { streamers } from '@/views/bibliotheek/StreamerBibliotheek'
@@ -88,7 +87,7 @@ export function Plugins({ id }: { id?: string } = {}) {
                 </div>
               </Paneel>
               {gekozen.instellingen && gekozen.instellingen.length > 0 && <Paneel titel="Instellingen">{gekozen.id === 'lokalemedia' ? <MappenForm /> : <PluginFormulier key={gekozen.id} plugin={gekozen} />}</Paneel>}
-              {gekozen.id === 'wensenlijst' && <Paneel titel="TMDB en cijfers"><TmdbSleutel /></Paneel>}
+              {gekozen.id === 'wensenlijst' && <Paneel titel="TMDB en cijfers"><p className="mb-0">De sleutels vul je in bij <a href="#/instellingen?tab=posters">Extra metadata</a>. De wensenlijst gebruikt ze vanzelf.</p></Paneel>}
               {streamers.has(gekozen.id) && <Paneel titel="Bibliotheek"><StreamerBibliotheek key={gekozen.id} id={gekozen.id} /></Paneel>}
             </div>}
           </div>

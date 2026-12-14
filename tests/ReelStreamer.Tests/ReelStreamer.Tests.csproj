@@ -30,8 +30,6 @@
     <ProjectReference Include="..\PluginHarness\PluginHarness.csproj" ReferenceOutputAssembly="false" />
     <ProjectReference Include="..\..\src\Plugins\Ondertitels\Ondertitels.csproj" Aliases="ondertitels" />
     <ProjectReference Include="..\..\src\ReelStreamer.Streamer\ReelStreamer.Streamer.csproj" />
-    <ProjectReference Include="..\..\src\Plugins\JellyStreamer\JellyStreamer.csproj" Aliases="jelly" />
-    <ProjectReference Include="..\..\src\Plugins\EmbyStreamer\EmbyStreamer.csproj" Aliases="emby" />
     <ProjectReference Include="..\..\src\Plugins\KodiStreamer\KodiStreamer.csproj" Aliases="kodi" />
     <ProjectReference Include="..\..\src\Plugins\PlexStreamer\PlexStreamer.csproj" Aliases="plex" />
     <ProjectReference Include="..\..\src\Plugins\Wensenlijst\Wensenlijst.csproj" Aliases="wensenlijst" />

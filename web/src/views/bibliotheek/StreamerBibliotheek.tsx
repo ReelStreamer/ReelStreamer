@@ -3,7 +3,7 @@ import { Alert, Button, Table } from 'react-bootstrap'
 import { haal } from '@/api/client'
 
 type Item = { nzbId: string; titel: string; pad: string; toegevoegd: string; automatisch: boolean }
-export const streamers = new Set(['jellystreamer', 'embystreamer', 'kodistreamer', 'plexstreamer'])
+export const streamers = new Set(['kodistreamer', 'plexstreamer'])
 const pad = (id: string, route: string) => `/api/plugin/${encodeURIComponent(id)}/${route}`
 
 // De eigen bibliotheek van een streamerplugin, op de pagina van die plugin.

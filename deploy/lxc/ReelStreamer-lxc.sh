@@ -108,8 +108,6 @@ if [ "$onderdeel" != client ] && [ "$vensters" -eq 1 ] && [ "${PLUGINS+x}" != x 
   venster --separate-output --checklist \
     "Kies serverplugins met Spatie. Kies OK om verder te gaan, ook zonder selectie." 20 72 10 \
     boekenlezer "Boekenlezer" OFF \
-    embystreamer "Emby Streamer" OFF \
-    jellystreamer "Jellyfin Streamer" OFF \
     kodistreamer "Kodi Streamer" OFF \
     muziek "Muziek" OFF \
     ondertitels "Ondertitels" OFF \

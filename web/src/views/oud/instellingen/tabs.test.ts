@@ -18,7 +18,6 @@ describe('instellingengroepen', () => {
     expect(serverIds).toContain('geblokkeerd')
     expect(serverIds).toContain('wachtwoorden')
     expect(serverIds).toContain('posters')
-    expect(serverIds).toContain('controle')
     expect(persoonlijkIds).toContain('speler')
     expect(persoonlijkIds).toContain('weergave')
     expect(persoonlijkIds).toContain('filters')

@@ -1,3 +1,13 @@
+// In de app staat deze pagina in een venster op hetzelfde adres: neem de stijlen en het thema van de app over.
+function neemOpmaakOver() {
+  const app = window.parent.document
+  for (const stijl of app.querySelectorAll('link[rel="stylesheet"], style')) document.head.prepend(document.importNode(stijl, true))
+  const volg = () => { for (const a of app.documentElement.attributes) document.documentElement.setAttribute(a.name, a.value) }
+  volg()
+  new MutationObserver(volg).observe(app.documentElement, { attributes: true })
+}
+if (window.parent !== window) try { neemOpmaakOver() } catch { /* ander adres: de eenvoudige opmaak blijft */ }
+
 const formulier = document.getElementById('spot')
 const keuze = document.getElementById('categorie')
 const groepen = document.getElementById('groepen')
@@ -9,11 +19,11 @@ fetch('categorieen.json').then(r => r.json()).then(categorieen => {
   const toon = () => {
     const gekozen = categorieen.find(c => String(c.code) === keuze.value)
     groepen.replaceChildren(...gekozen.groepen.map(g => {
-      const vak = element('fieldset', {})
+      const vak = element('fieldset', { className: 'col-md-6 col-xl-4' })
       vak.append(element('legend', { textContent: g.naam }), ...g.codes.map(k => {
-        const label = element('label', {})
+        const label = element('label', { className: 'form-check' })
         // Formaat (a) is precies één keuze, de rest mag meerdere.
-        label.append(element('input', { type: k.code[0] === 'a' ? 'radio' : 'checkbox', name: 'sub', value: k.code }), ' ' + k.label)
+        label.append(element('input', { className: 'form-check-input', type: k.code[0] === 'a' ? 'radio' : 'checkbox', name: 'sub', value: k.code }), element('span', { className: 'form-check-label', textContent: k.label }))
         return label
       }))
       return vak

@@ -1,7 +1,7 @@
 {
   "id": "kodistreamer",
   "naam": "KodiStreamer",
-  "versie": "1.1.2",
+  "versie": "1.1.3",
   "programma": "kodistreamer",
   "omschrijving": "Zet films en series als streambestanden in een map die Kodi leest, en laat Kodi daarna de bibliotheek bijwerken. Vul hieronder de velden in, voeg die map in Kodi toe als bron en kies bij een spot de knop Kodi.",
   "gebeurtenissen": ["spots-nieuw"],

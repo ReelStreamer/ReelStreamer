@@ -1,7 +1,7 @@
 {
   "id": "plexstreamer",
   "naam": "PlexStreamer",
-  "versie": "1.1.2",
+  "versie": "1.1.3",
   "programma": "plexstreamer",
   "omschrijving": "Toont ReelStreamer-films als videobestanden in Plex. Vul hieronder de velden in, voeg het koppelpunt in Plex toe als bibliotheek en kies bij een spot de knop Plex.",
   "gebeurtenissen": ["spots-nieuw"],

@@ -82,11 +82,11 @@ internal static class ToegangMiddleware
                     || pad.StartsWith("/api/verbruik", StringComparison.Ordinal) || pad.StartsWith("/api/logboek", StringComparison.Ordinal)
                     || pad.StartsWith("/api/spots/geblokkeerd", StringComparison.Ordinal) || pad == "/api/spots/sync" && !HttpMethods.IsGet(ctx.Request.Method)
                     || pad.StartsWith("/api/plugin/", StringComparison.Ordinal) && !pluginGebruikerRoute;
-                gebruikerRoute |= pad == "/api/bibliotheek/herstellen" || downloadOverzichtRoute;
+                gebruikerRoute |= downloadOverzichtRoute;
                 var eigenRoute = pad.StartsWith("/api/ik/", StringComparison.Ordinal) || pad.StartsWith("/api/sleutels", StringComparison.Ordinal) || pad.StartsWith("/api/meldingen", StringComparison.Ordinal);
                 var gedeeld = pad.StartsWith("/api/spots", StringComparison.Ordinal) || pad.StartsWith("/api/nzb", StringComparison.Ordinal)
                     || pad.StartsWith("/api/stream", StringComparison.Ordinal) || pad.StartsWith("/api/download", StringComparison.Ordinal)
-                    || pad.StartsWith("/api/bibliotheek", StringComparison.Ordinal) || pad.StartsWith("/api/sabnzbd", StringComparison.Ordinal)
+                    || pad.StartsWith("/api/sabnzbd", StringComparison.Ordinal)
                     || pad.StartsWith("/api/beschikbaarheid", StringComparison.Ordinal);
                 // Elke aangemelde gebruiker mag zien of de server draait en welke versie.
                 gedeeld |= actiesRoute || pluginGebruikerRoute || pad == "/api/health" && HttpMethods.IsGet(ctx.Request.Method);

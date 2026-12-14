@@ -9,8 +9,8 @@ import { useInstelling } from './Inhoud'
 import { queryKey } from './gedeeld'
 import { Formulier } from './VerbindingenFormulier'
 import { MetadataFormulier } from './MetadataFormulier'
+import { CijferSleutel } from './CijferSleutel'
 import { ControleFormulier } from './ControleFormulier'
-import { BibliotheekFormulier } from './BibliotheekFormulier'
 import { DownloadMapForm } from './DownloadMapForm'
 import { ServerUpdatesForm } from './ServerUpdatesForm'
 import { SabnzbdFormulier } from './SabnzbdFormulier'
@@ -19,12 +19,19 @@ import { proxiesApi } from '@/api/proxies'
 
 function Verbindingen() {
   const [vraag, bijwerken] = useInstelling(queryKey, () => verbindingenApi.lees())
-  return <Laad vraag={vraag} laden="Verbindingen laden…" mislukt="De verbindingsinstellingen konden niet worden geladen.">{(b) => <Formulier bron={b} bijwerken={bijwerken} />}</Laad>
+  return <>
+    <Laad vraag={vraag} laden="NewsServer laden…" mislukt="De instellingen van de NewsServer konden niet worden geladen.">{(b) => <Formulier bron={b} bijwerken={bijwerken} />}</Laad>
+    <Controle />
+  </>
 }
 
 function Posters() {
   const [vraag, bijwerken] = useInstelling(['instellingen', 'metadata'], api.metadataInstellingen)
-  return <Laad vraag={vraag} laden="Posterinstellingen laden…" mislukt="Posterinstellingen konden niet worden geladen.">{(b) => <MetadataFormulier bron={b} bijwerken={bijwerken} />}</Laad>
+  return <Laad vraag={vraag} laden="Metadata-instellingen laden…" mislukt="De metadata-instellingen konden niet worden geladen.">{(b) => <>
+    <MetadataFormulier bron={b} bijwerken={bijwerken} />
+    {/* pas tonen als de server dit kent */}
+    {b.cijferSleutelIngesteld !== undefined && <CijferSleutel bron={b} bijwerken={bijwerken} />}
+  </>}</Laad>
 }
 
 function Controle() {
@@ -32,16 +39,11 @@ function Controle() {
   return <Laad vraag={vraag} laden="Usenet-controle laden…" mislukt="Usenet-controle kon niet worden geladen.">{(b) => <ControleFormulier bron={b} bijwerken={bijwerken} />}</Laad>
 }
 
-function Bibliotheek() {
-  const [vraag, bijwerken] = useInstelling(['instellingen', 'bibliotheek'], api.bibliotheekInstellingen)
-  return <Laad vraag={vraag} laden="Bibliotheekinstellingen laden…" mislukt="Bibliotheekinstellingen konden niet worden geladen.">{(b) => <BibliotheekFormulier bron={b} bijwerken={bijwerken} />}</Laad>
-}
-
 function Downloadmap() {
   const [vraag, bijwerken] = useInstelling(['instellingen', 'downloadmap'], api.downloadMap)
   return (
     <>
-      <Laad vraag={vraag} laden="Downloadmap laden…" mislukt="De downloadmap kon niet worden geladen.">{() => null}</Laad>
+      <Laad vraag={vraag} laden="Tijdelijke bestanden laden…" mislukt="De map voor tijdelijke bestanden kon niet worden geladen.">{() => null}</Laad>
       <PaneelKolommen opslag="instellingen-panelen-downloadmap" blokken={{
         ...(vraag.data && { downloadmap: <DownloadMapForm bron={vraag.data} bijwerken={bijwerken} /> }),
         opruimen: <Paneel titel="Automatisch opruimen"><OpruimForm /></Paneel>,
@@ -66,6 +68,6 @@ function Proxy() {
 }
 
 export const ServerTabs = {
-  verbindingen: Verbindingen, posters: Posters, controle: Controle, bibliotheek: Bibliotheek,
+  verbindingen: Verbindingen, posters: Posters,
   downloadmap: Downloadmap, updates: Updates, sabnzbd: Sabnzbd, proxy: Proxy,
 }

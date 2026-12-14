@@ -40,7 +40,6 @@ public class InstellingenAutorisatieTests
                 "/api/instellingen/metadata",
                 "/api/instellingen/controle",
                 "/api/instellingen/release",
-                "/api/instellingen/bibliotheek",
                 "/api/instellingen/downloadmap",
                 "/api/instellingen/updates",
                 "/api/instellingen/sabnzbd",

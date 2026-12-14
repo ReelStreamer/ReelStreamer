@@ -1,4 +1,3 @@
-extern alias emby;
 extern alias kodi;
 using System.Net;
 using System.Net.Sockets;
@@ -10,24 +9,8 @@ using ReelStreamer.Streamer;
 
 namespace ReelStreamer.Tests;
 
-public sealed class EmbyKodiStreamerTests
+public sealed class KodiStreamerTests
 {
-    [Test]
-    public async Task EmbyTestEnVerversing_GebruikenApiSleutel()
-    {
-        var (fake, root) = await StartFakeAsync();
-        try
-        {
-            var speler = new emby::EmbySpeler();
-            var settings = new StreamerInstellingen(new Dictionary<string, string> { ["embyAdres"] = root, ["apiSleutel"] = "geheim" });
-            await speler.TestAsync(settings, CancellationToken.None);
-            await speler.VernieuwAsync(settings, CancellationToken.None);
-            Assert.ThrowsAsync<HttpRequestException>(() => speler.TestAsync(settings with { Waarden = new Dictionary<string, string> { ["embyAdres"] = root, ["apiSleutel"] = "fout" } }, CancellationToken.None));
-            Assert.ThrowsAsync<InvalidOperationException>(() => speler.TestAsync(settings with { Waarden = new Dictionary<string, string> { ["embyAdres"] = "file:///x", ["apiSleutel"] = "geheim" } }, CancellationToken.None));
-        }
-        finally { await fake.StopAsync(); await fake.DisposeAsync(); }
-    }
-
     [Test]
     public async Task KodiTestEnScan_GebruikenJsonRpcEnAuthenticatie()
     {

@@ -180,8 +180,6 @@ public static class InstallatieActies
         var keuzesPerPlugin = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase)
         {
             ["boekenlezer"] = 0,
-            ["embystreamer"] = 1,
-            ["jellystreamer"] = 2,
             ["kodistreamer"] = 3,
             ["muziek"] = 4,
             ["ondertitels"] = 5,

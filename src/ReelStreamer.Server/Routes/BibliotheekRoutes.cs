@@ -43,48 +43,6 @@ internal static class BibliotheekRoutes
             opslag.Bewaar(opslag.LeesInstellingen() with { Controle = c }, opslag.LeesGeheimen());
             return Results.NoContent();
         });
-        // Streamingbibliotheek (5.4): .strm-bestanden voor Jellyfin/Kodi/Emby. Naam uit TMDB als dat aan staat, anders uit de release.
-        app.MapGet("/api/instellingen/bibliotheek", (InstellingenOpslag opslag) => opslag.LeesInstellingen().BibliotheekOfStandaard);
-        app.MapPut("/api/instellingen/bibliotheek", (BibliotheekInstellingen b, InstellingenOpslag opslag) =>
-        {
-            var fouten = new Dictionary<string, string>();
-            if (b.Map is { Length: > 0 } m && (!Path.IsPathFullyQualified(m) || m.Length > 400)) fouten["map"] = "Vul een volledig pad in, bijv. D:\\Media\\NZB of /media/nzb.";
-            if (b.BasisUrl is { Length: > 0 } u && (!Uri.TryCreate(u, UriKind.Absolute, out var adres) || adres.Scheme is not ("http" or "https") || !string.IsNullOrEmpty(adres.Query)))
-                fouten["basisUrl"] = "Vul het adres van deze server in zoals Jellyfin het ziet, bijv. http://192.168.1.10:8100.";
-            if (b.TerugkijkDagen is < 1 or > 365) fouten["terugkijkDagen"] = "Kies 1 tot 365 dagen.";
-            if (b.MaxPerRonde is < 1 or > 100) fouten["maxPerRonde"] = "Kies 1 tot 100.";
-            if (b.Automatisch && (string.IsNullOrWhiteSpace(b.Map) || string.IsNullOrWhiteSpace(b.BasisUrl))) fouten["automatisch"] = "Vul eerst de map en het serveradres in.";
-            if (fouten.Count > 0) return Results.BadRequest(new Fouten(fouten));
-            opslag.Bewaar(opslag.LeesInstellingen() with { Bibliotheek = b with { Map = b.Map?.Trim() is { Length: > 0 } mm ? mm : null, BasisUrl = b.BasisUrl?.Trim().TrimEnd('/') is { Length: > 0 } uu ? uu : null } }, opslag.LeesGeheimen());
-            return Results.NoContent();
-        });
-        app.MapGet("/api/bibliotheek", (ReelStreamer.Core.Bibliotheek.StrmBibliotheek bib) => bib.Lijst());
-        app.MapPost("/api/bibliotheek", async (BibliotheekVerzoek v, InstellingenOpslag opslag, NzbOpslag nzbs, SpotIndex index, ReelStreamer.Core.Metadata.Tmdb tmdb,
-            ReelStreamer.Core.Bibliotheek.StrmBibliotheek bib, CancellationToken ct) =>
-        {
-            var inst = opslag.LeesInstellingen();
-            if (!inst.BibliotheekOfStandaard.Ingesteld) return Results.Json(new Melding("Stel eerst de bibliotheekmap en het serveradres in."), ServerJson.Default.Melding, statusCode: 409);
-            if (v.NzbId is null || nzbs.Lees(v.NzbId) is not { } nzb) return Results.NotFound();
-            // Naam: spottitel, anders de videobestandsnaam.
-            var naam = index.SpotVanNzb(v.NzbId) is { } spot && index.TitelVan(spot) is { } t ? t.Titel
-                : Path.GetFileNameWithoutExtension((NzbOpslag.KiesVideo(nzb) ?? nzb.Bestanden[0]).Bestandsnaam);
-            ReelStreamer.Core.Metadata.FilmInfo? info = null;
-            if (inst.MetadataOfStandaard.Aan && tmdb.Ingesteld)
-                try { info = await tmdb.ZoekAsync(naam, ct); }
-                catch (Exception e) when (e is ReelStreamer.Core.Metadata.TmdbFout or HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested) { }
-            var b = inst.BibliotheekOfStandaard;
-            try { return Results.Ok(bib.VoegToe(b.Map!, b.BasisUrl!, v.NzbId, naam, info?.Titel is { Length: > 0 } ti ? ti : null, info?.Jaar, index.SpotVanNzb(v.NzbId) is { } sp ? index.GroepVan(sp) : null)); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            { return Results.Json(new Melding($"Kan niet schrijven in de bibliotheekmap: {e.Message}"), ServerJson.Default.Melding, statusCode: 500); }
-        });
-        app.MapDelete("/api/bibliotheek/{nzbId}", (string nzbId, InstellingenOpslag opslag, ReelStreamer.Core.Bibliotheek.StrmBibliotheek bib) =>
-        {
-            var b = opslag.LeesInstellingen().BibliotheekOfStandaard;
-            if (b.Map is null) return Results.NotFound();
-            try { return bib.Verwijder(b.Map, nzbId) ? Results.NoContent() : Results.NotFound(); }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException)
-            { return Results.Json(new Melding($"Kan niet verwijderen: {e.Message}"), ServerJson.Default.Melding, statusCode: 500); }
-        });
         // Wachtwoordboek (5.7). Wachtwoorden nooit loggen; DELETE met query-parameters (geen pad: geen wachtwoord in route-logs).
         app.MapGet("/api/wachtwoorden", (WachtwoordBoek boek) => boek.Lijst());
         app.MapPost("/api/wachtwoorden", (WachtwoordVerzoek v, WachtwoordBoek boek) =>

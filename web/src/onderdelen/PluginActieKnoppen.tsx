@@ -4,7 +4,7 @@ import { useWeergave } from '@/views/spots/filterState/useWeergave'
 import { usePluginActies, voerActieUit, type PluginActie } from './pluginActies'
 
 // De mediaspelers komen samen in één knop "Naar mediaspeler".
-const SPELERS = ['jellystreamer', 'plexstreamer', 'embystreamer', 'kodistreamer']
+const SPELERS = ['plexstreamer', 'kodistreamer']
 
 type Props = { messageId?: string; nzbId?: string; categorie?: number; className?: string; variant?: string; verborgen?: string[] }
 

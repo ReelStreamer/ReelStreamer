@@ -6,7 +6,6 @@ import PageMeta from '@/components/PageMeta'
 import { api } from '@/api/client'
 import { grootte } from '@/onderdelen/opmaak'
 import { UsenetBeschikbaarheid } from '@/onderdelen/UsenetBeschikbaarheid'
-import { BibliotheekKnop } from '@/onderdelen/BibliotheekKnop'
 import PluginActieKnoppen from '@/onderdelen/PluginActieKnoppen'
 import { useSabIngebouwd } from '@/onderdelen/pluginActies'
 
@@ -34,7 +33,6 @@ const Inhoud = ({ id }: { id: string }) => {
       <Card className="shadow-sm mb-3">
         <Card.Body className="d-flex flex-wrap align-items-center gap-2">
           <Link className="btn btn-sm btn-success" to={speler}>▶ {d?.fase === 'klaar' ? 'Afspelen (gedownload)' : 'Afspelen'}</Link>
-          <span className="detail-oud"><BibliotheekKnop nzbId={id} /></span>
           <a className="btn btn-sm btn-outline-primary" href={api.nzbBestandUrl(id)} download={`${id}.nzb`}>NZB</a>
           {sabAan && <Button size="sm" disabled={sab.isPending} onClick={() => sab.mutate()}>{sab.isPending ? 'Versturen…' : 'SABnzbd'}</Button>}
           <PluginActieKnoppen nzbId={id} />

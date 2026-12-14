@@ -10,7 +10,7 @@ vi.mock('@/api/client', async (importOriginal) => {
   return { ...echt, haal: mocks.haal }
 })
 
-const toon = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><StreamerBibliotheek id="jellystreamer" /></QueryClientProvider>)
+const toon = () => render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><StreamerBibliotheek id="kodistreamer" /></QueryClientProvider>)
 
 describe('Streamerbibliotheek', () => {
   beforeEach(() => { vi.clearAllMocks() })
@@ -18,7 +18,7 @@ describe('Streamerbibliotheek', () => {
     vi.mocked(haal).mockResolvedValue([{ nzbId: 'abc', titel: 'Film', pad: 'Films/Film.strm', toegevoegd: '2026-12-01T10:00:00Z', automatisch: true }])
     toon()
     expect(await screen.findByText('Film')).toBeVisible()
-    expect(haal).toHaveBeenCalledWith('/api/plugin/jellystreamer/items')
+    expect(haal).toHaveBeenCalledWith('/api/plugin/kodistreamer/items')
   })
   it('legt bij een lege lijst uit dat er niets hoeft', async () => {
     vi.mocked(haal).mockResolvedValue([])
