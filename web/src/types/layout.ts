@@ -1,7 +1,7 @@
 import type { Variant } from 'react-bootstrap/types'
 
 export type LayoutThemeType = 'light' | 'dark'
-export type ThemeType = 'default' | 'nebula' | 'olive' | 'solar' | 'lunar' | 'night' | 'aurora' | 'earth' | 'flare' | 'storm'
+export type ThemeType = 'default' | 'nebula' | 'olive' | 'solar' | 'lunar' | 'night' | 'aurora' | 'earth' | 'flare' | 'storm' | 'glass'
 
 export type LayoutState = {
   theme: LayoutThemeType
