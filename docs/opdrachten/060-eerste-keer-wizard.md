@@ -19,7 +19,7 @@ Later opnieuw te starten; bestaande waarden en geheimen blijven staan als je nie
 
 ## Plugins ophalen
 
-**Besluit eigenaar (8 december):** de bron is de releases van de openbare repo `strammermax/NZBstreamer`. Daar staan ook de plugins. Alleen de broncode van de webclient komt in de privérepo `NZBstreamer-web`. Haal de plugins uit de release die bij de eigen versie hoort (tag `pc-v<versie>`, ook als het een pre-release is).
+**Besluit eigenaar (8 december):** de bron is de releases van de openbare repo `strammermax/ReelStreamer`. Daar staan ook de plugins. Alleen de broncode van de webclient komt in de privérepo `ReelStreamer-web`. Haal de plugins uit de release die bij de eigen versie hoort (tag `pc-v<versie>`, ook als het een pre-release is).
 
 - De server leest een **catalogus** (naam, uitleg, versie, bij welk doel, controlegetal, handtekening) en downloadt alleen
   wat gekozen is. Bron instelbaar; standaard straks GitHub-releases van de openbare repo.
@@ -31,7 +31,7 @@ Later opnieuw te starten; bestaande waarden en geheimen blijven staan als je nie
 ## Twee versies, dezelfde stappen en dezelfde controles
 
 - **Webversie** (`web/`): verschijnt vanzelf zolang de inrichting niet is afgerond.
-- **Consoleversie**: bijvoorbeeld `nzbstreamer --wizard`, voor een server zonder scherm. Wachtwoorden worden niet getoond
+- **Consoleversie**: bijvoorbeeld `reelstreamer --wizard`, voor een server zonder scherm. Wachtwoorden worden niet getoond
   en niet als opdrachtregelargument gevraagd. `deploy/lxc/install.sh` biedt hem na de installatie aan en werkt ook
   zonder vragen (onbeheerde installatie).
 
@@ -51,7 +51,7 @@ consoleversie met nagebootste invoer. Webchecks groen. Niets op deze machine ins
 ## Inrichting uit een bestand (wens eigenaar, voorrang: testen zonder 5x per dag de wizard)
 
 - Staat er bij een open inrichting een `test.json` **naast de exe** (of is een pad opgegeven met `--inrichting <bestand>`
-  of `NZBSTREAMER_INRICHTING`), lees die in, sla alles op zoals de wizard zou doen en sluit de wizard af.
+  of `REELSTREAMER_INRICHTING`), lees die in, sla alles op zoals de wizard zou doen en sluit de wizard af.
 - Inhoud: gebruikersmodus (en beheerder), nieuwsserver, TMDB/MDBList-sleutel, downloadmap, SABnzbd, aantal dagen spots,
   gekozen plugins met hun instellingen. Lever `test.voorbeeld.json` met nepwaarden en uitleg mee.
 - Alleen bij een nog niet ingerichte installatie; bestaande instellingen worden nooit overschreven.
@@ -59,7 +59,7 @@ consoleversie met nagebootste invoer. Webchecks groen. Niets op deze machine ins
   log geen waarden en zeg in de uitleg dat de gebruiker het bestand zelf veilig bewaart. Het wordt niet verwijderd.
 - Ongeldige inhoud: begrijpelijke melding met de veldnaam (zonder de waarde); de wizard blijft dan gewoon beschikbaar.
 - Onderzoek ook waarom bij de eigenaar `installatie-wizard-open` bleef staan en er in
-  `%LOCALAPPDATA%\NZBstreamer\data` geen `settings.json` was na het doorlopen van de wizard.
+  `%LOCALAPPDATA%\ReelStreamer\data` geen `settings.json` was na het doorlopen van de wizard.
 
 ## Eerste stap: instellingen importeren (besluit eigenaar)
 

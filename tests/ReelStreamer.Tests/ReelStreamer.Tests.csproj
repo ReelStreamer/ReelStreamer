@@ -1,0 +1,45 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <IsPackable>false</IsPackable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="coverlet.collector" Version="6.0.4" />
+    <PackageReference Include="Microsoft.AspNetCore.Mvc.Testing" Version="10.0.15" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.0" />
+    <PackageReference Include="NUnit" Version="4.3.2" />
+    <PackageReference Include="NUnit.Analyzers" Version="4.7.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="5.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Using Include="NUnit.Framework" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\ReelStreamer.Core\ReelStreamer.Core.csproj" />
+    <ProjectReference Include="..\..\src\ReelStreamer.Server\ReelStreamer.Server.csproj" />
+    <!-- Alleen mee laten bouwen (eind-tot-eindtest van plugins), niet als assembly gebruiken. -->
+    <ProjectReference Include="..\..\src\Plugins\Voorbeeld\Voorbeeld.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Plugins\Sabnzbd\Sabnzbd.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\PluginHarness\PluginHarness.csproj" ReferenceOutputAssembly="false" />
+    <ProjectReference Include="..\..\src\Plugins\Ondertitels\Ondertitels.csproj" Aliases="ondertitels" />
+    <ProjectReference Include="..\..\src\ReelStreamer.Streamer\ReelStreamer.Streamer.csproj" />
+    <ProjectReference Include="..\..\src\Plugins\JellyStreamer\JellyStreamer.csproj" Aliases="jelly" />
+    <ProjectReference Include="..\..\src\Plugins\EmbyStreamer\EmbyStreamer.csproj" Aliases="emby" />
+    <ProjectReference Include="..\..\src\Plugins\KodiStreamer\KodiStreamer.csproj" Aliases="kodi" />
+    <ProjectReference Include="..\..\src\Plugins\PlexStreamer\PlexStreamer.csproj" Aliases="plex" />
+    <ProjectReference Include="..\..\src\Plugins\Wensenlijst\Wensenlijst.csproj" Aliases="wensenlijst" />
+    <ProjectReference Include="..\..\src\Plugins\Trailer\Trailer.csproj" Aliases="trailer" />
+    <ProjectReference Include="..\..\src\Plugins\Muziek\Muziek.csproj" Aliases="muziek" />
+    <ProjectReference Include="..\..\src\Plugins\Boekenlezer\Boekenlezer.csproj" Aliases="boeken" />
+    <ProjectReference Include="..\..\src\Plugins\SpotToevoegen\SpotToevoegen.csproj" Aliases="spot" />
+    <ProjectReference Include="..\..\src\Plugins\LokaleMedia\LokaleMedia.csproj" Aliases="media" />
+  </ItemGroup>
+
+</Project>

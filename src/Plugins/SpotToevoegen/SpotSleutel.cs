@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace NZBstreamer.Plugins.SpotToevoegen;
+namespace ReelStreamer.Plugins.SpotToevoegen;
 
 /// <summary>De eigen ondertekensleutel (bepaalt je spotter-id). Blijft in de datamap van de plugin.</summary>
 public static class SpotSleutel

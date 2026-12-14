@@ -24,7 +24,7 @@ describe('transparantie laadscherm', () => {
     } as unknown as Storage)
     bewaarLaadschermTransparantie(100)
     expect(leesLaadschermTransparantie()).toBe(85)
-    zetKoekje('nzbstreamer.speler.laaddoorschijn', 'NaN')
+    zetKoekje('reelstreamer.speler.laaddoorschijn', 'NaN')
     expect(leesLaadschermTransparantie()).toBe(STANDAARD_LAADTRANSPARANTIE)
   })
 

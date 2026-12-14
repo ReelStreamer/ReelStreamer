@@ -2,8 +2,8 @@ using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Net.Http.Json;
-using NZBstreamer.PluginSdk;
-using NZBstreamer.Streamer;
+using ReelStreamer.PluginSdk;
+using ReelStreamer.Streamer;
 
 var app=Plugin.Bouwer(args).Build().MetHealth();
 await StreamerApp.StartAsync(app,app.Services.GetRequiredService<Kern>(),new KodiSpeler());

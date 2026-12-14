@@ -1,5 +1,5 @@
 export type BrowserMeldingInstellingen = { nieuweSpots: boolean; wensen: boolean }
-const SLEUTEL = 'nzbstreamer.browsermeldingen'
+const SLEUTEL = 'reelstreamer.browsermeldingen'
 
 export function leesBrowserMeldingInstellingen(): BrowserMeldingInstellingen {
   try {
@@ -28,7 +28,7 @@ export async function vraagBrowserMeldingToestemming(): Promise<boolean> {
 
 export function toonBrowserMelding(titel: string, tekst: string, link?: string | null): boolean {
   if (!browserMeldingMogelijk() || Notification.permission !== 'granted') return false
-  const melding = new Notification(titel, { body: tekst, tag: `nzbstreamer-${titel}` })
+  const melding = new Notification(titel, { body: tekst, tag: `reelstreamer-${titel}` })
   if (link) melding.onclick = () => { window.focus(); window.location.hash = `#${link}`; melding.close() }
   return true
 }

@@ -1,5 +1,5 @@
 // Welke NZB bij een spot hoort, voor zover al eens gecontroleerd (de server heeft daar nog geen opzoekadres voor).
-const sleutel = (spotId: string) => `nzbstreamer.nzbvanspot.${spotId}`
+const sleutel = (spotId: string) => `reelstreamer.nzbvanspot.${spotId}`
 
 export function leesNzbVanSpot(spotId: string): string {
   try {

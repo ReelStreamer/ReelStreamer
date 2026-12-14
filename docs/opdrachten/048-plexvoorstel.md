@@ -1,6 +1,6 @@
 # Voorstel PlexStreamer
 
-PlexStreamer wordt een gewone .NET-plugin boven op `NZBstreamer.Streamer`; de Plex-specifieke laag levert alleen een alleen-lezen virtuele map en een verversactie. De virtuele map toont de filmmappen, posters, ondertitels en NFO-bestanden uit de bronmap, plus per direct-streambare film een videobestand met vooraf bekende lengte. Releases die ingepakt zijn of geen betrouwbare lengte hebben, komen niet in Plex te staan.
+PlexStreamer wordt een gewone .NET-plugin boven op `ReelStreamer.Streamer`; de Plex-specifieke laag levert alleen een alleen-lezen virtuele map en een verversactie. De virtuele map toont de filmmappen, posters, ondertitels en NFO-bestanden uit de bronmap, plus per direct-streambare film een videobestand met vooraf bekende lengte. Releases die ingepakt zijn of geen betrouwbare lengte hebben, komen niet in Plex te staan.
 
 Bij het meten vraagt de plugin de kern om metadata en de exacte bestandsgrootte. Bij lezen haalt de filesystem-adapter alleen de gevraagde bytebereiken op, in blokken van 8 MiB met een begrensde cache; zo wordt geen volledige film lokaal opgeslagen. De streamkey blijft plugingebonden en wordt ingetrokken wanneer het item of de plugin wordt verwijderd.
 

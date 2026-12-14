@@ -72,7 +72,7 @@ de datumversie. Test dat een tweede release op dezelfde dag als upgrade werkt.
 
 ## Echt één exe (eigenaar mist dit nog, MVP-punt 2)
 
-Lever naast de zip één los bestand `NZBstreamer-<versie>.exe`: server, webclient en tray-programma in dat ene bestand.
+Lever naast de zip één los bestand `ReelStreamer-<versie>.exe`: server, webclient en tray-programma in dat ene bestand.
 Downloaden, dubbelklikken, klaar: geen uitpakken, geen `wwwroot`-map of tweede exe ernaast. Gegevens blijven in
-`%LOCALAPPDATA%\NZBstreamer\data`. Voeg het toe aan `release.ps1` en `release.yml`, test het in een lege map en meld
+`%LOCALAPPDATA%\ReelStreamer\data`. Voeg het toe aan `release.ps1` en `release.yml`, test het in een lege map en meld
 grootte, starttijd en wat het eventueel tijdelijk uitpakt (en dat dat veilig en opgeruimd gebeurt).

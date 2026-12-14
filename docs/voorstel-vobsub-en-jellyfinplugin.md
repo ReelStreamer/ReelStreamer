@@ -1,4 +1,4 @@
-# Voorstel: VobSub-OCR en NZBstreamer-plugin voor Jellyfin
+# Voorstel: VobSub-OCR en ReelStreamer-plugin voor Jellyfin
 
 Dit document is een ontwerp voor punt 13 van opdracht 058. Er is geen OCR-tool, Jellyfin-package of externe sleutel
 geïnstalleerd of gedistribueerd.
@@ -26,11 +26,11 @@ annulering. Nooit OCR uitvoeren tijdens de web-requestthread; taakstatus hoort b
 
 De Jellyfin-plugin hoort op de Jellyfin-host te draaien. Hij mag geen Jellyfin-code of serverbinary meeleveren.
 
-- Een achtergrondservice vraagt de NZBstreamer-server om metadata en beschikbare trailers via een versieerbare API.
+- Een achtergrondservice vraagt de ReelStreamer-server om metadata en beschikbare trailers via een versieerbare API.
 - Een Jellyfin-serverplugin is geschikter dan een clientplugin voor zoeken en achtergrondtaken. Introdetectie of
   afspelen aanpassen is een aparte fase en vraagt compatibiliteitstests tegen iedere ondersteunde Jellyfin-major.
-- De plugin gebruikt een apart beperkt API-token; wachtwoorden en TMDB-sleutels blijven op NZBstreamer.
-- Updates komen via een beheerdersinstallatie in Jellyfin. De NZBstreamer-plugin-updater installeert geen Jellyfin-code.
+- De plugin gebruikt een apart beperkt API-token; wachtwoorden en TMDB-sleutels blijven op ReelStreamer.
+- Updates komen via een beheerdersinstallatie in Jellyfin. De ReelStreamer-plugin-updater installeert geen Jellyfin-code.
 - Eerst alleen zoeken en trailerlinks tonen. Introdetectie, automatisch opslaan en het wijzigen van Jellyfin-afspeelgedrag
   blijven buiten de eerste versie.
 
@@ -42,7 +42,7 @@ De Jellyfin-plugin hoort op de Jellyfin-host te draaien. Hij mag geen Jellyfin-c
 2. Welke talen en kwaliteitsgrens gelden voor een eerste versie? OCR op bitmapondertitels verschilt sterk per font,
    taal en beeldkwaliteit.
 3. Welke Jellyfin-major/minor is de minimale ondersteunde hostversie en hoe lang worden oudere majors ondersteund?
-4. Onder welke licentie wordt de Jellyfin-plugin aangeboden? De NZBstreamer-projectlicentie is nog niet gekozen.
+4. Onder welke licentie wordt de Jellyfin-plugin aangeboden? De ReelStreamer-projectlicentie is nog niet gekozen.
 5. Mag de Jellyfin-plugin buiten het officiële plugin-catalogus worden geleverd, of moet distributie via de catalogus
    plaatsvinden?
 

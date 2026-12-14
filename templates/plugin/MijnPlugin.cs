@@ -1,4 +1,4 @@
-using NZBstreamer.PluginSdk;
+using ReelStreamer.PluginSdk;
 
 namespace MijnPlugin;
 

@@ -3,14 +3,14 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <AssemblyName>plexstreamer</AssemblyName>
-    <RootNamespace>NZBstreamer.Plugins.PlexStreamer</RootNamespace>
+    <RootNamespace>ReelStreamer.Plugins.PlexStreamer</RootNamespace>
     <PublishAot>true</PublishAot>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="LTRData.FuseDotNet" Version="2.0.1" />
     <PackageReference Include="winfsp.net" Version="2.2.26323" />
-    <ProjectReference Include="..\..\NZBstreamer.PluginSdk\NZBstreamer.PluginSdk.csproj" />
-    <ProjectReference Include="..\..\NZBstreamer.Streamer\NZBstreamer.Streamer.csproj" />
+    <ProjectReference Include="..\..\ReelStreamer.PluginSdk\ReelStreamer.PluginSdk.csproj" />
+    <ProjectReference Include="..\..\ReelStreamer.Streamer\ReelStreamer.Streamer.csproj" />
     <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

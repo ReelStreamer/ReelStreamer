@@ -1,10 +1,10 @@
-# Fase 9.1 — Start-layoutmapping naar NZBstreamer
+# Fase 9.1 — Start-layoutmapping naar ReelStreamer
 
 Doel: plaats dezelfde soorten bediening op herkenbare plekken als Start. Dit is een presentatielaagtaak: behoud bestaande functies, routes, API-aanroepen en permissies. Start-post/reactie publiceren en Community blijven buiten scope.
 
 ## Hoofdlayout en spotslijst
 
-| Start-actie/onderdeel | NZBstreamer-equivalent | Gewenste plaats | Route/component | Gedrag behouden |
+| Start-actie/onderdeel | ReelStreamer-equivalent | Gewenste plaats | Route/component | Gedrag behouden |
 |---|---|---|---|---|
 | Hoofdnavigatie naar spots | Spots | Eerste item in vaste linker navigatie | `App.tsx`, `#/` | Spotlijst en actuele detailroute |
 | Categorieën in linker navigatie | Spotcategorieën | Vaste categorie-zijbalk direct links van resultaten, binnen Spots | `Posters.tsx` → `Zijbalk` | Hoofdcategorie en subcategorievoorkeur |
@@ -25,7 +25,7 @@ Doel: plaats dezelfde soorten bediening op herkenbare plekken als Start. Dit is 
 
 ## Spotdetail
 
-| Start-actie/onderdeel | NZBstreamer-equivalent | Gewenste plaats | Route/component | Gedrag behouden |
+| Start-actie/onderdeel | ReelStreamer-equivalent | Gewenste plaats | Route/component | Gedrag behouden |
 |---|---|---|---|---|
 | Titel, categorie, waardering | Spotkop en metadata | Bovenaan detail, titel als visueel anker | `SpotDetail.tsx` | Spotmetadata, tags en ratings |
 | Vorige/Volgende | Detailnavigatie | Direct bij titel/metadata; herhaal onderaan na lange inhoud | `SpotDetail.tsx`, route-state | Vorige/volgende resultaten en laden van buren |
@@ -47,7 +47,7 @@ Doel: plaats dezelfde soorten bediening op herkenbare plekken als Start. Dit is 
 ## Wireframe-doel
 
 ```text
-┌ globale bovenbalk: NZBstreamer | NZB openen | serverstatus | hulp | instellingen ┐
+┌ globale bovenbalk: ReelStreamer | NZB openen | serverstatus | hulp | instellingen ┐
 ├ appnavigatie ┬ spotswerkruimte: synchronisatiestatus + Nu ophalen ────────────────┤
 │ Spots        │ zoeken | sorteren | lijst/kaarten | versies samenvoegen            │
 │ Bibliotheek  │ filters / actieve filters                                         │

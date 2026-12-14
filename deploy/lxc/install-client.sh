@@ -1,5 +1,5 @@
 #!/bin/sh
-# Installeert de statische webclient achter Nginx en stuurt /api door naar NZBstreamer.
+# Installeert de statische webclient achter Nginx en stuurt /api door naar ReelStreamer.
 # Gebruik: install-client.sh <map-met-webclient> <luisterpoort> <serveradres>
 set -eu
 bron="$(cd "${1:?Geef de map met index.html}" && pwd)"
@@ -19,14 +19,14 @@ if ! command -v nginx >/dev/null 2>&1 || ! command -v curl >/dev/null 2>&1; then
   DEBIAN_FRONTEND=noninteractive apt-get install -y nginx curl
 fi
 
-install -d -m 755 /opt/NZBstreamer/client
-cp -a "$bron/." /opt/NZBstreamer/client/
-cat > /etc/nginx/sites-available/nzbstreamer-client <<EOF_NGINX
+install -d -m 755 /opt/ReelStreamer/client
+cp -a "$bron/." /opt/ReelStreamer/client/
+cat > /etc/nginx/sites-available/reelstreamer-client <<EOF_NGINX
 server {
     listen $poort default_server;
     listen [::]:$poort default_server;
     server_name _;
-    root /opt/NZBstreamer/client;
+    root /opt/ReelStreamer/client;
     index index.html;
 
     location /api/ {
@@ -48,9 +48,9 @@ server {
 }
 EOF_NGINX
 rm -f /etc/nginx/sites-enabled/default
-ln -sfn /etc/nginx/sites-available/nzbstreamer-client /etc/nginx/sites-enabled/nzbstreamer-client
+ln -sfn /etc/nginx/sites-available/reelstreamer-client /etc/nginx/sites-enabled/reelstreamer-client
 nginx -t
 systemctl enable --now nginx
 systemctl reload nginx
 curl -fsS --max-time 5 "http://127.0.0.1:$poort/" >/dev/null
-echo "NZBstreamer-webclient luistert op poort $poort en gebruikt $server"
+echo "ReelStreamer-webclient luistert op poort $poort en gebruikt $server"

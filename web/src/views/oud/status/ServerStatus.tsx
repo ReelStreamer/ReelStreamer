@@ -117,7 +117,7 @@ export function StatusOverzicht() {
               </tr>)}</tbody>
             </Table>}
           </Paneel>,
-          verkeer: <ComponentCard title={<h2>Live verkeer van NZBstreamer</h2>} toolbox zonderSluiten>
+          verkeer: <ComponentCard title={<h2>Live verkeer van ReelStreamer</h2>} toolbox zonderSluiten>
           <div className="panel-content">
             <p className="text-muted">Download van Usenet en upload van streams en bestanden. Elke twee seconden bijgewerkt.</p>
             <LiveVerkeer />

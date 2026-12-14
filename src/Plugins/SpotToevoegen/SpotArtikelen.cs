@@ -3,7 +3,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
 
-namespace NZBstreamer.Plugins.SpotToevoegen;
+namespace ReelStreamer.Plugins.SpotToevoegen;
 
 /// <summary>Eén te plaatsen artikel. Regels zijn ruwe bytes zonder CRLF.</summary>
 public sealed record Artikel(string Groep, string MessageId, string Onderwerp, IReadOnlyList<string> Koppen, IReadOnlyList<byte[]> Regels);

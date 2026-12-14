@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
-namespace NZBstreamer.Plugins.Ondertitels;
+namespace ReelStreamer.Plugins.Ondertitels;
 
 /// <summary>Wat er gezocht wordt (uit de releasenaam of TMDB).</summary>
 public sealed record Zoekvraag(string Titel, int? Jaar = null, int? Seizoen = null, int? Aflevering = null, string? ImdbId = null,
@@ -106,7 +106,7 @@ public sealed partial class OpenSubtitles(HttpClient http, string cacheMap, Func
         if (sleutel() is not { Length: > 0 } s) throw new BronFout("Vul eerst de OpenSubtitles API-sleutel in bij de plugininstellingen.", 503);
         var v = new HttpRequestMessage(methode, new Uri(new Uri(Basis), pad));
         v.Headers.TryAddWithoutValidation("Api-Key", s);
-        v.Headers.TryAddWithoutValidation("User-Agent", "NZBstreamer v0.1");
+        v.Headers.TryAddWithoutValidation("User-Agent", "ReelStreamer v0.1");
         v.Headers.TryAddWithoutValidation("Accept", "application/json");
         return v;
     }

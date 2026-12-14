@@ -56,7 +56,7 @@ TMDB-zoekresultaten worden per genormaliseerde titel/jaar en taal in de SQLite-c
 
 ## Punt 12 — Logo heeft meer ruimte tussen afspeelicoon en tekst.
 
-De gedeelde logoweergave gebruikt meer tussenruimte tussen het icoon en NZBstreamer.
+De gedeelde logoweergave gebruikt meer tussenruimte tussen het icoon en ReelStreamer.
 
 
 ## Punt 13 — Eerste-keer-wizard heeft een eigen restyling en subtiele achtergrondanimatie.
@@ -81,4 +81,4 @@ Korte bijdragegids toegevoegd met bouw- en testcommando's, commitstijl, vertrouw
 
 ## Punt 18 — LXC-hostscript
 
-`deploy/lxc/NZBstreamer-lxc.sh` maakt een Debian 12/13-container met `pct`, kopieert een vooraf gebouwde Linux-publicatiemap met `pct push`, plaatst de installatiescripts erbij en voert `install.sh` uit. Configureerbare container-ID, hostnaam, opslag, resources, bridge, IP/gateway, template en plugin-id's zijn opgenomen. Het script verwacht `BUILD` met een uitgepakte linux-x64/linux-arm64-publicatie. Niet uitgevoerd: deze Windows-werkplek heeft geen Proxmox/LXC-runtime; op de eigenaarhosts moet de installatie en bereikbaarheid nog worden getest.
+`deploy/lxc/ReelStreamer-lxc.sh` maakt een Debian 12/13-container met `pct`, kopieert een vooraf gebouwde Linux-publicatiemap met `pct push`, plaatst de installatiescripts erbij en voert `install.sh` uit. Configureerbare container-ID, hostnaam, opslag, resources, bridge, IP/gateway, template en plugin-id's zijn opgenomen. Het script verwacht `BUILD` met een uitgepakte linux-x64/linux-arm64-publicatie. Niet uitgevoerd: deze Windows-werkplek heeft geen Proxmox/LXC-runtime; op de eigenaarhosts moet de installatie en bereikbaarheid nog worden getest.

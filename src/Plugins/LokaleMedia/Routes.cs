@@ -1,9 +1,9 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using NZBstreamer.PluginSdk;
+using ReelStreamer.PluginSdk;
 
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 public static class Routes
 {

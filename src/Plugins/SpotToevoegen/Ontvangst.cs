@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.WebUtilities;
 using Microsoft.Net.Http.Headers;
 
-namespace NZBstreamer.Plugins.SpotToevoegen;
+namespace ReelStreamer.Plugins.SpotToevoegen;
 
 /// <summary>Leest de multipart-aanvraag rechtstreeks naar schijf (geen tweede kopie in een tijdelijke map).</summary>
 public sealed record Ontvangst(Dictionary<string, List<string>> Velden, List<FileInfo> Bestanden, FileInfo? Nzb, FileInfo? Afbeelding)

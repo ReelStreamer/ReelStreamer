@@ -9,8 +9,8 @@ export default function WizardKnop() {
   const start = useMutation({
     mutationFn: api.installatieWizardStarten,
     onSuccess: () => {
-      sessionStorage.removeItem('nzbstreamer-wizard-step')
-      sessionStorage.removeItem('nzbstreamer-wizard-modus')
+      sessionStorage.removeItem('reelstreamer-wizard-step')
+      sessionStorage.removeItem('reelstreamer-wizard-modus')
       cache.setQueryData(['installatie-status'], { nodig: true, accountsAan: aanmelding?.accountsAan ?? false })
       window.location.hash = '#/'
     },

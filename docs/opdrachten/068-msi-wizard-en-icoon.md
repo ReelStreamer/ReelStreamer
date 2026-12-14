@@ -1,9 +1,9 @@
 # 068 - Echte installatiewizard in de MSI, en een eigen icoon
 
 ## Aanleiding
-De MSI (`src/NZBstreamer.Setup`) kopieert nu alleen bestanden; er is geen enkel keuzescherm. De 059-keuzes
+De MSI (`src/ReelStreamer.Setup`) kopieert nu alleen bestanden; er is geen enkel keuzescherm. De 059-keuzes
 (installatietype, service/tray, client-only, plugins kiezen, accountmodus) staan nog open. Daarnaast heeft
-NZBstreamer nergens een eigen icoon: de tray-app, de exe en de MSI tonen de kale standaard-placeholder van
+ReelStreamer nergens een eigen icoon: de tray-app, de exe en de MSI tonen de kale standaard-placeholder van
 Windows/.NET.
 
 ## Deel 1: wizard in de MSI
@@ -25,7 +25,7 @@ Schermen, in volgorde:
    installatie; dat is de webwizard uit 060, niet dit scherm).
 6. **Opstarten** — automatisch starten bij aanmelden: aan/uit; bureaublad- en startmenu-snelkoppeling: aan/uit.
 7. **Bevestigen** (standaard `VerifyReadyDlg`), dan voortgang, dan **Klaar**, met een aankruisvakje
-   "NZBstreamer nu openen" (alleen tonen bij installatietype a of b, niet bij client-only).
+   "ReelStreamer nu openen" (alleen tonen bij installatietype a of b, niet bij client-only).
 
 Technisch:
 - Custom actions in C# (los .csproj, zoals het voorbeeldproject deed), aangeroepen vanuit de WXS.
@@ -42,7 +42,7 @@ Start/Loek). Maak een eigen, simpel icoon:
 - Stijl: donkere achtergrond, simpel symbool dat met streamen/afspelen te maken heeft (bijvoorbeeld een
   afspeel-driehoek binnen een cirkel of wolkvorm), kleur die bij de bestaande kaartkleuren in de webclient past
   (zie `web/src/views/spots/soort.ts` voor het bestaande kleurenpalet). Geen tekst/letters in het icoon nodig.
-- Toepassen op: `NZBstreamer.Desktop` (tray-icoon en exe-icoon), `NZBstreamer.Server`-exe, de MSI zelf
+- Toepassen op: `ReelStreamer.Desktop` (tray-icoon en exe-icoon), `ReelStreamer.Server`-exe, de MSI zelf
   (Add/Remove Programs), en de bureaublad-/startmenu-snelkoppelingen die 059 al aanmaakt.
 - Lever ook een los `favicon`/web-icoon voor de webclient op basis van hetzelfde ontwerp (aparte, kleine klus,
   mag in dezelfde opdracht).

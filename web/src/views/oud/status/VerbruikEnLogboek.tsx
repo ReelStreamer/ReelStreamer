@@ -148,7 +148,7 @@ export function Logboek() {
         <option value="360">Laatste 6 uur</option>
       </Form.Select>
       <Form.Control size="sm" className="w-auto" type="search" placeholder="Zoeken…" aria-label="Zoeken in het logboek" value={zoek} onChange={e => setZoek(e.target.value)} />
-      <a className="btn btn-sm btn-outline-primary" href={`/api/logboek/bestand?${vraag}`} download="nzbstreamer-logboek.txt">Downloaden</a>
+      <a className="btn btn-sm btn-outline-primary" href={`/api/logboek/bestand?${vraag}`} download="reelstreamer-logboek.txt">Downloaden</a>
       <Button size="sm" variant="outline-primary" onClick={() => void kopieer()}>{gekopieerd || 'Kopiëren'}</Button>
     </div>
     {!log.data?.length ? <p className="mb-0">Geen meldingen.</p> : <div style={{ maxHeight: '28rem', overflow: 'auto' }}>

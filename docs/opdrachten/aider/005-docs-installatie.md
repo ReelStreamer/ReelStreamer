@@ -7,7 +7,7 @@ Schrijf een NIEUW bestand `docs/installatie.md` in het **Nederlands**, in Markdo
 Schrijf alleen wat in de gelezen bestanden staat; verzin geen opties, poorten of commando's.
 
 Opbouw (precies deze kopjes):
-1. `# NZBstreamer installeren en starten`
+1. `# ReelStreamer installeren en starten`
 2. `## Wat je nodig hebt` — .NET 10 SDK, Node.js (voor de webclient), PowerShell 7 (`pwsh`), een Usenet-account.
 3. `## Hulpprogramma's` — welke programma's in `tools/` horen (7-Zip, par2, ffmpeg …) en waarvoor, zoals in tools/README.md.
    Vermeld dat de programma's niet in git staan en dat de server ze zoekt in `tools/<os>/`, dan `tools/`, dan PATH.

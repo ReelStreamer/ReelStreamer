@@ -3,10 +3,10 @@ using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 using System.Net;
 using System.Diagnostics;
-using NZBstreamer.Core.Downloaden;
+using ReelStreamer.Core.Downloaden;
 using TagLib;
-using NZBstreamer.Core.Nzb;
-using NZBstreamer.PluginSdk;
+using ReelStreamer.Core.Nzb;
+using ReelStreamer.PluginSdk;
 
 var builder=Plugin.Bouwer(args);
 builder.Services.ConfigureHttpJsonOptions(o=>o.SerializerOptions.TypeInfoResolverChain.Insert(0,MuziekJson.Default));

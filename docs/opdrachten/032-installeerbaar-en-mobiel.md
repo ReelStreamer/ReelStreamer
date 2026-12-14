@@ -3,7 +3,7 @@
 **Voor:** Codex (alleen `web/`). **Server:** niets nodig (de server serveert `wwwroot` met terugval op index.html).
 
 ## Wat
-1. **Web-app-manifest** (`web/public/manifest.webmanifest`): naam NZBstreamer, korte naam, eigen pictogrammen
+1. **Web-app-manifest** (`web/public/manifest.webmanifest`): naam ReelStreamer, korte naam, eigen pictogrammen
    (192 en 512 px, zelf gemaakt, geen SmartAdmin- of Start-afbeeldingen), `display: standalone`, themakleur uit het
    donkere thema. Link in `index.html`, plus `theme-color` en `apple-touch-icon`.
 2. **Service worker**: alleen de app-schil (HTML/JS/CSS/pictogrammen) cachen; **nooit** `/api/…` cachen (streams,

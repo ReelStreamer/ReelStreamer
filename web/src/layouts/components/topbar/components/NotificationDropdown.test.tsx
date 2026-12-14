@@ -27,7 +27,7 @@ describe('NotificationDropdown browsermeldingen', () => {
   })
 
   it('zet een melding direct uit en bewaart de nieuwe stand', () => {
-    localStorage.setItem('nzbstreamer.browsermeldingen', JSON.stringify({ nieuweSpots: true, wensen: false }))
+    localStorage.setItem('reelstreamer.browsermeldingen', JSON.stringify({ nieuweSpots: true, wensen: false }))
     vi.stubGlobal('Notification', { permission: 'granted', requestPermission: vi.fn() })
     render(<MemoryRouter><NotificationDropdown /></MemoryRouter>)
     fireEvent.click(screen.getByLabelText('Meldingen'))
@@ -37,7 +37,7 @@ describe('NotificationDropdown browsermeldingen', () => {
     fireEvent.click(schakelaar)
 
     expect(schakelaar).not.toBeChecked()
-    expect(JSON.parse(localStorage.getItem('nzbstreamer.browsermeldingen') ?? '{}')).toEqual({ nieuweSpots: false, wensen: false })
+    expect(JSON.parse(localStorage.getItem('reelstreamer.browsermeldingen') ?? '{}')).toEqual({ nieuweSpots: false, wensen: false })
   })
 
   it('vraagt toestemming direct aan bij inschakelen en bewaart pas na toestemming', async () => {
@@ -51,6 +51,6 @@ describe('NotificationDropdown browsermeldingen', () => {
 
     expect(requestPermission).toHaveBeenCalledOnce()
     await waitFor(() => expect(schakelaar).toBeChecked())
-    expect(JSON.parse(localStorage.getItem('nzbstreamer.browsermeldingen') ?? '{}')).toEqual({ nieuweSpots: false, wensen: true })
+    expect(JSON.parse(localStorage.getItem('reelstreamer.browsermeldingen') ?? '{}')).toEqual({ nieuweSpots: false, wensen: true })
   })
 })

@@ -1,6 +1,6 @@
 services:
-  nzbstreamer:
-    image: nzbstreamer:server
+  reelstreamer:
+    image: reelstreamer:server
     build:
       context: .
       dockerfile: Dockerfile.server
@@ -15,11 +15,11 @@ services:
     #   - "${VIDEO_GID:-44}"
     #   - "${RENDER_GID:-109}"
     volumes:
-      - nzbstreamer-server-data:/data
+      - reelstreamer-server-data:/data
     environment:
       Data: /data
       TrustLoopbackProxy: "true"
     restart: unless-stopped
 
 volumes:
-  nzbstreamer-server-data:
+  reelstreamer-server-data:

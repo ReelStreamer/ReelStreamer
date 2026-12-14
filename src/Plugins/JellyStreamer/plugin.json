@@ -3,7 +3,7 @@
   "naam": "JellyStreamer",
   "versie": "1.1.1",
   "programma": "jellystreamer",
-  "omschrijving": "Voegt NZBstreamer-releases toe aan Jellyfin via streambestanden.",
+  "omschrijving": "Voegt ReelStreamer-releases toe aan Jellyfin via streambestanden.",
   "gebeurtenissen": ["spots-nieuw"],
   "instellingen": [
     { "sleutel": "map", "soort": "tekst", "label": "Bibliotheekmap", "standaard": "" },

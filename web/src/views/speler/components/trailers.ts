@@ -1,6 +1,6 @@
 export interface BioscoopTrailer { youtube: string; titel: string; soort: string }
 
-const SLEUTEL = 'nzbstreamer.trailers.gezien'
+const SLEUTEL = 'reelstreamer.trailers.gezien'
 
 export function leesGezieneTrailers(): string[] {
   try {

@@ -1,6 +1,6 @@
 // Volume en dempen onthouden voor video en muziek, per browser.
 import { koekjesOpslag } from '../helpers/koekje'
-const SLEUTEL = 'nzbstreamer.volume'
+const SLEUTEL = 'reelstreamer.volume'
 
 /** Als ref op <video> of <audio>: zet het bewaarde volume en bewaart elke wijziging. */
 export function onthoudVolume(speler: HTMLMediaElement | null) {

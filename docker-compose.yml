@@ -1,6 +1,6 @@
 services:
-  nzbstreamer:
-    image: ghcr.io/strammermax/nzbstreamer:latest
+  reelstreamer:
+    image: ghcr.io/strammermax/reelstreamer:latest
     ports:
       - "127.0.0.1:8100:8100"
     # Optionele Intel/AMD VAAPI-encoding: zorg op de Docker-host voor VAAPI-drivers
@@ -14,11 +14,11 @@ services:
     #   - "${VIDEO_GID:-44}"
     #   - "${RENDER_GID:-109}"
     volumes:
-      - nzbstreamer-data:/data
+      - reelstreamer-data:/data
     environment:
       Data: /data
       TrustLoopbackProxy: "true"
     restart: unless-stopped
 
 volumes:
-  nzbstreamer-data:
+  reelstreamer-data:

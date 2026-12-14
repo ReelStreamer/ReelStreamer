@@ -1,4 +1,4 @@
-# Plan van aanpak — NZBstreamer
+# Plan van aanpak — ReelStreamer
 
 Doel: NZB's live streamen via een headless server met losse clients (web, desktop, Jellyfin, Kodi, Plex).
 GitHub gaat openbaar zodra er een werkende versie is. Geen code van Start (Loek) overnemen; alleen als inspiratie.
@@ -68,7 +68,7 @@ Wie: **C** = Claude (ontwerp, kern, review) · **X** = Codex (opdrachten in `doc
 - Bovenbalk-indeling/"Studio", bewegende effecten (sober houden)
 
 ## Functies uit onze eigen Start-plugins
-Alle Start-plugins komen terug in NZBstreamer. Per functie: wat de **server** doet (Kern = in de server zelf,
+Alle Start-plugins komen terug in ReelStreamer. Per functie: wat de **server** doet (Kern = in de server zelf,
 Plugin = los proces met `plugin.json`) en wat de **client** doet (webclient; Jellyfin/Plex zijn zelf de client).
 Regel: rekenwerk, Usenet, opslag en geheimen op de server; tonen en kiezen in de client. Nieuw geschreven, niet gekopieerd.
 

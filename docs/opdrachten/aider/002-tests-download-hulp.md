@@ -1,10 +1,10 @@
 # Aider-opdracht 002 — NUnit-tests voor de hulpfuncties van DownloadBeheer (PvA 1.8)
 
-Bewerk: tests/NZBstreamer.Tests/DownloadHulpTests.cs
-Lees: src/NZBstreamer.Core/Downloaden/DownloadBeheer.cs src/NZBstreamer.Core/Nzb/NzbBestand.cs tests/NZBstreamer.Tests/NzbOpslagTests.cs
+Bewerk: tests/ReelStreamer.Tests/DownloadHulpTests.cs
+Lees: src/ReelStreamer.Core/Downloaden/DownloadBeheer.cs src/ReelStreamer.Core/Nzb/NzbBestand.cs tests/ReelStreamer.Tests/NzbOpslagTests.cs
 
-Schrijf een NIEUW bestand `tests/NZBstreamer.Tests/DownloadHulpTests.cs` (namespace `NZBstreamer.Tests`,
-`public class DownloadHulpTests`, `using NZBstreamer.Core.Downloaden; using NZBstreamer.Core.Nzb;`).
+Schrijf een NIEUW bestand `tests/ReelStreamer.Tests/DownloadHulpTests.cs` (namespace `ReelStreamer.Tests`,
+`public class DownloadHulpTests`, `using ReelStreamer.Core.Downloaden; using ReelStreamer.Core.Nzb;`).
 Wijzig GEEN andere bestanden. Geen nieuwe NuGet-pakketten.
 
 LET OP: alle functies hier zijn gewoon (synchroon). Gebruik GEEN `async` en GEEN `await`.

@@ -34,7 +34,7 @@ function opslagPad(container: HTMLElement): string {
     delen.unshift(type)
     huidig = huidig.parentElement
   }
-  return `nzbstreamer.panelvolgorde:${location.pathname}:${delen.join('/')}`
+  return `reelstreamer.panelvolgorde:${location.pathname}:${delen.join('/')}`
 }
 
 export function pasPaneelVolgordeToe(container: HTMLElement, sleutel: string): void {

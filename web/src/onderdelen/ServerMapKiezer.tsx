@@ -24,7 +24,7 @@ export default function ServerMapKiezer({ id, value, onChange }: { id: string; v
     <Modal show={open} onHide={() => zetOpen(false)} centered aria-labelledby={`${id}-titel`}>
       <Modal.Header closeButton><Modal.Title id={`${id}-titel`}>Map op de server kiezen</Modal.Title></Modal.Header>
       <Modal.Body>
-        <p className="small text-muted">Je kiest een map op de computer waar NZBstreamer draait.</p>
+        <p className="small text-muted">Je kiest een map op de computer waar ReelStreamer draait.</p>
         {data?.huidig && <div className="d-flex gap-2 align-items-center mb-2"><Button size="sm" variant="outline-secondary" disabled={!data.boven || bezig} onClick={() => void laad(data.boven ?? undefined)}>Omhoog</Button><code className="text-break">{data.huidig}</code></div>}
         {fout && <p role="alert">{fout}</p>}
         {bezig && <p role="status">Mappen laden…</p>}

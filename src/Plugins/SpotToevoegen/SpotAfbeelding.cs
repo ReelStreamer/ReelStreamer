@@ -1,6 +1,6 @@
 using System.Buffers.Binary;
 
-namespace NZBstreamer.Plugins.SpotToevoegen;
+namespace ReelStreamer.Plugins.SpotToevoegen;
 
 /// <summary>Poster bij een spot: PNG of JPEG die in één artikel past. Niet herschaald.</summary>
 public sealed record SpotAfbeelding(byte[] Data, int Breedte, int Hoogte)

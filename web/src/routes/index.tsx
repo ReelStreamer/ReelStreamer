@@ -14,7 +14,7 @@ const Titel = lazy(() => import('@/views/titel'))
 const Persoon = lazy(() => import('@/views/persoon'))
 const Speler = lazy(() => import('@/views/speler'))
 const Gebruikers = lazy(() => import('@/views/gebruikers'))
-const NZBstreamer = lazy(() => import('@/views/nzbstreamer'))
+const ReelStreamer = lazy(() => import('@/views/reelstreamer'))
 const LokaleMedia = lazy(() => import('@/views/lokale-media'))
 const BibliotheekPlugins = lazy(() => import('@/views/bibliotheek'))
 const MijnVoorkeuren = lazy(() => import('@/views/voorkeuren'))
@@ -38,7 +38,7 @@ const appPages: RouteObject[] = [
     element: <MainLayout />,
     children: [
       { path: '/', element: <Spots /> },
-      { path: '/spot-toevoegen', element: <NZBstreamer /> },
+      { path: '/spot-toevoegen', element: <ReelStreamer /> },
       { path: '/lokale-media', element: <LokaleMedia /> },
       { path: '/mijn-voorkeuren', element: <MijnVoorkeuren /> },
       { path: '/detail/:id', element: <Detail /> },

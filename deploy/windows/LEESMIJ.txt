@@ -1,7 +1,7 @@
-NZBstreamer - proefversie voor Windows
+ReelStreamer - proefversie voor Windows
 ======================================
 
-Met NZBstreamer kijk, luister en lees je rechtstreeks vanaf Usenet, in je browser.
+Met ReelStreamer kijk, luister en lees je rechtstreeks vanaf Usenet, in je browser.
 
 
 WAT HEB JE NODIG?
@@ -14,18 +14,18 @@ WAT HEB JE NODIG?
       FFmpeg  voor video die je browser niet zelf kan afspelen
     Die zitten niet in dit pakket. Heb je 7-Zip normaal geinstalleerd, dan wordt het
     vanzelf gevonden. De andere twee zet je in een map  tools\windows  naast
-    nzbstreamer.exe.
+    reelstreamer.exe.
 
 
 ZO BEGIN JE
 
-  1. Pak het bestand  nzbstreamer-...-win-x64.zip  uit in een eigen map,
-     bijvoorbeeld  C:\NZBstreamer. (Niet in "Program Files".)
-  2. Dubbelklik op  nzbstreamer.exe. Er verschijnt een NZBstreamer-icoon in het
+  1. Pak het bestand  reelstreamer-...-win-x64.zip  uit in een eigen map,
+     bijvoorbeeld  C:\ReelStreamer. (Niet in "Program Files".)
+  2. Dubbelklik op  reelstreamer.exe. Er verschijnt een ReelStreamer-icoon in het
      systeemvak en je browser opent vanzelf. Er verschijnt geen zwart venster.
-  3. Kies  Openen  in het menu van het icoon om NZBstreamer weer te openen.
+  3. Kies  Openen  in het menu van het icoon om ReelStreamer weer te openen.
      Dubbelklik op het icoon doet hetzelfde. Kies  Terminal  om servermeldingen
-     te bekijken. Zolang het icoon actief is, draait NZBstreamer.
+     te bekijken. Zolang het icoon actief is, draait ReelStreamer.
   4. Ga naar Instellingen, vul de gegevens van je nieuwsserver in en klik op Testen.
   5. Haal de spots op. Daarna kun je zoeken en kijken.
 
@@ -33,7 +33,7 @@ ZO BEGIN JE
 PLUGINS (EXTRA'S)
 
 De bestanden die met  plugin-  beginnen, zijn extra's. Je hoeft ze niet uit te pakken.
-Ga in NZBstreamer naar Plugins en kies "Plugin installeren". De eerste keer starten
+Ga in ReelStreamer naar Plugins en kies "Plugin installeren". De eerste keer starten
 kan een halve minuut duren.
 
   boekenlezer    stripboeken (CBR) lezen
@@ -51,10 +51,10 @@ kan een halve minuut duren.
 EEN NIEUWE VERSIE INSTALLEREN
 
   1. Kies  Sluiten  in het menu van het systeemvak-icoon.
-  2. Maak een kopie van de map  %LOCALAPPDATA%\NZBstreamer\data
+  2. Maak een kopie van de map  %LOCALAPPDATA%\ReelStreamer\data
      (daarin staan je instellingen).
   3. Pak de nieuwe versie uit in een nieuwe map.
-  4. Start  nzbstreamer.exe. Je instellingen blijven in dezelfde datamap staan.
+  4. Start  reelstreamer.exe. Je instellingen blijven in dezelfde datamap staan.
      Bewaar de oude map tot alles werkt.
 
 
@@ -68,8 +68,8 @@ GOED OM TE WETEN
 
 LOSSE WINDOWS-EXE
 
-  De release bevat ook NZBstreamer-jjjj.mm.dd.exe. Kopieer alleen dit bestand naar
+  De release bevat ook ReelStreamer-jjjj.mm.dd.exe. Kopieer alleen dit bestand naar
   een lege map en dubbelklik. De serverbestanden worden tijdens het draaien in een
   unieke tijdelijke map geplaatst en bij normaal afsluiten verwijderd. Je instellingen
-  blijven in %LOCALAPPDATA%\NZBstreamer\data staan. De server luistert alleen op
+  blijven in %LOCALAPPDATA%\ReelStreamer\data staan. De server luistert alleen op
   127.0.0.1.

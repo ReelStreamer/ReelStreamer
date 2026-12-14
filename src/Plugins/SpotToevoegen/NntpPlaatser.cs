@@ -1,9 +1,9 @@
 using System.Net.Security;
 using System.Net.Sockets;
 using System.Text;
-using NZBstreamer.Core.Nntp;
+using ReelStreamer.Core.Nntp;
 
-namespace NZBstreamer.Plugins.SpotToevoegen;
+namespace ReelStreamer.Plugins.SpotToevoegen;
 
 public sealed record PlaatsServer(string Host, int Poort, string Gebruiker, string Wachtwoord);
 

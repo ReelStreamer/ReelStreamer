@@ -1,9 +1,9 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
-using NZBstreamer.Core.Rar;
-using NZBstreamer.PluginSdk;
-using NZBstreamer.Plugins.Boekenlezer;
+using ReelStreamer.Core.Rar;
+using ReelStreamer.PluginSdk;
+using ReelStreamer.Plugins.Boekenlezer;
 
 const long MaxPagina=24L*1024*1024;
 const long MaxArchief=512L*1024*1024;

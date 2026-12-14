@@ -9,7 +9,7 @@ uit, de client toont de voortgang en speelt daarna af.
 - **Alleen in `web/`.** Lokaal committen op `main`, **niet pushen**. Klaar = `pwsh build.ps1 -Snel` groen; melden.
 - Geen nieuwe npm-pakketten. Sober, zoals de bestaande schermen. Geen code van Start (Loek).
 
-## Server-API (bestaat al, zie `src/NZBstreamer.Server/Program.cs`)
+## Server-API (bestaat al, zie `src/ReelStreamer.Server/Program.cs`)
 ```ts
 interface DownloadStatus {
   fase: 'wachten' | 'downloaden' | 'herstellen' | 'uitpakken' | 'klaar' | 'fout'

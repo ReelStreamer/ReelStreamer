@@ -1,21 +1,21 @@
 #!/bin/sh
-# Installeert NZBstreamer (linux-x64 of linux-arm64) en optioneel generieke plugin-ZIP's.
+# Installeert ReelStreamer (linux-x64 of linux-arm64) en optioneel generieke plugin-ZIP's.
 # Gebruik: install.sh <map-met-build> [plugin-id,plugin-id,...] [serverpoort] [bindadres]
 set -eu
-bron="$(cd "${1:?Geef de map met nzbstreamer en appsettings.json}" && pwd)"
+bron="$(cd "${1:?Geef de map met reelstreamer en appsettings.json}" && pwd)"
 keuze="${2:-}"
 poort="${3:-8100}"
 bindadres="${4:-0.0.0.0}"
-if [ -f "$bron/nzbstreamer" ]; then chmod +x "$bron/nzbstreamer"; fi
+if [ -f "$bron/reelstreamer" ]; then chmod +x "$bron/reelstreamer"; fi
 case "$poort" in ''|*[!0-9]*) echo "Ongeldige serverpoort: $poort" >&2; exit 1;; esac
 [ "$poort" -ge 1 ] && [ "$poort" -le 65535 ] || { echo "Serverpoort moet tussen 1 en 65535 liggen." >&2; exit 1; }
 case "$bindadres" in 0.0.0.0|127.0.0.1) ;; *) echo "Ongeldig bindadres: $bindadres" >&2; exit 1;; esac
-if [ ! -x "$bron/nzbstreamer" ] || [ ! -f "$bron/appsettings.json" ]; then
-  echo "De buildmap mist nzbstreamer of appsettings.json: $bron" >&2
+if [ ! -x "$bron/reelstreamer" ] || [ ! -f "$bron/appsettings.json" ]; then
+  echo "De buildmap mist reelstreamer of appsettings.json: $bron" >&2
   exit 1
 fi
-if [ -f "$bron/nzbstreamer.runtimeconfig.json" ] || [ -f "$bron/libhostpolicy.so" ]; then
-  for bestand in nzbstreamer.dll nzbstreamer.deps.json nzbstreamer.runtimeconfig.json; do
+if [ -f "$bron/reelstreamer.runtimeconfig.json" ] || [ -f "$bron/libhostpolicy.so" ]; then
+  for bestand in reelstreamer.dll reelstreamer.deps.json reelstreamer.runtimeconfig.json; do
     if [ ! -s "$bron/$bestand" ]; then
       echo "Onvolledig .NET-releasepakket: $bestand ontbreekt in $bron." >&2
       exit 1
@@ -52,7 +52,7 @@ if [ -n "$plugins" ]; then
 fi
 
 runtimes=$(dotnet --list-runtimes 2>/dev/null || true)
-if { [ -n "$keuze" ] || { [ -f "$bron/nzbstreamer.runtimeconfig.json" ] && [ ! -f "$bron/libhostpolicy.so" ]; }; } &&
+if { [ -n "$keuze" ] || { [ -f "$bron/reelstreamer.runtimeconfig.json" ] && [ ! -f "$bron/libhostpolicy.so" ]; }; } &&
    ! printf '%s\n' "$runtimes" | grep -q '^Microsoft.AspNetCore.App 10\.'; then
   . /etc/os-release
   if [ "$ID" != debian ]; then echo "ASP.NET Core Runtime 10 wordt hier alleen op Debian ondersteund." >&2; exit 1; fi
@@ -65,40 +65,46 @@ if { [ -n "$keuze" ] || { [ -f "$bron/nzbstreamer.runtimeconfig.json" ] && [ ! -
   DEBIAN_FRONTEND=noninteractive apt-get install -y aspnetcore-runtime-10.0
 fi
 
-id nzbstreamer >/dev/null 2>&1 || useradd --system --home /var/lib/nzbstreamer --shell /usr/sbin/nologin nzbstreamer
+# Stond hier nog NZBstreamer, dan gaan gebruiker, gegevens en poort eerst mee naar de nieuwe naam.
+sh "$(dirname "$0")/overzetten.sh"
+if [ -z "${3:-}" ] && [ -f /etc/reelstreamer.env ]; then
+  oude_poort=$(sed -n 's/^ASPNETCORE_URLS=http:\/\/[^:]*:\([0-9][0-9]*\).*$/\1/p' /etc/reelstreamer.env | head -n 1)
+  poort=${oude_poort:-$poort}
+fi
+id reelstreamer >/dev/null 2>&1 || useradd --system --home /var/lib/reelstreamer --shell /usr/sbin/nologin reelstreamer
 
 # GPU doorgegeven: stuurprogramma's voor omzetten van video, en toegang voor de dienst. Mag mislukken.
 if compgen -G "/dev/dri/renderD*" >/dev/null; then
   DEBIAN_FRONTEND=noninteractive apt-get install -y va-driver-all || echo "Geen VA-API-stuurprogramma's; video wordt niet op de GPU omgezet."
-  for apparaat in /dev/dri/renderD*; do usermod -aG "$(stat -c %g "$apparaat")" nzbstreamer || true; done
+  for apparaat in /dev/dri/renderD*; do usermod -aG "$(stat -c %g "$apparaat")" reelstreamer || true; done
 fi
 for apparaat in /dev/dri/renderD* /dev/dri/card* /dev/nvidia[0-9]*; do
   [ -c "$apparaat" ] || continue
   for groep in render video; do
-    if getent group "$groep" >/dev/null; then usermod -aG "$groep" nzbstreamer; fi
+    if getent group "$groep" >/dev/null; then usermod -aG "$groep" reelstreamer; fi
   done
   break
 done
-install -d -o nzbstreamer -g nzbstreamer /var/lib/nzbstreamer /var/lib/nzbstreamer/download
-install -d -m 755 /opt/NZBstreamer/Server
+install -d -o reelstreamer -g reelstreamer /var/lib/reelstreamer /var/lib/reelstreamer/download
+install -d -m 755 /opt/ReelStreamer/Server
 # De .NET-apphost laadt de DLL's en runtimebestanden naast het uitvoerbare bestand.
 find "$bron" -mindepth 1 -maxdepth 1 \
   ! -name deploy ! -name plugins ! -name webclient ! -name SHA256SUMS \
-  ! -name nzbstreamer ! -name appsettings.json \
-  -exec cp -Rt /opt/NZBstreamer/Server/ -- {} +
-install -m 755 "$bron/nzbstreamer" /opt/NZBstreamer/Server/nzbstreamer
-install -m 644 "$bron/appsettings.json" /opt/NZBstreamer/Server/appsettings.json
-install -m 644 "$(dirname "$0")/nzbstreamer.service" /etc/systemd/system/nzbstreamer.service
-install -o root -g root -m 755 "$(dirname "$0")/nzbstreamer-update.sh" /usr/local/sbin/nzbstreamer-update
-printf 'nzbstreamer ALL=(root) NOPASSWD: /usr/local/sbin/nzbstreamer-update *\n' > /etc/sudoers.d/nzbstreamer-update
-chmod 440 /etc/sudoers.d/nzbstreamer-update
-visudo -cf /etc/sudoers.d/nzbstreamer-update >/dev/null
-printf 'ASPNETCORE_URLS=http://%s:%s\n' "$bindadres" "$poort" > /etc/nzbstreamer.env
-chmod 600 /etc/nzbstreamer.env
+  ! -name reelstreamer ! -name appsettings.json \
+  -exec cp -Rt /opt/ReelStreamer/Server/ -- {} +
+install -m 755 "$bron/reelstreamer" /opt/ReelStreamer/Server/reelstreamer
+install -m 644 "$bron/appsettings.json" /opt/ReelStreamer/Server/appsettings.json
+install -m 644 "$(dirname "$0")/reelstreamer.service" /etc/systemd/system/reelstreamer.service
+install -o root -g root -m 755 "$(dirname "$0")/reelstreamer-update.sh" /usr/local/sbin/reelstreamer-update
+printf 'reelstreamer ALL=(root) NOPASSWD: /usr/local/sbin/reelstreamer-update *\n' > /etc/sudoers.d/reelstreamer-update
+chmod 440 /etc/sudoers.d/reelstreamer-update
+visudo -cf /etc/sudoers.d/reelstreamer-update >/dev/null
+printf 'ASPNETCORE_URLS=http://%s:%s\n' "$bindadres" "$poort" > /etc/reelstreamer.env
+chmod 600 /etc/reelstreamer.env
 
 if [ -n "$keuze" ]; then
-  systemctl stop nzbstreamer 2>/dev/null || true
-  install -d -o nzbstreamer -g nzbstreamer /var/lib/nzbstreamer/plugins
+  systemctl stop reelstreamer 2>/dev/null || true
+  install -d -o reelstreamer -g reelstreamer /var/lib/reelstreamer/plugins
   oude_ifs=$IFS
   IFS=,
   for id in $keuze; do
@@ -114,43 +120,43 @@ $(unzip -Z -1 "$zip")
 EOF_ENTRIES
     unzip -q "$zip" -d "$tmp"
     grep -Eq '"id"[[:space:]]*:[[:space:]]*"'"$id"'"' "$tmp/plugin.json" || { echo "Plugin-id in $zip komt niet overeen." >&2; rm -rf "$tmp"; exit 1; }
-    doel="/var/lib/nzbstreamer/plugins/$id"
+    doel="/var/lib/reelstreamer/plugins/$id"
     oud="${doel}.oud"
     rm -rf "$oud"
     if [ -d "$doel" ]; then mv "$doel" "$oud"; fi
     if mv "$tmp" "$doel"; then rm -rf "$oud"; else [ ! -d "$oud" ] || mv "$oud" "$doel"; exit 1; fi
-    chown -R nzbstreamer:nzbstreamer "$doel"
+    chown -R reelstreamer:reelstreamer "$doel"
     IFS=,
   done
   IFS=$oude_ifs
 fi
 
 nieuwe_installatie=0
-if [ ! -f /var/lib/nzbstreamer/settings.json ] && [ ! -f /var/lib/nzbstreamer/gebruikers.db ]; then nieuwe_installatie=1; fi
+if [ ! -f /var/lib/reelstreamer/settings.json ] && [ ! -f /var/lib/reelstreamer/gebruikers.db ]; then nieuwe_installatie=1; fi
 systemctl daemon-reload
-systemctl enable --now nzbstreamer
-systemctl restart nzbstreamer
+systemctl enable --now reelstreamer
+systemctl restart reelstreamer
 for poging in $(seq 1 60); do
   if curl -fsS --max-time 2 "http://127.0.0.1:$poort/api/health" >/dev/null 2>&1; then break; fi
-  if [ "$poging" -eq 60 ] || ! systemctl is-active --quiet nzbstreamer; then
-    journalctl -u nzbstreamer -n 30 --no-pager >&2
+  if [ "$poging" -eq 60 ] || ! systemctl is-active --quiet reelstreamer; then
+    journalctl -u reelstreamer -n 30 --no-pager >&2
     exit 1
   fi
   sleep 1
 done
 if [ -t 0 ] && [ "$nieuwe_installatie" -eq 1 ]; then
-  printf "Wil je NZBstreamer nu instellen? [j/N] "
+  printf "Wil je ReelStreamer nu instellen? [j/N] "
   IFS= read -r antwoord || antwoord=""
   case "$antwoord" in
     j|J|ja|JA)
-      systemctl stop nzbstreamer
-      if runuser -u nzbstreamer -- /opt/NZBstreamer/Server/nzbstreamer --wizard --Data /var/lib/nzbstreamer; then
-        systemctl start nzbstreamer
+      systemctl stop reelstreamer
+      if runuser -u reelstreamer -- /opt/ReelStreamer/Server/reelstreamer --wizard --Data /var/lib/reelstreamer; then
+        systemctl start reelstreamer
       else
-        echo "De wizard is niet afgerond; je kunt hem later uitvoeren met: systemctl stop nzbstreamer && runuser -u nzbstreamer -- /opt/NZBstreamer/Server/nzbstreamer --wizard --Data /var/lib/nzbstreamer && systemctl start nzbstreamer"
-        systemctl start nzbstreamer
+        echo "De wizard is niet afgerond; je kunt hem later uitvoeren met: systemctl stop reelstreamer && runuser -u reelstreamer -- /opt/ReelStreamer/Server/reelstreamer --wizard --Data /var/lib/reelstreamer && systemctl start reelstreamer"
+        systemctl start reelstreamer
       fi
       ;;
   esac
 fi
-echo "NZBstreamer draait op $bindadres poort $poort"
+echo "ReelStreamer draait op $bindadres poort $poort"

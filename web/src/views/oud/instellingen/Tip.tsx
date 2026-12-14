@@ -34,7 +34,7 @@ const TIPS: Record<string, string> = {
   'controle-aan': 'Controleert automatisch of releases nog beschikbaar zijn.',
   'controle-uur': 'Op welk uur van de dag de controle begint.',
   'controle-dagen': 'Hoe vaak de controle wordt herhaald.',
-  'bibliotheek-map': 'Map op de computer waar NZBstreamer draait.',
+  'bibliotheek-map': 'Map op de computer waar ReelStreamer draait.',
   'bibliotheek-url': 'Het adres waarop Jellyfin deze server kan bereiken.',
   'bibliotheek-automatisch': 'Zet nieuwe films en afleveringen zonder klikken in de bibliotheek.',
   'bibliotheek-terugkijk': 'Hoeveel dagen terug wordt toegevoegd, en wanneer het er weer uit gaat.',

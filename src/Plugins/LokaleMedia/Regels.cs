@@ -1,4 +1,4 @@
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 /// <summary>Eigen soort van de gebruiker, bijv. "Audio DTS" naar /mnt/media/audio/DTS.</summary>
 public sealed record Regel(string Naam, string Map);

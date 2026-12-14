@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Plugin-SDK (3.1): hulp om een ReelStreamer-plugin te schrijven. Klein, AOT-geschikt, geen kern-code. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+    <PackageId>ReelStreamer.PluginSdk</PackageId>
+    <Description>Schrijf plugins voor ReelStreamer: luisteren op de toegewezen poort, /health, instellingen ophalen bij de kern.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+</Project>

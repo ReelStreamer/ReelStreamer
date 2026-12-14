@@ -1,10 +1,10 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Net;
-using NZBstreamer.Core.Metadata;
-using NZBstreamer.Core.Spotnet;
-using NZBstreamer.PluginSdk;
-using NZBstreamer.Plugins.Wensenlijst;
+using ReelStreamer.Core.Metadata;
+using ReelStreamer.Core.Spotnet;
+using ReelStreamer.PluginSdk;
+using ReelStreamer.Plugins.Wensenlijst;
 
 var builder = Plugin.Bouwer(args);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, WensenJson.Default));

@@ -1,7 +1,7 @@
 import { koekjesOpslag } from '../../../helpers/koekje'
 export type SpelerWeergave = 'pagina' | 'popup' | 'venster' | 'tabblad'
-export const sleutelSpelerWeergave = 'nzbstreamer.speler.weergave'
-const SLEUTEL_LAADDOORZICHT = 'nzbstreamer.speler.laaddoorschijn'
+export const sleutelSpelerWeergave = 'reelstreamer.speler.weergave'
+const SLEUTEL_LAADDOORZICHT = 'reelstreamer.speler.laaddoorschijn'
 export const STANDAARD_LAADTRANSPARANTIE = 45
 
 export function leesSpelerWeergave(): SpelerWeergave {
@@ -13,7 +13,7 @@ export function bewaarSpelerWeergave(waarde: SpelerWeergave) {
   koekjesOpslag.setItem(sleutelSpelerWeergave, waarde)
 }
 
-const SLEUTEL_BUFFER = 'nzbstreamer.speler.buffer'
+const SLEUTEL_BUFFER = 'reelstreamer.speler.buffer'
 export const BUFFER_MINIMUM = 60
 export const BUFFER_MAXIMUM = 600
 
@@ -30,7 +30,7 @@ export function bewaarBufferSeconden(waarde: number) {
   try { koekjesOpslag.setItem(SLEUTEL_BUFFER, String(veilig)) } catch { /* opslag kan door browserinstellingen zijn geblokkeerd */ }
 }
 
-const SLEUTEL_SLIM = 'nzbstreamer.speler.buffer.slim'
+const SLEUTEL_SLIM = 'reelstreamer.speler.buffer.slim'
 
 /** Slim: eerder beginnen als het laden sneller gaat dan het afspelen. */
 export function leesBufferSlim(): boolean {

@@ -3,7 +3,7 @@
   "naam": "KodiStreamer",
   "versie": "1.1.1",
   "programma": "kodistreamer",
-  "omschrijving": "Voegt NZBstreamer-releases toe aan Kodi via VideoLibrary.Scan.",
+  "omschrijving": "Voegt ReelStreamer-releases toe aan Kodi via VideoLibrary.Scan.",
   "gebeurtenissen": ["spots-nieuw"],
   "instellingen": [
     { "sleutel": "map", "soort": "tekst", "label": "Bibliotheekmap", "standaard": "" },

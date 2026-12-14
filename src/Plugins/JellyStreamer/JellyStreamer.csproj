@@ -3,12 +3,12 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <AssemblyName>jellystreamer</AssemblyName>
-    <RootNamespace>NZBstreamer.Plugins.JellyStreamer</RootNamespace>
+    <RootNamespace>ReelStreamer.Plugins.JellyStreamer</RootNamespace>
     <PublishAot>true</PublishAot>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\NZBstreamer.PluginSdk\NZBstreamer.PluginSdk.csproj" />
-    <ProjectReference Include="..\..\NZBstreamer.Streamer\NZBstreamer.Streamer.csproj" />
+    <ProjectReference Include="..\..\ReelStreamer.PluginSdk\ReelStreamer.PluginSdk.csproj" />
+    <ProjectReference Include="..\..\ReelStreamer.Streamer\ReelStreamer.Streamer.csproj" />
     <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

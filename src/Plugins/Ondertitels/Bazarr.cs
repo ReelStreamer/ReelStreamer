@@ -4,7 +4,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace NZBstreamer.Plugins.Ondertitels;
+namespace ReelStreamer.Plugins.Ondertitels;
 
 /// <summary>Optionele Bazarr-bron. Paden blijven op de server; de browser krijgt alleen een willekeurige id.</summary>
 public sealed class Bazarr(HttpClient http, string cacheMap, Func<string?> adres, Func<string?> sleutel, Func<bool> aan) : IBron

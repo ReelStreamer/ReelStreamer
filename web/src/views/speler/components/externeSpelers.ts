@@ -52,7 +52,7 @@ function alsKeuze(waarde: unknown): SpelerKeuze | null {
   return w.keuzes ? { keuzes: w.keuzes, autoVerberg: w.autoVerberg !== false } : { keuzes: waarde as Record<string, boolean>, autoVerberg: true }
 }
 
-const SLEUTEL = 'nzbstreamer.externeSpelers'
+const SLEUTEL = 'reelstreamer.externeSpelers'
 function leesLokaal(): SpelerKeuze {
   try { return alsKeuze(JSON.parse(koekjesOpslag.getItem(SLEUTEL) ?? '{}')) ?? { keuzes: {}, autoVerberg: true } }
   catch { return { keuzes: {}, autoVerberg: true } }

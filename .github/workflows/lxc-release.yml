@@ -38,15 +38,15 @@ jobs:
           pwsh ./plugins.ps1 -Uit "$PWD/release-plugins"
           for rid in linux-x64 linux-arm64; do
             uitvoer="$PWD/pakket-$rid"
-            dotnet publish src/NZBstreamer.Server -c Release -r "$rid" --self-contained true \
+            dotnet publish src/ReelStreamer.Server -c Release -r "$rid" --self-contained true \
               -p:PublishAot=false "-p:Version=$versie" -o "$uitvoer"
             mkdir -p "$uitvoer/wwwroot" "$uitvoer/deploy/lxc"
             cp -a web/dist/. "$uitvoer/wwwroot/"
             cp -a release-plugins "$uitvoer/plugins"
-            cp deploy/lxc/{install.sh,install-client.sh,nzbstreamer.service,nzbstreamer-update.sh} "$uitvoer/deploy/lxc/"
-            tar -czf "release/nzbstreamer-$versie-$rid.tar.gz" -C "$uitvoer" .
+            cp deploy/lxc/{install.sh,install-client.sh,reelstreamer.service,reelstreamer-update.sh} "$uitvoer/deploy/lxc/"
+            tar -czf "release/reelstreamer-$versie-$rid.tar.gz" -C "$uitvoer" .
           done
-          cp deploy/lxc/NZBstreamer-lxc.sh release/
+          cp deploy/lxc/ReelStreamer-lxc.sh release/
           cp release-plugins/{plugins-catalogus.json,plugin-*.zip} release/
           (cd release && sha256sum -- * > SHA256SUMS)
       - name: Publiceren
@@ -54,4 +54,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "lxc-v$VERSIE" release/* --target "$GITHUB_SHA" \
-            --title "NZBstreamer LXC $VERSIE" --generate-notes --prerelease
+            --title "ReelStreamer LXC $VERSIE" --generate-notes --prerelease

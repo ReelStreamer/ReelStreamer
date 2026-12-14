@@ -7,9 +7,9 @@ Niet afgerond: de productie-instellingen, indexinhoud en zoekresultaten zijn afg
 ## Gecontroleerd
 
 - Meilisearch-healthcheck vanaf LXC 130 naar `192.168.20.139:7700/health`: `{"status":"available"}`.
-- NZBstreamer-release `pc-v2026.12.13.11` draait op LXC 130; `/api/health` via de proxy geeft HTTP 200 met versie `.13.11`. De service is `active`, heeft nul herstarts en het journal meldt geen fouten sinds de uitrol.
+- ReelStreamer-release `pc-v2026.12.13.11` draait op LXC 130; `/api/health` via de proxy geeft HTTP 200 met versie `.13.11`. De service is `active`, heeft nul herstarts en het journal meldt geen fouten sinds de uitrol.
 - Zonder sessie geven `GET /api/instellingen/meilisearch` en een echte `GET /api/spots?q=matrix...` beide HTTP 401. Er is geen sessie of accountwachtwoord beschikbaar in deze werkcontext; er is geen sleutel gelezen of getoond.
-- Een herindexeringstime-out stopte eerder de hele NZBstreamer-host. De foutafhandeling is in `.13.11` aangepast en met een regressietest tegen een trage nepserver gecontroleerd; 512 .NET-tests en 79 webtests slagen.
+- Een herindexeringstime-out stopte eerder de hele ReelStreamer-host. De foutafhandeling is in `.13.11` aangepast en met een regressietest tegen een trage nepserver gecontroleerd; 512 .NET-tests en 79 webtests slagen.
 
 ## Niet gecontroleerd en open
 

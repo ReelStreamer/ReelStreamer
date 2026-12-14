@@ -1,4 +1,4 @@
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 /// <summary>Eén bestand en de map waar het heen gaat.</summary>
 public sealed record Stap(string Bron, long Grootte, string Doelmap);

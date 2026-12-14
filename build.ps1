@@ -47,10 +47,10 @@ if (-not $Snel) {
     if ($cpp) {
         Stap 'AOT win-x64' {
             $uit = Join-Path $PSScriptRoot 'out/win-x64'
-            dotnet publish src/NZBstreamer.Server -c Release -r win-x64 -o $uit --nologo
-            $p = Start-Process (Join-Path $uit 'nzbstreamer.exe') -ArgumentList '--urls', 'http://127.0.0.1:8199' -PassThru -WindowStyle Hidden
+            dotnet publish src/ReelStreamer.Server -c Release -r win-x64 -o $uit --nologo
+            $p = Start-Process (Join-Path $uit 'reelstreamer.exe') -ArgumentList '--urls', 'http://127.0.0.1:8199' -PassThru -WindowStyle Hidden
             try { Rooktest 'http://127.0.0.1:8199' } finally { Stop-Process $p -Force }
-            Write-Host ("    nzbstreamer.exe: {0:N1} MB" -f ((Get-Item (Join-Path $uit 'nzbstreamer.exe')).Length / 1MB))
+            Write-Host ("    reelstreamer.exe: {0:N1} MB" -f ((Get-Item (Join-Path $uit 'reelstreamer.exe')).Length / 1MB))
         }
     } else {
         $resultaat['AOT win-x64'] = 'overgeslagen (geen C++-buildtools)'
@@ -60,11 +60,11 @@ if (-not $Snel) {
     try { docker info *> $null; $dockerAan = $true } catch { }
     if ($dockerAan) {
         Stap 'Docker (Linux-AOT)' {
-            docker build -t nzbstreamer:lokaal .
-            docker rm -f nzbstreamer-rook *> $null
-            docker run -d --name nzbstreamer-rook -p 8198:8100 nzbstreamer:lokaal | Out-Null
-            try { Rooktest 'http://127.0.0.1:8198' } finally { docker rm -f nzbstreamer-rook | Out-Null }
-            Write-Host "    image: $(docker images nzbstreamer:lokaal --format '{{.Size}}')"
+            docker build -t reelstreamer:lokaal .
+            docker rm -f reelstreamer-rook *> $null
+            docker run -d --name reelstreamer-rook -p 8198:8100 reelstreamer:lokaal | Out-Null
+            try { Rooktest 'http://127.0.0.1:8198' } finally { docker rm -f reelstreamer-rook | Out-Null }
+            Write-Host "    image: $(docker images reelstreamer:lokaal --format '{{.Size}}')"
         }
     } else {
         $resultaat['Docker (Linux-AOT)'] = 'overgeslagen (Docker draait niet)'

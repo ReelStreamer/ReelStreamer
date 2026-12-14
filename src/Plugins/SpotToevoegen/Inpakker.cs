@@ -1,7 +1,7 @@
 using System.Diagnostics;
 using System.Text.RegularExpressions;
 
-namespace NZBstreamer.Plugins.SpotToevoegen;
+namespace ReelStreamer.Plugins.SpotToevoegen;
 
 /// <summary>Pakt bestanden zonder compressie in delen in: RAR (direct te streamen), anders 7z.</summary>
 public static class Inpakker

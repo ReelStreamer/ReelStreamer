@@ -1,8 +1,8 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using NZBstreamer.Plugins.Ondertitels;
-using NZBstreamer.PluginSdk;
+using ReelStreamer.Plugins.Ondertitels;
+using ReelStreamer.PluginSdk;
 
 // Plugin "ondertitels" (5.6). Bereikbaar via de kern als /api/plugin/ondertitels/…
 //   GET /zoek?titel=&jaar=&seizoen=&aflevering=&imdb=&tmdb=&release=&hash=  → Gevonden[] (beste eerst)

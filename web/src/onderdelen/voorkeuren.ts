@@ -17,7 +17,7 @@ export function useLijst(k: 'watchlist' | 'favorieten') {
 
 export type OndertitelTaal = 'nl' | 'en' | 'uit'
 export interface OndertitelVoorkeur { aan: boolean; taal: OndertitelTaal }
-const sleutelOndertitel = 'nzbstreamer.speler.ondertitels'
+const sleutelOndertitel = 'reelstreamer.speler.ondertitels'
 const standaardOndertitel: OndertitelVoorkeur = { aan: true, taal: 'nl' }
 
 export function leesOndertitelVoorkeur(): OndertitelVoorkeur {

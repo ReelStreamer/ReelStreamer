@@ -64,7 +64,7 @@ Ontwerp: één `NntpInstellingen` per newsserver; twee `NntpPool`-instanties (sy
 
 ## 6. Opstarten en afsluiten — wat is van toepassing?
 
-| Instelling in Start | NZBstreamer | Waar |
+| Instelling in Start | ReelStreamer | Waar |
 |---|---|---|
 | Terminal verbergen in het systeemvak | ✗ — server is een dienst (systemd/Docker/Windows-dienst) | – |
 | Kruisje verbergt naar systeemvak | ✓ alleen desktop-client | D |

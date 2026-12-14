@@ -14,7 +14,7 @@ const Login = () => {
   return (
     <>
       <PageMeta title="Aanmelden" />
-      <AanmeldKaart titel="Aanmelden" uitleg="Meld je aan bij NZBstreamer" knop="Aanmelden" bezig={actie.isPending} fout={actie.error?.message ?? ''} verstuur={() => actie.mutate()}>
+      <AanmeldKaart titel="Aanmelden" uitleg="Meld je aan bij ReelStreamer" knop="Aanmelden" bezig={actie.isPending} fout={actie.error?.message ?? ''} verstuur={() => actie.mutate()}>
         <Veld id="naam" label="Naam" autoComplete="username" required value={naam} onChange={setNaam} />
         <Veld id="wachtwoord" label="Wachtwoord" type="password" autoComplete="current-password" required value={wachtwoord} onChange={setWachtwoord} />
         {status.data?.accountsAan === false && <p>Er is nog geen account. <Link to="/auth/register" className="text-white text-decoration-underline">Maak het eerste account</Link></p>}

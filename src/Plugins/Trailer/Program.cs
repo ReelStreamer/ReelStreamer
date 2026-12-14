@@ -1,8 +1,8 @@
 using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
-using NZBstreamer.Core.Nzb;
-using NZBstreamer.PluginSdk;
+using ReelStreamer.Core.Nzb;
+using ReelStreamer.PluginSdk;
 
 var builder = Plugin.Bouwer(args);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, TrailerJson.Default));

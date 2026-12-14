@@ -74,9 +74,9 @@ jobs:
           mkdir -p webpakket
           cp -R web/dist/. webpakket/
           cp README.md webpakket/LEESMIJ.txt
-          tar -czf NZBstreamer-webclient-linux.tar.gz -C webpakket .
+          tar -czf ReelStreamer-webclient-linux.tar.gz -C webpakket .
       - uses: actions/upload-artifact@v4
-        with: { name: webclient-linux, path: NZBstreamer-webclient-linux.tar.gz, retention-days: 1 }
+        with: { name: webclient-linux, path: ReelStreamer-webclient-linux.tar.gz, retention-days: 1 }
 
   pakket:
     needs: [web, controles]
@@ -93,7 +93,7 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet publish src/NZBstreamer.Server -c Release -r ${{ matrix.rid }} -o out -p:Version=${GITHUB_REF_NAME#v}
+      - run: dotnet publish src/ReelStreamer.Server -c Release -r ${{ matrix.rid }} -o out -p:Version=${GITHUB_REF_NAME#v}
         shell: bash
       - uses: actions/download-artifact@v4
         with: { name: web, path: out/wwwroot }
@@ -112,33 +112,33 @@ jobs:
           New-Item -ItemType Directory -Force out/deploy/lxc | Out-Null
           Copy-Item deploy/lxc/install.sh out/deploy/lxc/install.sh
           Copy-Item deploy/lxc/install-client.sh out/deploy/lxc/install-client.sh
-          Copy-Item deploy/lxc/nzbstreamer.service out/deploy/lxc/nzbstreamer.service
-          Copy-Item deploy/lxc/nzbstreamer-update.sh out/deploy/lxc/nzbstreamer-update.sh
+          Copy-Item deploy/lxc/reelstreamer.service out/deploy/lxc/reelstreamer.service
+          Copy-Item deploy/lxc/reelstreamer-update.sh out/deploy/lxc/reelstreamer-update.sh
           Copy-Item deploy/windows/LEESMIJ.txt out/LEESMIJ.txt
       - name: Los Proxmox-LXC-installatiescript
         if: matrix.rid == 'linux-x64'
         shell: pwsh
-        run: Copy-Item deploy/lxc/NZBstreamer-lxc.sh out/NZBstreamer-lxc.sh
+        run: Copy-Item deploy/lxc/ReelStreamer-lxc.sh out/ReelStreamer-lxc.sh
       - name: Trayprogramma voor de Windows-zip
         if: matrix.rid == 'win-x64'
-        run: dotnet publish src/NZBstreamer.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o desktop-out
+        run: dotnet publish src/ReelStreamer.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o desktop-out
       - name: Eén exe bouwen en controleren
         if: matrix.rid == 'win-x64'
         shell: pwsh
         run: |
           $version = $env:GITHUB_REF_NAME.TrimStart('v')
-          dotnet publish src/NZBstreamer.Server -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o bundle-out "-p:Version=$version"
+          dotnet publish src/ReelStreamer.Server -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o bundle-out "-p:Version=$version"
           Copy-Item out/wwwroot bundle-out/wwwroot -Recurse -Force
           Compress-Archive -Path bundle-out/* -DestinationPath "$env:RUNNER_TEMP/server-bundle.zip"
-          dotnet publish src/NZBstreamer.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true "-p:BundleArchive=$env:RUNNER_TEMP/server-bundle.zip" -o single-exe-out
-          Copy-Item single-exe-out/nzbstreamer.exe "NZBstreamer-$version.exe"
-          ./deploy/smoke-desktop-bundle.ps1 -Bestand "NZBstreamer-$version.exe"
+          dotnet publish src/ReelStreamer.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true "-p:BundleArchive=$env:RUNNER_TEMP/server-bundle.zip" -o single-exe-out
+          Copy-Item single-exe-out/reelstreamer.exe "ReelStreamer-$version.exe"
+          ./deploy/smoke-desktop-bundle.ps1 -Bestand "ReelStreamer-$version.exe"
       - name: De tray-launcher naast de server zetten
         if: matrix.rid == 'win-x64'
         shell: pwsh
         run: |
-          Move-Item out/nzbstreamer.exe out/nzbstreamer-server.exe
-          Copy-Item desktop-out/nzbstreamer.exe out/nzbstreamer.exe
+          Move-Item out/reelstreamer.exe out/reelstreamer-server.exe
+          Copy-Item desktop-out/reelstreamer.exe out/reelstreamer.exe
           Copy-Item deploy/windows/LEESMIJ.txt out/LEESMIJ.txt
       - name: Rooktest server en webclient
         shell: pwsh
@@ -154,20 +154,20 @@ jobs:
           dotnet tool install wix --version 5.0.2 --tool-path "$env:RUNNER_TEMP/wix"
           $env:PATH = "$env:RUNNER_TEMP/wix;$env:PATH"
           $version = $env:GITHUB_REF_NAME.TrimStart('v')
-          ./src/NZBstreamer.Setup/build.ps1 -PublishDir out -OutputPath "nzbstreamer-$version-x64.msi" -Version $version
+          ./src/ReelStreamer.Setup/build.ps1 -PublishDir out -OutputPath "reelstreamer-$version-x64.msi" -Version $version
       - name: Inpakken
         shell: bash
         run: |
           rm -f out/*.pdb out/*.dbg
           if find out -type f | grep -E '(^|/)(secrets\.json|test\.json|WinRAR)(/|$)|(^|/)(HTML-template|data)(/|$)|\.pdb$|\.dbg$'; then echo 'Verboden bestand in pakket'; exit 1; fi
           cp README.md THIRD-PARTY.md out/
-          naam=nzbstreamer-${GITHUB_REF_NAME}-${{ matrix.rid }}
+          naam=reelstreamer-${GITHUB_REF_NAME}-${{ matrix.rid }}
           if [[ "${{ matrix.rid }}" == win-* ]]; then (cd out && 7z a -tzip ../$naam.zip . >/dev/null); else tar -C out -czf $naam.tar.gz .; fi
       - uses: actions/upload-artifact@v4
         with:
           name: pakket-${{ matrix.rid }}
           path: |
-            nzbstreamer-*
+            reelstreamer-*
 
           retention-days: 1
 
@@ -187,9 +187,9 @@ jobs:
         run: |
           shopt -s globstar
           mv **/plugin-*.zip . 2>/dev/null || true
-          tar -xOzf "nzbstreamer-${GITHUB_REF_NAME}-linux-x64.tar.gz" ./NZBstreamer-lxc.sh > NZBstreamer-lxc.sh
-          sha256sum nzbstreamer-*.* NZBstreamer-*.exe NZBstreamer-lxc.sh NZBstreamer-webclient-linux.tar.gz plugin-*.zip > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" nzbstreamer-*.* NZBstreamer-lxc.sh NZBstreamer-webclient-linux.tar.gz plugin-*.zip plugins-catalogus.json SHA256SUMS --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+          tar -xOzf "reelstreamer-${GITHUB_REF_NAME}-linux-x64.tar.gz" ./ReelStreamer-lxc.sh > ReelStreamer-lxc.sh
+          sha256sum reelstreamer-*.* ReelStreamer-*.exe ReelStreamer-lxc.sh ReelStreamer-webclient-linux.tar.gz plugin-*.zip > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" reelstreamer-*.* ReelStreamer-lxc.sh ReelStreamer-webclient-linux.tar.gz plugin-*.zip plugins-catalogus.json SHA256SUMS --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
 
   docker:
     if: startsWith(github.ref, 'refs/tags/v')

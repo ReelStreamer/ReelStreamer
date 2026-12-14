@@ -50,9 +50,9 @@ in `THIRD-PARTY.md` vermelden dat de opmaak op SmartAdmin is gebaseerd en niet o
 
 Dit vervangt "zet die in GitHub" hierboven voor een **openbare** repo; zolang alles privé is verandert er niets.
 
-- Openbare repo `NZBstreamer` (schone eerste commit, zonder de huidige geschiedenis): server, plugins, tests, documentatie,
-  scripts. Privé repo `NZBstreamer-web`: de webclient.
-- De **gebouwde** webclient zit wel in elke release van `NZBstreamer`: `release.ps1` haalt de privé webrepo op, bouwt hem
+- Openbare repo `ReelStreamer` (schone eerste commit, zonder de huidige geschiedenis): server, plugins, tests, documentatie,
+  scripts. Privé repo `ReelStreamer-web`: de webclient.
+- De **gebouwde** webclient zit wel in elke release van `ReelStreamer`: `release.ps1` haalt de privé webrepo op, bouwt hem
   en zet het resultaat in de zip, exe, MSI en Docker-image. Geen bronbestanden of sourcemaps mee; controleer dat.
 - Zonder toegang tot de webrepo bouwt de openbare code een server zonder webpagina, met een duidelijke melding.
 - GitHub Actions heeft voor de webrepo een alleen-lezen sleutel nodig; tot die tijd alleen lokaal uitbrengen.

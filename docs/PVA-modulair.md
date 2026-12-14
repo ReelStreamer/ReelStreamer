@@ -1,4 +1,4 @@
-# Plan van aanpak: NZBstreamer modulair
+# Plan van aanpak: ReelStreamer modulair
 
 Datum: 13 december 2026. Doel: **elk onderdeel los kunnen aanpassen, zonder de rest te hoeven kennen.**
 
@@ -13,8 +13,8 @@ Datum: 13 december 2026. Doel: **elk onderdeel los kunnen aanpassen, zonder de r
 
 | Onderdeel | Regels C# (ongeveer) |
 |---|---|
-| Kern (`NZBstreamer.Core`) | 8.100 |
-| Server (`NZBstreamer.Server`) | 5.800 |
+| Kern (`ReelStreamer.Core`) | 8.100 |
+| Server (`ReelStreamer.Server`) | 5.800 |
 | 12 plugins samen | 3.600 |
 
 In de kern zijn de grootste delen: Spotnet 2.100, RAR 1.300, Plugins 870, Streamen 740, Metadata 700, Downloaden 690, NNTP 650.

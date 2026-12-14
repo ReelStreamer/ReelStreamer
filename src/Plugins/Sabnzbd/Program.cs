@@ -2,9 +2,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using NZBstreamer.Core.Downloaden;
-using NZBstreamer.Core.Streamen;
-using NZBstreamer.PluginSdk;
+using ReelStreamer.Core.Downloaden;
+using ReelStreamer.Core.Streamen;
+using ReelStreamer.PluginSdk;
 
 var builder = Plugin.Bouwer(args);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, SabnzbdJson.Default));
@@ -47,8 +47,8 @@ async Task<PluginActieResult> Stuur(ActieVerzoek verzoek, CancellationToken ct)
         return new($"Verzonden naar SABnzbd: {toegevoegd.Naam}");
     }
     catch (SabnzbdFout e) { return new(e.Message, 502); }
-    catch (HttpRequestException) { return new("NZB ophalen uit NZBstreamer is mislukt.", 502); }
-    catch (InvalidOperationException) { return new("NZB ophalen uit NZBstreamer is mislukt.", 502); }
+    catch (HttpRequestException) { return new("NZB ophalen uit ReelStreamer is mislukt.", 502); }
+    catch (InvalidOperationException) { return new("NZB ophalen uit ReelStreamer is mislukt.", 502); }
 }
 
 app.MapActie("stuur", Stuur);

@@ -1,4 +1,4 @@
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 /// <summary>Verplaatst bestanden veilig: binnen de hoofdmap, nooit overschrijven, bron pas weg als de kopie compleet is.</summary>
 public static class Verplaatser

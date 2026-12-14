@@ -16,7 +16,7 @@ const MuziekProvider = ({ children }: { children: ReactNode }) => {
   const [nu, setNu] = useState(0)
   const [fout, setFout] = useState('')
   const [stap, setStap] = useState('')
-  const [autoplay, setAutoplay] = useState(() => leesKoekje('nzbstreamer_muziek_autoplay') !== 'uit')
+  const [autoplay, setAutoplay] = useState(() => leesKoekje('reelstreamer_muziek_autoplay') !== 'uit')
   const voorkeur = usePluginVoorkeuren('muziek')
   const aanmelding = useAanmelding().data
   const cache = useQueryClient()
@@ -38,7 +38,7 @@ const MuziekProvider = ({ children }: { children: ReactNode }) => {
   const ga = (i: number) => { setFout(''); if (i >= 0 && i < lijst.length) setNu(i) }
   const wisselAutoplay = (aan: boolean) => {
     setAutoplay(aan)
-    zetKoekje('nzbstreamer_muziek_autoplay', aan ? 'aan' : 'uit')
+    zetKoekje('reelstreamer_muziek_autoplay', aan ? 'aan' : 'uit')
     if (aanmelding?.accountsAan && aanmelding.aangemeld)
       void haal<void>('/api/ik/plugins/muziek/voorkeuren', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ waarden: { autoplay: aan } }) })
         .then(() => cache.invalidateQueries({ queryKey: ['mijn-pluginvoorkeur', 'muziek'] }))

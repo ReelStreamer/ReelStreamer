@@ -2,15 +2,15 @@
 
 ## 1. Dekkingsmeting
 
-Meting op Windows x64, Debug, na `dotnet test tests/NZBstreamer.Tests --no-restore --collect:"XPlat Code Coverage"`.
+Meting op Windows x64, Debug, na `dotnet test tests/ReelStreamer.Tests --no-restore --collect:"XPlat Code Coverage"`.
 454 tests geslaagd; totaal 74.958 executable lines, waarvan 43.668 geraakt (58,25%). Branch coverage: 8.876/19.587
 (45,31%). Het tijdelijke Cobertura-bestand is niet opgenomen in Git.
 
 | Onderdeel | Line coverage | Branch coverage | Bevinding |
 |---|---:|---:|---|
-| `NZBstreamer.Core` | 82,8% | 67,7% | Beste dekking; NNTP-foutpaden, metadatafouten en sommige herstel-/RAR-paden blijven achter. |
-| `NZBstreamer.Server` | 62,2% | 40,6% | Routes hebben veel tests, maar niet elke statuscode, fouttak en AOT-JSON-vorm is geraakt. |
-| `NZBstreamer.Streamer` | 7,2% | 17,4% | Generieke streamer heeft nauwelijks directe tests. |
+| `ReelStreamer.Core` | 82,8% | 67,7% | Beste dekking; NNTP-foutpaden, metadatafouten en sommige herstel-/RAR-paden blijven achter. |
+| `ReelStreamer.Server` | 62,2% | 40,6% | Routes hebben veel tests, maar niet elke statuscode, fouttak en AOT-JSON-vorm is geraakt. |
+| `ReelStreamer.Streamer` | 7,2% | 17,4% | Generieke streamer heeft nauwelijks directe tests. |
 | `Wensenlijst` | 1,3% | 11,2% | Het losse pluginproces en zijn routes worden niet echt getest. |
 | `Muziek` | 1,1% | 4,0% | Routegedrag en fouten van het losse proces nauwelijks getest. |
 | `Boekenlezer` | 0,3% | 7,7% | Pluginproces en routepaden vrijwel ongetest. |

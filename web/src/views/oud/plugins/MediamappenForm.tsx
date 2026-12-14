@@ -41,7 +41,7 @@ export default function MediamappenForm() {
       <input className="form-control" value={waarde(veld, standaard)} required={standaard !== ''} placeholder={standaard === '' ? 'Leeg = niet gebruiken' : undefined} onChange={e => { opslaan.reset(); setGewijzigd({ ...gewijzigd, [veld]: e.target.value }) }} />
     </label>)}
     <ExtraSoorten waarde={waarde('regels', '')} onChange={regels => { opslaan.reset(); setGewijzigd({ ...gewijzigd, regels }) }} />
-    <p className="small text-muted mb-0">Dit zijn mappen op de server. NZBstreamer moet er in mogen schrijven; draait hij als beveiligde Linux-dienst, dan moet een nieuwe map daar ook worden toegestaan.</p>
+    <p className="small text-muted mb-0">Dit zijn mappen op de server. ReelStreamer moet er in mogen schrijven; draait hij als beveiligde Linux-dienst, dan moet een nieuwe map daar ook worden toegestaan.</p>
     {opslaan.isError && <Alert variant="danger">{opslaan.error.message}</Alert>}
     {opslaan.isSuccess && <Alert variant="success" role="status">Opgeslagen.</Alert>}
     <div><button className="btn btn-primary" type="submit" disabled={opslaan.isPending}>{opslaan.isPending ? 'Opslaan…' : 'Opslaan'}</button></div>

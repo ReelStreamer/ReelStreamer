@@ -7,7 +7,7 @@ bouwen, noteer dat in het verslag en ga door met het volgende punt. Elk punt is 
 
 De import-optie op het "Welkom"-scherm is al toegevoegd, maar de eigenlijke flow mist nog:
 - **Catalogus uit releases**: in de eerste wizardstap een lijst tonen van beschikbare
-  instellingenpakketten uit de releases van `strammermax/NZBstreamer` (in plaats van alleen een
+  instellingenpakketten uit de releases van `strammermax/ReelStreamer` (in plaats van alleen een
   losse `test.json` te kunnen kiezen).
 - **Preview vóór toepassen**: voordat de import echt wordt uitgevoerd, laten zien wat er precies
   teruggezet/overgeslagen wordt (settings, secrets, downloadmap, SABnzbd, plugin-ZIP's) — zoals
@@ -36,8 +36,8 @@ Nu zitten alle plugin-ZIP's als losse artefacten in de hoofdrelease (`dist/relea
 maar ze delen nog geen eigen onafhankelijk versienummer/releaseproces. Zet op dat elke plugin
 (Boekenlezer, EmbyStreamer, JellyStreamer, KodiStreamer, Muziek, Ondertitels, PlexStreamer,
 Sabnzbd, Trailer, Wensenlijst) zijn eigen versie bijhoudt (bijv. in het eigen `.csproj` of
-pluginmanifest) en los van de hoofdrelease van NZBstreamer kan worden bijgewerkt/uitgebracht,
-zodat een pluginfix niet per se een hele nieuwe NZBstreamer-release vereist. Kijk naar het
+pluginmanifest) en los van de hoofdrelease van ReelStreamer kan worden bijgewerkt/uitgebracht,
+zodat een pluginfix niet per se een hele nieuwe ReelStreamer-release vereist. Kijk naar het
 bestaande build/release-script (`release.ps1`, de workflow die plugin-ZIP's maakt) als
 uitgangspunt en breid dat uit, in plaats van een compleet nieuw systeem te bouwen.
 
@@ -46,7 +46,7 @@ uitgangspunt en breid dat uit, in plaats van een compleet nieuw systeem te bouwe
 - **"Cast en regie"-layoutbug** (titelpagina, `CastEnMeer.tsx`?): wacht nog op het ontbrekende
   screenshot van de eigenaar waarop te zien is wat er precies mis is — niet bouwen zonder dat.
 - **Jellyfin-plugin (`JellyfinNZBReciever`)**: groot, los traject (nieuwe eigen repo, API-laag
-  volledig herschrijven tegen NZBstreamer's eigen endpoints i.p.v. Start's `.strm`-model). Dit
+  volledig herschrijven tegen ReelStreamer's eigen endpoints i.p.v. Start's `.strm`-model). Dit
   hoort niet in een dagelijks werkpakket; als de eigenaar hier een start mee wil maken, komt daar
   een eigen opdracht voor met een duidelijke eerste stap (bijv. alleen het pluginskelet opzetten).
 - **WebView2-desktopexe**: bewust uitgesteld door de eigenaar (todo, "Later").

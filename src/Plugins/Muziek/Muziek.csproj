@@ -3,15 +3,15 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <AssemblyName>muziek</AssemblyName>
-    <RootNamespace>NZBstreamer.Plugins.Muziek</RootNamespace>
+    <RootNamespace>ReelStreamer.Plugins.Muziek</RootNamespace>
     <PublishAot>true</PublishAot>
     <!-- TagLibSharp gebruikt Activator voor formaatdetectie; de hele assembly is behouden en het reflectiepad is getest. -->
     <NoWarn>$(NoWarn);IL2104</NoWarn>
   </PropertyGroup>
   <ItemGroup>
     <TrimmerRootAssembly Include="TagLibSharp" />
-    <ProjectReference Include="..\..\NZBstreamer.PluginSdk\NZBstreamer.PluginSdk.csproj" />
-    <ProjectReference Include="..\..\NZBstreamer.Core\NZBstreamer.Core.csproj" />
+    <ProjectReference Include="..\..\ReelStreamer.PluginSdk\ReelStreamer.PluginSdk.csproj" />
+    <ProjectReference Include="..\..\ReelStreamer.Core\ReelStreamer.Core.csproj" />
     <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>

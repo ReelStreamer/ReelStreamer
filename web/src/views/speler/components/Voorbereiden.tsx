@@ -90,8 +90,8 @@ export function Voorbereiden({ titel, poster, status, reden, laden, stil, releas
       <div className={styles.tekst}>
         <h2>{titel}</h2>
         <h3 role="status">{stil ? 'Afspelen mislukt' : 'Wordt voorbereid…'}</h3>
-        {reden && <p className={styles.waarschuwing}><b>⚠ {/gecomprimeerd/i.test(reden) ? 'Archief is gecomprimeerd:' : reden}</b> {/gecomprimeerd/i.test(reden) && 'kan niet direct streamen. '}NZBstreamer downloadt hem eerst; daarna begint de film vanzelf.</p>}
-        {laden && !status && <p>Laden… De eerste keer leest NZBstreamer de bestanden van de release. Dat kan tot een halve minuut duren.</p>}
+        {reden && <p className={styles.waarschuwing}><b>⚠ {/gecomprimeerd/i.test(reden) ? 'Archief is gecomprimeerd:' : reden}</b> {/gecomprimeerd/i.test(reden) && 'kan niet direct streamen. '}ReelStreamer downloadt hem eerst; daarna begint de film vanzelf.</p>}
+        {laden && !status && <p>Laden… De eerste keer leest ReelStreamer de bestanden van de release. Dat kan tot een halve minuut duren.</p>}
         {trailer && <div className={styles.trailer} aria-label="Bioscooptrailer">
           <div className="d-flex align-items-center justify-content-between gap-2">
             <span>{trailer.titel} · {trailer.soort}</span>

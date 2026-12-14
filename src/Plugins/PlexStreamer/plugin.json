@@ -3,11 +3,11 @@
   "naam": "PlexStreamer",
   "versie": "1.1.1",
   "programma": "plexstreamer",
-  "omschrijving": "Toont NZBstreamer-films als virtuele videobestanden in Plex.",
+  "omschrijving": "Toont ReelStreamer-films als virtuele videobestanden in Plex.",
   "gebeurtenissen": ["spots-nieuw"],
   "instellingen": [
     { "sleutel": "map", "soort": "tekst", "label": "Bronmap met streambestanden", "standaard": "" },
-    { "sleutel": "serverAdres", "soort": "tekst", "label": "NZBstreamer-adres", "standaard": "" },
+    { "sleutel": "serverAdres", "soort": "tekst", "label": "ReelStreamer-adres", "standaard": "" },
     { "sleutel": "plexKoppelpunt", "soort": "tekst", "label": "Plex-koppelpunt", "standaard": "" },
     { "sleutel": "plexAdres", "soort": "tekst", "label": "Plex-adres", "standaard": "" },
     { "sleutel": "plexToken", "soort": "geheim", "label": "Plex-token" },

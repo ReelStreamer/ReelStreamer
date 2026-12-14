@@ -52,7 +52,7 @@ TMDB-zoekresultaten worden serverzijdig in de bestaande SQLite-cache opgeslagen 
 
 ## Logo
 
-De ruimte tussen het afspeelicoon en NZBstreamer is vergroot van `gap-2` naar `gap-3`.
+De ruimte tussen het afspeelicoon en ReelStreamer is vergroot van `gap-2` naar `gap-3`.
 
 ## Eerste-keer-wizard
 

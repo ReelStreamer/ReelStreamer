@@ -1,7 +1,7 @@
 # Functioneel overzicht: Start (Loek) en onze Start-plugins
 
 Gemaakt door de PC (lokaal model qwen2.5-coder:14b) op 2026-12-06. In eigen woorden; geen code of teksten van Loek.
-Doel: per pagina weten welke functies NZBstreamer moet hebben (vergelijk met docs/pva.md en docs/instellingen.md).
+Doel: per pagina weten welke functies ReelStreamer moet hebben (vergelijk met docs/pva.md en docs/instellingen.md).
 
 ## Start (Loek)
 

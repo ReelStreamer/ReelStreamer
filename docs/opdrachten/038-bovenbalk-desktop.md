@@ -2,7 +2,7 @@
 
 Zie `docs/fase9-desktop.png` (1440px):
 - de `?`-knop staat onder de bovenbalk-inhoud in plaats van op één lijn met "NZB openen", serverstatus en tandwiel;
-- "NZBstreamer" staat zonder marge tegen de linkerrand;
+- "ReelStreamer" staat zonder marge tegen de linkerrand;
 - Spots en Bibliotheek hebben hetzelfde icoon; geef Bibliotheek een eigen icoon uit de sprite.
 
 Controleer ook met een draaiende server (`start.cmd`): de controle van 9.4 liep zonder server, dus lijst, detail, speler

@@ -1,6 +1,6 @@
-using NZBstreamer.PluginSdk;
+using ReelStreamer.PluginSdk;
 
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 public sealed record Voortgang(bool Bezig, int Procent, string Melding);
 

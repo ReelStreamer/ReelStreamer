@@ -2,9 +2,9 @@ using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Http.Features;
-using NZBstreamer.PluginSdk;
+using ReelStreamer.PluginSdk;
 
-namespace NZBstreamer.Plugins.SpotToevoegen;
+namespace ReelStreamer.Plugins.SpotToevoegen;
 
 /// <summary>Controleert de aanvraag en start de publicatie op de achtergrond.</summary>
 public static class PubliceerRoute

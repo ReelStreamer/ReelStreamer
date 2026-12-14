@@ -10,7 +10,7 @@ Niet afgerond: LXC 130 draait `2026.12.13.10`, met de nieuwe menugroepen. De ins
 - De UI gebruikt dezelfde toegangsregel voor het laden van de verbindingsinstellingen. De servermiddleware beschermt de serverroutes; een nieuwe integratietest controleert dat een gewone gebruiker geen toegang krijgt tot de serverinstellingen en een beheerder wel.
 - De link naar “Mijn pluginvoorkeuren” gaat naar de bestaande route `/mijn-voorkeuren`.
 - De zijbalk groepeert serverinstellingen, persoonlijke instellingen en pluginbeheer. Meilisearch staat onder Serverinstellingen en pluginbeheer is niet meer een los topniveau-item. Gewone gebruikers zien alleen de persoonlijke groep; beheerders en installaties zonder accounts zien alle groepen.
-- Voor JellyStreamer is geen persoonlijke voorkeur toegevoegd. `plugin.json` bevat de bibliotheekmap, NZBstreamer-server, Jellyfin-adres en API-sleutel: gedeelde configuratie van de serverkoppeling. De Jellyfin-acties worden op een individuele spot of NZB gestart en bieden geen zinvolle persoonlijke keuze.
+- Voor JellyStreamer is geen persoonlijke voorkeur toegevoegd. `plugin.json` bevat de bibliotheekmap, ReelStreamer-server, Jellyfin-adres en API-sleutel: gedeelde configuratie van de serverkoppeling. De Jellyfin-acties worden op een individuele spot of NZB gestart en bieden geen zinvolle persoonlijke keuze.
 
 ## Controle
 

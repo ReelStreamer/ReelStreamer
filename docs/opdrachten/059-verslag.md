@@ -11,4 +11,4 @@ De server is als self-contained single-file publish in een ZIP-resource van de W
 
 ## Opstarten en snelkoppelingen
 
-Het systeemvakmenu kan automatisch starten bij aanmelden inschakelen of uitschakelen via de HKCU Run-sleutel (standaard uit). Dezelfde menuactie maakt snelkoppelingen op het bureaublad en in Start-menu; beide gebruiken de gekozen datamap. `dotnet build src/NZBstreamer.Desktop` slaagt. De menuacties en snelkoppelingen zijn niet uitgevoerd, zodat er niets aan deze Windows-installatie is toegevoegd; nog handmatig testen.
+Het systeemvakmenu kan automatisch starten bij aanmelden inschakelen of uitschakelen via de HKCU Run-sleutel (standaard uit). Dezelfde menuactie maakt snelkoppelingen op het bureaublad en in Start-menu; beide gebruiken de gekozen datamap. `dotnet build src/ReelStreamer.Desktop` slaagt. De menuacties en snelkoppelingen zijn niet uitgevoerd, zodat er niets aan deze Windows-installatie is toegevoegd; nog handmatig testen.

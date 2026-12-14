@@ -1,10 +1,10 @@
 using System.Collections.Concurrent;
 using System.Net;
 using System.Net.Http.Headers;
-using NZBstreamer.Core.Streamen;
-using NZBstreamer.Streamer;
+using ReelStreamer.Core.Streamen;
+using ReelStreamer.Streamer;
 
-namespace NZBstreamer.Plugins.PlexStreamer;
+namespace ReelStreamer.Plugins.PlexStreamer;
 
 public sealed record PlexBestand(string Pad, long Grootte, string? StreamAdres, string? SchijfPad, bool Video, string NzbId);
 public sealed record PlexMapItem(string Naam, bool Map, long Grootte);

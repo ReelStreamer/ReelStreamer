@@ -1,6 +1,6 @@
 import { koekjesOpslag } from '../../helpers/koekje'
 import { eigenNaam } from '../../helpers/volgorde'
-const SLEUTEL = 'nzbstreamer-favoriete-spotters'
+const SLEUTEL = 'reelstreamer-favoriete-spotters'
 
 export function leesFavorieteSpotters(): string[] {
   try {

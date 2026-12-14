@@ -22,7 +22,7 @@ export function DownloadMapForm({ bron, bijwerken }: { bron: DownloadMapInstelli
   const bezig = opslaan.isPending || standaard.isPending
   return <form noValidate onSubmit={event => { event.preventDefault(); zetMelding(''); opslaan.mutate() }}>
     <Paneel titel="Downloadmap"><div className={styles.formulier}>
-      <p>Hier bewaart NZBstreamer gedownloade en uitgepakte bestanden. Kies een map op de server, bijvoorbeeld op een externe schijf. De browser bladert door de mappen van de server; NZBstreamer test bij opslaan of de map schrijfbaar is.</p>
+      <p>Hier bewaart ReelStreamer gedownloade en uitgepakte bestanden. Kies een map op de server, bijvoorbeeld op een externe schijf. De browser bladert door de mappen van de server; ReelStreamer test bij opslaan of de map schrijfbaar is.</p>
       <label className="form-label" htmlFor="download-map">Map op de server</label>
       <ServerMapKiezer id="download-map" value={map} onChange={waarde => { zetMap(waarde); zetMelding('') }} />
       {!bron.eigenMap && <small>Standaardmap: {bron.standaardMap}</small>}

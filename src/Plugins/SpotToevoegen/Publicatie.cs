@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using System.Security.Cryptography;
-using NZBstreamer.Core.Nntp;
+using ReelStreamer.Core.Nntp;
 
-namespace NZBstreamer.Plugins.SpotToevoegen;
+namespace ReelStreamer.Plugins.SpotToevoegen;
 
 public sealed record TaakStatus(string Fase, int Gedaan, int Totaal, string Melding, bool Klaar);
 

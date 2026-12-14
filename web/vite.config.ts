@@ -6,7 +6,7 @@ import {basePath} from "./src/helpers";
 // https://vite.dev/config/
 export default defineConfig({
     base: basePath,
-    // /api gaat naar de NZBstreamer-server
+    // /api gaat naar de ReelStreamer-server
     server: {// changeOrigin uit: de server vergelijkt Origin met Host (controle bij aanmelden).
     proxy: { '/api': { target: 'http://127.0.0.1:8100', changeOrigin: false } }},
     plugins: [react()],

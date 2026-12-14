@@ -1,6 +1,6 @@
-# NZBstreamer
+# ReelStreamer
 
-NZBstreamer is een 64-bit server en client om films, series, muziek en strips rechtstreeks vanaf Usenet te streamen of te lezen. De server haalt spots en NZB-bestanden op en levert de webclient en streams. Je kunt hem gebruiken op Windows, Linux, Docker of in een Proxmox-LXC.
+ReelStreamer is een 64-bit server en client om films, series, muziek en strips rechtstreeks vanaf Usenet te streamen of te lezen. De server haalt spots en NZB-bestanden op en levert de webclient en streams. Je kunt hem gebruiken op Windows, Linux, Docker of in een Proxmox-LXC.
 
 ## Producten
 
@@ -8,7 +8,7 @@ NZBstreamer is een 64-bit server en client om films, series, muziek en strips re
 |---|---|---|
 | **Server met webclient** | Praat met de nieuwsserver en levert de browserinterface, downloads en streams. | Windows x64; Linux x64 en arm64; Docker x64 en arm64 |
 | **Windows-app** | Alles-in-één tray-app, MSI-installatie met wizard, of losse draagbare `.exe`. De MSI biedt Alles-in-één, Server als service en Alleen client. | Windows x64 |
-| **Webclient** | Browserinterface die aan een NZBstreamer-server gekoppeld is. De server bevat hem standaard; je kunt hem ook apart hosten. | Browser; losse Nginx-client voor Linux-LXC |
+| **Webclient** | Browserinterface die aan een ReelStreamer-server gekoppeld is. De server bevat hem standaard; je kunt hem ook apart hosten. | Browser; losse Nginx-client voor Linux-LXC |
 | **Proxmox-LXC-installatie** | Maakt een nieuwe Debian-LXC en installeert Server, Client of allebei. Haalt de nieuwste passende GitHub-release op en controleert de SHA-256-digest. | Proxmox x64 en arm64 |
 | **Docker** | Server en webclient in één container, met instellingen en database in een volume. | Linux x64 en arm64; Docker Desktop gebruikt dezelfde Linux-image |
 
@@ -26,10 +26,10 @@ De Proxmox-installer vraagt de poorten tijdens de installatie; `SERVER_PORT` en 
 
 ## Releases en Windows
 
-Open de [GitHub Releases](https://github.com/strammermax/NZBstreamer/releases). Een release bevat, afhankelijk van de build, de Windows-zip, de MSI, de draagbare exe, Linux-pakketten en plugins. De releases heten `pc-v...` en staan als pre-release.
+Open de [GitHub Releases](https://github.com/strammermax/ReelStreamer/releases). Een release bevat, afhankelijk van de build, de Windows-zip, de MSI, de draagbare exe, Linux-pakketten en plugins. De releases heten `pc-v...` en staan als pre-release.
 
 - **Windows MSI**: start de wizard en kies Alles-in-één, Server als achtergrondservice of Alleen client.
-- **Windows-zip**: pak de zip uit en start `nzbstreamer.exe`; de app verschijnt in het systeemvak en opent de browser.
+- **Windows-zip**: pak de zip uit en start `reelstreamer.exe`; de app verschijnt in het systeemvak en opent de browser.
 - **Losse Windows-exe**: draagbare alles-in-éénversie; de server luistert alleen op de lokale computer.
 - **Linux-tar.gz**: bevat de server en webclient. Voor een Proxmox-installatie kun je beter het LXC-script hieronder gebruiken.
 
@@ -56,15 +56,15 @@ Plugins kunnen eigen instellingen en externe programma's vereisen. Volg de aanwi
 
 ## Proxmox: een nieuwe LXC maken
 
-Gebruik de [Community Scripts-wizard](https://community-scripts.org/docs/ct/detailed_guide) om een Debian-LXC voor NZBstreamer te maken. Voer dit als `root` uit in de shell van de Proxmox-host:
+Gebruik de [Community Scripts-wizard](https://community-scripts.org/docs/ct/detailed_guide) om een Debian-LXC voor ReelStreamer te maken. Voer dit als `root` uit in de shell van de Proxmox-host:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/strammermax/NZBstreamer/main/ct/nzbstreamer.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/strammermax/ReelStreamer/main/ct/reelstreamer.sh)"
 ```
 
 Kies **Server**, **Client** of **Allebei** en vul de bijbehorende poortnummers in. Daarna opent **Advanced Install**, waar de Community Scripts-wizard vraagt naar CPU-kernen, RAM, schijfgrootte, opslag, netwerk en GPU-doorgifte. Community Scripts detecteert de beschikbare GPU's als je doorgifte inschakelt. Voor NVIDIA kunnen bijpassende drivers in de LXC nodig zijn.
 
-De installer installeert de benodigde pakketten voor je keuze, controleert de SHA-256-digest van de x64- of arm64-release en test of de geïnstalleerde webdiensten antwoorden. Hij toont daarna de URL's. De server staat onder `/opt/NZBstreamer/Server`, de instellingen en database onder `/var/lib/nzbstreamer` en de losse webclient onder `/opt/NZBstreamer/client`.
+De installer installeert de benodigde pakketten voor je keuze, controleert de SHA-256-digest van de x64- of arm64-release en test of de geïnstalleerde webdiensten antwoorden. Hij toont daarna de URL's. De server staat onder `/opt/ReelStreamer/Server`, de instellingen en database onder `/var/lib/reelstreamer` en de losse webclient onder `/opt/ReelStreamer/client`.
 
 | Keuze | Poorten | Standaardbronnen |
 |---|---|---|
@@ -74,15 +74,15 @@ De installer installeert de benodigde pakketten voor je keuze, controleert de SH
 
 ### Installatie via de zelfstandige installer
 
-Voer vanuit een checkout op de Proxmox-host `bash deploy/lxc/NZBstreamer-lxc.sh` uit voor een installatie met omgevingsvariabelen. Deze route gebruikt standaard `vmbr0`, DHCP, `local-lvm` voor de schijf en `local` voor de Debian-template. Je kunt vóór het starten bijvoorbeeld CTID, netwerk en poorten opgeven:
+Voer vanuit een checkout op de Proxmox-host `bash deploy/lxc/ReelStreamer-lxc.sh` uit voor een installatie met omgevingsvariabelen. Deze route gebruikt standaard `vmbr0`, DHCP, `local-lvm` voor de schijf en `local` voor de Debian-template. Je kunt vóór het starten bijvoorbeeld CTID, netwerk en poorten opgeven:
 
 ```bash
-CTID=140 IP=192.168.1.140/24 GW=192.168.1.1 SERVER_PORT=8181 CLIENT_PORT=8081 bash deploy/lxc/NZBstreamer-lxc.sh
+CTID=140 IP=192.168.1.140/24 GW=192.168.1.1 SERVER_PORT=8181 CLIENT_PORT=8081 bash deploy/lxc/ReelStreamer-lxc.sh
 ```
 
-Andere instelbare waarden staan bovenaan in `deploy/lxc/NZBstreamer-lxc.sh`. Bij **Allebei** gebruikt de aparte client automatisch de server op `127.0.0.1:<serverpoort>`. Bij **Client** moet de server al draaien en moet het opgegeven adres vanuit de client-LXC bereikbaar zijn.
+Andere instelbare waarden staan bovenaan in `deploy/lxc/ReelStreamer-lxc.sh`. Bij **Allebei** gebruikt de aparte client automatisch de server op `127.0.0.1:<serverpoort>`. Bij **Client** moet de server al draaien en moet het opgegeven adres vanuit de client-LXC bereikbaar zijn.
 
-De server gebruikt poort 8100 en de losse webclient poort 8080; sta die poorten toe in je netwerk/firewall als andere apparaten ze moeten bereiken. De downloadmap stel je daarna in via **Instellingen**. Voor een externe schijf kun je bijvoorbeeld `/mnt/media/NZBstreamer/downloads` gebruiken; de server moet daar schrijfrechten hebben.
+De server gebruikt poort 8100 en de losse webclient poort 8080; sta die poorten toe in je netwerk/firewall als andere apparaten ze moeten bereiken. De downloadmap stel je daarna in via **Instellingen**. Voor een externe schijf kun je bijvoorbeeld `/mnt/media/ReelStreamer/downloads` gebruiken; de server moet daar schrijfrechten hebben.
 
 ## Docker
 
@@ -95,7 +95,7 @@ docker compose pull
 docker compose up -d
 ```
 
-Open <http://localhost:8100>. Compose bindt standaard alleen aan `127.0.0.1`; instellingen en database staan in het volume `nzbstreamer-data`. Als je de binding naar je LAN wijzigt, stel dan eerst een beheeraccount in. PlexStreamer vraagt extra FUSE/WinFsp-configuratie en werkt niet met de gewone Docker-instellingen.
+Open <http://localhost:8100>. Compose bindt standaard alleen aan `127.0.0.1`; instellingen en database staan in het volume `reelstreamer-data`. Als je de binding naar je LAN wijzigt, stel dan eerst een beheeraccount in. PlexStreamer vraagt extra FUSE/WinFsp-configuratie en werkt niet met de gewone Docker-instellingen.
 
 ### Intel/AMD GPU voor video
 
@@ -112,7 +112,7 @@ Schakel in `docker-compose.yml` de regels onder `devices` en `group_add` in en s
 VIDEO_GID="$(getent group video | cut -d: -f3)" RENDER_GID="$(getent group render | cut -d: -f3)" docker compose up -d
 ```
 
-Zonder GPU-doorgifte blijft NZBstreamer video kopiëren wanneer de browser het bronformaat aankan. De container gebruikt de GPU niet automatisch; de hostdevice en beide groepen moeten toegankelijk zijn voor de container.
+Zonder GPU-doorgifte blijft ReelStreamer video kopiëren wanneer de browser het bronformaat aankan. De container gebruikt de GPU niet automatisch; de hostdevice en beide groepen moeten toegankelijk zijn voor de container.
 
 ## Vanuit de broncode bouwen
 

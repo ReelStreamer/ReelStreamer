@@ -3,12 +3,12 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <AssemblyName>wensenlijst</AssemblyName>
-    <RootNamespace>NZBstreamer.Plugins.Wensenlijst</RootNamespace>
+    <RootNamespace>ReelStreamer.Plugins.Wensenlijst</RootNamespace>
     <PublishAot>true</PublishAot>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\NZBstreamer.PluginSdk\NZBstreamer.PluginSdk.csproj" />
-    <ProjectReference Include="..\..\NZBstreamer.Core\NZBstreamer.Core.csproj" />
+    <ProjectReference Include="..\..\ReelStreamer.PluginSdk\ReelStreamer.PluginSdk.csproj" />
+    <ProjectReference Include="..\..\ReelStreamer.Core\ReelStreamer.Core.csproj" />
     <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

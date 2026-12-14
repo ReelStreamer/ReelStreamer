@@ -2,13 +2,13 @@
 
 ## Status
 
-Open: de echte productieplayer is nog niet bevestigd als werkend. Release `pc-v2026.12.13.11` draait op LXC 130; de proxy-healthcheck meldt `2026.12.13.11` en service `nzbstreamer` is actief.
+Open: de echte productieplayer is nog niet bevestigd als werkend. Release `pc-v2026.12.13.11` draait op LXC 130; de proxy-healthcheck meldt `2026.12.13.11` en service `reelstreamer` is actief.
 
 ## Gecontroleerd
 
 - `pc-v2026.12.13.10` is na de release met de checksum-verifiërende updater geïnstalleerd. `/api/health` meldt `.13.10`, `systemctl` meldt `active` en `/dev/dri/renderD128` is leesbaar.
-- LXC 130 heeft `/dev/dri/card1`, `/dev/dri/renderD128` en `/dev/kfd`; `ffmpeg` en `ffprobe` zijn aanwezig. De gebruiker `nzbstreamer` heeft de groepen `video` en `render`.
-- Een synthetische H.264-encode met `h264_vaapi`, uitgevoerd als `nzbstreamer`, eindigde succesvol op LXC 130.
+- LXC 130 heeft `/dev/dri/card1`, `/dev/dri/renderD128` en `/dev/kfd`; `ffmpeg` en `ffprobe` zijn aanwezig. De gebruiker `reelstreamer` heeft de groepen `video` en `render`.
+- Een synthetische H.264-encode met `h264_vaapi`, uitgevoerd als `reelstreamer`, eindigde succesvol op LXC 130.
 - De `.13.9`-releasebuild slaagde met 510 .NET-tests en 79 webtests. De regressietest controleert dat een ontbrekend eerste segment een nette HTTP 502 oplevert; de webtest controleert terugval van de oorspronkelijke stream naar MP4.
 - De server geeft NNTP-, segment- en interne time-outfouten nu als HTTP 502/504 terug. Dit maakt fouten herkenbaar, maar bewijst niet dat de upstreamverbinding of film werkt.
 - Een aanvullende fout in de pool is hersteld: time-out tijdens het openen van de eerste verbinding/begroeting krijgt nu één nieuwe poging zolang de HTTP-aanvraag zelf niet is afgebroken. Deze reparatie zit in `.13.9`; nepserver-regressietest en snelle build slagen (510 .NET-tests, 79 webtests).
@@ -16,7 +16,7 @@ Open: de echte productieplayer is nog niet bevestigd als werkend. Release `pc-v2
 - De nieuwe statusroute op LXC 130 antwoordt 401 zonder aanmeldsessie; de lokale autorisatietest bevestigt 403 voor een viewer en 200 voor een beheerder.
 - De `.13.10`-GHCR-manifest is gecontroleerd en bevat linux/amd64 en linux/arm64. De Docker-engine op de ontwikkel-pc draait niet, dus containerstart en GPU-doorgifte zijn niet lokaal getest.
 - Op LXC 130 slaagde een synthetische HDR-test met expliciete PQ/BT.2020-bronmetadata door de tonemapfilters en VAAPI-encoder. Dit controleert de filterketen, niet een echte HDR-film.
-- Na uitrol van `.13.10` slaagde opnieuw de synthetische H.264-VAAPI-encode als gebruiker `nzbstreamer`.
+- Na uitrol van `.13.10` slaagde opnieuw de synthetische H.264-VAAPI-encode als gebruiker `reelstreamer`.
 - De releasebrowserrooktest doorliep de eerste wizard, opende een testspot en kwam bij de speler; er werd geen film afgespeeld.
 - Release `pc-v2026.12.13.10` bevat de MSI, Windows x64, Linux x64/arm64 en pluginpakketten.
 
@@ -31,7 +31,7 @@ Open: de echte productieplayer is nog niet bevestigd als werkend. Release `pc-v2
 ## Productiestoring en herstel
 
 - Op 13 december om 05:38 CET stopte de service op LXC 130 met exitcode 0; daardoor gaf de proxy HTTP 502 en weigerde poort 8100 verbindingen. De journal toont dat `MeilisearchZoeker.WachtOpTaakAsync` een `TaskCanceledException` kreeg na de 5-seconden-HTTP-time-out. Die uitzondering viel buiten de foutafhandeling van de achtergrondworker, waardoor .NET `StopHost` uitvoerde.
-- De Meilisearch-healthcheck vanaf LXC 130 antwoordt wel met `available`. De tijdelijke time-out in de herindexering mag dus de NZBstreamer-server niet stoppen.
+- De Meilisearch-healthcheck vanaf LXC 130 antwoordt wel met `available`. De tijdelijke time-out in de herindexering mag dus de ReelStreamer-server niet stoppen.
 - De worker behandelt `TaskCanceledException` nu als tijdelijke Meilisearch-storing en plant een nieuwe poging; een regressietest simuleert een trage Meilisearch en controleert dat de worker blijft draaien. De snelle build slaagt met 512 .NET-tests en 79 webtests.
 - Release `pc-v2026.12.13.11` is gepubliceerd en via de checksum-controlerende LXC-updater uitgerold. De externe proxy en de lokale healthcheck op LXC 130 antwoorden HTTP 200 met versie `.13.11`; systemd meldt `active`, nul herstarts en geen fouten na de uitrol.
 - De Docker-workflow voor `.13.11` is geslaagd; het GHCR-manifest is gecontroleerd en bevat `linux/amd64` en `linux/arm64`.

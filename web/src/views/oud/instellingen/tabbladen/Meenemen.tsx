@@ -20,7 +20,7 @@ export function InstellingenMeenemen() {
     onSuccess: blob => {
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
-      link.href = url; link.download = 'nzbstreamer-instellingen.nzbs'; link.click(); URL.revokeObjectURL(url)
+      link.href = url; link.download = 'reelstreamer-instellingen.nzbs'; link.click(); URL.revokeObjectURL(url)
       zetExportWachtwoord(''); zetHerhaal(''); zetMeldingIsFout(false); zetMelding('Instellingen geëxporteerd.')
     },
     onError: error => { zetMeldingIsFout(true); zetMelding(error instanceof Error ? error.message : 'Instellingen exporteren mislukt.') },
