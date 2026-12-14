@@ -1,22 +1,27 @@
-/* Glass: een diepblauwe tot paarse achtergrond met doorschijnende, glanzende panelen en vlakke knoppen. Schakelt mee met licht en donker. */
+/* Glass, naar de stijl "Glass" van SmartAdmin: vlakke, doorschijnende zwarte vlakken op een blauwpaars verloop,
+   geel als accent en Open Sans 13px. Schakelt mee met licht en donker. */
 :root, [data-bs-theme="light"], [data-bs-theme="dark"] {
   color-scheme: dark;
   --glas-vlak: rgba(0, 0, 0, .18);
   --glas-kop: rgba(0, 0, 0, .5);
   --glas-zij: rgba(0, 0, 0, .43);
-  --glas-rand: rgba(255, 255, 255, .15);
-  --glas-glans: linear-gradient(180deg, rgba(255, 255, 255, .14), rgba(255, 255, 255, .03) 48%, transparent 52%);
+  --glas-rand: rgba(255, 255, 225, .15);
   --glas-accent: #ffd600;
-  --bs-primary: #2f8fc4;
-  --bs-primary-rgb: 47, 143, 196;
-  --bs-body-bg: #171d46;
-  --bs-body-bg-rgb: 23, 29, 70;
-  --bs-body-color: #eef1ff;
-  --bs-body-color-rgb: 238, 241, 255;
+  --bs-primary: #47bcec;
+  --bs-primary-rgb: 71, 188, 236;
+  --bs-body-font-family: "Open Sans", Arial, Helvetica, sans-serif;
+  --bs-body-font-size: .8125rem;
+  --bs-border-radius: 2px;
+  --bs-border-radius-sm: 2px;
+  --bs-border-radius-lg: 3px;
+  --bs-body-bg: #101838;
+  --bs-body-bg-rgb: 16, 24, 56;
+  --bs-body-color: #fff;
+  --bs-body-color-rgb: 255, 255, 255;
   --bs-emphasis-color: #fff;
-  --bs-secondary-color: rgba(238, 241, 255, .72);
-  --bs-secondary-bg: #242b5e;
-  --bs-tertiary-bg: #1e2552;
+  --bs-secondary-color: rgba(255, 255, 255, .7);
+  --bs-secondary-bg: #1b2250;
+  --bs-tertiary-bg: #161d44;
   --bs-border-color: var(--glas-rand);
   --bs-heading-color: #fff;
   --bs-link-color: #8fd6ff;
@@ -24,65 +29,80 @@
   --bs-link-hover-color: #cdeeff;
 }
 
-/* Vloeiend verloop: paarsblauw rechtsboven, een lichtvlek linksboven, bijna zwart groenblauw linksonder. */
+/* Paarsblauw rechtsboven, een lichtvlek linksboven van het midden, bijna zwart linksonder. */
 body {
   color: var(--bs-body-color);
+  font-family: var(--bs-body-font-family);
+  font-size: var(--bs-body-font-size);
   min-height: 100vh;
   background:
-    radial-gradient(38% 52% at 40% 28%, rgba(86, 104, 168, .9), rgba(86, 104, 168, 0)),
-    radial-gradient(30% 40% at 24% 60%, rgba(34, 68, 96, .8), rgba(34, 68, 96, 0)),
-    radial-gradient(75% 90% at 100% 0%, #5b55ee, rgba(80, 76, 208, .9) 35%, rgba(42, 42, 160, .45) 65%, rgba(42, 42, 160, 0)),
-    radial-gradient(70% 70% at 0% 100%, #041110, rgba(8, 24, 28, .85) 45%, rgba(8, 24, 28, 0)),
-    linear-gradient(180deg, #2b4299, #2c3a80 30%, #111b48 62%, #0a1128 82%, #0d1634) #0b1230;
+    radial-gradient(34% 56% at 38% 30%, rgba(84, 98, 168, .95), rgba(84, 98, 168, 0)),
+    radial-gradient(28% 42% at 26% 62%, rgba(34, 70, 98, .75), rgba(34, 70, 98, 0)),
+    radial-gradient(62% 78% at 100% 0%, #5a55ee, rgba(80, 76, 208, .85) 38%, rgba(44, 42, 165, .7) 62%, rgba(42, 42, 160, 0)),
+    radial-gradient(62% 72% at 0% 100%, #041110, rgba(5, 19, 20, .9) 40%, rgba(8, 24, 30, 0)),
+    linear-gradient(90deg, rgba(16, 38, 66, .85), rgba(16, 38, 66, 0) 32%),
+    linear-gradient(180deg, #31479f, #27357c 32%, #111a47 58%, #0a1128 82%, #101838) #0b1230;
   background-attachment: fixed;
 }
 .app-wrap, .app-body, .app-content, .main-content, .content-wrapper, .app-footer { background: transparent !important; }
 
 /* Kopbalk en menu. */
-.app-header { background: rgba(0, 0, 0, .12) !important; border-bottom: 1px solid var(--glas-rand); backdrop-filter: blur(14px); color: #fff; }
-.app-sidebar, .app-sidebar .app-logo { background: var(--glas-zij) !important; border-color: var(--glas-rand) !important; backdrop-filter: blur(14px); }
-.app-sidebar .nav-menu a { color: #dfe3ff !important; }
+.app-header { background: rgba(0, 0, 0, .7) !important; border-bottom: 1px solid var(--glas-rand); color: #fff; }
+.app-sidebar { background: var(--glas-zij) !important; border-color: var(--glas-rand) !important; }
+.app-sidebar .app-logo { background: transparent !important; border-color: var(--glas-rand) !important; }
+.app-sidebar .nav-menu a { color: #fff !important; }
 .app-sidebar .nav-menu a:hover { background: rgba(255, 255, 255, .08); }
-.app-sidebar .nav-menu li.active > a, .app-sidebar .nav-menu a.active { color: var(--glas-accent) !important; background: var(--glas-glans); }
+.app-sidebar .nav-menu li.active > a, .app-sidebar .nav-menu a.active { color: var(--glas-accent) !important; }
 .app-header .btn-system, .app-header .sa-icon { color: #fff; }
 
-/* Panelen en kaarten: doorschijnend met een glanzende bovenrand. */
-.panel, .card, .list-group-item, .accordion-item { background-color: var(--glas-vlak) !important; border: 1px solid var(--glas-rand) !important; color: var(--bs-body-color); }
-.panel, .card { backdrop-filter: blur(12px); box-shadow: 0 10px 28px rgba(0, 0, 0, .35) !important; }
-.panel-hdr, .card-header { background: var(--glas-glans), var(--glas-kop) !important; border-bottom: 1px solid var(--glas-rand) !important; color: #fff; }
+/* Uitklapmenu's van de kopbalk liggen altijd boven de pagina; onder zijpanelen en dialogen. */
+.app-header { z-index: 1030 !important; }
+.app-header .dropdown-menu { z-index: 1035; }
+
+/* Panelen en kaarten. */
+.panel, .card, .list-group-item, .accordion-item { background-color: var(--glas-vlak) !important; border: 1px solid rgba(0, 0, 0, .13) !important; color: var(--bs-body-color); }
+.panel, .card { border-radius: 2px; box-shadow: none !important; }
+.panel-hdr, .card-header { background: var(--glas-kop) !important; border-bottom: 1px solid var(--glas-rand) !important; color: #fff; }
 .panel-hdr h2, .panel-hdr .btn-panel { color: #fff !important; }
 .panel-container, .panel-content, .card-body, .card-footer { background: transparent !important; }
-.dropdown-menu, .modal-content, .offcanvas, .popover { background-color: rgba(20, 26, 66, .94) !important; border: 1px solid var(--glas-rand) !important; color: var(--bs-body-color); backdrop-filter: blur(16px); }
+.dropdown-menu, .popover { background-color: rgba(8, 12, 36, .92) !important; border: 1px solid var(--glas-rand) !important; color: var(--bs-body-color); }
+.modal-content, .offcanvas { background-color: #141c48 !important; background-image: linear-gradient(200deg, #3b39b0, #1a2458 40%, #0b1129 75%, #041110) !important; border: 1px solid var(--glas-rand) !important; color: var(--bs-body-color); }
 .dropdown-item { color: var(--bs-body-color); }
 .dropdown-item:hover { background: rgba(255, 255, 255, .1); color: #fff; }
 
-/* Vlakke knoppen: effen kleur met een dun randje, zonder glans of schaduw. */
+/* Knoppen: vlak en half doorschijnend, zoals in de demo. */
 .btn:not(.btn-link, .btn-system, .btn-panel, .btn-close) {
   background-image: none;
-  box-shadow: none;
+  border-radius: 2px;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .05);
+  text-shadow: 0 1px 5px rgba(0, 0, 0, .25);
   color: #fff !important;
 }
-.btn:not(.btn-link, .btn-system, .btn-panel, .btn-close):hover { filter: brightness(1.18); }
-.btn-primary { background-color: #3aa0d5 !important; border-color: #5ab4e0 !important; }
-.btn-success { background-color: #2f9e6e !important; border-color: #55c795 !important; }
-.btn-outline-primary, .btn-outline-secondary, .btn-outline-default, .btn-light, .btn-secondary { background-color: rgba(8, 10, 40, .6) !important; border-color: transparent !important; }
-.btn-outline-danger { background-color: transparent !important; border-color: #ff6b7d !important; color: #ffb3bd !important; }
-.btn-warning, .btn-outline-warning { background-color: rgba(255, 214, 0, .35) !important; border-color: var(--glas-accent) !important; }
+.btn:not(.btn-link, .btn-system, .btn-panel, .btn-close):hover { filter: brightness(1.15); }
+.btn-primary { background-color: rgba(71, 188, 236, .83) !important; border-color: rgba(117, 205, 241, .83) !important; }
+.btn-info { background-color: rgba(124, 221, 219, .83) !important; border-color: rgba(164, 232, 230, .83) !important; }
+.btn-success { background-color: rgba(144, 255, 146, .5) !important; border-color: rgba(0, 246, 4, .83) !important; }
+.btn-danger { background-color: rgba(236, 52, 74, .83) !important; border-color: rgba(217, 20, 44, .83) !important; }
+.btn-warning { background-color: rgba(245, 206, 122, .83) !important; border-color: rgba(250, 220, 156, .83) !important; }
+.btn-default, .btn-secondary, .btn-light, .btn-outline-primary, .btn-outline-secondary, .btn-outline-default { background-color: rgba(0, 0, 0, .5) !important; border-color: transparent !important; }
+.btn-outline-danger { background-color: rgba(0, 0, 0, .5) !important; border-color: rgba(236, 52, 74, .83) !important; color: #ffb3bd !important; }
+.btn-outline-warning { background-color: rgba(0, 0, 0, .5) !important; border-color: var(--glas-accent) !important; }
 
 /* Velden. */
-.form-control, .form-select, .input-group-text { background-color: rgba(4, 8, 28, .4) !important; border-color: var(--glas-rand) !important; color: #fff !important; }
-.form-control::placeholder { color: rgba(238, 241, 255, .5) !important; }
+.form-control, .form-select, .input-group-text { background-color: rgba(255, 255, 255, .2) !important; border-color: rgba(255, 255, 255, .4) !important; border-radius: 2px; color: #fff !important; }
+.form-control::placeholder { color: rgba(255, 255, 255, .65) !important; }
 .form-select option { background: #171d46; }
 
 /* Tabbladen en tabellen. */
 .nav-tabs, .nav-tabs-clean { border-color: var(--glas-rand) !important; }
-.nav-tabs .nav-link, .nav-tabs-clean .nav-link { color: #cfd6ff !important; }
-.nav-tabs .nav-link.active, .nav-tabs-clean .nav-link.active { color: #fff !important; background: var(--glas-glans), var(--glas-kop) !important; border-top: 2px solid #fff !important; }
-.table { --bs-table-bg: transparent; --bs-table-color: var(--bs-body-color); --bs-table-border-color: var(--glas-rand); --bs-table-hover-bg: rgba(255, 255, 255, .07); --bs-table-hover-color: #fff; --bs-table-striped-bg: rgba(255, 255, 255, .03); --bs-table-striped-color: #fff; }
+.nav-tabs .nav-link, .nav-tabs-clean .nav-link { color: #fff !important; }
+.nav-tabs .nav-link.active, .nav-tabs-clean .nav-link.active { color: #fff !important; background: rgba(0, 0, 0, .43) !important; }
+.table { --bs-table-bg: rgba(0, 0, 0, .15); --bs-table-color: var(--bs-body-color); --bs-table-border-color: rgba(255, 255, 225, .07); --bs-table-hover-bg: rgba(0, 0, 0, .43); --bs-table-hover-color: #fff; --bs-table-striped-bg: rgba(0, 0, 0, .13); --bs-table-striped-color: #fff; }
+.table thead tr { background: rgba(0, 0, 0, .43); }
 .text-muted, .text-body-secondary { color: var(--bs-secondary-color) !important; }
 .text-dark:not(.badge) { color: var(--bs-body-color) !important; }
 .badge.bg-warning { background-color: var(--glas-accent) !important; color: #222 !important; }
-.progress { background-color: rgba(255, 255, 255, .1); }
+.progress { background-color: rgba(255, 255, 255, .2); }
 
 /* Lichte variant: wit melkglas op een zacht blauwpaars verloop. */
 html[data-bs-theme="light"] {
@@ -91,7 +111,6 @@ html[data-bs-theme="light"] {
   --glas-kop: rgba(255, 255, 255, .6);
   --glas-zij: rgba(255, 255, 255, .5);
   --glas-rand: rgba(72, 84, 160, .2);
-  --glas-glans: linear-gradient(180deg, rgba(255, 255, 255, .9), rgba(255, 255, 255, .35) 48%, transparent 52%);
   --glas-accent: #4a3fd0;
   --bs-body-bg: #eef1ff;
   --bs-body-bg-rgb: 238, 241, 255;
@@ -133,3 +152,9 @@ html[data-bs-theme="light"] :is(.nav-tabs, .nav-tabs-clean) .nav-link { color: v
 html[data-bs-theme="light"] :is(.nav-tabs, .nav-tabs-clean) .nav-link.active { color: var(--bs-heading-color) !important; border-top-color: var(--glas-accent) !important; }
 html[data-bs-theme="light"] .table { --bs-table-hover-bg: rgba(72, 84, 160, .08); --bs-table-hover-color: var(--bs-body-color); --bs-table-striped-bg: rgba(72, 84, 160, .04); --bs-table-striped-color: var(--bs-body-color); }
 html[data-bs-theme="light"] .progress { background-color: rgba(72, 84, 160, .12); }
+html[data-bs-theme="light"] :is(.panel-hdr, .card-header, .nav-tabs .nav-link.active) { background: rgba(255, 255, 255, .6) !important; }
+html[data-bs-theme="light"] .table { --bs-table-bg: transparent; --bs-table-border-color: var(--glas-rand); }
+html[data-bs-theme="light"] .table thead tr { background: rgba(72, 84, 160, .08); }
+html[data-bs-theme="light"] :is(.btn-primary, .btn-success, .btn-info, .btn-danger, .btn-warning) { text-shadow: none; }
+html[data-bs-theme="light"] .btn-success { background-color: #2f9e6e !important; border-color: #2f9e6e !important; }
+html[data-bs-theme="light"] .btn-primary { background-color: #2f8fc4 !important; border-color: #2f8fc4 !important; }

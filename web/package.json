@@ -12,6 +12,7 @@
     "format": "prettier --write './src/**/*.{ts,tsx,js,jsx}'"
   },
   "dependencies": {
+    "@fontsource/open-sans": "^5.3.1",
     "@fullcalendar/core": "^6.1.18",
     "@fullcalendar/daygrid": "^6.1.18",
     "@fullcalendar/interaction": "^6.1.18",
