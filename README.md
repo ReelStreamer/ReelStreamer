@@ -33,7 +33,7 @@ Open de [GitHub Releases](https://github.com/strammermax/ReelStreamer/releases).
 - **Losse Windows-exe**: draagbare alles-in-éénversie; de server luistert alleen op de lokale computer.
 - **Linux-tar.gz**: bevat de server en webclient. Voor een Proxmox-installatie kun je beter het LXC-script hieronder gebruiken.
 
-De eerste keer vul je in de webclient bij **Instellingen → Verbindingen** de gegevens van je nieuwsserver in en test je de verbinding. Rond de eerste accountinstelling af voordat je de server voor andere apparaten bereikbaar maakt.
+De eerste keer vul je in de webclient bij **Instellingen → NewsServer** de gegevens van je nieuwsserver in en test je de verbinding. Rond de eerste accountinstelling af voordat je de server voor andere apparaten bereikbaar maakt.
 
 ## Plugins
 
@@ -47,8 +47,6 @@ Beheerderaccounts kunnen plugins installeren via **Plugins → Plugin installere
 | Trailer | Trailers tonen bij films |
 | Boekenlezer | CBR-strips lezen |
 | Muziek | Albums en tracks afspelen |
-| JellyStreamer | Items aan Jellyfin beschikbaar maken |
-| EmbyStreamer | Items aan Emby beschikbaar maken |
 | KodiStreamer | Items in Kodi beschikbaar maken |
 | PlexStreamer | Items in Plex beschikbaar maken |
 

@@ -42,8 +42,6 @@ kan een halve minuut duren.
   ondertitels    ondertitels zoeken op internet
   wensenlijst    melding als een gewenste film of serie verschijnt
   sabnzbd        downloaden via SABnzbd
-  jellystreamer  films en series in Jellyfin
-  embystreamer   films en series in Emby
   kodistreamer   films en series in Kodi
   plexstreamer   films in Plex
 

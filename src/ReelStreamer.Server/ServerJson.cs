@@ -14,6 +14,7 @@ using ReelStreamer.Core.Metadata;
 using ReelStreamer.Server;
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSerializable(typeof(LokaleSleutelVerzoek))]
 [JsonSerializable(typeof(Gezondheid))]
 [JsonSerializable(typeof(Fouten))]
 [JsonSerializable(typeof(ProxyOverzicht))]
@@ -115,11 +116,7 @@ using ReelStreamer.Server;
 [JsonSerializable(typeof(List<string>))]
 [JsonSerializable(typeof(IReadOnlyList<PluginStatus>))]
 [JsonSerializable(typeof(Dictionary<string, JsonElement>))]
-[JsonSerializable(typeof(BibliotheekVerzoek))]
-[JsonSerializable(typeof(BibliotheekHerstel))]
 [JsonSerializable(typeof(BibliotheekInstellingen))]
-[JsonSerializable(typeof(ReelStreamer.Core.Bibliotheek.BibliotheekItem))]
-[JsonSerializable(typeof(List<ReelStreamer.Core.Bibliotheek.BibliotheekItem>))]
 [JsonSerializable(typeof(BeschikbaarheidDto))]
 [JsonSerializable(typeof(ReelStreamer.Core.Metadata.FilmInfo))]
 [JsonSerializable(typeof(List<VerbruikTotaal>))]

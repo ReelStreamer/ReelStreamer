@@ -1,10 +1,9 @@
-// Spotter, grootte, datum en cijfers; rechts afspelen, bibliotheek, downloaden en trailer.
+// Spotter, grootte, datum en cijfers; rechts afspelen, downloaden en trailer.
 import { useNavigate } from 'react-router'
 import { Button, Card } from 'react-bootstrap'
 import type { SpotVolledig } from '@/api/typen'
 import { grootte } from '@/onderdelen/opmaak'
 import { afspeelbaarMet } from '@/onderdelen/afspeelbaar'
-import { BibliotheekKnop } from '@/onderdelen/BibliotheekKnop'
 import TitelCijfers from '@/onderdelen/TitelCijfers'
 import PluginActieKnoppen from '@/onderdelen/PluginActieKnoppen'
 import { useSabIngebouwd } from '@/onderdelen/pluginActies'
@@ -20,7 +19,7 @@ export default function GegevensBalk({ id, f, gegevens: { info, reacties, cijfer
   const navigeer = useNavigate()
   const sab = useSabIngebouwd()
   const website = f.website && /^https?:\/\//i.test(f.website) ? f.website : null
-  // Afspelen en de bibliotheek alleen bij video, net als in de lijst; boeken, muziek en apps alleen downloaden.
+  // Afspelen alleen bij video, net als in de lijst; boeken, muziek en apps alleen downloaden.
   const isBoek = soort(f) === 'Boeken' || afspeelbaarMet([], f.titel) === 'boek'
   const isVideo = ['Films', 'Series', 'Erotiek'].includes(soort(f)) && !isBoek
   const geenNzb = !f.nzb.length || actie.isPending
@@ -40,7 +39,6 @@ export default function GegevensBalk({ id, f, gegevens: { info, reacties, cijfer
         )}
         <div className="d-flex flex-wrap align-items-center gap-2 ms-auto">
           {isVideo && <Button variant="success" size="sm" disabled={geenNzb} onClick={() => actie.mutate('afspelen')}><Icoon naam="play" /> Afspelen</Button>}
-          {isVideo && <span className="detail-oud"><BibliotheekKnop spotId={id} /></span>}
           <Button variant="outline-primary" size="sm" disabled={geenNzb} onClick={() => actie.mutate('download')}><Icoon naam="download" /> NZB</Button>
           {sab && <Button variant="primary" size="sm" disabled={geenNzb} onClick={() => actie.mutate('sab')}><Icoon naam="zap" /> SABnzbd</Button>}
           {f.nzb.length > 0 && <PluginActieKnoppen messageId={id} categorie={f.categorie} />}

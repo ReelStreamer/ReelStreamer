@@ -58,8 +58,8 @@ Open daarna http://localhost:8100. Alle gegevens staan in het volume `/data`. De
 laat hem zo zolang aanmelden uitstaat. De proxy-instelling is alleen bedoeld voor deze localhost-poortbinding.
 Na een release staat het image ook op GitHub Packages: `ghcr.io/strammermax/reelstreamer:latest`.
 
-Voor de streamingbibliotheek (Jellyfin/Kodi) koppel je ook een map, bijvoorbeeld `-v /media/nzb:/bibliotheek`,
-en vul je in Instellingen → Bibliotheek `/bibliotheek` en het adres van de server in.
+Voor Kodi of Plex koppel je ook een map, bijvoorbeeld `-v /media/nzb:/bibliotheek`,
+en vul je `/bibliotheek` en het adres van de server in bij de plugin KodiStreamer of PlexStreamer.
 
 ## Meilisearch (optioneel)
 Zoeken werkt ook zonder. Meilisearch maakt zoeken in veel spots sneller en kost extra geheugen (reken op 4 GB in totaal).
@@ -105,7 +105,7 @@ om **Server**, **Client** of **Allebei** te kiezen en de poorten in te vullen.
 Daarna vraagt **Advanced Install** naar CPU, RAM, schijfgrootte en GPU-doorgifte.
 ## Eerste keer
 1. Open http://localhost:5173 in je browser.
-2. Ga naar **Instellingen → Verbindingen**.
+2. Ga naar **Instellingen → NewsServer**.
 3. Vul je newsserver in en klik op **Testen**.
 
 Daarna haalt de server de spots vanzelf op. De eerste keer duurt dat enkele minuten.

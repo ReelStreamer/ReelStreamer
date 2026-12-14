@@ -26,6 +26,7 @@ public sealed record PluginStatusWijziging(bool Ingeschakeld);
 public sealed record KernNzb(string Id, string Naam);
 public sealed record KernStreamAdres(string Url);
 public sealed record PluginActieClient(string Plugin, string Id, string Label, string Icoon, string Bij, IReadOnlyList<int>? Categorieen, string Rol);
+public sealed record LokaleSleutelVerzoek(string? Soort, string? Pad);
 public sealed record ActieVerzoek(string? MessageId, string? NzbId);
 public sealed record ActieAntwoord(string Melding);
 public sealed record PluginImport(string? Wachtwoord, string? Bestand, string[]? PluginDoelen = null);
@@ -57,8 +58,6 @@ public sealed record BeschikbaarheidDto(string NzbId, int Getest, int Ontbrekend
         return new(u.NzbId, u.Getest, u.Ontbrekend, u.Percentage, u.Compleet, u.Wanneer, alt, titel);
     }
 }
-public sealed record BibliotheekVerzoek(string? NzbId);
-public sealed record BibliotheekHerstel(int Bijgewerkt);
 public sealed record MetadataDto(bool Aan, string Taal, bool SleutelIngesteld, bool CijferSleutelIngesteld = false,bool SteamSleutelIngesteld=false);
 public sealed record MetadataWijziging(bool Aan, string? Taal, string? Sleutel, string? CijferSleutel = null,string? SteamSleutel=null);
 public sealed record SteamSleutelStatus(bool Ingesteld);

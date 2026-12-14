@@ -1,7 +1,7 @@
 {
   "id": "wensenlijst",
   "naam": "Wensenlijst",
-  "versie": "1.0.0",
+  "versie": "1.0.1",
   "programma": "wensenlijst",
   "omschrijving": "Zoek films en series en ontvang een melding zodra er een passende spot verschijnt.",
   "gebruikersRoutes": [

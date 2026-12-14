@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiFout, api } from '../../../api/client'
-import type { BibliotheekInstellingen, BibliotheekItem, PluginStatus, SpotSyncStatus, Uitslag, VideoOmzettingStatus } from '../../../api/typen'
+import { api } from '../../../api/client'
+import type { PluginStatus, SpotSyncStatus, Uitslag, VideoOmzettingStatus } from '../../../api/typen'
 import styles from './ServerStatus.module.css'
 import instellingenStijl from '../instellingen/Instellingen.module.css'
 import ComponentCard from '@/components/ComponentCard'
@@ -51,22 +51,18 @@ export function StatusOverzicht() {
   const video = useQuery<VideoOmzettingStatus>({ queryKey: ['dashboard-video-omzetting'], queryFn: api.videoOmzettingStatus, ...kaartQuery })
   const spots = useQuery<SpotSyncStatus>({ queryKey: ['dashboard-spots'], queryFn: api.spotsSyncStatus, ...kaartQuery })
   const plugins = useQuery<PluginStatus[]>({ queryKey: ['dashboard-plugins'], queryFn: api.pluginStatus, ...kaartQuery })
-  const bibliotheekInstellingen = useQuery<BibliotheekInstellingen>({ queryKey: ['dashboard-bibliotheek-instellingen'], queryFn: api.bibliotheekInstellingen, ...kaartQuery })
-  const bibliotheek = useQuery<BibliotheekItem[]>({ queryKey: ['dashboard-bibliotheek'], queryFn: api.bibliotheek, ...kaartQuery })
   const beschikbaarheid = useQuery<Uitslag[]>({ queryKey: ['dashboard-beschikbaarheid'], queryFn: api.beschikbaarheidLijst, ...kaartQuery })
   const synchroniseren = useMutation({
     mutationFn: api.spotsSyncStart,
     onSuccess: () => cache.invalidateQueries({ queryKey: ['dashboard-spots'] }),
   })
-  const ingesteld = Boolean(bibliotheekInstellingen.data?.map?.trim() && bibliotheekInstellingen.data?.basisUrl?.trim())
-  const nietIngesteld = !ingesteld || (bibliotheek.error instanceof ApiFout && bibliotheek.error.status === 409)
   const uitslagen = [...(beschikbaarheid.data ?? [])].sort((a, b) => Date.parse(b.wanneer) - Date.parse(a.wanneer)).slice(0, 10)
 
   return <main className={instellingenStijl.scherm}>
     <ComponentCard title={<h2>Server status <span className="fw-300"><i>Hoe draait alles</i></span></h2>} toolbox zonderSluiten>
       <div className="panel-content">
         <div className={`alert alert-success border-0 border-start border-4 border-success bg-success bg-opacity-10 text-body ${instellingenStijl.intro}`}>
-          <p className="mb-1">Hier zie je of de server, het ophalen van spots, de plugins, de bibliotheek en de Usenet-controles goed werken, hoeveel er is gedownload en verstuurd, en wat de server meldt. De gegevens verversen elke 30 seconden.</p>
+          <p className="mb-1">Hier zie je of de server, het ophalen van spots, de plugins en de Usenet-controles goed werken, hoeveel er is gedownload en verstuurd, en wat de server meldt. De gegevens verversen elke 30 seconden.</p>
           <p className="mb-0"><strong>Waarom:</strong> als iets niet werkt, zie je hier snel welk onderdeel het is.</p>
         </div>
         <Verplaatsbaar opslag="status-panelen" blokken={{
@@ -100,13 +96,6 @@ export function StatusOverzicht() {
             </Table>}
             <a href="#/plugins">Pluginbeheer openen</a>
           </Paneel>,
-          bibliotheek: <Paneel titel="Bibliotheek" laden={bibliotheekInstellingen.isPending || (ingesteld && bibliotheek.isPending)} fout={bibliotheekInstellingen.isError || (ingesteld && bibliotheek.isError && !nietIngesteld)}>
-            {nietIngesteld ? <><p><Badge bg="secondary">Niet ingesteld</Badge></p><a href="#/instellingen?tab=bibliotheek">Bibliotheek instellen</a></> : <>
-              <p className="mb-1"><strong>{bibliotheek.data?.length ?? 0}</strong> items</p>
-              <p>{bibliotheek.data?.filter(item => item.automatisch).length ?? 0} automatisch toegevoegd</p>
-              <a href="#/plugins">Streamerplugins openen</a>
-            </>}
-          </Paneel>,
           usenet: <Paneel titel="Usenet-check" laden={beschikbaarheid.isPending} fout={beschikbaarheid.isError}>
             {!uitslagen.length ? <p className="mb-0">Nog geen controles uitgevoerd.</p> : <Table hover responsive className="align-middle mb-0">
               <thead><tr><th>Uitslag</th><th className="text-end">Ontbrekend</th><th>Gecontroleerd</th></tr></thead>
@@ -126,7 +115,7 @@ export function StatusOverzicht() {
           verbruik: <Verbruik />,
           logboek: <Logboek />,
         }} kolommen={[
-          { naam: 'links', breedte: { xs: 12, lg: 6 }, standaard: ['server', 'spots', 'bibliotheek'] },
+          { naam: 'links', breedte: { xs: 12, lg: 6 }, standaard: ['server', 'spots'] },
           { naam: 'rechts', breedte: { xs: 12, lg: 6 }, standaard: ['video', 'plugins', 'usenet'] },
           { naam: 'breed', breedte: { xs: 12 }, standaard: ['verkeer', 'verbruik', 'logboek'] },
         ]} />

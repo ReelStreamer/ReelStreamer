@@ -31,7 +31,7 @@ app.MapGet("/zoeken", async (string tekst, string? soort, HttpContext ctx, Cance
         }).ToArray();
         return Results.Ok(new ZoekAntwoord(resultaten));
     }
-    catch (HttpRequestException e) when(e.StatusCode==HttpStatusCode.Conflict){return Results.Json(new PluginMelding("Stel Posters en een TMDB-sleutel in."),WensenJson.Default.PluginMelding,statusCode:409);}
+    catch (HttpRequestException e) when(e.StatusCode==HttpStatusCode.Conflict){return Results.Json(new PluginMelding("Zet Extra metadata aan en vul een TMDB-sleutel in."),WensenJson.Default.PluginMelding,statusCode:409);}
     catch (HttpRequestException) { return Results.Json(new PluginMelding("TMDB is niet bereikbaar."),WensenJson.Default.PluginMelding,statusCode:502); }
 }
 ).WithName("WensenlijstZoeken");

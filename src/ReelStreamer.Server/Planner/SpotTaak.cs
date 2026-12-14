@@ -28,32 +28,6 @@ public sealed class SpotTaak(IServiceProvider diensten, InstellingenOpslag opsla
         if (nieuw > 0) _ = diensten.GetRequiredService<PluginBeheer>().MeldGebeurtenisAsync("spots-nieuw", nieuw, ct);
         try { await voorlader.RondeAsync(a, voor, ct); }
         catch (Exception e) when (e is NntpFout or IOException) { }   // volgende ronde opnieuw
-        try { await BibliotheekAsync(index, voorlader, verbindingen, ct); }
-        catch (Exception e) when (e is NntpFout or IOException or UnauthorizedAccessException) { }
         return nieuw;
-    }
-
-    // Automatische bibliotheek (5.4): nieuwe films/afleveringen toevoegen, oude automatische weghalen.
-    private async Task BibliotheekAsync(SpotIndex index, SpotVoorlader voorlader, Verbindingen verbindingen, CancellationToken ct)
-    {
-        var inst = opslag.LeesInstellingen();
-        if (!inst.BibliotheekOfStandaard.Ingesteld) return;
-        var nzbs = diensten.GetRequiredService<NzbOpslag>();
-        var tmdb = diensten.GetRequiredService<Tmdb>();
-        await new AutoBibliotheek(index, diensten.GetRequiredService<StrmBibliotheek>())
-            .RondeAsync(inst.BibliotheekOfStandaard, ReleaseVoorkeurRoutes.Van(null, diensten.GetRequiredService<GebruikersOpslag>(), opslag),
-                async (mid, c) =>
-                {
-                    try { var (u, id, _) = await SpotNzb.HaalAsync(voorlader, verbindingen.Sync, nzbs, index, mid, c); return u == SpotNzbUitslag.Ok ? id : null; }
-                    catch (Exception e) when (e is ArtikelNietGevonden or InvalidDataException or NzbFout) { return null; }
-                },
-                inst.MetadataOfStandaard.Aan && tmdb.Ingesteld
-                    ? async (titel, c) =>
-                    {
-                        try { return await tmdb.ZoekAsync(titel, c) is { } f ? (f.Titel, f.Jaar) : (null, null); }
-                        catch (Exception e) when (e is TmdbFout or HttpRequestException) { return (null, null); }
-                    }
-                    : null,
-                ct);
     }
 }

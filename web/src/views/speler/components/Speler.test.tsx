@@ -7,7 +7,7 @@ import { Speler } from './Speler'
 vi.mock('../../../api/client', () => ({ api: {
   downloadStatus: vi.fn(), ondertitels: vi.fn(), plugins: vi.fn(), streamUrl: vi.fn(() => '/api/stream/release-1'),
   mp4Url: vi.fn(() => '/api/stream/release-1/mp4'),
-  downloadStreamUrl: vi.fn(() => '/api/download/release-1/stream'), downloadMp4Url: vi.fn(() => '/api/download/release-1/mp4?start=0'), nzb: vi.fn(), bibliotheek: vi.fn(() => Promise.resolve([])),
+  downloadStreamUrl: vi.fn(() => '/api/download/release-1/stream'), downloadMp4Url: vi.fn(() => '/api/download/release-1/mp4?start=0'), nzb: vi.fn(),
 } }))
 vi.mock('@/onderdelen/aanmelding', () => ({ useAanmelding: () => ({ data: { accountsAan: false, aangemeld: false, naam: null, rol: null } }) }))
 

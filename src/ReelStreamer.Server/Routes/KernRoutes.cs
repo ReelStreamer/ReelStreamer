@@ -49,7 +49,7 @@ internal static class KernRoutes
             if (KernPlugin(req, beheer) is null) return Results.Unauthorized();
             var tekst=req.Query["tekst"].FirstOrDefault(); var soort=req.Query["soort"].FirstOrDefault();
             if(string.IsNullOrWhiteSpace(tekst))return Results.BadRequest(new Melding("Zoektekst ontbreekt."));
-            if (!settings.LeesInstellingen().MetadataOfStandaard.Aan || !tmdb.Ingesteld) return Results.Conflict(new Melding("Stel Posters en een TMDB-sleutel in."));
+            if (!settings.LeesInstellingen().MetadataOfStandaard.Aan || !tmdb.Ingesteld) return Results.Conflict(new Melding("Zet Extra metadata aan en vul een TMDB-sleutel in."));
             try { return Results.Json(await tmdb.ZoekLijstAsync(tekst, soort, ct), ServerJson.Default.IReadOnlyListTmdbTreffer); }
             catch (ReelStreamer.Core.Metadata.TmdbFout e) { return Results.Json(new Melding("TMDB zoeken is niet beschikbaar."), ServerJson.Default.Melding, statusCode: e.Status == System.Net.HttpStatusCode.Unauthorized ? 409 : 502); }
             catch (HttpRequestException) { return Results.Json(new Melding("TMDB zoeken is niet beschikbaar."), ServerJson.Default.Melding, statusCode: 502); }
@@ -60,7 +60,7 @@ internal static class KernRoutes
         {
             if(KernPlugin(req,beheer) is null)return Results.Unauthorized();
             if(soort is not("film" or "serie")||id<=0)return Results.BadRequest(new Melding("Ongeldig TMDB-id of soort."));
-            if(!settings.LeesInstellingen().MetadataOfStandaard.Aan||!tmdb.Ingesteld)return Results.Conflict(new Melding("Stel Posters en een TMDB-sleutel in."));
+            if(!settings.LeesInstellingen().MetadataOfStandaard.Aan||!tmdb.Ingesteld)return Results.Conflict(new Melding("Zet Extra metadata aan en vul een TMDB-sleutel in."));
             try
             {
                 var info=await tmdb.TitelAsync(soort,id,ct);
@@ -111,8 +111,6 @@ internal static class KernRoutes
             catch(Exception e) when(e is GeenVideo or NotSupportedException or RarWachtwoordNodig){return Results.Conflict(new Melding(e.Message));}
             catch(Exception e) when(e is NntpFout or IOException or InvalidDataException){return Results.Json(new Melding("Archiefinhoud kon niet worden gelezen."),ServerJson.Default.Melding,statusCode:502);}
         });
-        app.MapGet("/api/kern/bibliotheek", (HttpRequest req, PluginBeheer beheer, ReelStreamer.Core.Bibliotheek.StrmBibliotheek bib) =>
-            KernPlugin(req, beheer) is null ? Results.Unauthorized() : Results.Json(bib.Lijst(), ServerJson.Default.ListBibliotheekItem));
         app.MapPost("/api/kern/nzb/{id}/streamadres", (string id, HttpRequest req, PluginBeheer beheer, PluginInstellingen pluginInstellingen, NzbOpslag nzbs, GebruikersOpslag users, InstellingenOpslag settings) =>
         {
             if (KernPlugin(req, beheer) is not { } plugin) return Results.Unauthorized();

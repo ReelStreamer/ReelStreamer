@@ -90,6 +90,10 @@ internal static class IkRoutes
         app.MapPost("/api/sleutels/{id}/vernieuw", (string id, HttpContext ctx, GebruikersOpslag opslag) =>
             opslag.VernieuwApiSleutel(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, id) is { } nieuw ? Results.Ok(nieuw) : Results.NotFound());
         app.MapPost("/api/sleutels/stream/{id}", (string id, HttpContext ctx, GebruikersOpslag opslag) => Results.Ok(opslag.VervangBibliotheekSleutel(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, id)));
+        app.MapPost("/api/sleutels/lokaal", (LokaleSleutelVerzoek v, HttpContext ctx, GebruikersOpslag opslag) =>
+            v.Soort is { Length: > 0 and <= 80 } soort && v.Pad is { Length: > 0 and <= 1000 } pad && !(soort + pad).Any(char.IsControl)
+                ? Results.Ok(opslag.VervangLokaleSleutel(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, soort, pad))
+                : Results.BadRequest(new Melding("Ongeldig bestand.")));
         app.MapDelete("/api/sleutels/{id}", (string id, HttpContext ctx, GebruikersOpslag opslag) => opslag.TrekSleutelIn(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, id) ? Results.NoContent() : Results.NotFound());
     }
 }

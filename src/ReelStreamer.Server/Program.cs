@@ -111,19 +111,6 @@ builder.Services.AddSingleton(sp => new ReelStreamer.Core.Metadata.Tmdb(data, ()
 builder.Services.AddSingleton(sp => new MdbListRatings(data, () => sp.GetRequiredService<InstellingenOpslag>().LeesGeheimen().CijferSleutel));
 builder.Services.AddSingleton<ISteamApi>(_ => new SteamApi(data));
 builder.Services.AddSingleton(_ => new ReelStreamer.Core.Controle.Beschikbaarheid(data));
-builder.Services.AddSingleton(sp =>
-{
-    var bib = new ReelStreamer.Core.Bibliotheek.StrmBibliotheek(data);
-    var users = sp.GetRequiredService<GebruikersOpslag>();
-    var beheerderId = new Lazy<long>(() => users.LijstGebruikers().First(u => u.Rol == "beheerder").Id);
-    bib.StreamAdres = (basis, id) =>
-    {
-        if (!users.AccountsAan) return basis.TrimEnd('/') + "/api/stream/" + Uri.EscapeDataString(id);
-        var token = users.VervangBibliotheekSleutel(beheerderId.Value, id).Sleutel;
-        return basis.TrimEnd('/') + "/api/stream/" + Uri.EscapeDataString(id) + "?sleutel=" + Uri.EscapeDataString(token);
-    };
-    return bib;
-});
 builder.Services.AddSingleton(sp => new CentraleBlacklist(sp.GetRequiredService<SpotIndex>()));
 builder.Services.AddSingleton(_ => new PluginInstellingen(data));
 builder.Services.AddSingleton<VolledigeExport>(sp => new VolledigeExport(sp.GetRequiredService<InstellingenOpslag>(), sp.GetRequiredService<PluginInstellingen>(), sp.GetRequiredService<SpotIndex>()));

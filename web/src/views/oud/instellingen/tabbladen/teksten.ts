@@ -2,7 +2,7 @@ import { type InstellingenTab } from '../tabs'
 
 export const ICONEN: Record<InstellingenTab, string> = {
   verbindingen: 'server', achtergrond: 'clock', geblokkeerd: 'user-x', release: 'sliders', wachtwoorden: 'key', speler: 'play-circle',
-  posters: 'image', controle: 'check-circle', bibliotheek: 'archive', downloadmap: 'download', updates: 'refresh-cw', weergave: 'layout', sabnzbd: 'download', meenemen: 'package',
+  posters: 'image', downloadmap: 'download', updates: 'refresh-cw', weergave: 'layout', sabnzbd: 'download', meenemen: 'package',
   filters: 'sliders', onderhoud: 'trash-2', wensmeldingen: 'bell', meilisearch: 'search', proxy: 'shield',
 }
 
@@ -16,8 +16,6 @@ export const INTRO: Record<InstellingenTab, [wat: string, waarom: string]> = {
   wachtwoorden: ['Hier staan de wachtwoorden die eerder een archief hebben geopend. Je kunt er zelf ook toevoegen.', 'Sommige releases zijn met een wachtwoord ingepakt; zo hoef je dat niet steeds opnieuw in te typen.'],
   speler: ['Hier stel je in hoe je kijkt, waaronder of ondertitels standaard aan staan en in welke taal.', 'Dan hoef je dat niet bij elke film opnieuw te kiezen.'],
   posters: ['Hier vul je je eigen TMDB-sleutel in en zet je het ophalen van filminfo aan.', 'Daarmee krijg je posters, cijfers, genres, cast en trailers bij films en series.'],
-  controle: ['Hier laat je de server controleren of releases nog compleet op Usenet staan.', 'Zo zie je vooraf of iets waarschijnlijk nog af te spelen is.'],
-  bibliotheek: ['Hier kies je een map waarin ReelStreamer films en series klaarzet, met de hand of automatisch.', 'Voeg die map toe in Jellyfin en je kijkt je titels daar, zonder ze eerst te downloaden.'],
   downloadmap: ['Hier kies je waar ReelStreamer grote downloads en uitgepakte bestanden bewaart.', 'Gebruik bijvoorbeeld een externe schijf om ruimte op de opstartschijf te besparen. De server controleert of hij naar de map kan schrijven.'],
   updates: ['Hier beheers je updates van de server en de bijbehorende webclient.', 'ReelStreamer controleert GitHub-releases; updates kunnen pas automatisch worden toegepast als de server toegang heeft tot de repository.'],
   weergave: ['Hier kies je welke categorieën je ziet, of je kaarten of een lijst wilt en wat er per spot wordt getoond.', 'Zo houd je het overzicht rustig en zie je alleen wat jou interesseert. Dit geldt per apparaat.'],

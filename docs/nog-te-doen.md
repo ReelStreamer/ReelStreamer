@@ -7,7 +7,6 @@ sorteren, zoekveldkeuze, centrale blacklist, export en trailerknop staan daar no
 
 ## Dubbele instellingen
 
-- [ ] Bibliotheekmap en serveradres één keer instellen bij Instellingen → Bibliotheek; de plugins Jellyfin, Emby, Kodi en Plex nemen die over (nu per plugin opnieuw invullen). Ingevulde waarden mogen niet verloren gaan.
 
 ## Detailpagina
 
@@ -126,4 +125,6 @@ voor Linux x64/arm64 en Windows (zip), de plugins als losse ZIP's, en een Docker
 - [ ] Als allerlaatste: alle Start-repo's (`Start`, `StartJellyfinStreamer`, `start-lxc`, `START-NZB-Private`, en verwante) op GitHub archiveren, zodra ReelStreamer het overneemt en Start niet meer nodig is.
 - [x] 060 importoptie in eerste wizardstap: versleutelde export/test.json met preview, selecteerbare plugininstellingen en bijbehorende plugin-ZIP uploads; releasemanifest bevat SHA-256 en lege sleutel-/handtekeningvelden tot eigenaarskeuze.
 - [ ] Vóór livegang op Proxmox testen: `deploy/lxc/ReelStreamer-lxc.sh`, `ct/reelstreamer.sh` met `install/reelstreamer-install.sh`, en de Meilisearch-optie (ook de dienst onder systemd).
-- [ ] Lokale films en series via ReelReciever in een Jellyfin elders (bij een vriend): afspeelsleutel per lokaal bestand (alleen mappen met "Mag gestreamd worden"), optie in ReelReciever; later per gebruiker kiezen welke mappen.
+- [x] Lokale films en series via ReelReciever in een Jellyfin elders: afspeelsleutel per lokaal bestand (alleen mappen met "Mag gestreamd worden"), optie in ReelReciever.
+- [ ] Lokale media via ReelReciever in de praktijk testen op Jellyfin (CT 141), ook van buiten het eigen netwerk.
+- [ ] Later: per gebruiker kiezen welke lokale mappen; hetzelfde voor Emby.

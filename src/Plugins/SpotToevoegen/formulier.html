@@ -1,22 +1,36 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Spot toevoegen</title>
-<style>:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}body{max-width:48rem;margin:1rem auto;padding:0 1rem}
-label{display:block;margin:.6rem 0}input,select,textarea{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.4rem}textarea{min-height:9rem}
-fieldset{margin:.8rem 0}#groepen label{display:inline-block;margin:0 .8rem .3rem 0}#groepen input{display:inline;width:auto}button{font:inherit;padding:.5rem 1rem}</style></head>
-<body><h1>Spot toevoegen</h1>
+<style>
+/* Alleen voor als de pagina los geopend wordt; in de app komt de opmaak van de app (zie formulier.js). */
+:root{color-scheme:light dark;font-family:system-ui,sans-serif}
+html,body{background:transparent!important;margin:0;min-height:0}body::before,body::after{display:none!important}
+#spot label.form-label,#spot .veld{display:block}
+#groepen fieldset{margin-bottom:1rem}#groepen legend{font-size:1rem;font-weight:600;margin-bottom:.25rem}
+</style></head>
+<body>
+<h1 class="subheader-title mb-3">Spot toevoegen</h1>
 <form id="spot">
-<label>Titel<input name="titel" maxlength="120" required></label>
-<label>Omschrijving<textarea name="omschrijving" maxlength="9500" required></textarea></label>
-<label>Categorie<select name="categorie" id="categorie"></select></label>
-<div id="groepen"></div>
-<label>Afzender<input name="afzender" maxlength="30" required></label>
-<label>Tag (optioneel)<input name="tag" maxlength="25"></label>
-<label>Website (optioneel)<input name="website" type="url"></label>
-<label>Afbeelding (optioneel, PNG of JPEG tot 900 kB)<input name="afbeelding" type="file" accept="image/png,image/jpeg"></label>
-<label>Bestanden om te uploaden<input name="bestanden" type="file" multiple></label>
-<label>Inpakken in delen (zonder compressie)<select name="inpakken"><option value="auto">Automatisch (RAR, anders 7z)</option><option value="nee">Niet inpakken</option></select></label>
-<label>Herstelbestanden (PAR2), % van de grootte; 0 = geen<input name="par2" type="number" min="0" max="100" step="1" value="10" required></label>
-<label>Of een bestaande NZB<input name="nzb" type="file" accept=".nzb"></label>
-<button type="submit">Publiceren op Spotnet</button>
-<p role="status" id="status"></p>
+<div class="panel"><div class="panel-hdr"><h2>De spot</h2></div><div class="panel-container"><div class="panel-content">
+<div class="row g-3">
+<label class="col-12 form-label">Titel<input class="form-control" name="titel" maxlength="120" required></label>
+<label class="col-12 form-label">Omschrijving<textarea class="form-control" name="omschrijving" rows="7" maxlength="9500" required></textarea></label>
+<label class="col-md-4 form-label">Afzender<input class="form-control" name="afzender" maxlength="30" required></label>
+<label class="col-md-4 form-label">Tag (optioneel)<input class="form-control" name="tag" maxlength="25"></label>
+<label class="col-md-4 form-label">Website (optioneel)<input class="form-control" name="website" type="url"></label>
+<label class="col-12 form-label">Afbeelding (optioneel, PNG of JPEG tot 900 kB)<input class="form-control" name="afbeelding" type="file" accept="image/png,image/jpeg"></label>
+</div></div></div></div>
+<div class="panel"><div class="panel-hdr"><h2>Categorie</h2></div><div class="panel-container"><div class="panel-content">
+<label class="veld form-label mb-3">Categorie<select class="form-select" name="categorie" id="categorie"></select></label>
+<div id="groepen" class="row"></div>
+</div></div></div>
+<div class="panel"><div class="panel-hdr"><h2>Bestanden</h2></div><div class="panel-container"><div class="panel-content">
+<div class="row g-3">
+<label class="col-12 form-label">Bestanden om te uploaden<input class="form-control" name="bestanden" type="file" multiple></label>
+<label class="col-md-6 form-label">Inpakken in delen (zonder compressie)<select class="form-select" name="inpakken"><option value="auto">Automatisch (RAR, anders 7z)</option><option value="nee">Niet inpakken</option></select></label>
+<label class="col-md-6 form-label">Herstelbestanden (PAR2), % van de grootte; 0 = geen<input class="form-control" name="par2" type="number" min="0" max="100" step="1" value="10" required></label>
+<label class="col-12 form-label">Of een bestaande NZB<input class="form-control" name="nzb" type="file" accept=".nzb"></label>
+</div>
+<button type="submit" class="btn btn-primary mt-3">Publiceren op Spotnet</button>
+<p role="status" id="status" class="mt-2 mb-0"></p>
+</div></div></div>
 </form><script src="formulier.js"></script></body></html>

@@ -139,24 +139,6 @@ export interface DownloadMapInstellingen { map: string; eigenMap: boolean; stand
 export interface ServerUpdateStatus { huidigeVersie: string; nieuwsteVersie: string | null; tag: string | null; releaseUrl: string | null; bestand: string | null; sha256: string | null; fase: string; melding: string | null; gecontroleerd: string | null }
 export interface ServerUpdates { automatisch: boolean; status: ServerUpdateStatus }
 
-// 5.4 Streamingbibliotheek (.strm voor Jellyfin/Kodi/Emby). GET/PUT /api/instellingen/bibliotheek (400 { fouten }: map, basisUrl);
-// GET /api/bibliotheek → BibliotheekItem[]; POST /api/bibliotheek { nzbId } → BibliotheekItem (409 niet ingesteld, 404, 500);
-// DELETE /api/bibliotheek/{nzbId} → 204 | 404.
-export interface BibliotheekInstellingen {
-  map: string | null       // volledig pad op de server
-  basisUrl: string | null  // adres van deze server zoals Jellyfin het ziet, bijv. http://192.168.1.10:8100
-  automatisch?: boolean    // nieuwe films/afleveringen zelf toevoegen (beste versie); 400 fouten.automatisch als map/adres ontbreekt
-  terugkijkDagen?: number  // 1–365, standaard 14; automatisch toegevoegde items ouder dan dit gaan er weer uit
-  maxPerRonde?: number     // 1–100, standaard 10
-}
-export interface BibliotheekItem {
-  nzbId: string
-  titel: string
-  pad: string              // relatief, bijv. Films/Titel (2021)/Titel (2021).strm
-  toegevoegd: string
-  groep?: string | null
-  automatisch?: boolean
-}
 // 3.1 Pluginstatus. GET /api/plugins/status → PluginStatus[]. De webinterface van een plugin zit onder /api/plugin/{id}/…
 export interface PluginStatus { id: string; ingeschakeld: boolean; draait: boolean; poort: number | null; herstarts: number; fout: string | null }
 // 5.12 Pluginbeheer. POST /api/plugins (body = ZIP, Content-Type application/zip) → PluginInstallatie; 400 → { melding }.

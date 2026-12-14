@@ -29,8 +29,6 @@ public sealed class StreamerOpslag
     public IReadOnlyList<StreamerItem> Lijst() => LeesRijen().Select(x => x.Item).ToArray();
     public StreamerItem? Item(string id) => LeesRijen(id).Select(x => x.Item).FirstOrDefault();
     public bool HeeftGroep(string groep) { using var c=Open(); using var q=c.CreateCommand(); q.CommandText="SELECT 1 FROM items WHERE groep=$g LIMIT 1"; q.Parameters.AddWithValue("$g",groep); return q.ExecuteScalar() is not null; }
-    public bool BezigMetOvernemen { get { using var c=Open(); using var q=c.CreateCommand(); q.CommandText="SELECT waarde FROM meta WHERE sleutel='overgenomen'"; return q.ExecuteScalar() as string == "ja"; } }
-    public void MarkeerOvergenomen() { using var c=Open(); using var q=c.CreateCommand(); q.CommandText="INSERT OR REPLACE INTO meta VALUES('overgenomen','ja')"; q.ExecuteNonQuery(); }
     public DateTimeOffset? LaatsteScan { get { using var c=Open(); using var q=c.CreateCommand(); q.CommandText="SELECT waarde FROM meta WHERE sleutel='laatste-scan'"; return DateTimeOffset.TryParse(q.ExecuteScalar() as string,out var d)?d:null; } }
     public void BewaarScan(DateTimeOffset datum) { using var c=Open(); using var q=c.CreateCommand(); q.CommandText="INSERT OR REPLACE INTO meta VALUES('laatste-scan',$d)"; q.Parameters.AddWithValue("$d",datum.ToString("O")); q.ExecuteNonQuery(); }
 

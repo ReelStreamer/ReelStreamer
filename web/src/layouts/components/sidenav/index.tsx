@@ -44,12 +44,14 @@ const Sidenav = () => {
     queryKey: ['plugin-beschikbaar', 'spottoevoegen'],
     queryFn: async () => (await fetch('/api/plugin/spottoevoegen/beschikbaar')).ok,
     staleTime: 30_000,
+    refetchInterval: 15_000,   // een plugin die net is aan- of uitgezet verschijnt zo vanzelf in het menu
     retry: false,
   })
   const lokaleMedia = useQuery({
     queryKey: ['plugin-beschikbaar', 'lokalemedia'],
     queryFn: async () => (await fetch('/api/plugin/lokalemedia/beschikbaar')).ok,
     staleTime: 30_000,
+    refetchInterval: 15_000,   // een plugin die net is aan- of uitgezet verschijnt zo vanzelf in het menu
     retry: false,
   })
   const items = useMemo(() => {

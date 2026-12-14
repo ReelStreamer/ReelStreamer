@@ -11,8 +11,8 @@ export function DownloadMapForm({ bron, bijwerken }: { bron: DownloadMapInstelli
   const [melding, zetMelding] = useState('')
   const opslaan = useMutation({
     mutationFn: () => api.downloadMapOpslaan(map.trim()),
-    onSuccess: waarden => { bijwerken(waarden); zetMap(waarden.map); zetMelding('Downloadmap opgeslagen.') },
-    onError: error => zetMelding(error instanceof Error ? error.message : 'Downloadmap opslaan is mislukt.'),
+    onSuccess: waarden => { bijwerken(waarden); zetMap(waarden.map); zetMelding('Map opgeslagen.') },
+    onError: error => zetMelding(error instanceof Error ? error.message : 'Map opslaan is mislukt.'),
   })
   const standaard = useMutation({
     mutationFn: api.downloadMapStandaard,
@@ -21,7 +21,7 @@ export function DownloadMapForm({ bron, bijwerken }: { bron: DownloadMapInstelli
   })
   const bezig = opslaan.isPending || standaard.isPending
   return <form noValidate onSubmit={event => { event.preventDefault(); zetMelding(''); opslaan.mutate() }}>
-    <Paneel titel="Downloadmap"><div className={styles.formulier}>
+    <Paneel titel="Map voor tijdelijke bestanden"><div className={styles.formulier}>
       <p>Hier bewaart ReelStreamer gedownloade en uitgepakte bestanden. Kies een map op de server, bijvoorbeeld op een externe schijf. De browser bladert door de mappen van de server; ReelStreamer test bij opslaan of de map schrijfbaar is.</p>
       <label className="form-label" htmlFor="download-map">Map op de server</label>
       <ServerMapKiezer id="download-map" value={map} onChange={waarde => { zetMap(waarde); zetMelding('') }} />

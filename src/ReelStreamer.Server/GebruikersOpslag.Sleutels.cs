@@ -51,6 +51,18 @@ public sealed partial class GebruikersOpslag
         finally { CryptographicOperations.ZeroMemory(hash); }
     }
 
+    /// <summary>Sleutel die alleen dit ene lokale bestand opent; een eerdere van deze gebruiker voor hetzelfde bestand vervalt.</summary>
+    public ApiSleutelEenmalig VervangLokaleSleutel(long gebruikerId, string soort, string pad)
+    {
+        var scope = ApiToegang.LokaalScope(soort, pad);
+        using (var c = Open()) using (var cmd = c.CreateCommand())
+        {
+            cmd.CommandText = "UPDATE api_sleutels SET ingetrokken=$n WHERE gebruiker_id=$u AND scope=$s AND ingetrokken IS NULL";
+            cmd.Parameters.AddWithValue("$n", Nu()); cmd.Parameters.AddWithValue("$u", gebruikerId); cmd.Parameters.AddWithValue("$s", scope); cmd.ExecuteNonQuery();
+        }
+        return NieuweApiSleutel(gebruikerId, "Lokaal bestand", scope);
+    }
+
     /// <summary>Nieuwe sleutel onder dezelfde naam, weer het volle aantal dagen geldig. De oude werkt meteen niet meer.</summary>
     public ApiSleutelEenmalig? VernieuwApiSleutel(long gebruikerId, string id)
     {

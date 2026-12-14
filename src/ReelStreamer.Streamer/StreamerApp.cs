@@ -42,7 +42,7 @@ public sealed class StreamerApp
 
     public static async Task StartAsync(WebApplication app,Kern kern,IStreamerSpeler speler)
     {
-        var host=new StreamerApp(app,kern,speler);host.KoppelRoutes();await host.NeemBibliotheekOverAsync(CancellationToken.None);
+        var host=new StreamerApp(app,kern,speler);host.KoppelRoutes();
     }
 
     private void KoppelRoutes()
@@ -147,27 +147,6 @@ public sealed class StreamerApp
         catch(OperationCanceledException) when(ct.IsCancellationRequested){throw;}
         catch(Exception e) when(e is HttpRequestException or InvalidOperationException or IOException or UnauthorizedAccessException or JsonException or TaskCanceledException or NzbFout)
         {logger.LogError(e,"Automatisch toevoegen van nieuwe spots mislukt");}
-    }
-
-    private async Task NeemBibliotheekOverAsync(CancellationToken ct)
-    {
-        if(opslag.BezigMetOvernemen)return;
-        var instellingen=await InstellingenAsync(ct);if(string.IsNullOrWhiteSpace(instellingen.Map))return;
-        try
-        {
-            var oud=await kern.GetAsync("bibliotheek",ct);
-            if(oud.ValueKind==JsonValueKind.Array)
-                foreach(var item in oud.EnumerateArray())
-                {
-                    var id=LeesString(item,"nzbId");var path=LeesString(item,"pad");var title=LeesString(item,"titel");
-                    if(string.IsNullOrWhiteSpace(id)||string.IsNullOrWhiteSpace(path)||opslag.Heeft(id))continue;
-                    var address=await StreamAdresAsync(id,ct);
-                    opslag.VoegToeOpPad(instellingen.Map,address,id,path,title,LeesString(item,"groep"),false);
-                }
-            opslag.MarkeerOvergenomen();
-        }
-        catch(Exception e) when(e is HttpRequestException or InvalidOperationException or IOException or UnauthorizedAccessException or JsonException)
-        {logger.LogError(e,"Overnemen van de ingebouwde bibliotheek mislukt");}
     }
 
     private async Task<StreamerInstellingen> InstellingenAsync(CancellationToken ct)
