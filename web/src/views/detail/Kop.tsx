@@ -9,7 +9,7 @@ import type { SpotGegevens } from './useSpotGegevens'
 
 type Props = { f: SpotVolledig; titel: string; gegevens: SpotGegevens; bladeren: Bladeren }
 
-export default function Kop({ f, titel, gegevens: { info, versies }, bladeren: { vorige, volgende, naar } }: Props) {
+export default function Kop({ f, titel, gegevens: { info, versies }, bladeren: { vorige, volgende, naar, sluiten } }: Props) {
   const navigeer = useNavigate()
   const andere = Array.isArray(versies.data) ? versies.data : []
   return (
@@ -21,7 +21,7 @@ export default function Kop({ f, titel, gegevens: { info, versies }, bladeren: {
         <div className="d-flex gap-2 flex-shrink-0">
           <Button variant="outline-secondary" size="sm" disabled={!vorige} onClick={() => naar(vorige!)}><Icoon naam="chevron-left" /> Vorige</Button>
           <Button variant="outline-secondary" size="sm" disabled={!volgende} onClick={() => naar(volgende!)}>Volgende <Icoon naam="chevron-right" /></Button>
-          <Button variant="outline-secondary" size="sm" aria-label="Sluiten" onClick={() => history.back()}><Icoon naam="x" /></Button>
+          <Button variant="outline-secondary" size="sm" aria-label="Sluiten" onClick={sluiten}><Icoon naam="x" /></Button>
         </div>
       </div>
 

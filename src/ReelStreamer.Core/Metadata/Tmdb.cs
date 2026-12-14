@@ -9,7 +9,7 @@ namespace ReelStreamer.Core.Metadata;
 
 /// <summary>Filminfo van TMDB (2.5). Afbeeldingen zijn volledige adressen op image.tmdb.org.</summary>
 public sealed record FilmInfo(long TmdbId, string Soort, string Titel, int? Jaar, string? Overzicht, string? Poster, string? Achtergrond,
-    string? ImdbId, double? Waardering, int? Stemmen, string[] Genres, string? Trailer = null);
+    string? ImdbId, double? Waardering, int? Stemmen, string[] Genres, string? Trailer = null, double? RottenTomatoes = null);
 
 /// <summary>TMDB gaf een fout (401 = sleutel ongeldig).</summary>
 public sealed class TmdbFout(HttpStatusCode status, string melding) : Exception(melding)

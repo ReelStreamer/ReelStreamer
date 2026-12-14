@@ -54,7 +54,7 @@ internal static class FilminfoRoutes
                 ? Results.Json(new Melding("MDBList-sleutel werkt."), ServerJson.Default.Melding)
                 : Results.Json(new Melding("MDBList-sleutel is ongeldig of MDBList is niet bereikbaar."), ServerJson.Default.Melding, statusCode: 400));
         // Info per spot (alleen beeld, categorie 0). Meerdere tegelijk voor de posterwand: POST met ids (max 50), 4 tegelijk.
-        app.MapPost("/api/spots/info", async (InfoVerzoek v, SpotIndex index, InstellingenOpslag opslag, ReelStreamer.Core.Metadata.Tmdb tmdb, CancellationToken ct) =>
+        app.MapPost("/api/spots/info", async (InfoVerzoek v, SpotIndex index, InstellingenOpslag opslag, ReelStreamer.Core.Metadata.Tmdb tmdb, MdbListRatings ratings, CancellationToken ct) =>
         {
             if (!opslag.LeesInstellingen().MetadataOfStandaard.Aan || !tmdb.Ingesteld)
                 return Results.Json(new Melding("Posters staan uit of er is geen TMDB-sleutel."), ServerJson.Default.Melding, statusCode: 503);
@@ -68,7 +68,16 @@ internal static class FilminfoRoutes
             catch (ReelStreamer.Core.Metadata.TmdbFout e) when (e.Status == System.Net.HttpStatusCode.Unauthorized)
             { return Results.Json(new Melding(e.Message), ServerJson.Default.Melding, statusCode: 503); }
             catch (Exception e) when (e is ReelStreamer.Core.Metadata.TmdbFout or HttpRequestException or TaskCanceledException && !ct.IsCancellationRequested) { }  // wat lukte gaat mee
-            return Results.Ok(ids.Select(i => new SpotInfo(i, uit.GetValueOrDefault(i))).ToList());
+            var cijfers = v.RottenTomatoes
+                ? await ratings.LeesTomatometerAsync(uit.Values.OfType<FilmInfo>(), ct)
+                : null;
+            return Results.Ok(ids.Select(id =>
+            {
+                var info = uit.GetValueOrDefault(id);
+                if (info is not null && cijfers?.GetValueOrDefault((info.Soort, info.TmdbId)) is { } score)
+                    info = info with { RottenTomatoes = score };
+                return new SpotInfo(id, info);
+            }).ToList());
         });
         // Cast en "meer zoals dit" voor de detailpagina; verwante titels alleen als er ook een eigen spot van is.
         app.MapGet("/api/spots/{messageId}/extra", async (string messageId, string? deel, SpotIndex index, InstellingenOpslag opslag, ReelStreamer.Core.Metadata.Tmdb tmdb, CancellationToken ct) =>

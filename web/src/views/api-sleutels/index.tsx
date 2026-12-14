@@ -2,7 +2,6 @@ import { type FormEvent, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Badge, Button, Form, InputGroup, Table } from 'react-bootstrap'
 import ComponentCard from '@/components/ComponentCard'
-import PageMeta from '@/components/PageMeta'
 import { haal } from '@/api/client'
 import { useAanmelding } from '@/onderdelen/aanmelding'
 import { resterend, type Sleutel } from './dagen'
@@ -31,9 +30,7 @@ export default function ApiSleutels() {
   const fout = maak.error ?? vernieuw.error ?? trekIn.error ?? lijst.error
 
   return (
-    <div className="content-wrapper">
-      <PageMeta title="API-sleutels" />
-      <ComponentCard title={<h2>API-sleutels</h2>} toolbox zonderSluiten>
+    <ComponentCard title={<h2>API-sleutels</h2>} toolbox zonderSluiten>
         <div className="panel-content">
           {aanmelding && !aanmelding.accountsAan ? <Alert variant="info" className="mb-0">Accounts staan uit, dus sleutels zijn niet nodig.</Alert> : <>
             <p className="text-muted">Genereer een sleutel voor de plugins in Jellyfin of Emby, etc.</p>
@@ -70,7 +67,6 @@ export default function ApiSleutels() {
             </Table>)}
           </>}
         </div>
-      </ComponentCard>
-    </div>
+    </ComponentCard>
   )
 }

@@ -15,6 +15,7 @@ describe('opgeslagen spotweergave', () => {
       indeling: 'lijst',
       gegroepeerd: false,
       kaartvelden: { imdb: false },
+      detail: { opening: 'modal', velden: { imdb: false } },
     }))
 
     expect(leesWeergave()).toMatchObject({
@@ -22,6 +23,7 @@ describe('opgeslagen spotweergave', () => {
       perPagina: 50,
       gegroepeerd: false,
       kaartvelden: { imdb: false, reacties: true },
+      detail: { opening: 'modal', achtergrondDoorzichtigheid: 60, velden: { imdb: false, tmdb: true } },
     })
   })
 
@@ -37,6 +39,17 @@ describe('opgeslagen spotweergave', () => {
     }))
 
     expect(leesWeergave().perPagina).toBe(50)
+  })
+
+  it.each([[-10, 0], [120, 100]])('begrenst de achtergrondwaarde %i tot %i', (waarde, verwacht) => {
+    zetKoekje(WEERGAVE_SLEUTEL, JSON.stringify({
+      versie: 1,
+      perPagina: 75,
+      detail: { achtergrondDoorzichtigheid: waarde },
+    }))
+
+    expect(leesWeergave().perPagina).toBe(50)
+    expect(leesWeergave().detail.achtergrondDoorzichtigheid).toBe(verwacht)
   })
 
   it('bewaart de voorkeur en meldt de wijziging', () => {

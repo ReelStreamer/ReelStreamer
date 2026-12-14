@@ -76,7 +76,7 @@ export interface WachtwoordInstellingen { aan: boolean; maxKandidaten: number }
 export interface GeenRuimte { melding: string; nodig: number; vrij: number; alternatief: Spot | null }
 
 // 2.5 Posters en filminfo (TMDB, eigen sleutel). GET/PUT /api/instellingen/metadata, POST …/metadata/test,
-// POST /api/spots/info { ids: string[] (max 50) } → SpotInfo[] (503 = uit of geen sleutel).
+// POST /api/spots/info { ids: string[] (max 50), rottenTomatoes?: boolean } → SpotInfo[] (503 = uit of geen sleutel).
 export interface MetadataInstellingen {
   aan: boolean
   taal: string
@@ -104,6 +104,7 @@ export interface FilmInfo {
   achtergrond: string | null  // w1280
   imdbId: string | null
   waardering: number | null
+  rottenTomatoes?: number | null
   stemmen: number | null
   genres: string[]
 }

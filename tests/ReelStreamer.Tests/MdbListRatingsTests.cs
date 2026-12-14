@@ -43,6 +43,38 @@ public sealed class MdbListRatingsTests
     }
 
     [Test]
+    public async Task TomatometerBundeltTitelsEnGebruiktCacheAlleenMetSleutel()
+    {
+        var map = Directory.CreateTempSubdirectory("mdblist-tomatoes-").FullName;
+        try
+        {
+            string? sleutel = "test-key";
+            var calls = 0;
+            using var service = new MdbListRatings(map, () => sleutel, new Handler(req =>
+            {
+                calls++;
+                Assert.That(req.Method, Is.EqualTo(HttpMethod.Post));
+                Assert.That(req.RequestUri!.AbsolutePath, Is.EqualTo("/rating/movie/tomatoes"));
+                return Json("""{"ratings":[{"provider_id":"1","provider_rating":0},{"provider_id":2,"provider_rating":93}]}""");
+            }));
+            var titels = Enumerable.Range(1, 11)
+                .Select(id => new FilmInfo(id, "film", "Film", null, null, null, null, null, null, null, []))
+                .ToArray();
+            var cijfers = await service.LeesTomatometerAsync([.. titels, titels[0]], default);
+            Assert.That(cijfers[("film", 1)], Is.EqualTo(0));
+            Assert.That(cijfers[("film", 2)], Is.EqualTo(93));
+            Assert.That(cijfers[("film", 11)], Is.Null);
+            Assert.That(calls, Is.EqualTo(2));
+
+            Assert.That(await service.LeesTomatometerAsync(titels, default), Has.Count.EqualTo(11));
+            sleutel = " ";
+            Assert.That(await service.LeesTomatometerAsync(titels, default), Is.Empty);
+            Assert.That(calls, Is.EqualTo(2));
+        }
+        finally { Directory.Delete(map, true); }
+    }
+
+    [Test]
     public async Task MDBListFoutLaatAlleCijfersLeeg()
     {
         var map=Directory.CreateTempSubdirectory("mdblist-fout-").FullName;

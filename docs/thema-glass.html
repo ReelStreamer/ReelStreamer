@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NZBstreamer – thema Glass (voorbeeld)</title><style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:15px/1.5 "Segoe UI",system-ui,sans-serif;color:#eef1ff;min-height:100vh;display:flex;
+ background:radial-gradient(38% 52% at 40% 28%,rgba(86,104,168,.9),rgba(86,104,168,0)),
+ radial-gradient(30% 40% at 24% 60%,rgba(34,68,96,.8),rgba(34,68,96,0)),
+ radial-gradient(75% 90% at 100% 0%,#5b55ee,rgba(80,76,208,.9) 35%,rgba(42,42,160,.45) 65%,rgba(42,42,160,0)),
+ radial-gradient(70% 70% at 0% 100%,#041110,rgba(8,24,28,.85) 45%,rgba(8,24,28,0)),
+ linear-gradient(180deg,#2b4299,#2c3a80 30%,#111b48 62%,#0a1128 82%,#0d1634) #0b1230;background-attachment:fixed}
+aside{width:260px;flex:none;background:rgba(0,0,0,.43);border-right:1px solid rgba(255,255,255,.15);padding:18px 0}
+.logo{font-size:20px;font-weight:700;padding:0 20px 16px}
+.kop{font-size:11px;letter-spacing:.08em;text-transform:uppercase;opacity:.55;padding:18px 20px 6px}
+aside a{display:flex;align-items:center;gap:12px;padding:9px 20px;color:#dfe3ff;text-decoration:none}
+aside a i{width:14px;height:14px;border-radius:4px;background:var(--k,#8a93c8)}
+aside a:hover{background:rgba(255,255,255,.08)}
+aside a.aan{color:#ffd600;background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.04) 50%,transparent)}
+main{flex:1;min-width:0}
+header{display:flex;gap:12px;align-items:center;padding:14px 32px;background:rgba(0,0,0,.12);border-bottom:1px solid rgba(255,255,255,.15)}
+input{background:rgba(4,8,28,.4);border:1px solid rgba(255,255,255,.15);border-radius:6px;color:#fff;padding:9px 14px;width:320px}
+.rechts{margin-left:auto;display:flex;gap:10px;align-items:center}
+.inhoud{padding:24px 32px}
+h1{font-size:22px;display:flex;align-items:center;gap:12px}
+h1 small{font-weight:400;opacity:.65;font-size:22px}
+.rij{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}
+.knop{border:1px solid rgba(255,255,255,.3);border-radius:6px;padding:7px 18px;color:#fff;cursor:pointer;font:inherit;
+ background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,.06) 49%,rgba(255,255,255,0) 51%,rgba(255,255,255,.07)),var(--k,rgba(255,255,255,.06));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.25),0 2px 8px rgba(0,0,0,.3)}
+.knop:hover{filter:brightness(1.18)}
+.groen{--k:#2f9e6e}.blauw{--k:#2f8fc4}.geel{--k:rgba(255,214,0,.35);border-color:#ffd600}.rood{border-color:#ff6b7d;color:#ffb3bd}
+.blok{background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.15);border-radius:8px;margin-bottom:20px;overflow:hidden;
+ backdrop-filter:blur(12px);box-shadow:0 10px 28px rgba(0,0,0,.35)}
+.blok>h2{font-size:16px;padding:12px 20px;display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.15);
+ background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.03) 48%,transparent 52%),rgba(0,0,0,.5)}
+.blok>h2 em{font-weight:300;margin-left:6px}
+.lijf{padding:16px 20px}
+.balk{display:flex;flex-wrap:wrap;gap:22px;align-items:center}
+.balk span b{font-weight:600}.zacht{opacity:.65}
+a.link{color:#8fd6ff}
+.kolommen{display:grid;grid-template-columns:minmax(220px,320px) 1fr;gap:24px;align-items:start}
+.poster{aspect-ratio:2/3;display:grid;place-items:center;font-size:64px;font-weight:700;background:linear-gradient(160deg,#c9793a,#4a2430 55%,#0d1022)}
+.label{padding:3px 10px;border-radius:5px;font-size:12px;font-weight:600;background:rgba(255,255,255,.18)}
+.label.geel{background:#ffd600;color:#222}.label.groen{background:#2f9e6e}
+.strook{display:flex;gap:22px;overflow-x:auto;padding-bottom:6px;text-align:center}
+.strook figure{flex:none;width:118px;font-size:13px}
+.strook figure span{display:block;opacity:.65;font-size:12px}
+.rond{width:100px;height:100px;border-radius:50%;margin:0 auto 8px;background:linear-gradient(160deg,var(--k,#6a78c8),#141a3a);border:1px solid rgba(255,255,255,.25)}
+.hoes{height:172px;border-radius:8px;margin-bottom:8px;background:linear-gradient(165deg,var(--k,#4a5ab8),#0d1022);border:1px solid rgba(255,255,255,.2)}
+@media(max-width:900px){aside{display:none}.kolommen{grid-template-columns:1fr}input{width:100%}}
+
+html.licht body{color:#1d2350;background:radial-gradient(38% 52% at 40% 28%,rgba(255,255,255,.8),rgba(255,255,255,0)),radial-gradient(75% 90% at 100% 0%,#a9a4ff,rgba(174,178,250,.75) 35%,rgba(190,200,250,0)),radial-gradient(70% 70% at 0% 100%,#bfe6e4,rgba(200,232,236,0)),linear-gradient(180deg,#c3d0fb,#dde4fd 45%,#f1f4ff) #eef1ff;background-attachment:fixed}
+html.licht :is(aside,header){background:rgba(255,255,255,.5);border-color:rgba(72,84,160,.2)}
+html.licht aside a{color:#1d2350}html.licht aside a.aan{color:#4a3fd0;background:rgba(255,255,255,.75)}
+html.licht input{background:rgba(255,255,255,.75);border-color:rgba(72,84,160,.25);color:#1d2350}
+html.licht .blok{background:rgba(255,255,255,.55);border-color:rgba(72,84,160,.2);box-shadow:0 8px 24px rgba(52,60,130,.15)}
+html.licht .blok>h2{background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(255,255,255,.35) 48%,transparent 52%),rgba(255,255,255,.6);border-color:rgba(72,84,160,.2)}
+html.licht .knop{color:#1d2350;border-color:rgba(72,84,160,.35);background:linear-gradient(180deg,rgba(255,255,255,.6),rgba(255,255,255,.15) 49%,rgba(255,255,255,0) 51%,rgba(255,255,255,.2)),var(--k,rgba(255,255,255,.55));box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 2px 6px rgba(52,60,130,.18)}
+html.licht :is(.knop.groen,.knop.blauw){color:#fff}html.licht .knop.rood{color:#b0203a;border-color:#d0364c}
+html.licht a.link{color:#2457b8}html.licht .label:not(.groen,.geel,.blauw){background:#5b648f;color:#fff}
+</style></head><body>
+<aside><div class="logo">▶ NZBstreamer</div><div style="padding:0 20px"><input placeholder="Filter" style="width:100%"></div>
+<div class="kop">Categorieën</div><a href="#" style="--k:#3d86c2"><i></i>Alles</a><a href="#" style="--k:#e08a2e" class=aan><i></i>Films</a><a href="#" style="--k:#8a5ad0"><i></i>Series</a><a href="#" style="--k:#c24f9a"><i></i>Muziek</a><a href="#" style="--k:#2fae7e"><i></i>Spellen</a><a href="#" style="--k:#2f9ec2"><i></i>Apps</a><a href="#" style="--k:#c9a22e"><i></i>Boeken</a><a href="#" style="--k:#c2455a"><i></i>Erotiek</a><a href="#" style="--k:#8a93c8"><i></i>Downloaded</a>
+<div class="kop">Werkruimte</div><a href="#" style="--k:#8a93c8"><i></i>Wensenlijst</a><a href="#" style="--k:#8a93c8"><i></i>Meldingen</a><a href="#" style="--k:#8a93c8"><i></i>Bibliotheek</a><a href="#" style="--k:#8a93c8"><i></i>Lokale media</a><a href="#" style="--k:#8a93c8"><i></i>Server status</a>
+<div class="kop">Beheer</div><a href="#" style="--k:#8a93c8"><i></i>Gebruikers</a><a href="#" style="--k:#8a93c8"><i></i>Serverinstellingen</a><a href="#" style="--k:#8a93c8"><i></i>Pluginbeheer</a></aside>
+<main><header><input placeholder="Zoeken in spots..."><div class="rechts"><button class="knop">↓ 0 MB/s · ↑ 0 MB/s</button><button class="knop">⚙</button><button class="knop" title="Licht of donker" onclick="document.documentElement.classList.toggle('licht')">☾</button><button class="knop geel">A</button></div></header>
+<div class="inhoud">
+<div class="rij"><h1><span class="label blauw" style="background:#2f8fc4">Films</span>Voorbeeldfilm <small>(2007)</small></h1>
+<div class="rechts"><button class="knop">‹ Vorige</button><button class="knop">Volgende ›</button><button class="knop">✕</button></div></div>
+<div class="rij"><span class="zacht">Ook beschikbaar als:</span><button class="knop">1080p (5,0 GB)</button><button class="knop">2160p (28,3 GB)</button><button class="knop">720p (2,2 GB)</button></div>
+<section class="blok"><div class="lijf balk"><span class="zacht">Spotter <a class="link" href="#">voorbeeld</a></span><span><span class="zacht">Grootte</span> <b>29,2 GB</b></span><span><span class="zacht">Datum</span> <b>13 dec 2026, 19:12</b></span><span><span class="zacht">Reacties</span> <b>0</b></span><a class="link" href="#">Website</a><a class="link" href="#">IMDb</a><button class="knop rood">⊘ Blokkeer spotter</button>
+<div class="rechts"><button class="knop groen">▷ Afspelen</button><button class="knop">⤓ NZB</button><button class="knop blauw">Naar mijn media</button><button class="knop">DDL</button><button class="knop rood">Trailer</button></div></div></section>
+<div class="kolommen">
+<section class="blok"><div class="poster">V</div><div class="lijf rij" style="margin:0"><span class="label geel">★ 6,6</span><span class="label groen">Geverifieerd</span><span class="label">Actie</span><span class="label">Thriller</span></div></section>
+<div style="min-width:0">
+<section class="blok"><h2><span>Omschrijving<em>van TMDB</em></span><span>⊖</span></h2><div class="lijf">Een agent krijgt de opdracht een jonge hacker op te halen. Wat een routineklus lijkt, blijkt al snel onderdeel van een veel groter complot tegen de computersystemen van het hele land.</div></section>
+<section class="blok"><h2><span>Cast en regie</span><span>⊖</span></h2><div class="lijf"><div class="strook"><figure><div class="rond" style="--k:#c2553d"></div>Regisseur<span>Regie</span></figure><figure><div class="rond" style="--k:#3d86c2"></div>Acteur Een<span>Hoofdrol</span></figure><figure><div class="rond" style="--k:#7a52c2"></div>Acteur Twee<span>Tegenspeler</span></figure><figure><div class="rond" style="--k:#2f9e8a"></div>Acteur Drie<span>Hacker</span></figure><figure><div class="rond" style="--k:#b08a2e"></div>Acteur Vier<span>Adjunct</span></figure><figure><div class="rond" style="--k:#a8467e"></div>Actrice Vijf<span>Dochter</span></figure><figure><div class="rond" style="--k:#5c6bc0"></div>Acteur Zes<span>Trey</span></figure><figure><div class="rond" style="--k:#46806a"></div>Actrice Zeven<span>Mai</span></figure></div></div></section>
+<section class="blok"><h2><span>Meer zoals dit<em>staan ook in je spots</em></span><span>⊖</span></h2><div class="lijf"><div class="strook"><figure><div class="hoes" style="--k:#c2553d"></div>Titel 1<span>1995 · ★ 6,0</span></figure><figure><div class="hoes" style="--k:#3d86c2"></div>Titel 2<span>1998 · ★ 7,1</span></figure><figure><div class="hoes" style="--k:#7a52c2"></div>Titel 3<span>2001 · ★ 8,2</span></figure><figure><div class="hoes" style="--k:#2f9e8a"></div>Titel 4<span>2004 · ★ 6,3</span></figure><figure><div class="hoes" style="--k:#b08a2e"></div>Titel 5<span>2007 · ★ 7,4</span></figure><figure><div class="hoes" style="--k:#a8467e"></div>Titel 6<span>2010 · ★ 8,5</span></figure><figure><div class="hoes" style="--k:#5c6bc0"></div>Titel 7<span>2013 · ★ 6,6</span></figure><figure><div class="hoes" style="--k:#46806a"></div>Titel 8<span>2016 · ★ 7,7</span></figure><figure><div class="hoes" style="--k:#8a5a3a"></div>Titel 9<span>2019 · ★ 8,8</span></figure></div></div></section>
+</div></div></div></main></body></html>

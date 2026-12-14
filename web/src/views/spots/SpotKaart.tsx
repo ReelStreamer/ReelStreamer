@@ -78,8 +78,13 @@ const SpotKaart = ({ spot, info, bewaard, favorieteSpotter, sab, wisselBewaard, 
           {(spot.versies ?? 0) > 1 && <Badge bg="dark">{spot.versies} versies</Badge>}
           {velden.grootte && <Badge bg="dark" className="ms-auto">{grootte(spot.grootte)}</Badge>}
         </div>
-        <div className="spotkaart-cijfers d-flex align-items-center gap-1 mt-2 mb-auto">
+        <div className="spotkaart-cijfers d-flex flex-wrap align-items-center gap-1 mt-2 mb-auto">
           {velden.reacties && (spot.reacties ?? 0) > 0 && <Badge bg="danger" pill title="Reacties"><Icoon naam="message-circle" /> {spot.reacties}</Badge>}
+          {velden.rottenTomatoes && info?.rottenTomatoes != null && (
+            <Badge bg="danger" title="Rotten Tomatoes (critici)" aria-label={`Rotten Tomatoes (critici): ${info.rottenTomatoes}%`}>
+              <span aria-hidden="true">🍅</span> {info.rottenTomatoes}%
+            </Badge>
+          )}
           {velden.imdb && info?.waardering ? <Badge bg="warning" text="dark" className="ms-auto" title="Waardering"><Icoon naam="star" /> {info.waardering.toLocaleString('nl-NL', { maximumFractionDigits: 1 })}</Badge> : null}
         </div>
         {velden.datum && <small className="opacity-75">{datum(spot.datum)}</small>}

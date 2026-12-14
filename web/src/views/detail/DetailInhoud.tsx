@@ -29,7 +29,7 @@ const KOLOMMEN = [
   { naam: 'onder', breedte: { xs: 12 }, standaard: [], className: 'zone zone-onder' },
 ]
 
-export default function DetailInhoud({ id, f }: { id: string; f: SpotVolledig }) {
+export default function DetailInhoud({ id, f, sluitModal }: { id: string; f: SpotVolledig; sluitModal?: () => void }) {
   const isSerie = soort(f) === 'Series'
   // De categorie klopt niet altijd: een boek bij films of erotiek krijgt dan toch de lezer.
   const isBoek = soort(f) === 'Boeken' || afspeelbaarMet([], f.titel) === 'boek'
@@ -41,7 +41,7 @@ export default function DetailInhoud({ id, f }: { id: string; f: SpotVolledig })
   const { info, reacties, cijfersTitel } = gegevens
   const omschrijving = cijfersTitel.data?.omschrijving || info?.overzicht
   const actie = useSpotActie(id, f, info)
-  const bladeren = useBladeren(id, blokkade !== null)
+  const bladeren = useBladeren(id, blokkade !== null, sluitModal)
   const titel = info?.titel ?? f.titel
 
   return (
