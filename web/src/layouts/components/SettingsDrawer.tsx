@@ -33,7 +33,7 @@ const SettingsDrawer = () => {
     { id: 'ultra-light', name: 'Ultra Light', gradient: 'linear-gradient(135deg, #fff, #eef2f5, #8b9aaa)' },
     { id: 'google-skin', name: 'Google Skin', gradient: 'linear-gradient(135deg, #4285f4, #34a853, #fbbc05, #ea4335)' },
     { id: 'pixel-smash', name: 'PixelSmash', gradient: 'linear-gradient(135deg, #282047, #df4c9e, #40cbe7)' },
-    { id: 'glass', name: 'Glass', gradient: 'linear-gradient(135deg, #d8f6ff, #62bad1, #8595ef)' },
+    { id: 'glass', name: 'Glass', gradient: 'linear-gradient(200deg, #5b55ee, #2b4299 35%, #111b48 65%, #041110)' },
     { id: 'material-design', name: 'MaterialDesign', gradient: 'linear-gradient(135deg, #1976d2, #00897b, #ffb300)' },
     {
       id: 'nebula',
