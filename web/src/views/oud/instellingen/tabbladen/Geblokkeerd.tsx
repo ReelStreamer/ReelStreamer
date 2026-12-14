@@ -57,10 +57,12 @@ function CentraleBlacklistForm({ bron }: { bron: Blacklist }) {
   return <>
     <form onSubmit={event => { event.preventDefault(); zetMelding(''); opslaan.mutate() }}>
       <label className="form-label" htmlFor="centrale-blacklist-url">Adres van de centrale blacklist<Tip bij="centrale-blacklist-url" /></label>
-      <div className="input-group"><span className="input-group-text"><Teken naam="link" /></span><input className="form-control" id="centrale-blacklist-url" type="text" inputMode="url" value={url} onChange={event => { zetUrl(event.target.value); zetVeldFout(''); zetMelding(''); opslaan.reset() }} aria-invalid={Boolean(veldFout)} aria-describedby={veldFout ? 'centrale-blacklist-fout' : undefined} placeholder="https://…" /></div>
+      <div className="d-flex flex-wrap align-items-start gap-2">
+        <div className="input-group flex-grow-1" style={{ minWidth: '12rem' }}><span className="input-group-text"><Teken naam="link" /></span><input className="form-control" id="centrale-blacklist-url" type="text" inputMode="url" value={url} onChange={event => { zetUrl(event.target.value); zetVeldFout(''); zetMelding(''); opslaan.reset() }} aria-invalid={Boolean(veldFout)} aria-describedby={veldFout ? 'centrale-blacklist-fout' : undefined} placeholder="https://…" /></div>
+        <button className="btn btn-primary text-nowrap" type="submit" disabled={opslaan.isPending}>{opslaan.isPending ? 'Opslaan…' : 'Opslaan'}</button>
+        <button className="btn btn-sm btn-outline-primary text-nowrap" type="button" onClick={() => { zetMelding(''); bijwerken.mutate() }} disabled={!bron.url || bijwerken.isPending}>{bijwerken.isPending ? 'Bijwerken…' : 'Nu bijwerken'}</button>
+      </div>
       {veldFout && <p id="centrale-blacklist-fout" role="alert">{veldFout}</p>}
-      <button className="btn btn-primary" type="submit" disabled={opslaan.isPending}>{opslaan.isPending ? 'Opslaan…' : 'Opslaan'}</button>
-      <button className="btn btn-sm btn-outline-primary" type="button" onClick={() => { zetMelding(''); bijwerken.mutate() }} disabled={!bron.url || bijwerken.isPending}>{bijwerken.isPending ? 'Bijwerken…' : 'Nu bijwerken'}</button>
     </form>
     <p>{bron.aantal} afzenders{bron.bijgewerkt ? `, bijgewerkt op ${new Date(bron.bijgewerkt).toLocaleString('nl-NL')}` : ', nog niet bijgewerkt'}.</p>
     {melding && <p role={opslaan.isError || bijwerken.isError ? 'alert' : 'status'}>{melding}</p>}

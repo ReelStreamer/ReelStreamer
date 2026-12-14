@@ -24,7 +24,6 @@ export default function TabKeuze({ persoonlijk, tab }: { persoonlijk: boolean; t
       <h3 id="persoonlijke-instellingen-kop">Persoonlijk en dit apparaat</h3>
       <SleepTabs balk="persoonlijk" label="Persoonlijke instellingen">
         {PERSOONLIJKE_INSTELLINGEN_TABS.map(tabLink('persoonlijke-instellingen', tab))}
-        <a key="pluginvoorkeuren" data-tab="pluginvoorkeuren" className={klasse(false)} href="#/mijn-voorkeuren"><Icoon naam="user" />Mijn pluginvoorkeuren</a>
       </SleepTabs>
     </section>
   )

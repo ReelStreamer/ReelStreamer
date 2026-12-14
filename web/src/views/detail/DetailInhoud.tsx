@@ -38,7 +38,8 @@ export default function DetailInhoud({ id, f }: { id: string; f: SpotVolledig })
   const [tab, setTab] = useState(() => sorteerTabs(tabs, leesVolgorde())[0].sleutel)
   const [blokkade, setBlokkade] = useState<Blokkade | null>(null)
   const gegevens = useSpotGegevens(id)
-  const { info, reacties } = gegevens
+  const { info, reacties, cijfersTitel } = gegevens
+  const omschrijving = cijfersTitel.data?.omschrijving || info?.overzicht
   const actie = useSpotActie(id, f, info)
   const bladeren = useBladeren(id, blokkade !== null)
   const titel = info?.titel ?? f.titel
@@ -61,9 +62,9 @@ export default function DetailInhoud({ id, f }: { id: string; f: SpotVolledig })
         blokken={{
           poster: <PosterBlok id={id} f={f} info={info} />,
           seizoenen: isSerie && <Seizoenen id={id} titel={f.titel} />,
-          omschrijving: info?.overzicht && (
+          omschrijving: omschrijving && (
             <Paneel titel="Omschrijving" bijschrift="van TMDB" onthoud="nzbs_paneel_omschrijving">
-              <p className="mb-0">{info.overzicht}</p>
+              <p className="mb-0">{omschrijving}</p>
             </Paneel>
           ),
           cast: f.categorie === 0 && <CastEnMeer id={id} deel="cast" />,

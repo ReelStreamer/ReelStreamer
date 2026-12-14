@@ -1,16 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Alert, Button, Card, Form, Spinner } from 'react-bootstrap'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Navigate, useSearchParams } from 'react-router'
-import PageMeta from '@/components/PageMeta'
 import { TalenKeuze } from '@/onderdelen/TalenKeuze'
 import ComponentCard from '@/components/ComponentCard'
-import SleepTabs from '@/components/SleepTabs'
 import { haal } from '@/api/client'
 import type { PluginGebruikersVoorkeuren } from '@/api/typen'
 import { useAanmelding } from '@/onderdelen/aanmelding'
-import { api } from '@/api/client'
-import { ReleasekeuzeFormulier } from '@/views/oud/instellingen/ReleasekeuzeFormulier'
 
 type Waarden = Record<string, unknown>
 
@@ -23,18 +18,15 @@ const Voorkeuren = () => {
     enabled: aanmelding?.accountsAan === true && aanmelding.aangemeld,
     retry: false,
   })
-  const release = useQuery({ queryKey: ['instellingen', 'release'], queryFn: api.releaseVoorkeur, enabled: aanmelding?.accountsAan === true && aanmelding.aangemeld, retry: false })
   const [concept, setConcept] = useState<Record<string, Waarden>>({})
   const [melding, setMelding] = useState('')
   const [opgeslagen, setOpgeslagen] = useState('')
-  const [adres] = useSearchParams()
 
   useEffect(() => {
     if (query.data) setConcept(Object.fromEntries(query.data.map((p) => [p.id, p.waarden])))
   }, [query.data])
 
-  if (aanmelding?.accountsAan && !aanmelding.aangemeld) return <Navigate to="/auth/login" replace />
-  if (aanmelding?.accountsAan === false) return <div className="content-wrapper"><Alert variant="info">Persoonlijke pluginvoorkeuren zijn beschikbaar wanneer gebruikersaccounts zijn ingeschakeld.</Alert></div>
+  if (aanmelding?.accountsAan === false) return <Alert variant="info" className="mb-0">Persoonlijke pluginvoorkeuren zijn beschikbaar wanneer gebruikersaccounts zijn ingeschakeld.</Alert>
 
   const wijzig = (id: string, sleutel: string, waarde: unknown) => setConcept((huidig) => ({
     ...huidig,
@@ -58,26 +50,13 @@ const Voorkeuren = () => {
     }
   }
 
-  const tabs: [string, string][] = [...(release.data ? [['releasekeuze', 'Releasekeuze'] as [string, string]] : []), ...(query.data ?? []).map((p): [string, string] => [p.id, p.naam])]
-  const tab = tabs.find(([id]) => id === adres.get('tab'))?.[0] ?? tabs[0]?.[0]
-
   return (
-    <div className="content-wrapper">
-      <PageMeta title="Mijn pluginvoorkeuren" />
-      <h1 className="subheader-title mb-2">Mijn pluginvoorkeuren</h1>
-      <p className="text-muted">Deze keuzes gelden alleen voor jouw account. Serverinstellingen beheert een administrator.</p>
+    <>
       {melding && <Alert variant="danger">{melding}</Alert>}
       {query.isPending && <Spinner animation="border" role="status" />}
       {query.isError && <Alert variant="danger">Pluginvoorkeuren konden niet worden geladen.</Alert>}
       {query.data?.length === 0 && <Card body>Er zijn nog geen persoonlijke plugininstellingen beschikbaar.</Card>}
-      {/* Releasekeuze en elke plugin als eigen tab. */}
-      {!query.isPending && tabs.length > 0 && <>
-        <SleepTabs balk="voorkeuren" label="Mijn voorkeuren">
-          {tabs.map(([id, naam]) => <a key={id} data-tab={id} className={`nav-link text-body ${id === tab ? 'active' : ''}`} aria-current={id === tab ? 'page' : undefined} href={`#/mijn-voorkeuren?tab=${encodeURIComponent(id)}`}>{naam}</a>)}
-        </SleepTabs>
-        <div className="border border-top-0 rounded-bottom p-3">
-          {tab === 'releasekeuze' && release.data && <ReleasekeuzeFormulier bron={release.data} bijwerken={waarden => cache.setQueryData(['instellingen', 'release'], waarden)} />}
-          {(query.data ?? []).filter((plugin) => plugin.id === tab).map((plugin) => (
+      {(query.data ?? []).map((plugin) => (
         <ComponentCard key={plugin.id} title={<h2>{plugin.naam}</h2>} toolbox zonderSluiten>
           <div className="panel-content">
             {plugin.instellingen.map((instelling) => {
@@ -92,10 +71,8 @@ const Voorkeuren = () => {
             <Button onClick={() => void bewaar(plugin)}>{opgeslagen === plugin.id ? 'Opgeslagen' : 'Opslaan'}</Button>
           </div>
         </ComponentCard>
-          ))}
-        </div>
-      </>}
-    </div>
+      ))}
+    </>
   )
 }
 

@@ -1,14 +1,22 @@
 <!doctype html>
 <html lang="nl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lokale media</title>
-<style>:root{color-scheme:light dark;font:16px/1.5 system-ui,sans-serif}body{max-width:56rem;margin:1rem auto;padding:0 1rem}
-article{border:1px solid #8886;border-radius:.5rem;padding:.8rem 1rem;margin:.8rem 0}h2{font-size:1.05rem;margin:0}small{display:block;word-break:break-all;opacity:.75}
-label{display:block;margin:.5rem 0}input,select{display:block;width:100%;box-sizing:border-box;font:inherit;padding:.4rem}button{font:inherit;padding:.5rem 1rem}</style></head>
-<body><h1>Lokale media</h1>
+<style>
+/* Alleen voor als de pagina los geopend wordt; in de app komt de opmaak van de app (zie pagina.js). */
+:root{color-scheme:light dark;font-family:system-ui,sans-serif}
+html,body{background:transparent!important;margin:0;min-height:0}body::before,body::after{display:none!important}
+#lijst small{display:block;word-break:break-all;opacity:.75}
+#mappen .list-group-item small{display:block;word-break:break-all;opacity:.75;margin-left:1.5rem}
+#mappen .list-group-item summary{cursor:pointer}
+</style></head>
+<body><h1 class="subheader-title mb-3">Lokale media</h1>
+<div id="slapers"></div>
+<div class="panel"><div class="panel-hdr"><h2>Downloads verplaatsen</h2></div><div class="panel-container"><div class="panel-content">
 <p>Verplaats een afgeronde download naar je eigen film-, serie- of muziekmap. Bestaande bestanden worden niet overschreven.</p>
-<p role="status" id="status"></p>
-<div id="slapers" role="alert"></div>
+<p role="status" id="status" class="form-text"></p>
 <div id="lijst"></div>
-<h2>Op de server</h2>
-<p><button type="button" id="indexeer">Mappen opnieuw indexeren</button></p>
-<div id="mappen"></div>
+</div></div></div>
+<div class="panel"><div class="panel-hdr"><h2>Op de server</h2></div><div class="panel-container"><div class="panel-content">
+<p><button type="button" class="btn btn-outline-primary btn-sm" id="indexeer">Mappen opnieuw indexeren</button></p>
+<ul class="list-group" id="mappen"></ul>
+</div></div></div>
 <script src="pagina.js"></script></body></html>

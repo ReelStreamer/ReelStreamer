@@ -17,6 +17,7 @@ import Onderhoud from '../Onderhoud'
 import WensMeldingen from '../WensMeldingen'
 import MeilisearchForm from '../MeilisearchForm'
 import { ReleasekeuzeFormulier } from '../ReleasekeuzeFormulier'
+import Pluginvoorkeuren from '@/views/voorkeuren'
 
 /** Gegevens ophalen en na opslaan meteen in de cache zetten. */
 export function useInstelling<T>(sleutel: QueryKey, haal: () => Promise<T>) {
@@ -54,6 +55,7 @@ export const INHOUD: Record<InstellingenTab, ComponentType> = {
   release: Release,
   wachtwoorden: WachtwoordenPaneel,
   speler: SpelerVoorkeur,
+  pluginvoorkeuren: Pluginvoorkeuren,
   weergave: WeergaveInstellingenFormulier,
   meenemen: InstellingenMeenemen,
   filters: Filterprofielen,

@@ -28,8 +28,10 @@ html,body{background:transparent!important;margin:0;min-height:0}body::before,bo
 <label class="col-12 form-label">Bestanden om te uploaden<input class="form-control" name="bestanden" type="file" multiple></label>
 <div class="col-12"><ul class="list-group" id="bestandenlijst"></ul><div id="bestandentotaal" class="form-text"></div></div>
 <label class="col-md-6 form-label">Inpakken in delen (zonder compressie)<select class="form-select" name="inpakken"><option value="auto">Automatisch (RAR, anders 7z)</option><option value="nee">Niet inpakken</option></select></label>
-<label class="col-md-6 form-label">Herstelbestanden (PAR2), % van de grootte; 0 = geen<input class="form-control" name="par2" type="number" min="0" max="100" step="1" value="10" required></label>
-<label class="col-12 form-label">Of een bestaande NZB<input class="form-control" name="nzb" type="file" accept=".nzb"></label>
+<label class="col-md-6 form-label">Herstelbestanden (PAR2), % van de grootte<select class="form-select" name="par2"><option value="0">Geen</option><option value="5">5%</option><option value="10" selected>10%</option><option value="20">20%</option><option value="30">30%</option><option value="40">40%</option><option value="50">50%</option><option value="60">60%</option><option value="70">70%</option><option value="80">80%</option><option value="90">90%</option><option value="100">100%</option></select></label>
+<details class="col-12"><summary>Al ge&uuml;pload? Gebruik een NZB</summary>
+<p class="form-text">Een NZB is een klein bestandje dat zegt waar bestanden al op Usenet staan. Kies hem alleen als je de bestanden al geüpload hebt, bijvoorbeeld met een ander programma: dan wordt alleen de spot geplaatst. Kies dan hierboven geen bestanden.</p>
+<label class="form-label d-block">NZB-bestand<input class="form-control" name="nzb" type="file" accept=".nzb"></label></details>
 </div>
 <button type="submit" class="btn btn-primary mt-3">Publiceren op Spotnet</button>
 <p role="status" id="status" class="mt-2 mb-0"></p>

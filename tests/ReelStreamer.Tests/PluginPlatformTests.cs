@@ -156,9 +156,7 @@ public sealed class PluginPlatformTests
             Assert.That(aan.IsSuccessStatusCode);
             Assert.That(await admin.GetFromJsonAsync<JsonElement[]>("/api/plugins/acties"), Has.Length.EqualTo(2));
             var eigen = await admin.GetFromJsonAsync<JsonElement[]>("/api/ik/plugins");
-            Assert.That(eigen!.Select(p => p.GetProperty("id").GetString()), Does.Contain("bibliotheek"));
-            var bibliotheek = await admin.GetFromJsonAsync<JsonElement>("/api/ik/plugins/bibliotheek/voorkeuren");
-            Assert.That(bibliotheek.GetProperty("waarden").GetProperty("knop").GetBoolean(), Is.False);
+            Assert.That(eigen!.Select(p => p.GetProperty("id").GetString()), Does.Not.Contain("bibliotheek"));
         }
         finally { await OpruimenAsync(data, admin, factory); }
     }

@@ -36,7 +36,7 @@ export default function ApiSleutels() {
       <ComponentCard title={<h2>API-sleutels</h2>} toolbox zonderSluiten>
         <div className="panel-content">
           {aanmelding && !aanmelding.accountsAan ? <Alert variant="info" className="mb-0">Accounts staan uit, dus sleutels zijn niet nodig.</Alert> : <>
-            <p className="text-muted">Vul een sleutel in bij de plugin in Jellyfin of Emby, in plaats van je naam en wachtwoord.</p>
+            <p className="text-muted">Genereer een sleutel voor de plugins in Jellyfin of Emby, etc.</p>
             <Form onSubmit={(e: FormEvent) => { e.preventDefault(); maak.mutate() }}>
               <InputGroup className="mb-3">
                 <Form.Control aria-label="Naam van de sleutel" placeholder="Waarvoor? Bijvoorbeeld Jellyfin woonkamer" maxLength={80} value={naam} onChange={(e) => setNaam(e.target.value)} />

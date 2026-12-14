@@ -3,7 +3,7 @@ export type Profiel = { id: string; naam: string; categorie?: number | null; sub
 
 // Volgorde is het categorienummer van de server.
 export const PROFIEL_CATEGORIEEN = [
-  { slug: 'beeld', naam: 'Beeld' }, { slug: 'muziek', naam: 'Muziek' }, { slug: 'spellen', naam: 'Spellen' }, { slug: 'applicaties', naam: 'Apps' },
+  { slug: 'beeld', naam: 'Films' }, { slug: 'muziek', naam: 'Muziek' }, { slug: 'spellen', naam: 'Spellen' }, { slug: 'applicaties', naam: 'Apps' },
 ]
 
 export function profielAdres(p: Profiel) {

@@ -2,7 +2,7 @@
 import { Badge } from 'react-bootstrap'
 
 export type TitelCijferGegevens = {
-  cijfer: number | null; imdbId: string | null; releaseDatum: string | null
+  cijfer: number | null; imdbId: string | null; releaseDatum: string | null; omschrijving?: string | null
   cijfers?: { imdb: number | null; critici: number | null; publiek: number | null }
 }
 

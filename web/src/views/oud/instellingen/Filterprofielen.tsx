@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { SubKeuze, subNaam } from './SubKeuze'
 import { profielAdres, PROFIEL_CATEGORIEEN, type Profiel } from './profielAdres'
 
 type Opslag = { actiefId: string | null; profielen: Profiel[] }
@@ -40,14 +41,14 @@ export default function Filterprofielen() {
     <p>Bewaar zoekfilters voor jezelf. Een profiel wordt toegepast op de spotlijst; je kunt er maximaal 30 bewaren.</p>
     {fout && <p role="alert">{fout}</p>}
     <div className="table-responsive"><table className="table table-sm align-middle"><thead><tr><th>Profiel</th><th>Filters</th><th>Acties</th></tr></thead><tbody>
-      {bron.profielen.map(p => <tr key={p.id}><td>{p.naam}{p.id === bron.actiefId && <span className="badge text-bg-primary ms-2">Actief</span>}</td><td>{[p.categorie == null ? null : PROFIEL_CATEGORIEEN[p.categorie]?.naam, p.sub, p.veld, p.jaar, p.sorteer, p.minimumCijfer == null ? null : `cijfer ≥ ${p.minimumCijfer}`].filter(Boolean).join(' · ') || 'Geen extra filter'}</td><td className="d-flex gap-2"><button className="btn btn-sm btn-primary" type="button" onClick={() => toepas(p)}>Toepassen</button><button className="btn btn-sm btn-outline-danger" type="button" onClick={() => bewaar(bron.profielen.filter(x => x.id !== p.id), bron.actiefId === p.id ? null : bron.actiefId)}>Verwijderen</button></td></tr>)}
+      {bron.profielen.map(p => <tr key={p.id}><td>{p.naam}{p.id === bron.actiefId && <span className="badge text-bg-primary ms-2">Actief</span>}</td><td>{[p.categorie == null ? null : PROFIEL_CATEGORIEEN[p.categorie]?.naam, ...(p.sub ?? '').split(',').filter(Boolean).map(c => subNaam(PROFIEL_CATEGORIEEN[p.categorie ?? -1]?.slug, c)), p.veld, p.jaar, p.sorteer, p.minimumCijfer == null ? null : `cijfer ≥ ${p.minimumCijfer}`].filter(Boolean).join(' · ') || 'Geen extra filter'}</td><td className="d-flex gap-2"><button className="btn btn-sm btn-primary" type="button" onClick={() => toepas(p)}>Toepassen</button><button className="btn btn-sm btn-outline-danger" type="button" onClick={() => bewaar(bron.profielen.filter(x => x.id !== p.id), bron.actiefId === p.id ? null : bron.actiefId)}>Verwijderen</button></td></tr>)}
       {bron.profielen.length === 0 && <tr><td colSpan={3}>Nog geen zoekprofielen.</td></tr>}
     </tbody></table></div>
     <h3 className="h5">Nieuw profiel</h3>
     <div className="row g-2">
       <label className="col-md-4">Naam<input className="form-control" value={naam} maxLength={60} onChange={e => zetNaam(e.target.value)} /></label>
-      <label className="col-md-4">Categorie<select className="form-select" value={categorie} onChange={e => zetCategorie(e.target.value)}><option value="">Alle</option>{PROFIEL_CATEGORIEEN.map((c, nr) => <option key={c.slug} value={nr}>{c.naam}</option>)}</select></label>
-      <label className="col-md-4">Subcategoriecodes (alleen met een categorie)<input className="form-control" value={sub} placeholder="a9,b4" onChange={e => zetSub(e.target.value)} /></label>
+      <label className="col-md-4">Categorie<select className="form-select" value={categorie} onChange={e => { zetCategorie(e.target.value); zetSub('') }}><option value="">Alle</option>{PROFIEL_CATEGORIEEN.map((c, nr) => <option key={c.slug} value={nr}>{c.naam}</option>)}</select></label>
+      <div className="col-md-4"><SubKeuze slug={categorie ? PROFIEL_CATEGORIEEN[Number(categorie)].slug : undefined} waarde={sub} wijzig={zetSub} /></div>
       <label className="col-md-4">Spotter<input className="form-control" value={poster} onChange={e => zetPoster(e.target.value)} /></label>
       <label className="col-md-4">Zoeken in<select className="form-select" value={veld} onChange={e => zetVeld(e.target.value)}><option value="">Alles</option><option value="titel">Titel</option><option value="spotter">Spotter</option></select></label>
       <label className="col-md-4">Jaar of bereik<input className="form-control" value={jaar} placeholder="2010 of 2005-2010" onChange={e => zetJaar(e.target.value)} /></label>

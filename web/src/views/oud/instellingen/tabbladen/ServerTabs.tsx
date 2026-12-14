@@ -19,10 +19,10 @@ import { proxiesApi } from '@/api/proxies'
 
 function Verbindingen() {
   const [vraag, bijwerken] = useInstelling(queryKey, () => verbindingenApi.lees())
-  return <>
-    <Laad vraag={vraag} laden="NewsServer laden…" mislukt="De instellingen van de NewsServer konden niet worden geladen.">{(b) => <Formulier bron={b} bijwerken={bijwerken} />}</Laad>
-    <Controle />
-  </>
+  const [controleVraag, controleBijwerken] = useInstelling(['instellingen', 'controle'], api.controleInstellingen)
+  return <Laad vraag={vraag} laden="NewsServer laden…" mislukt="De instellingen van de NewsServer konden niet worden geladen.">
+    {(b) => <Formulier bron={b} bijwerken={bijwerken} controlePaneel={controleVraag.data && <ControleFormulier bron={controleVraag.data} bijwerken={controleBijwerken} />} />}
+  </Laad>
 }
 
 function Posters() {
@@ -32,11 +32,6 @@ function Posters() {
     {/* pas tonen als de server dit kent */}
     {b.cijferSleutelIngesteld !== undefined && <CijferSleutel bron={b} bijwerken={bijwerken} />}
   </>}</Laad>
-}
-
-function Controle() {
-  const [vraag, bijwerken] = useInstelling(['instellingen', 'controle'], api.controleInstellingen)
-  return <Laad vraag={vraag} laden="Usenet-controle laden…" mislukt="Usenet-controle kon niet worden geladen.">{(b) => <ControleFormulier bron={b} bijwerken={bijwerken} />}</Laad>
 }
 
 function Downloadmap() {

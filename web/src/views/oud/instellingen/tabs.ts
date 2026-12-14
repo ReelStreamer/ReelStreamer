@@ -6,7 +6,7 @@ export const SERVER_INSTELLINGEN_TABS = [
 ] as const
 
 export const PERSOONLIJKE_INSTELLINGEN_TABS = [
-  ['speler', 'Speler'], ['weergave', 'Weergave'], ['release', 'Releasekeuze'], ['filters', 'Zoekprofielen'],
+  ['speler', 'Speler'], ['weergave', 'Weergave'], ['release', 'Releasekeuze'], ['filters', 'Zoekprofielen'], ['pluginvoorkeuren', 'Mijn pluginvoorkeuren'],
 ] as const
 
 export const INSTELLINGEN_TABS = [...SERVER_INSTELLINGEN_TABS, ...PERSOONLIJKE_INSTELLINGEN_TABS] as const
