@@ -26,6 +26,7 @@ html,body{background:transparent!important;margin:0;min-height:0}body::before,bo
 <div class="panel"><div class="panel-hdr"><h2>Bestanden</h2></div><div class="panel-container"><div class="panel-content">
 <div class="row g-3">
 <label class="col-12 form-label">Bestanden om te uploaden<input class="form-control" name="bestanden" type="file" multiple></label>
+<div class="col-12"><ul class="list-group" id="bestandenlijst"></ul><div id="bestandentotaal" class="form-text"></div></div>
 <label class="col-md-6 form-label">Inpakken in delen (zonder compressie)<select class="form-select" name="inpakken"><option value="auto">Automatisch (RAR, anders 7z)</option><option value="nee">Niet inpakken</option></select></label>
 <label class="col-md-6 form-label">Herstelbestanden (PAR2), % van de grootte; 0 = geen<input class="form-control" name="par2" type="number" min="0" max="100" step="1" value="10" required></label>
 <label class="col-12 form-label">Of een bestaande NZB<input class="form-control" name="nzb" type="file" accept=".nzb"></label>
