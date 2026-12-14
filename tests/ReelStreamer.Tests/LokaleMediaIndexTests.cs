@@ -6,6 +6,27 @@ namespace ReelStreamer.Tests;
 public class LokaleMediaIndexTests
 {
     [Test]
+    public async Task HerindexeertDeHeleMapEnVernieuwtOokHetOverzicht()
+    {
+        var map = Directory.CreateTempSubdirectory("index-volledig-").FullName;
+        try
+        {
+            var muziek = new Regel("Muziek", Directory.CreateDirectory(Path.Combine(map, "Muziek")).FullName);
+            var films = new Regel("Films", Directory.CreateDirectory(Path.Combine(map, "Films")).FullName);
+            var index = new MediaIndex(TimeSpan.FromMinutes(5));
+            Assert.That((await index.LeesAsync([muziek], false, default)).Single().Bestanden, Is.Empty);
+
+            for (var nr = 0; nr < 5001; nr++)
+                File.WriteAllBytes(Path.Combine(muziek.Map, $"{nr}.mp3"), []);
+
+            await index.LeesAsync([muziek, films], true, default);
+            var overzicht = await index.LeesAsync([muziek], false, default);
+            Assert.That(overzicht.Single().Bestanden, Has.Count.EqualTo(5001));
+        }
+        finally { Directory.Delete(map, true); }
+    }
+
+    [Test]
     public async Task Indexeert_EnEenKapotteMapHoudtDeRestNietTegen()
     {
         var map = Directory.CreateTempSubdirectory("index-").FullName;

@@ -12,7 +12,7 @@ const SOORTEN: Record<string, Categorie> = { films: 'beeld', series: 'series', m
 const ALLEEN_SPOTS = ['subfilters', 'favorieteSpotters', 'bewaard', 'jaar', 'poster', 'minimumCijfer', 'beginletter', 'alleenSeries', 'perSerie', 'veld']
 
 export const lokaleTitel = (l: Lokaal) => l.pad.split(/[\\/]/).pop()!.replace(/\.[^.]+$/, '').replace(/[._]+/g, ' ')
-export const lokaalUrl = (l: Lokaal, route: 'bestand' | 'omzetten' = 'bestand') =>
+export const lokaalUrl = (l: Lokaal, route: 'bestand' | 'omzetten' | 'poster' = 'bestand') =>
   `/api/plugin/lokalemedia/${route}?soort=${encodeURIComponent(l.soort)}&pad=${encodeURIComponent(l.pad)}`
 
 export function useLokaal() {
