@@ -1,8 +1,8 @@
-# 075 - Verslag: skelet `JellyfinNZBReciever`
+# 075 - Verslag: skelet `JellyfinReelReciever`
 
 ## Opgezet
 
-- Aparte repo `D:\Project\NZBRecievers` (privérepo `strammermax/NZBRecievers`) met `JellyfinNZBReciever` en later `KodiNZBReciever`.
+- Aparte repo `D:\Project\ReelRecievers` (privérepo `strammermax/ReelRecievers`) met `JellyfinReelReciever` en later `KodiReelReciever`.
   ReelStreamer blijft een eigen repo.
 - Versie 0.1.0.0 (kaal skelet) staat in `strammermax/jellyfin-plugins`.
 - Versie 0.2.0.0 (lokaal): aanmelden bij ReelStreamer, films zoeken met posters, toevoegen als `.strm`.
