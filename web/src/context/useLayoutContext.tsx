@@ -15,7 +15,7 @@ const INIT_STATE: LayoutState = {
   darkNavigation: true,
   colorblindMode: false,
   highContrastMode: false,
-  selectedTheme: 'default',
+  selectedTheme: 'glass',
 }
 
 const LayoutContext = createContext<LayoutType | undefined>(undefined)
