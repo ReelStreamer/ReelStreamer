@@ -1,9 +1,9 @@
 # Aider-opdracht 006 — NUnit-tests voor ReleaseKeuze.Resolutie (PvA 5.1)
 
-Bewerk: tests/NZBstreamer.Tests/ReleaseResolutieTests.cs
-Lees: src/NZBstreamer.Core/Spotnet/ReleaseKeuze.cs
+Bewerk: tests/ReelStreamer.Tests/ReleaseResolutieTests.cs
+Lees: src/ReelStreamer.Core/Spotnet/ReleaseKeuze.cs
 
-Schrijf een NIEUW bestand `tests/NZBstreamer.Tests/ReleaseResolutieTests.cs`. Wijzig GEEN andere bestanden.
+Schrijf een NIEUW bestand `tests/ReelStreamer.Tests/ReleaseResolutieTests.cs`. Wijzig GEEN andere bestanden.
 
 REGELS (NUnit 4):
 - Alleen `Assert.That(waarde, Is.EqualTo(...))`. NOOIT `Assert.AreEqual`.
@@ -11,9 +11,9 @@ REGELS (NUnit 4):
 - Verzin geen verwachte waarden: gebruik precies de waarden hieronder.
 - Volg precies deze vorm:
 ```csharp
-using NZBstreamer.Core.Spotnet;
+using ReelStreamer.Core.Spotnet;
 
-namespace NZBstreamer.Tests;
+namespace ReelStreamer.Tests;
 
 public class ReleaseResolutieTests
 {

@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 /// <summary>De ingestelde map per soort.</summary>
 public static class Mappen

@@ -74,7 +74,7 @@ try {
     $bereik = if ($vorige) { "$vorige..$commit" } else { $commit }
     $regels = @(git log $bereik --no-merges --pretty='- %s' | Where-Object { $_ -notmatch '^- (Opdracht|Nachtlijst|Takenlijst|Werk verslag|Open punten|Lijst met)' })
     $changelog = Join-Path $uit 'CHANGELOG.md'
-    @("# NZBstreamer $Versie", '', "Datum: $(Get-Date -Format 'yyyy-MM-dd')", '', '## Wijzigingen', '') + $regels |
+    @("# ReelStreamer $Versie", '', "Datum: $(Get-Date -Format 'yyyy-MM-dd')", '', '## Wijzigingen', '') + $regels |
         Set-Content $changelog
 
     # 3. Bouwen: eerst alle controles, dan de pakketten. Wat los van elkaar kan, gaat tegelijk.
@@ -108,7 +108,7 @@ try {
         git push origin "${commit}:refs/heads/main"
     }
     $bestanden = @(Get-ChildItem $uit -File | Where-Object Name -ne 'bouwlog.txt' | ForEach-Object FullName)
-    gh release create $tag @bestanden --target $commit --title "NZBstreamer $Versie" --notes-file $changelog --prerelease
+    gh release create $tag @bestanden --target $commit --title "ReelStreamer $Versie" --notes-file $changelog --prerelease
 }
 finally {
     try { Stop-Transcript | Out-Null } catch { }

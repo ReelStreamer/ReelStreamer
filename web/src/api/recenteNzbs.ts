@@ -1,4 +1,4 @@
-const SLEUTEL = 'nzbstreamer.recentNzb'
+const SLEUTEL = 'reelstreamer.recentNzb'
 
 export interface RecenteNzb { id: string; naam: string }
 

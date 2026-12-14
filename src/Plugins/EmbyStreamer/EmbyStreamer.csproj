@@ -3,12 +3,12 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <AssemblyName>embystreamer</AssemblyName>
-    <RootNamespace>NZBstreamer.Plugins.EmbyStreamer</RootNamespace>
+    <RootNamespace>ReelStreamer.Plugins.EmbyStreamer</RootNamespace>
     <PublishAot>true</PublishAot>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\NZBstreamer.PluginSdk\NZBstreamer.PluginSdk.csproj" />
-    <ProjectReference Include="..\..\NZBstreamer.Streamer\NZBstreamer.Streamer.csproj" />
+    <ProjectReference Include="..\..\ReelStreamer.PluginSdk\ReelStreamer.PluginSdk.csproj" />
+    <ProjectReference Include="..\..\ReelStreamer.Streamer\ReelStreamer.Streamer.csproj" />
     <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

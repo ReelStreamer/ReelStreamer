@@ -14,7 +14,7 @@ ophalen van een eigen download (`/api/download/{id}`, `/download/{id}/bestanden`
 werken zoals nu: dat heeft elke gebruiker nodig voor DDL en afspelen.
 
 ## Techniek (server)
-`src/NZBstreamer.Server/Program.cs`, de middleware rond regel 165-184 (`gebruikerRoute`/`gedeeld`). `/api/download`
+`src/ReelStreamer.Server/Program.cs`, de middleware rond regel 165-184 (`gebruikerRoute`/`gedeeld`). `/api/download`
 valt nu onder `gedeeld` (prefix-match raakt alles eronder). Voeg een aparte voorwaarde toe die alleen het kale
 overzicht-GET (`pad == "/api/download"` met `HttpMethods.IsGet`) bij `gebruikerRoute` indeelt, vóór de algemene
 `gedeeld`-prefixmatch, zodat de rest van `/api/download/...` gewoon gedeeld blijft.

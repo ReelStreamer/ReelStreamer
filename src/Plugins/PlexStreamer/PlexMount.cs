@@ -7,7 +7,7 @@ using Fsp;
 using Fsp.Interop;
 using FileInfo = Fsp.Interop.FileInfo;
 
-namespace NZBstreamer.Plugins.PlexStreamer;
+namespace ReelStreamer.Plugins.PlexStreamer;
 
 public static class PlexMount
 {

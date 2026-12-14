@@ -9,7 +9,7 @@ Alleen `src/`, `tests/`, `docs/` en `plugins.ps1`, **niet** `web/`. Geen `git ad
 lokaal committen (per stap), niet pushen. Native AOT: alles geregistreerd; server en plugin na elke stap echt starten.
 De ingebouwde bibliotheek in de kern **blijft nog staan** tot Claude de schermen heeft omgezet.
 
-## Gedeeld: `src/NZBstreamer.Streamer` (bibliotheek, geen plugin)
+## Gedeeld: `src/ReelStreamer.Streamer` (bibliotheek, geen plugin)
 
 - Items beheren (toevoegen, lijst, verwijderen), eigen database in de gegevensmap van de plugin.
 - Mappen en namen zoals `StrmBibliotheek` nu (`Films/Titel (Jaar)/…`, `Series/Titel/Season 01/…`); alleen binnen de

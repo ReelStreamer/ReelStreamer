@@ -94,7 +94,7 @@ const NotificationDropdown = () => {
           <div className="small fw-bold mb-1">Bureaubladmeldingen</div>
           <Form.Check type="switch" id="browser-melding-spots" label="Nieuwe spots" checked={instellingen.nieuweSpots} disabled={!meldingenMogelijk || geblokkeerd} onChange={e => zetInstelling('nieuweSpots', e.target.checked)} />
           <Form.Check type="switch" id="browser-melding-wensen" label="Gevonden wensen" checked={instellingen.wensen} disabled={!meldingenMogelijk || geblokkeerd} onChange={e => zetInstelling('wensen', e.target.checked)} />
-          {!meldingenMogelijk && <p className="small text-muted mb-0">{window.isSecureContext === false ? 'Open NZBstreamer via HTTPS om bureaubladmeldingen in te schakelen.' : 'Deze browser ondersteunt hier geen bureaubladmeldingen.'}</p>}
+          {!meldingenMogelijk && <p className="small text-muted mb-0">{window.isSecureContext === false ? 'Open ReelStreamer via HTTPS om bureaubladmeldingen in te schakelen.' : 'Deze browser ondersteunt hier geen bureaubladmeldingen.'}</p>}
           {meldingenMogelijk && (geblokkeerd || toestemmingOntbreekt) && <p className="small text-muted mb-0">Geef deze site toestemming voor meldingen in je browser.</p>}
         </div>
         <Tabs activeKey={tab} onSelect={sleutel => { if (sleutel) zetTab(sleutel) }} className="nav-tabs-clean">

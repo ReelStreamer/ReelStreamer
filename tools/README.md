@@ -1,6 +1,6 @@
 # tools — externe hulpprogramma's
 
-Alle programma's van anderen die NZBstreamer aanroept, staan hier. Ze worden **ongewijzigd** gebruikt en alleen
+Alle programma's van anderen die ReelStreamer aanroept, staan hier. Ze worden **ongewijzigd** gebruikt en alleen
 als los proces gestart (geen code van ons erin). De server zoekt eerst hier, dan in `PATH`.
 
 Volgorde bij zoeken: `<server-map>/tools/<os>/`, `<server-map>/tools/`, `tools/<os>/` in een bovenliggende map

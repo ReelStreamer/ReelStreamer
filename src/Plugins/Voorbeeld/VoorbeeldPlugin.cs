@@ -1,7 +1,7 @@
 using System.Text.Json;
-using NZBstreamer.PluginSdk;
+using ReelStreamer.PluginSdk;
 
-namespace NZBstreamer.Plugins.Voorbeeld;
+namespace ReelStreamer.Plugins.Voorbeeld;
 
 /// <summary>Bereikbaar via de kern op <c>/api/plugin/voorbeeld/hallo</c>.</summary>
 public static class VoorbeeldPlugin

@@ -31,7 +31,7 @@ const ServerUpdateWaarschuwing = () => {
   }, [update])
   if (!update) return null
   return <div className="alert alert-warning position-fixed top-0 start-50 translate-middle-x mt-3 shadow" role="alert" aria-live="assertive" style={{ zIndex: 1100, width: 'min(46rem, calc(100vw - 2rem))' }}>
-    <div className="d-flex justify-content-between align-items-start gap-3"><span><strong>Serverherstart aangekondigd.</strong> NZBstreamer werkt bij naar versie {update.nieuwsteVersie ?? 'de nieuwste versie'} en start zo opnieuw.</span><button type="button" className="btn-close" aria-label="Melding sluiten" onClick={() => zetUpdate(null)} /></div>
+    <div className="d-flex justify-content-between align-items-start gap-3"><span><strong>Serverherstart aangekondigd.</strong> ReelStreamer werkt bij naar versie {update.nieuwsteVersie ?? 'de nieuwste versie'} en start zo opnieuw.</span><button type="button" className="btn-close" aria-label="Melding sluiten" onClick={() => zetUpdate(null)} /></div>
   </div>
 }
 
@@ -40,7 +40,7 @@ const GeenServer = ({ opnieuw }: { opnieuw: () => void }) => {
     const timer = window.setInterval(opnieuw, 3000)
     return () => window.clearInterval(timer)
   }, [opnieuw])
-  return <Splash melding="Server niet bereikbaar. NZBstreamer probeert het opnieuw…" />
+  return <Splash melding="Server niet bereikbaar. ReelStreamer probeert het opnieuw…" />
 }
 
 const App = () => {

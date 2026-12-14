@@ -1,9 +1,9 @@
 # Aider-opdracht 004 — NUnit-tests voor zoekvraag en reactiekoppen (PvA 1.8)
 
-Bewerk: tests/NZBstreamer.Tests/SpotZoekReactieTests.cs
-Lees: src/NZBstreamer.Core/Spotnet/SpotReacties.cs (SpotIndex.cs is te groot voor het model; de methode staat hieronder)
+Bewerk: tests/ReelStreamer.Tests/SpotZoekReactieTests.cs
+Lees: src/ReelStreamer.Core/Spotnet/SpotReacties.cs (SpotIndex.cs is te groot voor het model; de methode staat hieronder)
 
-Schrijf een NIEUW bestand `tests/NZBstreamer.Tests/SpotZoekReactieTests.cs`. Wijzig GEEN andere bestanden.
+Schrijf een NIEUW bestand `tests/ReelStreamer.Tests/SpotZoekReactieTests.cs`. Wijzig GEEN andere bestanden.
 
 REGELS (NUnit 4):
 - Alleen `Assert.That(waarde, Is.EqualTo(...))`, `Is.Null`, `Is.Not.Null`, `Is.True`, `Is.False`. NOOIT `Assert.AreEqual`, `Assert.IsTrue`, `Assert.IsNull`.
@@ -11,10 +11,10 @@ REGELS (NUnit 4):
 - Verzin geen verwachte waarden: gebruik precies de waarden hieronder.
 - Volg precies deze vorm:
 ```csharp
-using NZBstreamer.Core.Nntp;
-using NZBstreamer.Core.Spotnet;
+using ReelStreamer.Core.Nntp;
+using ReelStreamer.Core.Spotnet;
 
-namespace NZBstreamer.Tests;
+namespace ReelStreamer.Tests;
 
 public class SpotZoekReactieTests
 {

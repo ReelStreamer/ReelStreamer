@@ -120,7 +120,7 @@ $doc = [Collections.Generic.List[string]]::new()
 $doc.Add('# Functioneel overzicht: Start (Loek) en onze Start-plugins')
 $doc.Add('')
 $doc.Add("Gemaakt door de PC (lokaal model $Model) op $(Get-Date -Format 'yyyy-MM-dd'). In eigen woorden; geen code of teksten van Loek.")
-$doc.Add('Doel: per pagina weten welke functies NZBstreamer moet hebben (vergelijk met docs/pva.md en docs/instellingen.md).')
+$doc.Add('Doel: per pagina weten welke functies ReelStreamer moet hebben (vergelijk met docs/pva.md en docs/instellingen.md).')
 $doc.Add('')
 foreach ($g in $regels | Group-Object Groep | Sort-Object { if ($_.Name -eq 'Start') { '0' } else { $_.Name } }) {
     $doc.Add("## $(if ($g.Name -eq 'Start') { 'Start (Loek)' } else { 'Plugin: ' + $g.Name.Substring(7) })")

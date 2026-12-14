@@ -25,7 +25,7 @@ describe('favoriete spotters', () => {
   })
 
   it('leest ongeldige JSON veilig als een lege lijst', () => {
-    globalThis.localStorage.setItem('nzbstreamer-favoriete-spotters', '{')
+    globalThis.localStorage.setItem('reelstreamer-favoriete-spotters', '{')
     expect(leesFavorieteSpotters()).toEqual([])
   })
 })

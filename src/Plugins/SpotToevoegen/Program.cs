@@ -1,8 +1,8 @@
 using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using NZBstreamer.PluginSdk;
-using NZBstreamer.Plugins.SpotToevoegen;
+using ReelStreamer.PluginSdk;
+using ReelStreamer.Plugins.SpotToevoegen;
 
 var builder = Plugin.Bouwer(args);
 var app = builder.Build().MetHealth();

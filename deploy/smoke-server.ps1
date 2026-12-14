@@ -1,24 +1,24 @@
 param([Parameter(Mandatory)][string]$Map)
 $ErrorActionPreference = 'Stop'
 $Map = (Resolve-Path -LiteralPath $Map).Path
-$serverPath = Join-Path $Map 'nzbstreamer-server.exe'
-if (-not (Test-Path -LiteralPath $serverPath)) { $serverPath = Join-Path $Map 'nzbstreamer.exe' }
-if (-not (Test-Path -LiteralPath $serverPath)) { $serverPath = Join-Path $Map 'nzbstreamer' }
-if (-not (Test-Path -LiteralPath $serverPath) -and (Test-Path -LiteralPath (Join-Path $Map 'nzbstreamer.dll'))) { $serverPath = (Get-Command dotnet).Source }
+$serverPath = Join-Path $Map 'reelstreamer-server.exe'
+if (-not (Test-Path -LiteralPath $serverPath)) { $serverPath = Join-Path $Map 'reelstreamer.exe' }
+if (-not (Test-Path -LiteralPath $serverPath)) { $serverPath = Join-Path $Map 'reelstreamer' }
+if (-not (Test-Path -LiteralPath $serverPath) -and (Test-Path -LiteralPath (Join-Path $Map 'reelstreamer.dll'))) { $serverPath = (Get-Command dotnet).Source }
 if (-not (Test-Path -LiteralPath $serverPath)) { throw "Serverprogramma ontbreekt in $Map" }
 
 $listener = [Net.Sockets.TcpListener]::new([Net.IPAddress]::Loopback, 0)
 $listener.Start()
 $port = ([Net.IPEndPoint]$listener.LocalEndpoint).Port
 $listener.Stop()
-$dataMap = Join-Path ([IO.Path]::GetTempPath()) "nzbstreamer-smoke-$([guid]::NewGuid().ToString('N'))"
+$dataMap = Join-Path ([IO.Path]::GetTempPath()) "reelstreamer-smoke-$([guid]::NewGuid().ToString('N'))"
 $start = [Diagnostics.ProcessStartInfo]::new($serverPath)
 $start.WorkingDirectory = $Map
 $start.UseShellExecute = $false
 $start.CreateNoWindow = $true
 $start.RedirectStandardOutput = $true
 $start.RedirectStandardError = $true
-if ((Split-Path -Leaf $serverPath) -eq 'dotnet.exe' -or (Split-Path -Leaf $serverPath) -eq 'dotnet') { $start.ArgumentList.Add((Join-Path $Map 'nzbstreamer.dll')) }
+if ((Split-Path -Leaf $serverPath) -eq 'dotnet.exe' -or (Split-Path -Leaf $serverPath) -eq 'dotnet') { $start.ArgumentList.Add((Join-Path $Map 'reelstreamer.dll')) }
 $start.ArgumentList.Add('--urls')
 $start.ArgumentList.Add("http://127.0.0.1:$port")
 $start.ArgumentList.Add('--Data')

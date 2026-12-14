@@ -1,6 +1,6 @@
 # Plugins schrijven
 
-Een plugin is een **los programma** dat de NZBstreamer-server start en in leven houdt. Crasht een plugin, dan draait de
+Een plugin is een **los programma** dat de ReelStreamer-server start en in leven houdt. Crasht een plugin, dan draait de
 server gewoon door en herstart hem (wachttijd loopt op tot 60 s). Plugins mogen elke taal gebruiken; met .NET is het
 het makkelijkst via de Plugin-SDK.
 
@@ -8,7 +8,7 @@ het makkelijkst via de Plugin-SDK.
 ```sh
 dotnet new install ./templates/plugin          # één keer
 cd src/Plugins
-dotnet new nzbstreamer-plugin -n Ondertitels   # maakt src/Plugins/Ondertitels
+dotnet new reelstreamer-plugin -n Ondertitels   # maakt src/Plugins/Ondertitels
 dotnet publish Ondertitels -c Release -r linux-x64 -o <data>/plugins/ondertitels
 ```
 Herstart de server: hij leest `data/plugins/*/plugin.json` en start elke geldige plugin.
@@ -38,11 +38,11 @@ alleen de plugin zelf krijgt de waarde. Waarden staan in `data/plugin-instelling
 ## Wat de plugin meekrijgt
 | Omgevingsvariabele | Betekenis |
 |---|---|
-| `NZBSTREAMER_POORT` | Luister op **127.0.0.1** op deze poort |
-| `NZBSTREAMER_URL` | Adres van de server (kern-API) |
-| `NZBSTREAMER_TOKEN` | Eigen token: stuur mee als kop `X-Plugin-Token` naar de kern-API |
-| `NZBSTREAMER_DATA` | Eigen gegevensmap (`data/plugin-data/<id>`); de uitvoer van de plugin staat in `plugin.log` |
-| `NZBSTREAMER_PLUGIN` | Het id |
+| `REELSTREAMER_POORT` | Luister op **127.0.0.1** op deze poort |
+| `REELSTREAMER_URL` | Adres van de server (kern-API) |
+| `REELSTREAMER_TOKEN` | Eigen token: stuur mee als kop `X-Plugin-Token` naar de kern-API |
+| `REELSTREAMER_DATA` | Eigen gegevensmap (`data/plugin-data/<id>`); de uitvoer van de plugin staat in `plugin.log` |
+| `REELSTREAMER_PLUGIN` | Het id |
 
 De plugin moet `GET /health` beantwoorden met 200; de server wacht daar maximaal 15 s op.
 

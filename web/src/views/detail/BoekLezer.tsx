@@ -4,7 +4,7 @@ import { Alert, Button } from 'react-bootstrap'
 import type { Boek } from './epub'
 
 const BoekLezer = ({ boek, titel }: { boek: Boek; titel: string }) => {
-  const sleutel = `nzbstreamer.boek.${titel}`
+  const sleutel = `reelstreamer.boek.${titel}`
   const [nr, setNr] = useState(() => Math.min(boek.aantal - 1, Number(localStorage.getItem(sleutel)) || 0))
   const [html, setHtml] = useState('')
   const [fout, setFout] = useState('')

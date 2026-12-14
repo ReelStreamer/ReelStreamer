@@ -16,11 +16,11 @@ Niet zelf doen: pushen, taggen, publiceren, spots of reacties plaatsen, licentie
 ## Regels
 
 - Alleen `src/`, `tests/`, `docs/` en `plugins.ps1`. **Niet** `web/`.
-- Van Claude en nog niet gecommit, dus niet wijzigen of committen: `src/NZBstreamer.Core/Rar/*`,
-  `src/NZBstreamer.Core/Streamen/StreamSessies.cs`, `.gitignore`, `tests/NZBstreamer.Tests/RarWachtwoordTests.cs`,
-  `tests/NZBstreamer.Tests/testdata/rar/r4-wachtwoord-*`.
+- Van Claude en nog niet gecommit, dus niet wijzigen of committen: `src/ReelStreamer.Core/Rar/*`,
+  `src/ReelStreamer.Core/Streamen/StreamSessies.cs`, `.gitignore`, `tests/ReelStreamer.Tests/RarWachtwoordTests.cs`,
+  `tests/ReelStreamer.Tests/testdata/rar/r4-wachtwoord-*`.
 - Geen `git add -A`, `stash`, `clean`, `reset` of `checkout --`. Per opdracht eigen bestanden bij naam committen,
-  lokaal; niet pushen. Eerst `dotnet test tests/NZBstreamer.Tests` groen.
+  lokaal; niet pushen. Eerst `dotnet test tests/ReelStreamer.Tests` groen.
 - Test op een eigen tijdelijke server en datamap; de server van de eigenaar (poort 8100) niet stoppen of wijzigen.
 - Niets publiceren of posten. Geen geheimen lezen of loggen. Niets uit Start (Loek) overnemen.
 - Native AOT: alle DTO's registreren en de routes echt aanroepen.

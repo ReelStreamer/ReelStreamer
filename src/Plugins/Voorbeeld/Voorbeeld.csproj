@@ -4,11 +4,11 @@
     <TargetFramework>net10.0</TargetFramework>
     <OutputType>Exe</OutputType>
     <AssemblyName>voorbeeld</AssemblyName>
-    <RootNamespace>NZBstreamer.Plugins.Voorbeeld</RootNamespace>
+    <RootNamespace>ReelStreamer.Plugins.Voorbeeld</RootNamespace>
     <PublishAot>true</PublishAot>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\..\NZBstreamer.PluginSdk\NZBstreamer.PluginSdk.csproj" />
+    <ProjectReference Include="..\..\ReelStreamer.PluginSdk\ReelStreamer.PluginSdk.csproj" />
     <None Update="plugin.json" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

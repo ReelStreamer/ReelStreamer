@@ -1,9 +1,9 @@
 using System.Security.Cryptography;
 using System.Text;
 using System.Xml.Linq;
-using NZBstreamer.Core.Yenc;
+using ReelStreamer.Core.Yenc;
 
-namespace NZBstreamer.Plugins.SpotToevoegen;
+namespace ReelStreamer.Plugins.SpotToevoegen;
 
 /// <summary>Zet bestanden om in yEnc-artikelen en houdt de bijbehorende NZB bij. Leest per deel, niet alles tegelijk.</summary>
 public sealed class BestandArtikelen(string afzender, int deelGrootte = 512 * 1024)

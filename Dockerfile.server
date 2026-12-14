@@ -1,12 +1,12 @@
-# NZBstreamer Native AOT-server zonder ingebouwde webclient.
+# ReelStreamer Native AOT-server zonder ingebouwde webclient.
 # Optionele VAAPI-GPU: compose documenteert het doorgeven van /dev/dri en de hostgroepen video/render.
 # Zonder GPU blijft het standaardgedrag actief en wordt compatibele video gekopieerd.
 FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
 RUN apt-get update && apt-get install -y --no-install-recommends clang zlib1g-dev && rm -rf /var/lib/apt/lists/*
 WORKDIR /src
-COPY Directory.Build.props NZBstreamer.slnx ./
+COPY Directory.Build.props ReelStreamer.slnx ./
 COPY src/ src/
-RUN dotnet publish src/NZBstreamer.Server -c Release -o /app
+RUN dotnet publish src/ReelStreamer.Server -c Release -o /app
 
 FROM mcr.microsoft.com/dotnet/aspnet:10.0-noble
 RUN apt-get update && apt-get install -y --no-install-recommends 7zip par2 ffmpeg && rm -rf /var/lib/apt/lists/*
@@ -17,4 +17,4 @@ RUN mkdir -p /data && chown app:app /data
 VOLUME /data
 EXPOSE 8100
 USER app
-ENTRYPOINT ["/app/nzbstreamer", "--urls", "http://0.0.0.0:8100"]
+ENTRYPOINT ["/app/reelstreamer", "--urls", "http://0.0.0.0:8100"]

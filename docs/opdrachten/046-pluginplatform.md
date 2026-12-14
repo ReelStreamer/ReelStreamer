@@ -58,7 +58,7 @@ Nieuw optioneel veld in `plugin.json`:
 
 ## 4. SDK, voorbeeld en documentatie
 
-- `NZBstreamer.PluginSdk`: methodes voor de nieuwe kern-routes, en `MapGebeurtenis` / `MapActie`.
+- `ReelStreamer.PluginSdk`: methodes voor de nieuwe kern-routes, en `MapGebeurtenis` / `MapActie`.
 - `src/Plugins/Voorbeeld` en `templates/plugin`: één voorbeeldactie en één gebeurtenis.
 - `docs/plugins.md` bijwerken.
 - Contract voor de webclient in `web/src/api/typen.ts` **niet** zelf wijzigen: beschrijf de vormen in `docs/plugins.md`.

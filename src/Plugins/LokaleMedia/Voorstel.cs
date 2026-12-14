@@ -1,6 +1,6 @@
-using NZBstreamer.Core.Bibliotheek;
+using ReelStreamer.Core.Bibliotheek;
 
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 /// <summary>Stelt uit de titel en de bestandsnamen de soort en de doelmap voor; de gebruiker kan beide aanpassen.</summary>
 public static class Voorstel

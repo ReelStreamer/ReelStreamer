@@ -7,7 +7,7 @@ import { basename, join, resolve, sep } from 'node:path'
 const argument = process.argv[2]
 if (!argument) throw new Error('Gebruik: node deploy/browser-smoke.mjs <uitgepakte-map>')
 const map = resolve(argument)
-const serverPath = ['nzbstreamer-server.exe', 'nzbstreamer.exe', 'nzbstreamer'].map(name => join(map, name)).find(existsSync)
+const serverPath = ['reelstreamer-server.exe', 'reelstreamer.exe', 'reelstreamer'].map(name => join(map, name)).find(existsSync)
 if (!serverPath) throw new Error(`Serverprogramma ontbreekt in ${map}`)
 
 const chromePath = process.env.CHROME_PATH ?? [
@@ -54,13 +54,13 @@ function ruimTijdelijkeMap(pad, voorvoegsel) {
 
 const appPort = await vrijePoort()
 const debugPort = await vrijePoort()
-const dataMap = mkdtempSync(join(tmpdir(), 'nzbstreamer-browser-smoke-'))
+const dataMap = mkdtempSync(join(tmpdir(), 'reelstreamer-browser-smoke-'))
 writeFileSync(join(dataMap, 'installatie-wizard-open'), '')
 const server = spawn(serverPath, ['--urls', `http://127.0.0.1:${appPort}`, '--Data', dataMap], { cwd: map, windowsHide: true, stdio: ['ignore', 'pipe', 'pipe'] })
 let serverLog = ''
 server.stdout.on('data', data => { serverLog += data.toString() })
 server.stderr.on('data', data => { serverLog += data.toString() })
-const browserDataMap = mkdtempSync(join(tmpdir(), 'nzbstreamer-chrome-smoke-'))
+const browserDataMap = mkdtempSync(join(tmpdir(), 'reelstreamer-chrome-smoke-'))
 const browser = spawn(chromePath, [
   '--headless=new', '--no-first-run', '--no-default-browser-check', '--disable-gpu',
   `--remote-debugging-port=${debugPort}`, `--user-data-dir=${browserDataMap}`,
@@ -129,16 +129,16 @@ try {
   const navigated = new Promise(resolve => { pending.set(nav, resolve); socket.send(JSON.stringify({ id: nav, method: 'Page.navigate', params: { url } })) })
   await navigated
   await wachtTot(() => evaluate("document.readyState === 'complete'"), 'Pagina laden')
-  await wachtTot(() => evaluate("document.body.innerText.includes('NZBstreamer instellen')"), 'Eerste-keer-wizard')
+  await wachtTot(() => evaluate("document.body.innerText.includes('ReelStreamer instellen')"), 'Eerste-keer-wizard')
   const klik = async tekst => evaluate(`(() => { const knop = [...document.querySelectorAll('button')].find(x => x.textContent.trim() === ${JSON.stringify(tekst)} && !x.disabled); if (!knop) return false; knop.click(); return true })()`)
   for (let stap = 0; stap < 6; stap++) {
     const knopTekst = stap === 0 ? 'Nieuw instellen' : 'Verder'
     await wachtTot(() => evaluate(`Boolean([...document.querySelectorAll('button')].find(x => x.textContent.trim() === ${JSON.stringify(knopTekst)} && !x.disabled))`), `Wizardstap ${stap + 1}`)
     if (!await klik(knopTekst)) throw new Error(`Wizardstap ${stap + 1} kon niet worden bevestigd.`)
-    await wachtTot(() => evaluate(`document.body.innerText.includes('Stap ${stap + 2} van 7') || document.body.innerText.includes('Naar NZBstreamer')`), `Wizardstap ${stap + 2}`)
+    await wachtTot(() => evaluate(`document.body.innerText.includes('Stap ${stap + 2} van 7') || document.body.innerText.includes('Naar ReelStreamer')`), `Wizardstap ${stap + 2}`)
   }
-  await wachtTot(() => evaluate("Boolean([...document.querySelectorAll('button')].find(x => x.textContent.includes('Naar NZBstreamer') && !x.disabled))"), 'Wizard afronden')
-  if (!await klik('Naar NZBstreamer')) throw new Error('De wizard kon niet worden afgerond.')
+  await wachtTot(() => evaluate("Boolean([...document.querySelectorAll('button')].find(x => x.textContent.includes('Naar ReelStreamer') && !x.disabled))"), 'Wizard afronden')
+  if (!await klik('Naar ReelStreamer')) throw new Error('De wizard kon niet worden afgerond.')
   await wachtTot(() => evaluate("Boolean(document.querySelector('input[type=search]'))"), 'Spotslijst')
   await wachtTot(() => evaluate("document.body.innerText.includes('Browser smoke proef')"), 'Testspot')
   const detail = ++id
@@ -151,6 +151,6 @@ try {
 } finally {
   socket?.close()
   await Promise.all([stop(browser), stop(server)])
-  ruimTijdelijkeMap(dataMap, 'nzbstreamer-browser-smoke-')
-  ruimTijdelijkeMap(browserDataMap, 'nzbstreamer-chrome-smoke-')
+  ruimTijdelijkeMap(dataMap, 'reelstreamer-browser-smoke-')
+  ruimTijdelijkeMap(browserDataMap, 'reelstreamer-chrome-smoke-')
 }

@@ -3,7 +3,7 @@
   "naam": "EmbyStreamer",
   "versie": "1.1.1",
   "programma": "embystreamer",
-  "omschrijving": "Voegt NZBstreamer-releases toe aan Emby via streambestanden.",
+  "omschrijving": "Voegt ReelStreamer-releases toe aan Emby via streambestanden.",
   "gebeurtenissen": ["spots-nieuw"],
   "instellingen": [
     { "sleutel": "map", "soort": "tekst", "label": "Bibliotheekmap", "standaard": "" },

@@ -5,9 +5,9 @@ kunnen lezen. Dit is anders dan Jellyfin/Kodi/Emby: Plex scant geen `.strm`-best
 
 ## Waar de onderdelen draaien
 
-- NZBstreamer-server en Plex Media Server kunnen op aparte machines staan.
+- ReelStreamer-server en Plex Media Server kunnen op aparte machines staan.
 - De PlexStreamer-mount moet zichtbaar zijn op de machine waar Plex Media Server draait. Een FUSE-mount op alleen de
-  NZBstreamer-machine helpt niet als Plex die map niet via een gedeelde mount kan lezen.
+  ReelStreamer-machine helpt niet als Plex die map niet via een gedeelde mount kan lezen.
 - De plugin communiceert met de lokale filesysteminterface; hij gebruikt geen Plex-private API of Plex-code.
 - Containergebruik vereist expliciete FUSE-device- en mountconfiguratie; dit is niet standaard veilig beschikbaar.
 
@@ -47,9 +47,9 @@ Bronnen: [Plex Terms of Service](https://www.plex.tv/about/privacy-legal/plex-te
 
 ## Distributiebesluit
 
-- De distributie kan de NZBstreamer-plugincode aanbieden onder de later gekozen projectlicentie.
+- De distributie kan de ReelStreamer-plugincode aanbieden onder de later gekozen projectlicentie.
 - Linux: documenteer libfuse als systeemeis; bundel geen libfuse zonder notices en compatibiliteitscontrole.
 - Windows: niet bouwen of bundelen totdat WinFsp-licentieroute en installerrechten expliciet zijn vastgesteld.
 - Plex blijft een aparte, door de gebruiker geïnstalleerde dienst; geen Plex-component wordt meegeleverd.
-- Laat de uiteindelijke combinatie beoordelen zodra de NZBstreamer-projectlicentie is gekozen. Dit document is een
+- Laat de uiteindelijke combinatie beoordelen zodra de ReelStreamer-projectlicentie is gekozen. Dit document is een
   technische inventarisatie, geen juridisch advies of licentiekeuze.

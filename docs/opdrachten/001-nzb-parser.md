@@ -1,17 +1,17 @@
 # Opdracht 001 — NZB-parser (voor Codex)
 
 ## Doel
-Een snelle, zuinige NZB-parser in `NZBstreamer.Core`, als basis voor live streamen: uit een NZB moet de server per bestand
+Een snelle, zuinige NZB-parser in `ReelStreamer.Core`, als basis voor live streamen: uit een NZB moet de server per bestand
 weten welke Usenet-artikelen (segmenten) in welke volgorde horen en hoe groot ze zijn.
 
 ## Werkwijze
 - Branch: `codex/nzb-parser` vanaf `main`. Eén pull request naar `main`.
-- Lees eerst `README.md` (architectuur, Ports & Adapters licht) en kijk naar `src/NZBstreamer.Core/Yenc` voor stijl.
+- Lees eerst `README.md` (architectuur, Ports & Adapters licht) en kijk naar `src/ReelStreamer.Core/Yenc` voor stijl.
 - Klaar = `pwsh build.ps1 -Snel` groen lokaal **en** CI groen op de PR.
 - Neem **geen** code over uit Start (Loek): die heeft geen licentie. Zelf schrijven.
 
 ## Eisen
-1. Namespace `NZBstreamer.Core.Nzb`. Publieke types:
+1. Namespace `ReelStreamer.Core.Nzb`. Publieke types:
    - `NzbDocument` (Bestanden, Metadata zoals `password`/`title` uit `<head><meta type=...>`)
    - `NzbBestand` (Onderwerp, Poster, Datum (`DateTimeOffset` uit unix-tijd), Groepen, Segmenten, **Bestandsnaam**, TotaleGrootte)
    - `NzbSegment` (Nummer, Bytes, MessageId — zonder `<` `>`)
@@ -26,7 +26,7 @@ weten welke Usenet-artikelen (segmenten) in welke volgorde horen en hoe groot ze
 6. Hulp: `NzbDocument.Sorteer()` — bestanden in logische volgorde: `.par2` achteraan, `.partNN.rar`/`.rNN`/`.7z.NNN`
    op volgnummer (part01 < part02 < part10).
 
-## Tests (NUnit, in `tests/NZBstreamer.Tests/NzbParserTests.cs`)
+## Tests (NUnit, in `tests/ReelStreamer.Tests/NzbParserTests.cs`)
 - Gewone NZB met 2 bestanden, meta-velden, groepen.
 - Zonder namespace.
 - Segmenten door elkaar + dubbel + gat (OntbrekendeSegmenten klopt).

@@ -1,6 +1,6 @@
-using NZBstreamer.PluginSdk;
-using NZBstreamer.Streamer;
-using NZBstreamer.Plugins.PlexStreamer;
+using ReelStreamer.PluginSdk;
+using ReelStreamer.Streamer;
+using ReelStreamer.Plugins.PlexStreamer;
 
 var app = Plugin.Bouwer(args).Build().MetHealth();
 var kern = app.Services.GetRequiredService<Kern>();

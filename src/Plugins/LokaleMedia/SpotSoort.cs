@@ -1,4 +1,4 @@
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 /// <summary>Bepaalt uit de categorie van een spot in welke mediamap de download hoort.</summary>
 public static class SpotSoort

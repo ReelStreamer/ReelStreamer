@@ -10,7 +10,7 @@ De eigenaar heeft het gebruik van de aangekochte template in het privéproject e
 - Bootstrap 5.3.8 en Sass 1.77.6 worden door Vite gebruikt om de template-SCSS te compileren.
 - De templatekleurmodus is donker, passend bij de bestaande schermcomponenten; het globale frame gebruikt SmartAdmin `app-wrap`, `app-header`, `app-sidebar`, `app-body` en `app-content`.
 
-## Bestaande NZBstreamer-functies behouden
+## Bestaande ReelStreamer-functies behouden
 
 De bestaande `useRoute`-hashroutes, QueryClient, schermcomponenten, NZB-openknop, serverstatus, upload/drop, spelerlogica, PWA-updatebanner en sneltoetshulp blijven de bron van gedrag. SmartAdmin levert de vormgeving en shell; de demo-router, demo-inhoud, account-/profielmenu's, dashboards en niet gebruikte templatebibliotheken zijn niet meegenomen.
 

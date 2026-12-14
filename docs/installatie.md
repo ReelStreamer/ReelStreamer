@@ -1,4 +1,4 @@
-# NZBstreamer installeren en starten
+# ReelStreamer installeren en starten
 
 ## Wat je nodig hebt
 - **.NET 10 SDK**: om de server te bouwen en te starten.
@@ -7,7 +7,7 @@
 - **Een Usenet-account**: een newsserver met gebruikersnaam en wachtwoord.
 
 ## Hulpprogramma's
-NZBstreamer roept een paar programma's van anderen aan, ongewijzigd, als los proces:
+ReelStreamer roept een paar programma's van anderen aan, ongewijzigd, als los proces:
 
 | Programma | Waarvoor |
 |---|---|
@@ -27,13 +27,13 @@ sudo apt install 7zip 7zip-rar par2 ffmpeg
 `7zip-rar` is nodig: zonder dat pakket mislukt het uitpakken van gecomprimeerde RAR-bestanden met
 "Unsupported Method" (in de app: "7-Zip code 2"). Op Debian staat het in `non-free`, op Ubuntu in `multiverse`.
 
-De plugin **Lokale media** verplaatst downloads naar je eigen mappen. Draait NZBstreamer als systemd-dienst met
-`ProtectSystem=strict`, sta die mappen dan toe in `/etc/systemd/system/nzbstreamer.service.d/lokalemedia.conf`:
+De plugin **Lokale media** verplaatst downloads naar je eigen mappen. Draait ReelStreamer als systemd-dienst met
+`ProtectSystem=strict`, sta die mappen dan toe in `/etc/systemd/system/reelstreamer.service.d/lokalemedia.conf`:
 ```ini
 [Service]
 ReadWritePaths=-/mnt/media/movies -/mnt/media/series -/mnt/media/audio
 ```
-Daarna `systemctl daemon-reload` en `systemctl restart nzbstreamer`.
+Daarna `systemctl daemon-reload` en `systemctl restart reelstreamer`.
 
 ## Starten
 ```powershell
@@ -45,18 +45,18 @@ pwsh start.ps1 -Alleen web     # alleen de webclient
 - Webclient: http://localhost:5173
 
 Stoppen: sluit de vensters. De gegevens (instellingen, spots, NZB's, downloads) staan in
-`src/NZBstreamer.Server/bin/Release/net10.0/data`.
+`src/ReelStreamer.Server/bin/Release/net10.0/data`.
 
 
 ## Met Docker
 Eén image met server, webclient en de hulpprogramma's (7-Zip, par2, ffmpeg):
 ```sh
-docker build -t nzbstreamer .
-docker run -d --name nzbstreamer -p 127.0.0.1:8100:8100 -e TrustLoopbackProxy=true -v nzbstreamer-data:/data nzbstreamer
+docker build -t reelstreamer .
+docker run -d --name reelstreamer -p 127.0.0.1:8100:8100 -e TrustLoopbackProxy=true -v reelstreamer-data:/data reelstreamer
 ```
 Open daarna http://localhost:8100. Alle gegevens staan in het volume `/data`. De poort is aan de eigen computer gebonden;
 laat hem zo zolang aanmelden uitstaat. De proxy-instelling is alleen bedoeld voor deze localhost-poortbinding.
-Na een release staat het image ook op GitHub Packages: `ghcr.io/strammermax/nzbstreamer:latest`.
+Na een release staat het image ook op GitHub Packages: `ghcr.io/strammermax/reelstreamer:latest`.
 
 Voor de streamingbibliotheek (Jellyfin/Kodi) koppel je ook een map, bijvoorbeeld `-v /media/nzb:/bibliotheek`,
 en vul je in Instellingen → Bibliotheek `/bibliotheek` en het adres van de server in.
@@ -66,8 +66,8 @@ Bij iedere GitHub-release (tag `pc-v…`) staan Windows- en Linux-pakketten met 
 beschikbaar voor x64 en arm64; Windows voor x64. De Proxmox-LXC-installer haalt de passende Linux-release automatisch op.
 Bij handmatig uitpakken op Linux kan het uitvoerrecht ontbreken; zet dat zo nodig eerst:
 ```sh
-chmod +x ./nzbstreamer
-./nzbstreamer --urls http://0.0.0.0:8100
+chmod +x ./reelstreamer
+./reelstreamer --urls http://0.0.0.0:8100
 ```
 De webclient luistert standaard mee op poort 8100. Zet de hulpprogramma's ernaast in `tools/` of installeer ze (zie hierboven).
 

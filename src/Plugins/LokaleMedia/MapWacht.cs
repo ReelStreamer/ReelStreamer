@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 public sealed record MapStand(string Map, string? Fout, DateTimeOffset Gecontroleerd);
 
@@ -40,7 +40,7 @@ public sealed class MapWacht(Func<string, string?>? proef = null, TimeSpan? gedu
         try
         {
             if (!Directory.Exists(map)) return Directory.Exists(Path.GetDirectoryName(Path.GetFullPath(map))) ? null : "De map is niet bereikbaar.";
-            var bestand = Path.Combine(map, ".nzbstreamer-controle");
+            var bestand = Path.Combine(map, ".reelstreamer-controle");
             File.WriteAllText(bestand, "");
             File.Delete(bestand);
             return null;

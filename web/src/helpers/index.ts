@@ -4,8 +4,8 @@ export const currency: CurrencyType = '$'
 
 export const currentYear = new Date().getFullYear()
 
-export const appName = 'NZBstreamer'
-export const appTitle = 'NZBstreamer'
+export const appName = 'ReelStreamer'
+export const appTitle = 'ReelStreamer'
 export const appDescription: string = ''
 
 export const author: string = ''

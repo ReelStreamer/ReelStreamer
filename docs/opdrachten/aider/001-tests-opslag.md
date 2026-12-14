@@ -1,9 +1,9 @@
 # Aider-opdracht 001 — Extra NUnit-tests voor NzbOpslag en hulpfuncties (PvA 1.8)
 
-Bewerk: tests/NZBstreamer.Tests/NzbOpslagTests.cs
-Lees: src/NZBstreamer.Core/Streamen/NzbOpslag.cs src/NZBstreamer.Core/Streamen/StreamSessies.cs tests/NZBstreamer.Tests/NzbParserTests.cs
+Bewerk: tests/ReelStreamer.Tests/NzbOpslagTests.cs
+Lees: src/ReelStreamer.Core/Streamen/NzbOpslag.cs src/ReelStreamer.Core/Streamen/StreamSessies.cs tests/ReelStreamer.Tests/NzbParserTests.cs
 
-Schrijf een NIEUW bestand `tests/NZBstreamer.Tests/NzbOpslagTests.cs` met NUnit 4-tests (namespace `NZBstreamer.Tests`,
+Schrijf een NIEUW bestand `tests/ReelStreamer.Tests/NzbOpslagTests.cs` met NUnit 4-tests (namespace `ReelStreamer.Tests`,
 `public class NzbOpslagTests`, Nederlandse testnamen zoals in de andere testbestanden, `Assert.That(...)`-stijl).
 Wijzig GEEN andere bestanden. Geen nieuwe NuGet-pakketten.
 
@@ -19,7 +19,7 @@ Test deze publieke functies:
 5. `NzbOpslag.Bewaar(byte[])` met een tijdelijke map (`Path.Combine(Path.GetTempPath(), Guid.NewGuid().ToString("N"))`,
    opruimen in `[TearDown]`):
    - twee keer dezelfde NZB-bytes geeft hetzelfde id; `Lees(id)` geeft daarna een document met 1 bestand;
-   - lege NZB `<nzb xmlns="http://www.newzbin.com/DTD/2003/nzb"/>` geeft `NzbFout` (namespace `NZBstreamer.Core.Nzb`);
+   - lege NZB `<nzb xmlns="http://www.newzbin.com/DTD/2003/nzb"/>` geeft `NzbFout` (namespace `ReelStreamer.Core.Nzb`);
    - `Lees("onbekend")` geeft null.
    Gebruik als geldige NZB een kleine string zoals in `NzbParserTests` (één file met één segment).
 

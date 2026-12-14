@@ -98,9 +98,9 @@ uit:
 Bouw pas als dit duidelijk is; beschrijf de conclusie in het verslag, ook als je besluit het (nog)
 niet te bouwen.
 
-## 12. Logo "NZBstreamer": meer ruimte tussen icoon en tekst
+## 12. Logo "ReelStreamer": meer ruimte tussen icoon en tekst
 
-Op o.a. de wizard-header en andere plekken waar het logo (afspeel-icoon + "NZBstreamer"-tekst)
+Op o.a. de wizard-header en andere plekken waar het logo (afspeel-icoon + "ReelStreamer"-tekst)
 staat: meer witruimte tussen het icoon en de tekst.
 
 ## 13. Eerste-keer-wizard (060) restylen
@@ -116,7 +116,7 @@ Op het "Welkom"-scherm (stap 1 van 7) staat nu alleen een "Verder"-knop. Voeg da
 optie toe om instellingen te importeren, die naar de bestaande importflow leidt (zie screenshot
 eigenaar, 9 december). De basis (`test.json`-import met settings/secrets, downloadmap, SABnzbd en
 plugin-ZIP-instellingen) werkt al — nog ontbrekend, zie ook `opdrachten/060-verslag.md`:
-- Catalogus uit de releases van `strammermax/NZBstreamer` laten kiezen in de eerste wizardstap,
+- Catalogus uit de releases van `strammermax/ReelStreamer` laten kiezen in de eerste wizardstap,
   in plaats van alleen een losse `test.json`.
 - Versleutelde export toevoegen als optie naast de bestaande import in die wizardstap.
 - Plugin-doelenkeuze bij het importeren (welke plugins mee-importeren/activeren).
@@ -145,11 +145,11 @@ scripts), commit-stijl, en welke delen niet open source zijn i.v.m. de SmartAdmi
 
 ## 18. LXC-hostscript bouwen (nog niet testen)
 
-`deploy/lxc/install.sh` en `deploy/lxc/nzbstreamer.service` bestaan al (opdracht 063) en draaien
+`deploy/lxc/install.sh` en `deploy/lxc/reelstreamer.service` bestaan al (opdracht 063) en draaien
 *in* de container, maar er is nog geen hostscript dat op Proxmox zelf de LXC-container aanmaakt
 en de installatie erin start. Neem `D:\Project\Start-plugin\src\Start\deploy\lxc\maak-lxc.sh` 1:1
 als patroon (`pct create` + code naar de container pushen + `install.sh` aanroepen) en pas het aan
-voor NZBstreamer (containernaam, paden, poorten). De eigenaar wil dit script later ook indienen
+voor ReelStreamer (containernaam, paden, poorten). De eigenaar wil dit script later ook indienen
 bij community-scripts.org/scripts (ProxmoxVE Community Scripts) — sluit dus qua vorm/stijl aan bij
 hun bestaande scripts.
 

@@ -1,11 +1,11 @@
-# Overdracht NZBstreamer — 7 december 2026
+# Overdracht ReelStreamer — 7 december 2026
 
 Bedoeld om op een andere pc verder te werken, ook voor een nieuwe Claude- of Codex-sessie (lees dit eerst).
 
 ## 1. Op de nieuwe pc beginnen
 
 1. Installeren: Git, PowerShell 7, .NET 10 SDK, Node 24. Voor omzetten in de speler: ffmpeg (zie `tools/README.md`).
-2. `git clone https://github.com/strammermax/NZBstreamer.git` (privérepo, dus eerst aanmelden bij GitHub).
+2. `git clone https://github.com/strammermax/ReelStreamer.git` (privérepo, dus eerst aanmelden bij GitHub).
 3. Controleren: `pwsh build.ps1 -Snel`.
 4. Starten: `start.cmd` (server op poort 8100, webclient op 5173).
 5. Plugin-ZIP's: `pwsh plugins.ps1` → `dist/plugins/`.
@@ -14,7 +14,7 @@ Bedoeld om op een andere pc verder te werken, ook voor een nieuwe Claude- of Cod
 
 | Wat | Waar op de oude pc | Hoe meenemen |
 |---|---|---|
-| Instellingen, wachtwoorden, plugininstellingen, blokkades, bewaarde spots | `src/NZBstreamer.Server/bin/Release/net10.0/data` | In de app: Instellingen → Meenemen → exporteren (eigen wachtwoord), op de nieuwe pc importeren |
+| Instellingen, wachtwoorden, plugininstellingen, blokkades, bewaarde spots | `src/ReelStreamer.Server/bin/Release/net10.0/data` | In de app: Instellingen → Meenemen → exporteren (eigen wachtwoord), op de nieuwe pc importeren |
 | Spotdatabase, NZB's, downloads | dezelfde `data`-map | Niet nodig (spots worden opnieuw opgehaald); anders de map kopiëren met de server uit |
 | Weergavevoorkeuren | in de browser | Opnieuw instellen |
 | SmartAdmin-template | `HTML-template/` | Map kopiëren; **nooit in git** |

@@ -1,10 +1,10 @@
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
-using NZBstreamer.Core.Streamen;
-using NZBstreamer.PluginSdk;
+using ReelStreamer.Core.Streamen;
+using ReelStreamer.PluginSdk;
 
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 /// <summary>Een lokaal bestand zoals het tussen de spots staat.</summary>
 public sealed record OverzichtItem(string Soort, string Pad, long Grootte, DateTimeOffset Gewijzigd);

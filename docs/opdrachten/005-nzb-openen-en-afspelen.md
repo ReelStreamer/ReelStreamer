@@ -9,7 +9,7 @@ Een gebruiker kan in de webclient een **NZB-bestand kiezen**, ziet wat erin zit,
 - **Alleen in `web/`.** Lokaal committen op `main`, **niet pushen**. Klaar = `pwsh build.ps1 -Snel` groen; melden.
 - Geen nieuwe npm-pakketten. Sober, zoals de bestaande schermen. Geen code van Start (Loek).
 
-## Server-API (bestaat al, zie `src/NZBstreamer.Server/Program.cs`)
+## Server-API (bestaat al, zie `src/ReelStreamer.Server/Program.cs`)
 ```ts
 // POST /api/nzb   body = de NZB-bytes (Content-Type application/x-nzb), max 32 MB
 //   → 200 NzbInfo | 400 { fouten: { nzb: string } } | 413 te groot

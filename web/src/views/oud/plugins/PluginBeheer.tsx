@@ -45,7 +45,7 @@ export function PluginBeheer({ extra }: { extra: Record<string, ReactNode> }) {
       const url = URL.createObjectURL(blob)
       const link = document.createElement('a')
       link.href = url
-      link.download = 'nzbstreamer-plugins.nzbsp'
+      link.download = 'reelstreamer-plugins.nzbsp'
       link.click()
       URL.revokeObjectURL(url)
       zetMeldingIsFout(false)

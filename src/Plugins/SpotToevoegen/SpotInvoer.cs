@@ -2,7 +2,7 @@ using System.Text.RegularExpressions;
 using System.Xml;
 using System.Xml.Linq;
 
-namespace NZBstreamer.Plugins.SpotToevoegen;
+namespace ReelStreamer.Plugins.SpotToevoegen;
 
 /// <summary>Wat de beheerder invult. <see cref="Categorie"/>: 1 = beeld, 2 = geluid, 3 = spellen, 4 = applicaties.</summary>
 public sealed record SpotInvoer(int Categorie, IReadOnlyList<string> SubCats, string Titel, string Afzender,

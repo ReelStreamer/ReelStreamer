@@ -1,4 +1,4 @@
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 /// <summary>Eén bestand in een mediamap; Pad is de plek binnen die map.</summary>
 public sealed record LokaalBestand(string Pad, long Grootte, DateTimeOffset Gewijzigd);

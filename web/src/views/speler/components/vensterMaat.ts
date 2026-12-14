@@ -1,6 +1,6 @@
 import { koekjesOpslag } from '../../../helpers/koekje'
 export type VensterMaten = { speler: number; lezer: number }
-const SLEUTEL = 'nzbstreamer.venster-maten'
+const SLEUTEL = 'reelstreamer.venster-maten'
 const geldig = (maat: unknown): maat is number => typeof maat === 'number' && Number.isInteger(maat) && maat >= 50 && maat <= 100 && maat % 5 === 0
 
 export function leesVensterMaten(): VensterMaten {

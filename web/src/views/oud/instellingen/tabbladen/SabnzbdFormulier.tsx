@@ -24,7 +24,7 @@ export function SabnzbdFormulier({ bron, bijwerken }: { bron: SabnzbdInstellinge
   const gewijzigd = aan !== bron.aan || url !== bron.url || Boolean(sleutel.trim()) || wissen
   return <Paneel titel="SABnzbd-verbinding"><form className={styles.formulier} onSubmit={event => { event.preventDefault(); opslaan.mutate() }}>
     <h3 className="visually-hidden">SABnzbd-verbinding</h3>
-    <p>NZBstreamer stuurt NZB-bestanden rechtstreeks naar de SABnzbd-wachtrij. De API-sleutel wordt alleen op de server opgeslagen.</p>
+    <p>ReelStreamer stuurt NZB-bestanden rechtstreeks naar de SABnzbd-wachtrij. De API-sleutel wordt alleen op de server opgeslagen.</p>
     <label><span className="form-check form-switch d-inline-block mb-0 me-2 align-middle"><input role="switch" className="form-check-input" type="checkbox" checked={aan} onChange={event => { zetAan(event.target.checked); zetMelding('') }} /></span> SABnzbd gebruiken</label>
     {!aan && <p className={styles.afgeleid}>Uit: de SABnzbd-knoppen zijn verborgen en er wordt niets verstuurd. Adres en sleutel blijven bewaard.</p>}
     <label className="form-label" htmlFor="sabnzbd-url">SABnzbd-adres<Tip bij="sabnzbd-url" /></label>

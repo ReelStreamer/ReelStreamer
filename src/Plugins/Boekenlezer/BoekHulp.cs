@@ -1,6 +1,6 @@
 using System.Text.RegularExpressions;
 
-namespace NZBstreamer.Plugins.Boekenlezer;
+namespace ReelStreamer.Plugins.Boekenlezer;
 
 public static class BoekHulp
 {

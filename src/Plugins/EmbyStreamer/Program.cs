@@ -1,5 +1,5 @@
-using NZBstreamer.PluginSdk;
-using NZBstreamer.Streamer;
+using ReelStreamer.PluginSdk;
+using ReelStreamer.Streamer;
 
 var app=Plugin.Bouwer(args).Build().MetHealth();
 await StreamerApp.StartAsync(app,app.Services.GetRequiredService<Kern>(),new EmbySpeler());

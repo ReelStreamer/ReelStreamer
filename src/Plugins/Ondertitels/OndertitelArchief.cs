@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace NZBstreamer.Plugins.Ondertitels;
+namespace ReelStreamer.Plugins.Ondertitels;
 
 /// <summary>
 /// Gebruikte ondertitels blijven bij de film of aflevering bewaard, ook als de download is opgeruimd. Van dezelfde

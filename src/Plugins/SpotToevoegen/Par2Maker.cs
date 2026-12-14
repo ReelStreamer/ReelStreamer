@@ -1,6 +1,6 @@
 using System.Diagnostics;
 
-namespace NZBstreamer.Plugins.SpotToevoegen;
+namespace ReelStreamer.Plugins.SpotToevoegen;
 
 /// <summary>Herstelbestanden maken met par2cmdline (moet op de server staan).</summary>
 public static class Par2Maker

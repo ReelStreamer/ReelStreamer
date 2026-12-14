@@ -5,7 +5,7 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.RegularExpressions;
 
-namespace NZBstreamer.Plugins.Ondertitels;
+namespace ReelStreamer.Plugins.Ondertitels;
 
 /// <summary>Eén online bron. Ids beginnen met <see cref="Voorvoegsel"/> zodat ophalen bij de juiste bron uitkomt.</summary>
 public interface IBron
@@ -241,7 +241,7 @@ public sealed partial class SubSource(HttpClient http, string cacheMap, Func<str
     {
         var v = new HttpRequestMessage(HttpMethod.Get, Basis + pad);
         v.Headers.TryAddWithoutValidation("X-API-Key", sleutel());
-        v.Headers.TryAddWithoutValidation("User-Agent", "NZBstreamer v0.1");
+        v.Headers.TryAddWithoutValidation("User-Agent", "ReelStreamer v0.1");
         return v;
     }
 

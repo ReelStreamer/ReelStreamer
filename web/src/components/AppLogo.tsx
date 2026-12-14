@@ -5,13 +5,13 @@ const AppLogo = () => {
   return (
     <Link
       to="/"
-      aria-label="NZBstreamer, naar Spots"
+      aria-label="ReelStreamer, naar Spots"
       className="app-logo flex-shrink-0">
       <span className="d-flex align-items-center gap-3 position-relative text-white" style={{ zIndex: 1 }}>
         <svg className="sa-icon sa-icon-2x" style={{ stroke: 'currentColor' }} aria-hidden="true">
           <use href={`${basePath}/icons/sprite.svg#play-circle`}></use>
         </svg>
-        <span className="fw-bold fs-4 logo-naam">NZBstreamer</span>
+        <span className="fw-bold fs-4 logo-naam">ReelStreamer</span>
       </span>
 
       <div className="logo-backdrop">

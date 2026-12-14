@@ -1,7 +1,7 @@
 using System.Net;
-using NZBstreamer.Streamer;
+using ReelStreamer.Streamer;
 
-namespace NZBstreamer.Plugins.PlexStreamer;
+namespace ReelStreamer.Plugins.PlexStreamer;
 
 public sealed class PlexSpeler(HttpClient http, StreamerOpslag opslag, PlexVirtueleMap virtueleMap, Func<bool>? koppelingKlaar = null) : IStreamerSpeler
 {

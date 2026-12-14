@@ -1,8 +1,8 @@
 import type { Categorie } from '../../../api/typen'
 import { koekjesOpslag } from '../../../helpers/koekje'
 
-export const WEERGAVE_SLEUTEL = 'nzbstreamer.weergave'
-export const WEERGAVE_EVENT = 'nzbstreamer:weergave'
+export const WEERGAVE_SLEUTEL = 'reelstreamer.weergave'
+export const WEERGAVE_EVENT = 'reelstreamer:weergave'
 
 export type Hoofdcategorie = 'beeld' | 'geluid' | 'spellen' | 'applicaties'
 export type SpotWeergaveInstellingen = {
@@ -61,7 +61,7 @@ export function leesWeergave(): SpotWeergaveInstellingen {
         kolomvolgorde: Array.isArray(waarde.kolomvolgorde) ? waarde.kolomvolgorde : [],
       }
     }
-    return { ...STANDAARD_WEERGAVE, gegroepeerd: koekjesOpslag.getItem('nzbstreamer.spots.gegroepeerd') !== 'false' }
+    return { ...STANDAARD_WEERGAVE, gegroepeerd: koekjesOpslag.getItem('reelstreamer.spots.gegroepeerd') !== 'false' }
   } catch {
     return STANDAARD_WEERGAVE
   }

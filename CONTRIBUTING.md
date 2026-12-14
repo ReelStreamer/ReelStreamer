@@ -1,4 +1,4 @@
-# Bijdragen aan NZBstreamer
+# Bijdragen aan ReelStreamer
 
 ## Bouwen en controleren
 

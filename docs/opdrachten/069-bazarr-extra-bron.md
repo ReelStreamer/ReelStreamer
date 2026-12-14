@@ -16,11 +16,11 @@ ontwerp worden overgenomen** (niet de Python-code letterlijk kopiëren naar C#, 
    imdb-/tmdb-/tvdb-id uit de eigen metadata.
 2. Pak uit het gevonden item de ondertitel-vermeldingen onder `subtitles[]`, gefilterd op taalcode en niet "forced".
 3. **Eenvoudiger dan de Python-versie: geen gedeelde map nodig.** In plaats van het Bazarr-pad te herschrijven
-   naar een pad dat NZBstreamer zelf kan lezen, haalt NZBstreamer de **inhoud** van het `.srt`-bestand rechtstreeks
+   naar een pad dat ReelStreamer zelf kan lezen, haalt ReelStreamer de **inhoud** van het `.srt`-bestand rechtstreeks
    via Bazarr's eigen HTTP-API op (download-/content-endpoint; exacte pad staat in de Swagger-pagina van een
    draaiende Bazarr-instance, te vinden onder `/api` op die server — niet de eigenaar's eigen server gebruiken
    voor dit onderzoek, een eigen lege test-Bazarr-container volstaat) en schrijft die inhoud daarna gewoon zelf
-   weg naast het eigen videobestand, op het pad dat NZBstreamer al kent. Kortom: film → ondertitel bij Bazarr
+   weg naast het eigen videobestand, op het pad dat ReelStreamer al kent. Kortom: film → ondertitel bij Bazarr
    opvragen → srt-inhoud ontvangen → srt plaatsen in de map waar de film al staat.
 4. Geen pad-remap en geen padvertrouwens-check nodig voor het lezen bij Bazarr (er wordt niet van Bazarr's
    bestandssysteem gelezen); de **normale** veiligheidscontrole voor het **schrijven** van het srt-bestand blijft

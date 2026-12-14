@@ -1,18 +1,18 @@
 # Aider-opdracht 003 — NUnit-tests voor SpotFormaat (PvA 1.8)
 
-Bewerk: tests/NZBstreamer.Tests/SpotFormaatTests.cs
-Lees: src/NZBstreamer.Core/Spotnet/SpotFormaat.cs tests/NZBstreamer.Tests/DownloadHulpTests.cs
+Bewerk: tests/ReelStreamer.Tests/SpotFormaatTests.cs
+Lees: src/ReelStreamer.Core/Spotnet/SpotFormaat.cs tests/ReelStreamer.Tests/DownloadHulpTests.cs
 
-Schrijf een NIEUW bestand `tests/NZBstreamer.Tests/SpotFormaatTests.cs`. Wijzig GEEN andere bestanden.
+Schrijf een NIEUW bestand `tests/ReelStreamer.Tests/SpotFormaatTests.cs`. Wijzig GEEN andere bestanden.
 
 REGELS (NUnit 4):
 - Alleen `Assert.That(waarde, Is.EqualTo(...))`, `Is.Null`, `Is.True`, `Is.False`. NOOIT `Assert.AreEqual`, `Assert.IsTrue`, `Assert.IsNull`.
 - Geen `async`, geen `await`.
 - Volg precies deze vorm (voorbeeld, zo moet elke test eruitzien):
 ```csharp
-using NZBstreamer.Core.Spotnet;
+using ReelStreamer.Core.Spotnet;
 
-namespace NZBstreamer.Tests;
+namespace ReelStreamer.Tests;
 
 public class SpotFormaatTests
 {

@@ -162,7 +162,7 @@ export interface PluginStatus { id: string; ingeschakeld: boolean; draait: boole
 // 5.12 Pluginbeheer. POST /api/plugins (body = ZIP, Content-Type application/zip) → PluginInstallatie; 400 → { melding }.
 // DELETE /api/plugins/{id}?gegevens=true → 204 (zonder ?gegevens blijven instellingen en gegevens bewaard); 404 = onbekend.
 export interface PluginInstallatie { plugin: PluginManifest; vorigeVersie: string | null }
-// 5.12 Versleutelde export: POST /api/plugins/export { wachtwoord } (min. 8 tekens) → bestand nzbstreamer-plugins.nzbsp.
+// 5.12 Versleutelde export: POST /api/plugins/export { wachtwoord } (min. 8 tekens) → bestand reelstreamer-plugins.nzbsp.
 // Import: POST /api/plugins/import { wachtwoord, bestand: base64 } → string[] (ids); 400 → { melding } (o.a. verkeerd wachtwoord).
 export interface PluginImport { wachtwoord: string; bestand: string; pluginDoelen?: string[] }
 export interface ExportImportVoorbeeld { nieuwsserver: boolean; geheimen: boolean; plugins: boolean; accounts: boolean; metadata: boolean; downloadMap: boolean; sabnzbd: boolean; blokkadesAantal: number; bewaardeSpotsAantal: number; pluginIds: string[]; ontbrekendePlugins: string[] }
@@ -183,7 +183,7 @@ export interface MovieHash { hash: string; grootte: number }
 // 400 → Fouten (url), 409 = geen adres, 502 → { melding }.
 export interface Blacklist { url: string; aantal: number; bijgewerkt: string | null }
 
-// Alle instellingen. POST /api/instellingen/export { wachtwoord } (min. 8) → bestand nzbstreamer-instellingen.nzbs;
+// Alle instellingen. POST /api/instellingen/export { wachtwoord } (min. 8) → bestand reelstreamer-instellingen.nzbs;
 // POST /api/instellingen/import { wachtwoord, bestand: base64 } → 204; 400 → { melding }. Zelfde body als PluginImport.
 
 // Menu en bovenbalk. GET /api/spots/aantallen?uren=24&spotterUren=72

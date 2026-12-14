@@ -3,15 +3,15 @@
 ## Opgezet
 
 - Aparte repo `D:\Project\NZBRecievers` (privérepo `strammermax/NZBRecievers`) met `JellyfinNZBReciever` en later `KodiNZBReciever`.
-  NZBstreamer blijft een eigen repo.
+  ReelStreamer blijft een eigen repo.
 - Versie 0.1.0.0 (kaal skelet) staat in `strammermax/jellyfin-plugins`.
-- Versie 0.2.0.0 (lokaal): aanmelden bij NZBstreamer, films zoeken met posters, toevoegen als `.strm`.
+- Versie 0.2.0.0 (lokaal): aanmelden bij ReelStreamer, films zoeken met posters, toevoegen als `.strm`.
   Geen serverwijzigingen nodig; de plugin hangt niet van Start af.
 
 ## Resultaat
 
 - Release-build zonder waarschuwingen, 3 tests geslaagd (tegen een nagebootste server).
-- Niet getest in een draaiende Jellyfin of tegen een echte NZBstreamer.
+- Niet getest in een draaiende Jellyfin of tegen een echte ReelStreamer.
 
 ## Volgende stap
 
@@ -20,9 +20,9 @@
 
 ## Stand na 0.4.0.0
 
-- Webplayer van NZBstreamer ingebed op een eigen pagina (https nodig).
+- Webplayer van ReelStreamer ingebed op een eigen pagina (https nodig).
 - Gecomprimeerde releases: eerst downloaden, daarna wijst de `.strm` naar het gedownloade bestand.
-  Ruimt NZBstreamer die download op, dan werkt de `.strm` niet meer.
+  Ruimt ReelStreamer die download op, dan werkt de `.strm` niet meer.
 - 6 tests geslaagd; 0.4.0.0 laadt in de test-Jellyfin (CT 141, Jellyfin 12.4; productie heeft 12.2).
 - Gekozen voor het dynamische statusscherm op tv en web: live statusvideo als intro (route A).
   Eerst in CT 141 bewijzen dat de tv een live intro afspeelt.

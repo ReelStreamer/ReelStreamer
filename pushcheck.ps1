@@ -26,7 +26,7 @@ try {
     dotnet test -c Release --nologo
     Write-Host '== [4/4] AOT-bouw van de server' -ForegroundColor Cyan
     if (-not $IsWindows -or (Test-Path "$installer/vswhere.exe")) {
-        dotnet publish src/NZBstreamer.Server -c Release --nologo -o (Join-Path $werk 'uit')
+        dotnet publish src/ReelStreamer.Server -c Release --nologo -o (Join-Path $werk 'uit')
     }
     else { Write-Host 'Overgeslagen: C++-buildtools niet gevonden.' }
     Write-Host '== OK: klaar om te pushen.' -ForegroundColor Green

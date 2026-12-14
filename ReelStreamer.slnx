@@ -1,0 +1,26 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ReelStreamer.Core/ReelStreamer.Core.csproj" />
+    <Project Path="src/ReelStreamer.PluginSdk/ReelStreamer.PluginSdk.csproj" />
+    <Project Path="src/ReelStreamer.Streamer/ReelStreamer.Streamer.csproj" />
+    <Project Path="src/ReelStreamer.Server/ReelStreamer.Server.csproj" />
+    <Project Path="src/ReelStreamer.Desktop/ReelStreamer.Desktop.csproj" />
+  </Folder>
+  <Folder Name="/src/Plugins/">
+    <Project Path="src/Plugins/Voorbeeld/Voorbeeld.csproj" />
+    <Project Path="src/Plugins/Ondertitels/Ondertitels.csproj" />
+    <Project Path="src/Plugins/JellyStreamer/JellyStreamer.csproj" />
+    <Project Path="src/Plugins/EmbyStreamer/EmbyStreamer.csproj" />
+    <Project Path="src/Plugins/KodiStreamer/KodiStreamer.csproj" />
+    <Project Path="src/Plugins/PlexStreamer/PlexStreamer.csproj" />
+    <Project Path="src/Plugins/Wensenlijst/Wensenlijst.csproj" />
+    <Project Path="src/Plugins/Trailer/Trailer.csproj" />
+    <Project Path="src/Plugins/Muziek/Muziek.csproj" />
+    <Project Path="src/Plugins/Boekenlezer/Boekenlezer.csproj" />
+    <Project Path="src/Plugins/SpotToevoegen/SpotToevoegen.csproj" />
+    <Project Path="src/Plugins/LokaleMedia/LokaleMedia.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/ReelStreamer.Tests/ReelStreamer.Tests.csproj" />
+  </Folder>
+</Solution>

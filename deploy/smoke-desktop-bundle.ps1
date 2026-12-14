@@ -2,13 +2,13 @@ param([Parameter(Mandatory)][string]$Bestand)
 $ErrorActionPreference = 'Stop'
 $Bestand = (Resolve-Path -LiteralPath $Bestand).Path
 $tempRoot = [IO.Path]::GetFullPath([IO.Path]::GetTempPath())
-$dataMap = Join-Path $tempRoot ('nzbstreamer-single-exe-' + [guid]::NewGuid().ToString('N'))
+$dataMap = Join-Path $tempRoot ('reelstreamer-single-exe-' + [guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $dataMap | Out-Null
 $start = [Diagnostics.ProcessStartInfo]::new($Bestand)
 if ([IO.Path]::GetExtension($Bestand) -eq '.dll') { $start.FileName = (Get-Command dotnet).Source; $start.ArgumentList.Add($Bestand) }
 $start.UseShellExecute = $false
 $start.CreateNoWindow = $true
-$start.Environment['NZBSTREAMER_DESKTOP_DATA'] = $dataMap
+$start.Environment['REELSTREAMER_DESKTOP_DATA'] = $dataMap
 $success = $false
 $process = [Diagnostics.Process]::new()
 $process.StartInfo = $start
@@ -44,12 +44,12 @@ finally {
     $http.Dispose()
     if (-not $process.HasExited) { $process.Kill($true); $null = $process.WaitForExit(10000) }
     $process.Dispose()
-    if ($success) { foreach ($pad in @(Get-ChildItem -LiteralPath $tempRoot -Directory -Filter "NZBstreamer-$processId-*" -ErrorAction SilentlyContinue)) {
+    if ($success) { foreach ($pad in @(Get-ChildItem -LiteralPath $tempRoot -Directory -Filter "ReelStreamer-$processId-*" -ErrorAction SilentlyContinue)) {
         $resolved = [IO.Path]::GetFullPath($pad.FullName)
         if ($resolved.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase)) { Remove-Item -LiteralPath $resolved -Recurse -Force -ErrorAction SilentlyContinue }
     }
     }
-    else { Get-ChildItem -LiteralPath $tempRoot -Directory -Filter "NZBstreamer-$processId-*" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName | Write-Host }
+    else { Get-ChildItem -LiteralPath $tempRoot -Directory -Filter "ReelStreamer-$processId-*" -ErrorAction SilentlyContinue | Select-Object -ExpandProperty FullName | Write-Host }
     $resolvedData = [IO.Path]::GetFullPath($dataMap)
     if ($resolvedData.StartsWith($tempRoot, [StringComparison]::OrdinalIgnoreCase)) { Remove-Item -LiteralPath $resolvedData -Recurse -Force -ErrorAction SilentlyContinue }
 }

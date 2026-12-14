@@ -21,7 +21,7 @@ aantal per pagina, gegroepeerd of niet, en wat er op een kaart staat. Alleen de 
      toon dan "ongeveer").
    - Standaardweergave: lijst of kaarten; aantal per pagina (25/50/100/200); gegroepeerd aan/uit.
    - Op kaarten tonen: IMDb-cijfer, reacties, grootte, afzender, datum (elk aan/uit).
-2. Bewaren in `localStorage` onder één sleutel (`nzbstreamer.weergave`, JSON met versienummer). Geen gevoelige gegevens.
+2. Bewaren in `localStorage` onder één sleutel (`reelstreamer.weergave`, JSON met versienummer). Geen gevoelige gegevens.
 3. De spotlijst/posterwand gebruikt deze instellingen meteen (zonder herladen).
 4. Knop **Standaard herstellen**.
 

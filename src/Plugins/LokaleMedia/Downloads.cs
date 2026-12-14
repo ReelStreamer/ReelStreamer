@@ -1,7 +1,7 @@
 using System.Text.Json;
-using NZBstreamer.PluginSdk;
+using ReelStreamer.PluginSdk;
 
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 public sealed record Bestand(string Naam, string Pad, long Grootte);
 public sealed record Download(string Id, string Titel, List<Bestand> Bestanden);

@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows</TargetFramework>
+    <UseWindowsForms>true</UseWindowsForms>
+    <EnableWindowsTargeting>true</EnableWindowsTargeting>
+    <AssemblyName>reelstreamer</AssemblyName>
+    <RootNamespace>ReelStreamer.Desktop</RootNamespace>
+    <ApplicationIcon>..\ReelStreamer.Setup\icoon.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(BundleArchive)' != ''">
+    <EmbeddedResource Include="$(BundleArchive)" LogicalName="ReelStreamer.bundle.zip" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\ReelStreamer.Core\ReelStreamer.Core.csproj" />
+  </ItemGroup>
+</Project>

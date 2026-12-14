@@ -7,17 +7,17 @@ bouwen, noteer dat in het verslag en ga door met het volgende punt. Elk punt is 
 
 Er staat een losse git-worktree op `D:\Project\nzbs-check`, uitgecheckt op een oude commit
 (`0fca308`, al een voorouder van `main`) met niet-gecommitte wijzigingen in:
-- `src/NZBstreamer.Core/Plugins/PluginBeheer.cs` (een `logFout`-callback toegevoegd voor
+- `src/ReelStreamer.Core/Plugins/PluginBeheer.cs` (een `logFout`-callback toegevoegd voor
   gestructureerde foutlogging van plugins)
-- `src/NZBstreamer.Core/Downloaden/DownloadBeheer.cs`
-- `src/NZBstreamer.Core/Nntp/Snelheidstest.cs`
-- `src/NZBstreamer.Server/Program.cs`
-- `src/NZBstreamer.Server/VerbruikOpslag.cs`
-- een nieuwe test `tests/NZBstreamer.Tests/DownloadApiTests.cs`
+- `src/ReelStreamer.Core/Downloaden/DownloadBeheer.cs`
+- `src/ReelStreamer.Core/Nntp/Snelheidstest.cs`
+- `src/ReelStreamer.Server/Program.cs`
+- `src/ReelStreamer.Server/VerbruikOpslag.cs`
+- een nieuwe test `tests/ReelStreamer.Tests/DownloadApiTests.cs`
 
 Dit lijkt een afgebroken/vergeten sessie (niet van vandaag). Bekijk of dit nog bruikbaar werk is:
 - Zo ja: port de wijzigingen (als diff of handmatig) naar de huidige `main`-stand in
-  `D:\Project\NZBstreamer`, zorg dat alles weer compileert en test, en commit het daar normaal.
+  `D:\Project\ReelStreamer`, zorg dat alles weer compileert en test, en commit het daar normaal.
 - Zo nee (achterhaald, overlapt al met iets anders, of niet meer relevant): zeg dat duidelijk in
   het verslag, zodat de map daarna veilig verwijderd kan worden.
 - Verwijder of wijzig de map `D:\Project\nzbs-check` zelf niet — dat ruimt de eigenaar/Claude op
@@ -26,7 +26,7 @@ Dit lijkt een afgebroken/vergeten sessie (niet van vandaag). Bekijk of dit nog b
 ## 2. Klein punt: .exe-bestandenfilter
 
 Uit de (deels verouderde) `funct-verschillend.md`-inventarisatie: Start kan spots met
-`.exe`-bijlagen uit de resultaten filteren, NZBstreamer nog niet. Voeg een vergelijkbare
+`.exe`-bijlagen uit de resultaten filteren, ReelStreamer nog niet. Voeg een vergelijkbare
 instelling toe (Instellingen → Weergave of Filters) om spots met `.exe`-bestanden te verbergen,
 standaard uit.
 

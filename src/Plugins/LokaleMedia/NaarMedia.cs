@@ -1,8 +1,8 @@
 using System.Collections.Concurrent;
 using System.Text.Json;
-using NZBstreamer.PluginSdk;
+using ReelStreamer.PluginSdk;
 
-namespace NZBstreamer.Plugins.LokaleMedia;
+namespace ReelStreamer.Plugins.LokaleMedia;
 
 /// <summary>De knop "Naar mijn media" op een spot: downloaden en daarna vanzelf in de goede map zetten.</summary>
 public sealed class NaarMedia(Kern kern, Verplaatsing verplaatsing, MapWacht wacht)

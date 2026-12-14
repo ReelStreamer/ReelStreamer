@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
 using System.Text.Json.Serialization;
 
-namespace NZBstreamer.Plugins.Wensenlijst;
+namespace ReelStreamer.Plugins.Wensenlijst;
 
 public sealed record Wens(long Id, [property: JsonIgnore] long? TmdbId, string Titel, int? Jaar, string Soort, string? Poster,
     [property: JsonIgnore] string? Omschrijving, [property: JsonIgnore] string? Resolutie, [property: JsonIgnore] string? Taal,
@@ -26,7 +26,7 @@ public static class WensMatch
 {
     public static bool Past(Wens wens, string releasetitel)
     {
-        var info = NZBstreamer.Core.Spotnet.ReleaseNaam.Lees(releasetitel);
+        var info = ReelStreamer.Core.Spotnet.ReleaseNaam.Lees(releasetitel);
         if (wens.Soort == "serie" && info.Seizoen is null || wens.Soort == "film" && info.Seizoen is not null) return false;
         if (Normaal(info.Titel) != Normaal(wens.Titel) || wens.Soort == "film" && wens.Jaar is { } jaar && info.Jaar != jaar) return false;
         if (wens.Resolutie is { Length: > 0 } minimum &&
@@ -37,7 +37,7 @@ public static class WensMatch
 
     public static bool Past(string releasetitel, string soort, string titel, int? jaar)
     {
-        var info=NZBstreamer.Core.Spotnet.ReleaseNaam.Lees(releasetitel);
+        var info=ReelStreamer.Core.Spotnet.ReleaseNaam.Lees(releasetitel);
         if (soort=="serie" && info.Seizoen is null || soort=="film" && info.Seizoen is not null)return false;
         return Normaal(info.Titel)==Normaal(titel) && (soort=="serie" || jaar is null || info.Jaar==jaar);
     }

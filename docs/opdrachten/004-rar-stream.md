@@ -6,7 +6,7 @@ streamen moeten we het videobestand daarin lezen als één zoekbare `Stream`, zo
 
 ## Werkwijze (zie "Werkafspraak" in `docs/pva.md`)
 - Zet eerst `(bezig)` achter 1.6 in het PvA en commit dat.
-- **Alleen** in `src/NZBstreamer.Core/Rar/` en `tests/NZBstreamer.Tests/Rar*.cs` (+ testdata in `tests/NZBstreamer.Tests/testdata/rar/`).
+- **Alleen** in `src/ReelStreamer.Core/Rar/` en `tests/ReelStreamer.Tests/Rar*.cs` (+ testdata in `tests/ReelStreamer.Tests/testdata/rar/`).
 - Lokaal committen op `main`, **niet pushen**. Klaar = `pwsh build.ps1 -Snel` groen; meld het, Claude pusht.
 - Geen NuGet-pakketten (moet Native AOT blijven, geen reflectie). Geen code van Start (Loek) of uit unrar-bronnen
   overnemen; formaatdocumentatie lezen mag (RAR 5 technote van rarlab, RAR 4 "technote.txt").
