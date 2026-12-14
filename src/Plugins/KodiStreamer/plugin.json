@@ -1,16 +1,16 @@
 {
   "id": "kodistreamer",
   "naam": "KodiStreamer",
-  "versie": "1.1.1",
+  "versie": "1.1.2",
   "programma": "kodistreamer",
-  "omschrijving": "Voegt ReelStreamer-releases toe aan Kodi via VideoLibrary.Scan.",
+  "omschrijving": "Zet films en series als streambestanden in een map die Kodi leest, en laat Kodi daarna de bibliotheek bijwerken. Vul hieronder de velden in, voeg die map in Kodi toe als bron en kies bij een spot de knop Kodi.",
   "gebeurtenissen": ["spots-nieuw"],
   "instellingen": [
-    { "sleutel": "map", "soort": "tekst", "label": "Bibliotheekmap", "standaard": "" },
-    { "sleutel": "serverAdres", "soort": "tekst", "label": "Serveradres", "standaard": "" },
-    { "sleutel": "kodiAdres", "soort": "tekst", "label": "Kodi-adres", "standaard": "" },
-    { "sleutel": "gebruikersnaam", "soort": "tekst", "label": "Gebruikersnaam", "standaard": "" },
-    { "sleutel": "wachtwoord", "soort": "geheim", "label": "Wachtwoord" }
+    { "sleutel": "map", "uitleg": "Map op de ReelStreamer-server waar de streambestanden komen. Kodi moet dezelfde map kunnen lezen. Voorbeeld: /mnt/media/reelstreamer", "soort": "tekst", "label": "Bibliotheekmap", "standaard": "" },
+    { "sleutel": "serverAdres", "uitleg": "Het adres waarop Kodi ReelStreamer bereikt. Voorbeeld: http://192.168.1.10:8100", "soort": "tekst", "label": "Serveradres", "standaard": "" },
+    { "sleutel": "kodiAdres", "uitleg": "Het adres van Kodi zelf, zodat ReelStreamer om verversen kan vragen.", "soort": "tekst", "label": "Kodi-adres", "standaard": "" },
+    { "sleutel": "gebruikersnaam", "uitleg": "Van de webbediening in Kodi (Instellingen → Services → Bediening).", "soort": "tekst", "label": "Gebruikersnaam", "standaard": "" },
+    { "sleutel": "wachtwoord", "uitleg": "Het wachtwoord van die webbediening.", "soort": "geheim", "label": "Wachtwoord" }
   ],
   "gebruikersInstellingen": [
     { "sleutel": "knop", "soort": "aan", "label": "Knop Kodi tonen", "standaard": false }

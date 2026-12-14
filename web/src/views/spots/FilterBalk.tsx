@@ -2,6 +2,7 @@
 import { useSearchParams } from 'react-router'
 import { Badge, Button, Dropdown, Form } from 'react-bootstrap'
 import JaarKiezer from './JaarKiezer'
+import { useWeergave } from './filterState/useWeergave'
 import { filterGroep, filterLabel, type SubFilter } from './filters'
 
 const SORTERINGEN: [string, string][] = [
@@ -35,6 +36,9 @@ const FilterBalk = ({ subfilters, gegroepeerd, zetGegroepeerd, indeling, zetInde
   const actief = subfilters.filter((f) => gekozen.includes(f.id))
   const wissel = (id: string) => zet('subfilters', (gekozen.includes(id) ? gekozen.filter((g) => g !== id) : [...gekozen, id]).join(','))
   const bewaard = adres.get('bewaard') === 'true'
+  const verborgen = useWeergave().verborgenBalk ?? []
+  // Wat nu filtert blijft altijd staan, anders kun je het niet meer uitzetten.
+  const toon = (naam: string, inGebruik: unknown) => Boolean(inGebruik) || !verborgen.includes(`${adres.get('categorie') || 'alles'}:${naam}`)
 
   return (
     <div className="mb-3">
@@ -45,6 +49,7 @@ const FilterBalk = ({ subfilters, gegroepeerd, zetGegroepeerd, indeling, zetInde
           const filters = subfilters.filter((f) => filterGroep(f) === groep)
           if (filters.length === 0) return null
           const aantal = filters.filter((f) => gekozen.includes(f.id)).length
+          if (!toon(groep, aantal)) return null
           return (
             <Dropdown key={groep} autoClose="outside">
               <Dropdown.Toggle size="sm" variant={aantal ? 'primary' : 'outline-primary'}>
@@ -70,13 +75,13 @@ const FilterBalk = ({ subfilters, gegroepeerd, zetGegroepeerd, indeling, zetInde
           <option value="titel">In titel</option>
           <option value="spotter">In spotter</option>
         </Form.Select>
-        <JaarKiezer waarde={jaarInAdres} kies={(jaar) => zet('jaar', jaar)} />
-        <Form.Select size="sm" className="w-auto" aria-label="Beginletter" value={adres.get('beginletter') ?? ''} onChange={(e) => zet('beginletter', e.target.value)}>
+        {toon('Jaar', jaarInAdres) && <JaarKiezer waarde={jaarInAdres} kies={(jaar) => zet('jaar', jaar)} />}
+        {toon('Beginletter', adres.get('beginletter')) && <Form.Select size="sm" className="w-auto" aria-label="Beginletter" value={adres.get('beginletter') ?? ''} onChange={(e) => zet('beginletter', e.target.value)}>
           <option value="">Alle beginletters</option>
           {'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#'.split('').map((letter) => <option key={letter} value={letter}>{letter === '#' ? 'Overig' : letter}</option>)}
-        </Form.Select>
-        <Button size="sm" variant={bewaard ? 'warning' : 'outline-secondary'} aria-pressed={bewaard} onClick={() => zet('bewaard', bewaard ? '' : 'true')}>★ Favorieten</Button>
-        <Button size="sm" variant={favorieteSpotters ? 'warning' : 'outline-secondary'} aria-pressed={favorieteSpotters} onClick={() => zet('favorieteSpotters', favorieteSpotters ? '' : 'true')}>★ Spotters</Button>
+        </Form.Select>}
+        {toon('Favorieten', bewaard) && <Button size="sm" variant={bewaard ? 'warning' : 'outline-secondary'} aria-pressed={bewaard} onClick={() => zet('bewaard', bewaard ? '' : 'true')}>★ Favorieten</Button>}
+        {toon('Spotters', favorieteSpotters) && <Button size="sm" variant={favorieteSpotters ? 'warning' : 'outline-secondary'} aria-pressed={favorieteSpotters} onClick={() => zet('favorieteSpotters', favorieteSpotters ? '' : 'true')}>★ Spotters</Button>}
         {adres.get('categorie') === 'series' && <Form.Check type="switch" id="filter-per-serie" className="mb-0" label="Alleen series" title="Elke serie één keer" checked={adres.get('perSerie') === 'true'} onChange={(e) => zet('perSerie', e.target.checked ? 'true' : '')} />}
         {!adres.get('categorie') && <Form.Check type="switch" id="filter-alleen-series" className="mb-0" label="Toon alleen series" checked={alleenSeries} onChange={(e) => zet('alleenSeries', e.target.checked ? 'true' : '')} />}
         <Form.Check type="switch" id="filter-versies" className="mb-0" label="Samenvoegen" title="Versies van dezelfde titel samenvoegen" checked={gegroepeerd} onChange={(e) => zetGegroepeerd(e.target.checked)} />

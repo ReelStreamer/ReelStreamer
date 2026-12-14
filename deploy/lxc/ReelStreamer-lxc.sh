@@ -127,6 +127,17 @@ if [[ -n "$serverplugins" && ! "$serverplugins" =~ ^[a-z0-9-]+(,[a-z0-9-]+)*$ ]]
   exit 1
 fi
 
+meilisearch="${MEILISEARCH:-}"
+if [ "$onderdeel" != client ] && [ "$vensters" -eq 1 ] && [ "${MEILISEARCH+x}" != x ]; then
+  if whiptail --title "ReelStreamer LXC" --yes-button "Ja" --no-button "Nee" --defaultno \
+    --yesno "Meilisearch mee installeren?\n\nDat maakt zoeken in veel spots sneller en kost extra geheugen: de container krijgt dan 4 GB." 12 66; then
+    meilisearch=ja
+  else
+    [ "$?" -eq 1 ] || exit 1
+  fi
+fi
+[ "$meilisearch" = ja ] && [ "$onderdeel" != client ] || meilisearch=""
+
 gpu_doorgeven=no
 if [ "$onderdeel" != client ] && [ "$vensters" -eq 1 ]; then
   for apparaat in /dev/dri/renderD* /dev/nvidia[0-9]*; do
@@ -158,6 +169,7 @@ serverpoort='$serverpoort'
 clientpoort='$clientpoort'
 serveradres='$serveradres'
 serverplugins='$serverplugins'
+meilisearch='$meilisearch'
 EOF_CONFIG
 cat >> "$werk/install/reelstreamer-install.sh" <<'EOF_INSTALL'
 source /dev/stdin <<<"$FUNCTIONS_FILE_PATH"
@@ -225,7 +237,12 @@ if [ "$onderdeel" != client ]; then
     curl -fsSL --retry 3 'https://raw.githubusercontent.com/strammermax/ReelStreamer/1360301dbcf03a3da6ce7b75f4a05486a631567a/deploy/lxc/install.sh' \
       -o "$installer" || exit 1
   fi
-  bash "$installer" "$work/server" "$serverplugins" "$serverpoort" 0.0.0.0 </dev/null || exit 1
+  opties=()
+  if [ -n "$meilisearch" ]; then
+    # Oudere releases kennen de optie nog niet.
+    if grep -q -- '--meilisearch' "$installer"; then opties=(--meilisearch); else echo "Deze release kan Meilisearch nog niet mee installeren." >&2; fi
+  fi
+  bash "$installer" ${opties[@]+"${opties[@]}"} "$work/server" "$serverplugins" "$serverpoort" 0.0.0.0 </dev/null || exit 1
   install -d -o reelstreamer -g reelstreamer /var/lib/reelstreamer/download
 fi
 
@@ -291,6 +308,7 @@ var_install="reelstreamer-install"
 var_tags="media"
 var_cpu="2"
 var_ram="2048"
+[ -z "$meilisearch" ] || var_ram="4096"
 var_disk="16"
 var_os="debian"
 var_version="13"

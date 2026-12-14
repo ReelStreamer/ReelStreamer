@@ -84,9 +84,11 @@ internal static class IkRoutes
         app.MapGet("/api/sleutels", (HttpContext ctx, GebruikersOpslag opslag) => opslag.LijstSleutels(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id));
         app.MapPost("/api/sleutels", (ApiSleutelAanmaak v, HttpContext ctx, GebruikersOpslag opslag) =>
         {
-            try { return Results.Ok(opslag.NieuweApiSleutel(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, v.Naam, ApiToegang.Scope)); }
+            try { return Results.Ok(opslag.NieuweApiSleutel(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, v.Naam, ApiToegang.Scope, v.Dagen)); }
             catch (ArgumentException e) { return Results.BadRequest(new Melding(e.Message)); }
         });
+        app.MapPost("/api/sleutels/{id}/vernieuw", (string id, HttpContext ctx, GebruikersOpslag opslag) =>
+            opslag.VernieuwApiSleutel(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, id) is { } nieuw ? Results.Ok(nieuw) : Results.NotFound());
         app.MapPost("/api/sleutels/stream/{id}", (string id, HttpContext ctx, GebruikersOpslag opslag) => Results.Ok(opslag.VervangBibliotheekSleutel(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, id)));
         app.MapDelete("/api/sleutels/{id}", (string id, HttpContext ctx, GebruikersOpslag opslag) => opslag.TrekSleutelIn(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, id) ? Results.NoContent() : Results.NotFound());
     }

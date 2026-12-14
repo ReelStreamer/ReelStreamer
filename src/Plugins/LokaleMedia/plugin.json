@@ -1,7 +1,7 @@
 {
   "id": "lokalemedia",
   "naam": "Lokale media",
-  "versie": "0.6.0",
+  "versie": "0.7.0",
   "programma": "lokalemedia",
   "omschrijving": "Verplaatst afgeronde downloads naar je eigen mediamappen en houdt bij wat daar staat.",
   "gebruikersRoutes": [
@@ -11,6 +11,7 @@
   ],
   "instellingen": [
     { "sleutel": "overzicht", "soort": "aan", "label": "Meenemen in het overzicht (lokale bestanden tussen de spots)", "standaard": false },
+    { "sleutel": "streamen", "soort": "tekst", "label": "Mappen die gestreamd mogen worden", "standaard": "" },
     { "sleutel": "films", "soort": "tekst", "label": "Filmmap op de server", "standaard": "/mnt/media/movies" },
     { "sleutel": "series", "soort": "tekst", "label": "Seriemap op de server", "standaard": "/mnt/media/series" },
     { "sleutel": "muziek", "soort": "tekst", "label": "Muziekmap op de server", "standaard": "/mnt/media/audio" },

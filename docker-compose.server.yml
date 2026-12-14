@@ -19,7 +19,22 @@ services:
     environment:
       Data: /data
       TrustLoopbackProxy: "true"
+      # Leeg = niet doorgeven; zie docs/installatie.md (Meilisearch).
+      MEILI_URL:
+      MEILI_MASTER_KEY:
+    restart: unless-stopped
+  # Optioneel: start mee met COMPOSE_PROFILES=meilisearch.
+  meilisearch:
+    image: getmeili/meilisearch:v1.60.1
+    profiles: ["meilisearch"]
+    environment:
+      MEILI_ENV: production
+      MEILI_NO_ANALYTICS: "true"
+      MEILI_MASTER_KEY: ${MEILI_MASTER_KEY:-}
+    volumes:
+      - meilisearch-data:/meili_data
     restart: unless-stopped
 
 volumes:
   reelstreamer-server-data:
+  meilisearch-data:

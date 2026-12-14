@@ -24,9 +24,6 @@ public sealed record PluginGebruikersVoorkeuren(string Id, string Naam, IReadOnl
 public sealed record PluginGebruikersVoorkeurWijziging(Dictionary<string, JsonElement> Waarden);
 public sealed record FilterProfiel(string Id,string Naam,int? Categorie=null,string? Sub=null,string? Poster=null,string? Veld=null,string? Jaar=null,string? Sorteer=null,bool? Oplopend=null,double? MinimumCijfer=null);
 public sealed record FilterProfielen(string? ActiefId,IReadOnlyList<FilterProfiel> Profielen);
-public sealed record ApiSleutelAanmaak(string? Naam);
-public sealed record ApiSleutelInfo(string Id, string Naam, DateTimeOffset Aangemaakt);
-public sealed record ApiSleutelEenmalig(string Id, string Naam, string Sleutel);
 public sealed record GebruikersExport(List<GebruikerExport> Gebruikers);
 public sealed record GebruikerExport(long Id, string Naam, byte[] Zout, byte[] Hash, string Rol, long Aangemaakt,
     JsonElement Weergave, ReleaseVoorkeur Release, List<string> Bewaard,
@@ -35,7 +32,7 @@ public sealed record GebruikerResultaat(Gebruiker? Gebruiker, string? Fout);
 public sealed record AanmeldResultaat(Gebruiker? Gebruiker, string? Token, int? WachttijdSeconden);
 
 /// <summary>Account-, sessie-, watchlist- en API-sleutelopslag. Geheimen worden alleen als hash bewaard.</summary>
-public sealed class GebruikersOpslag
+public sealed partial class GebruikersOpslag
 {
     public const string SessieCookie = "reelstreamer-sessie";
     public const string ContextSleutel = "ReelStreamer.Gebruiker";
@@ -115,6 +112,7 @@ public sealed class GebruikersOpslag
                 );
                 """;
             cmd.ExecuteNonQuery();
+            VulSleutelKolommenAan(c);
             cmd.CommandText = "SELECT EXISTS(SELECT 1 FROM gebruikers)";
             var heeftGebruikers = Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture) != 0;
             // Een MSI-keuze voor meerdere gebruikers bepaalt de eerste setup, maar zet het aanmelden pas
@@ -440,8 +438,8 @@ public sealed class GebruikersOpslag
         try
         {
             using var c = Open(); using var cmd = c.CreateCommand();
-            cmd.CommandText = "SELECT u.id,u.naam,u.rol,k.scope FROM api_sleutels k JOIN gebruikers u ON u.id=k.gebruiker_id WHERE k.hash=$h AND k.ingetrokken IS NULL";
-            cmd.Parameters.AddWithValue("$h", apiHash);
+            cmd.CommandText = "SELECT u.id,u.naam,u.rol,k.scope FROM api_sleutels k JOIN gebruikers u ON u.id=k.gebruiker_id WHERE k.hash=$h AND k.ingetrokken IS NULL AND (k.verloopt IS NULL OR k.verloopt>$nu)";
+            cmd.Parameters.AddWithValue("$h", apiHash); cmd.Parameters.AddWithValue("$nu", Nu());
             using var r = cmd.ExecuteReader();
             return r.Read() ? new(new(r.GetInt64(0), r.GetString(1), r.GetString(2)), true, null, r.IsDBNull(3) ? null : r.GetString(3)) : null;
         }
@@ -461,22 +459,6 @@ public sealed class GebruikersOpslag
         using var cmd = c.CreateCommand();
         cmd.CommandText = "DELETE FROM sessies";
         cmd.ExecuteNonQuery();
-    }
-
-    public ApiSleutelEenmalig NieuweApiSleutel(long gebruikerId, string? naam, string? scope = null)
-    {
-        var label = string.IsNullOrWhiteSpace(naam) ? "Externe speler" : naam.Trim();
-        if (label.Length > 80 || label.Any(char.IsControl)) throw new ArgumentException("De naam van de sleutel is ongeldig.");
-        var id = Guid.NewGuid().ToString("N"); var secret = NieuwToken(); var hash = HashToken(secret);
-        try
-        {
-            using var c = Open(); using var cmd = c.CreateCommand();
-            cmd.CommandText = "INSERT INTO api_sleutels (id,gebruiker_id,hash,naam,scope,aangemaakt) VALUES ($id,$u,$h,$n,$s,$nu)";
-            cmd.Parameters.AddWithValue("$id", id); cmd.Parameters.AddWithValue("$u", gebruikerId); cmd.Parameters.AddWithValue("$h", hash);
-            cmd.Parameters.AddWithValue("$n", label); cmd.Parameters.AddWithValue("$s", (object?)scope ?? DBNull.Value); cmd.Parameters.AddWithValue("$nu", Nu()); cmd.ExecuteNonQuery();
-            return new(id, label, secret);
-        }
-        finally { CryptographicOperations.ZeroMemory(hash); }
     }
 
     public ApiSleutelEenmalig VervangBibliotheekSleutel(long gebruikerId, string nzbId)
@@ -510,23 +492,6 @@ public sealed class GebruikersOpslag
         using var c = Open(); using var cmd = c.CreateCommand();
         cmd.CommandText = "UPDATE api_sleutels SET ingetrokken=$n WHERE scope LIKE $s AND ingetrokken IS NULL";
         cmd.Parameters.AddWithValue("$n", Nu()); cmd.Parameters.AddWithValue("$s", "%:plugin:" + pluginId); cmd.ExecuteNonQuery();
-    }
-
-    public List<ApiSleutelInfo> LijstSleutels(long gebruikerId)
-    {
-        using var c = Open(); using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT id,naam,aangemaakt FROM api_sleutels WHERE gebruiker_id=$u AND ingetrokken IS NULL AND scope='api' ORDER BY aangemaakt DESC";
-        cmd.Parameters.AddWithValue("$u", gebruikerId); using var r = cmd.ExecuteReader(); var lijst = new List<ApiSleutelInfo>();
-        while (r.Read()) lijst.Add(new(r.GetString(0), r.GetString(1), DateTimeOffset.FromUnixTimeSeconds(r.GetInt64(2))));
-        return lijst;
-    }
-
-    public bool TrekSleutelIn(long gebruikerId, string id)
-    {
-        using var c = Open(); using var cmd = c.CreateCommand();
-        cmd.CommandText = "UPDATE api_sleutels SET ingetrokken=$n WHERE id=$id AND gebruiker_id=$u AND ingetrokken IS NULL";
-        cmd.Parameters.AddWithValue("$n", Nu()); cmd.Parameters.AddWithValue("$id", id); cmd.Parameters.AddWithValue("$u", gebruikerId);
-        return cmd.ExecuteNonQuery() > 0;
     }
 
     public List<string> BewaardeIds(long gebruikerId)

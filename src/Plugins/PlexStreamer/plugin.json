@@ -1,17 +1,17 @@
 {
   "id": "plexstreamer",
   "naam": "PlexStreamer",
-  "versie": "1.1.1",
+  "versie": "1.1.2",
   "programma": "plexstreamer",
-  "omschrijving": "Toont ReelStreamer-films als virtuele videobestanden in Plex.",
+  "omschrijving": "Toont ReelStreamer-films als videobestanden in Plex. Vul hieronder de velden in, voeg het koppelpunt in Plex toe als bibliotheek en kies bij een spot de knop Plex.",
   "gebeurtenissen": ["spots-nieuw"],
   "instellingen": [
-    { "sleutel": "map", "soort": "tekst", "label": "Bronmap met streambestanden", "standaard": "" },
-    { "sleutel": "serverAdres", "soort": "tekst", "label": "ReelStreamer-adres", "standaard": "" },
-    { "sleutel": "plexKoppelpunt", "soort": "tekst", "label": "Plex-koppelpunt", "standaard": "" },
-    { "sleutel": "plexAdres", "soort": "tekst", "label": "Plex-adres", "standaard": "" },
-    { "sleutel": "plexToken", "soort": "geheim", "label": "Plex-token" },
-    { "sleutel": "plexOnderdeel", "soort": "tekst", "label": "Plex-bibliotheekonderdeel", "standaard": "1" }
+    { "sleutel": "map", "uitleg": "Map op de ReelStreamer-server waar de streambestanden komen.", "soort": "tekst", "label": "Bronmap met streambestanden", "standaard": "" },
+    { "sleutel": "serverAdres", "uitleg": "Het adres waarop deze server bereikbaar is. Voorbeeld: http://192.168.1.10:8100", "soort": "tekst", "label": "ReelStreamer-adres", "standaard": "" },
+    { "sleutel": "plexKoppelpunt", "uitleg": "Lege map waarin de films als videobestanden verschijnen; die map voeg je in Plex toe.", "soort": "tekst", "label": "Plex-koppelpunt", "standaard": "" },
+    { "sleutel": "plexAdres", "uitleg": "Het adres van Plex zelf. Voorbeeld: http://192.168.1.10:32400", "soort": "tekst", "label": "Plex-adres", "standaard": "" },
+    { "sleutel": "plexToken", "uitleg": "Het X-Plex-Token van je Plex-account.", "soort": "geheim", "label": "Plex-token" },
+    { "sleutel": "plexOnderdeel", "uitleg": "Het nummer van de bibliotheek in Plex die ververst moet worden.", "soort": "tekst", "label": "Plex-bibliotheekonderdeel", "standaard": "1" }
   ],
   "gebruikersInstellingen": [
     { "sleutel": "knop", "soort": "aan", "label": "Knop Plex tonen", "standaard": false }

@@ -1,4 +1,3 @@
-using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using ReelStreamer.Core.Streamen;
@@ -9,21 +8,17 @@ namespace ReelStreamer.Plugins.LokaleMedia;
 /// <summary>Een lokaal bestand zoals het tussen de spots staat.</summary>
 public sealed record OverzichtItem(string Soort, string Pad, long Grootte, DateTimeOffset Gewijzigd);
 
-/// <summary>Routes voor "Meenemen in het overzicht": de lijst, het bestand zelf en de omgezette video.</summary>
+/// <summary>Routes voor de mappen die gestreamd mogen worden: de lijst, het bestand zelf en de omgezette video.</summary>
 public static class LokaalOverzicht
 {
     public static void MapOverzicht(this WebApplication app, Kern kern, MediaIndex index)
     {
-        async Task<List<Regel>?> MappenAsync(CancellationToken ct)
-        {
-            var instellingen = await kern.InstellingenAsync(ct);
-            return Aan(instellingen) ? Mappen.Alle(instellingen) : null;
-        }
+        async Task<List<Regel>> MappenAsync(CancellationToken ct) => Mappen.Streambaar(await kern.InstellingenAsync(ct));
 
         app.MapGet("/overzicht", async (CancellationToken ct) =>
         {
             var mappen = await MappenAsync(ct);
-            var inhoud = mappen is null ? [] : await index.LeesAsync(mappen, false, ct);
+            var inhoud = await index.LeesAsync(mappen, false, ct);
             var items = inhoud.SelectMany(m => m.Bestanden.Where(b => Voorstel.IsMedia(b.Pad) ? !Ondertitel(b.Pad) : true)
                 .Select(b => new OverzichtItem(m.Soort, b.Pad, b.Grootte, b.Gewijzigd))).ToList();
             return Results.Json(items, PluginJson.Default.ListOverzichtItem);
@@ -43,9 +38,6 @@ public static class LokaalOverzicht
             return Results.Stream(uit => o.ZetOmAsync(bestand, null, 0, new Dictionary<string, string>(), uit, null, ct), "video/mp4");
         });
     }
-
-    private static bool Aan(Dictionary<string, JsonElement> instellingen)
-        => instellingen.TryGetValue("overzicht", out var v) && (v.ValueKind == JsonValueKind.True || v.ValueKind == JsonValueKind.String && v.GetString() == "true");
 
     private static bool Ondertitel(string pad) => Path.GetExtension(pad).ToLowerInvariant() is ".srt" or ".ass" or ".ssa" or ".sub" or ".idx" or ".vtt";
 

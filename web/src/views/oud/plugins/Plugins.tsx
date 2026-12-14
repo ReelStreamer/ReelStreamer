@@ -8,7 +8,8 @@ import ComponentCard from '@/components/ComponentCard'
 import { Alert, Badge, Button, Table } from 'react-bootstrap'
 import TmdbSleutel from '@/views/wensen/TmdbSleutel'
 import SleepTabs from '@/components/SleepTabs'
-import MediamappenForm from './MediamappenForm'
+import MappenForm from './MappenForm'
+import StreamerBibliotheek, { streamers } from '@/views/bibliotheek/StreamerBibliotheek'
 import { BeschikbarePlugins, PluginBijwerken } from './PluginBijwerken'
 import { PluginFormulier } from './PluginFormulier'
 import { PluginBeheer } from './PluginBeheer'
@@ -41,7 +42,7 @@ export function Plugins({ id }: { id?: string } = {}) {
 
   return (
     <main className={styles.scherm}>
-      <ComponentCard title={<h2>Plugins <span className="fw-300"><i>{id ? gekozen?.naam ?? id : 'Overzicht en beheer'}</i></span></h2>} toolbox zonderSluiten>
+      <ComponentCard title={<h2>Plugins <span className="fw-300"><i>{id ? gekozen?.naam ?? id : 'beheer'}</i></span></h2>} toolbox zonderSluiten>
         <div className="panel-content">
           <SleepTabs balk="plugins" label="Plugins">
             <a key="overzicht" data-tab="overzicht" className={tabKlasse(!id)} aria-current={!id ? 'page' : undefined} href="#/plugins"><Teken naam="grid" />Overzicht</a>
@@ -86,8 +87,9 @@ export function Plugins({ id }: { id?: string } = {}) {
                   <Button variant="outline-danger" onClick={() => { verwijderen.reset(); zetTeVerwijderen(gekozen) }}>Verwijderen</Button>
                 </div>
               </Paneel>
-              {gekozen.instellingen && gekozen.instellingen.length > 0 && <Paneel titel="Instellingen">{gekozen.id === 'lokalemedia' ? <MediamappenForm /> : <PluginFormulier key={gekozen.id} plugin={gekozen} />}</Paneel>}
+              {gekozen.instellingen && gekozen.instellingen.length > 0 && <Paneel titel="Instellingen">{gekozen.id === 'lokalemedia' ? <MappenForm /> : <PluginFormulier key={gekozen.id} plugin={gekozen} />}</Paneel>}
               {gekozen.id === 'wensenlijst' && <Paneel titel="TMDB en cijfers"><TmdbSleutel /></Paneel>}
+              {streamers.has(gekozen.id) && <Paneel titel="Bibliotheek"><StreamerBibliotheek key={gekozen.id} id={gekozen.id} /></Paneel>}
             </div>}
           </div>
         </div>

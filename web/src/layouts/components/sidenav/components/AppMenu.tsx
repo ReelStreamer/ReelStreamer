@@ -106,7 +106,7 @@ const MenuItem = ({ item }: { item: MenuItemType }) => {
     <li className={`${isActive ? 'active' : ''}`}>
       <Link target={item.target} to={naar} className={` ${isActive ? 'active' : ''}`}>
         {item.icon && (
-          <svg className={`sa-icon ${item.kleur ? 'menu-icoon' : ''}`} style={{ '--kleur': item.kleur } as CSSProperties} aria-hidden="true">
+          <svg className="sa-icon" aria-hidden="true">
             <use href={basePath + item.icon}></use>
           </svg>
         )}

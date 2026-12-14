@@ -125,3 +125,5 @@ voor Linux x64/arm64 en Windows (zip), de plugins als losse ZIP's, en een Docker
 - [x] Release-pijplijn uitgevoerd met tag `pc-v2026.12.12.12`; de aparte `.github/workflows/release.yml`-trigger voor `v20*` is niet gebruikt door de pc-release.
 - [ ] Als allerlaatste: alle Start-repo's (`Start`, `StartJellyfinStreamer`, `start-lxc`, `START-NZB-Private`, en verwante) op GitHub archiveren, zodra ReelStreamer het overneemt en Start niet meer nodig is.
 - [x] 060 importoptie in eerste wizardstap: versleutelde export/test.json met preview, selecteerbare plugininstellingen en bijbehorende plugin-ZIP uploads; releasemanifest bevat SHA-256 en lege sleutel-/handtekeningvelden tot eigenaarskeuze.
+- [ ] Vóór livegang op Proxmox testen: `deploy/lxc/ReelStreamer-lxc.sh`, `ct/reelstreamer.sh` met `install/reelstreamer-install.sh`, en de Meilisearch-optie (ook de dienst onder systemd).
+- [ ] Lokale films en series via ReelReciever in een Jellyfin elders (bij een vriend): afspeelsleutel per lokaal bestand (alleen mappen met "Mag gestreamd worden"), optie in ReelReciever; later per gebruiker kiezen welke mappen.

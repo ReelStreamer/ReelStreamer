@@ -1,11 +1,11 @@
 {
   "id": "ondertitels",
   "naam": "Ondertitels",
-  "versie": "0.4.0",
+  "versie": "0.4.1",
   "programma": "ondertitels",
   "omschrijving": "Zoekt ondertitels online (OpenSubtitles, Subdl, SubSource en optioneel Bazarr) als de release er zelf geen heeft.",
   "gebruikersInstellingen": [
-    { "sleutel": "talen", "soort": "tekst", "label": "Voorkeurstalen", "standaard": "nl,en", "uitleg": "Taalcodes in volgorde van voorkeur, met komma's. Laat leeg om de serverinstelling te gebruiken." }
+    { "sleutel": "talen", "soort": "tekst", "label": "Voorkeurstalen", "standaard": "nl,en", "uitleg": "De eerste die je aanklikt heeft voorrang. Kies niets om de serverinstelling te gebruiken." }
   ],
   "instellingen": [
     { "sleutel": "opensubtitlesSleutel", "soort": "geheim", "label": "OpenSubtitles API-sleutel", "uitleg": "Gratis aan te maken op opensubtitles.com (Consumers)." },
@@ -15,6 +15,6 @@
     { "sleutel": "bazarrUrl", "soort": "tekst", "label": "Bazarr-adres", "standaard": "", "uitleg": "Bijvoorbeeld http://bazarr:6767" },
     { "sleutel": "bazarrApiSleutel", "soort": "geheim", "label": "Bazarr API-sleutel" },
     { "sleutel": "volgorde", "soort": "tekst", "label": "Volgorde van de bronnen", "standaard": "opensubtitles,subdl,subsource,bazarr", "uitleg": "Eerste heeft voorrang als twee ondertitels even goed passen." },
-    { "sleutel": "talen", "soort": "tekst", "label": "Talen", "standaard": "nl,en", "uitleg": "Taalcodes in volgorde van voorkeur, met komma's." }
+    { "sleutel": "talen", "soort": "tekst", "label": "Talen", "standaard": "nl,en", "uitleg": "De eerste die je aanklikt heeft voorrang." }
   ]
 }

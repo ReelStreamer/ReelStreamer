@@ -61,6 +61,21 @@ Na een release staat het image ook op GitHub Packages: `ghcr.io/strammermax/reel
 Voor de streamingbibliotheek (Jellyfin/Kodi) koppel je ook een map, bijvoorbeeld `-v /media/nzb:/bibliotheek`,
 en vul je in Instellingen → Bibliotheek `/bibliotheek` en het adres van de server in.
 
+## Meilisearch (optioneel)
+Zoeken werkt ook zonder. Meilisearch maakt zoeken in veel spots sneller en kost extra geheugen (reken op 4 GB in totaal).
+
+- **Proxmox:** de wizard vraagt erom (of zet `MEILISEARCH=ja`).
+- **Linux/LXC met `install.sh`:** beantwoord de vraag met `j`, of geef de optie mee: `sh deploy/lxc/install.sh --meilisearch <map-met-build>`.
+  Achteraf toevoegen: `sh deploy/lxc/meilisearch.sh && systemctl restart reelstreamer` (als root).
+- **Docker Compose:** zet in een bestand `.env` naast het compose-bestand en start met `docker compose up -d`.
+  Kies zelf een lange, willekeurige sleutel (minstens 16 tekens):
+  ```
+  COMPOSE_PROFILES=meilisearch
+  MEILI_URL=http://meilisearch:7700
+  MEILI_MASTER_KEY=<eigen sleutel>
+  ```
+- **Windows:** dit is een keuze in het MSI-installatieprogramma.
+
 ## Kant-en-klaar pakket
 Bij iedere GitHub-release (tag `pc-v…`) staan Windows- en Linux-pakketten met de server en webclient. Linux-pakketten zijn
 beschikbaar voor x64 en arm64; Windows voor x64. De Proxmox-LXC-installer haalt de passende Linux-release automatisch op.

@@ -17,6 +17,7 @@ public sealed record Overzicht(List<Regel> Soorten, List<Keuze> Downloads);
 public sealed record Opdracht(string Id, string Soort, string Map);
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSerializable(typeof(MapLijst))]
 [JsonSerializable(typeof(Antwoord))]
 [JsonSerializable(typeof(Overzicht))]
 [JsonSerializable(typeof(Opdracht))]

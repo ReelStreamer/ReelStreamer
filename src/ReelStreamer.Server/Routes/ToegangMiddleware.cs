@@ -88,7 +88,8 @@ internal static class ToegangMiddleware
                     || pad.StartsWith("/api/stream", StringComparison.Ordinal) || pad.StartsWith("/api/download", StringComparison.Ordinal)
                     || pad.StartsWith("/api/bibliotheek", StringComparison.Ordinal) || pad.StartsWith("/api/sabnzbd", StringComparison.Ordinal)
                     || pad.StartsWith("/api/beschikbaarheid", StringComparison.Ordinal);
-                gedeeld |= actiesRoute || pluginGebruikerRoute;
+                // Elke aangemelde gebruiker mag zien of de server draait en welke versie.
+                gedeeld |= actiesRoute || pluginGebruikerRoute || pad == "/api/health" && HttpMethods.IsGet(ctx.Request.Method);
                 var streamId = pad.StartsWith("/api/stream/", StringComparison.Ordinal) ? Uri.UnescapeDataString(pad[12..].Split('/', StringSplitOptions.RemoveEmptyEntries)[0]) : null;
                 var eigenSleutel = sessie.IsApiSleutel && sessie.Scope == ApiToegang.Scope;
                 if (sessie.IsApiSleutel && !ApiToegang.Mag(ctx.Request, sessie.Scope, streamId, gedeeld && !gebruikerRoute)) { ctx.Response.StatusCode = 403; return; }

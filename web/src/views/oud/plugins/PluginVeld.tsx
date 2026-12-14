@@ -1,5 +1,6 @@
 import { type PluginInstelling } from '../../../api/typen'
 import { Button, Form } from 'react-bootstrap'
+import { TalenKeuze } from '@/onderdelen/TalenKeuze'
 
 export function PluginVeld({ instelling, waarde, gewijzigd, geheimIngesteld, fout, onChange, onWissen, onStandaard }: {
   instelling: PluginInstelling
@@ -17,7 +18,9 @@ export function PluginVeld({ instelling, waarde, gewijzigd, geheimIngesteld, fou
   const ariaDescribedBy = [beschrijving, fout ? foutId : undefined].filter(Boolean).join(' ') || undefined
   const aria = { 'aria-invalid': Boolean(fout), 'aria-describedby': ariaDescribedBy }
   let veld
-  if (instelling.soort === 'aan') {
+  if (instelling.sleutel === 'talen') {
+    veld = <TalenKeuze id={id} waarde={String(waarde ?? '')} wijzig={onChange} />
+  } else if (instelling.soort === 'aan') {
     veld = <Form.Check type="switch" id={id} checked={Boolean(waarde)} {...aria} onChange={e => onChange(e.target.checked)} />
   } else if (instelling.soort === 'keuze') {
     veld = <Form.Select id={id} value={String(waarde)} {...aria} onChange={e => onChange(e.target.value)}>

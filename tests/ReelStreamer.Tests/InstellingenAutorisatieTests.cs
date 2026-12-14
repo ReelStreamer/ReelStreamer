@@ -55,6 +55,10 @@ public class InstellingenAutorisatieTests
                 Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden), route);
             }
 
+            // De eenvoudige serverstatus mag elke gebruiker zien.
+            using var gezondheid = await kijker.GetAsync("/api/health");
+            Assert.That(gezondheid.StatusCode, Is.EqualTo(HttpStatusCode.OK));
+
             using var toegestaan = await admin.GetAsync("/api/instellingen/verbindingen");
             Assert.That(toegestaan.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             using var videoStatus = await admin.GetAsync("/api/instellingen/video-omzetting");

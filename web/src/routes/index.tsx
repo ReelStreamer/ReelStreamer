@@ -1,5 +1,5 @@
 import { lazy } from 'react'
-import { type RouteObject } from 'react-router'
+import { Navigate, type RouteObject } from 'react-router'
 import MainLayout from '@/layouts/MainLayout.tsx'
 import AuthLayout from '@/layouts/AuthLayout.tsx'
 
@@ -14,9 +14,9 @@ const Titel = lazy(() => import('@/views/titel'))
 const Persoon = lazy(() => import('@/views/persoon'))
 const Speler = lazy(() => import('@/views/speler'))
 const Gebruikers = lazy(() => import('@/views/gebruikers'))
+const ApiSleutels = lazy(() => import('@/views/api-sleutels'))
 const ReelStreamer = lazy(() => import('@/views/reelstreamer'))
 const LokaleMedia = lazy(() => import('@/views/lokale-media'))
-const BibliotheekPlugins = lazy(() => import('@/views/bibliotheek'))
 const MijnVoorkeuren = lazy(() => import('@/views/voorkeuren'))
 
 //auth pages
@@ -44,6 +44,7 @@ const appPages: RouteObject[] = [
       { path: '/detail/:id', element: <Detail /> },
       { path: '/afspelen/:id', element: <Speler /> },
       { path: '/gebruikers', element: <Gebruikers /> },
+      { path: '/api-sleutels', element: <ApiSleutels /> },
       { path: '/nzb/:id', element: <Nzb /> },
       { path: '/downloads', element: <Downloaded /> },
       { path: '/meldingen', element: <Meldingen /> },
@@ -51,7 +52,7 @@ const appPages: RouteObject[] = [
       { path: '/titel/:soort/:id', element: <Titel /> },
       { path: '/persoon/:id', element: <Persoon /> },
       ...['/instellingen', '/persoonlijke-instellingen', '/plugins', '/plugins/:id', '/status'].map((path) => ({ path, element: <OudScherm /> })),
-      { path: '/bibliotheek', element: <BibliotheekPlugins /> },
+      { path: '/bibliotheek', element: <Navigate to="/plugins" replace /> },
       { path: '/404', element: <Page404 /> },
     ],
   },
