@@ -1,15 +1,15 @@
 {
   "id": "embystreamer",
   "naam": "EmbyStreamer",
-  "versie": "1.1.1",
+  "versie": "1.1.2",
   "programma": "embystreamer",
-  "omschrijving": "Voegt ReelStreamer-releases toe aan Emby via streambestanden.",
+  "omschrijving": "Zet films en series als streambestanden in een map die Emby leest. Nodig: vul hieronder de vier velden in, voeg die map in Emby toe als bibliotheek en kies daarna bij een spot de knop Emby. Gebruik je de ReelReciever-plugin in Emby zelf, dan heb je deze plugin niet nodig.",
   "gebeurtenissen": ["spots-nieuw"],
   "instellingen": [
-    { "sleutel": "map", "soort": "tekst", "label": "Bibliotheekmap", "standaard": "" },
-    { "sleutel": "serverAdres", "soort": "tekst", "label": "Serveradres", "standaard": "" },
-    { "sleutel": "embyAdres", "soort": "tekst", "label": "Emby-adres", "standaard": "" },
-    { "sleutel": "apiSleutel", "soort": "geheim", "label": "Emby API-sleutel" }
+    { "sleutel": "map", "uitleg": "Map op de ReelStreamer-server waar de streambestanden komen. Emby moet dezelfde map kunnen lezen. Voorbeeld: /mnt/media/reelstreamer", "soort": "tekst", "label": "Bibliotheekmap", "standaard": "" },
+    { "sleutel": "serverAdres", "uitleg": "Het adres waarop Emby ReelStreamer bereikt. Voorbeeld: http://192.168.1.10:8100", "soort": "tekst", "label": "Serveradres", "standaard": "" },
+    { "sleutel": "embyAdres", "uitleg": "Het adres van Emby zelf, zodat ReelStreamer om verversen kan vragen.", "soort": "tekst", "label": "Emby-adres", "standaard": "" },
+    { "sleutel": "apiSleutel", "uitleg": "Maak je in Emby: Instellingen → API-sleutels.", "soort": "geheim", "label": "Emby API-sleutel" }
   ],
   "gebruikersInstellingen": [
     { "sleutel": "knop", "soort": "aan", "label": "Knop Emby tonen", "standaard": false }

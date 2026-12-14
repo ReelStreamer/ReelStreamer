@@ -25,7 +25,7 @@ const ProfileDropdown = () => {
             </div>
           </div>
         </div>
-        <DropdownItem as={Link} to="/instellingen">
+        <DropdownItem as={Link} to={status?.accountsAan && status.rol !== 'beheerder' ? '/persoonlijke-instellingen' : '/instellingen'}>
           <span>Instellingen</span>
         </DropdownItem>
         <DropdownItem as="button" type="button" onClick={customizer.toggle}><span>Indeling</span></DropdownItem>

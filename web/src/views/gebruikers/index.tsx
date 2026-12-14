@@ -6,7 +6,6 @@ import { Alert, Badge, Button, Col, Form, Modal, Row, Table } from 'react-bootst
 import PageMeta from '@/components/PageMeta'
 import ComponentCard from '@/components/ComponentCard'
 import { useAanmelding, naarStart } from '@/onderdelen/aanmelding'
-import ApiSleutels from './ApiSleutels'
 
 type Gebruiker = { id: number; naam: string; rol: string }
 const MINIMUM = 10
@@ -46,7 +45,6 @@ const Gebruikers = () => {
           <Col xl={4}>
             {beheerder && <Nieuw />}
             <EigenWachtwoord />
-            <ApiSleutels />
           </Col>
         </Row>
       )}

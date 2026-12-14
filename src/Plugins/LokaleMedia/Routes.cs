@@ -31,6 +31,7 @@ public static class Routes
             }
         });
         app.MapGet("/mappen", () => Results.Json(wacht.Standen.ToList(), PluginJson.Default.ListMapStand));
+        app.MapGet("/bladeren", (string? pad) => Results.Json(Bladeren.Lees(pad), PluginJson.Default.MapLijst));
         app.MapActie("naar-media", naarMedia.StartAsync);
         app.MapGet("/status", () => Results.Json(naarMedia.Stand, PluginJson.Default.Voortgang));
         var index = new MediaIndex(TimeSpan.FromMinutes(5));
@@ -39,7 +40,7 @@ public static class Routes
             var instellingen = await kern.InstellingenAsync(ct);
             return Results.Json(await index.LeesAsync(Mappen.Alle(instellingen), opnieuw == true, ct), PluginJson.Default.ListMapInhoud);
         });
-        app.MapOverzicht(kern, index);
+        app.MapOverzicht(kern, new MediaIndex(TimeSpan.FromMinutes(5)));
         app.MapGet("/downloads", async (CancellationToken ct) =>
         {
             var instellingen = await kern.InstellingenAsync(ct);

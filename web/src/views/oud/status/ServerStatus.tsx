@@ -104,7 +104,7 @@ export function StatusOverzicht() {
             {nietIngesteld ? <><p><Badge bg="secondary">Niet ingesteld</Badge></p><a href="#/instellingen?tab=bibliotheek">Bibliotheek instellen</a></> : <>
               <p className="mb-1"><strong>{bibliotheek.data?.length ?? 0}</strong> items</p>
               <p>{bibliotheek.data?.filter(item => item.automatisch).length ?? 0} automatisch toegevoegd</p>
-              <a href="#/bibliotheek">Bibliotheek openen</a>
+              <a href="#/plugins">Streamerplugins openen</a>
             </>}
           </Paneel>,
           usenet: <Paneel titel="Usenet-check" laden={beschikbaarheid.isPending} fout={beschikbaarheid.isError}>

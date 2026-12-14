@@ -1,14 +1,20 @@
 #!/bin/sh
 # Installeert ReelStreamer (linux-x64 of linux-arm64) en optioneel generieke plugin-ZIP's.
-# Gebruik: install.sh [--inrichting <bestand.json>] <map-met-build> [plugin-id,plugin-id,...] [serverpoort] [bindadres]
+# Gebruik: install.sh [--meilisearch] [--inrichting <bestand.json>] <map-met-build> [plugin-id,plugin-id,...] [serverpoort] [bindadres]
 # Met --inrichting (of een inrichting.json in de map met de build) is een nieuwe server meteen ingericht.
 set -eu
 inrichting=""
-if [ "${1:-}" = "--inrichting" ]; then
-  inrichting="${2:?Geef het inrichtingsbestand}"
-  [ -f "$inrichting" ] || { echo "Inrichtingsbestand niet gevonden: $inrichting" >&2; exit 1; }
-  shift 2
-fi
+meilisearch=""
+while :; do
+  case "${1:-}" in
+    --meilisearch) meilisearch=ja; shift ;;
+    --inrichting)
+      inrichting="${2:?Geef het inrichtingsbestand}"
+      [ -f "$inrichting" ] || { echo "Inrichtingsbestand niet gevonden: $inrichting" >&2; exit 1; }
+      shift 2 ;;
+    *) break ;;
+  esac
+done
 bron="$(cd "${1:?Geef de map met reelstreamer en appsettings.json}" && pwd)"
 keuze="${2:-}"
 poort="${3:-8100}"
@@ -112,6 +118,15 @@ if [ -f /etc/reelstreamer.env ]; then grep -v '^ASPNETCORE_URLS=' /etc/reelstrea
 printf 'ASPNETCORE_URLS=http://%s:%s\n' "$bindadres" "$poort" >> "$env_nieuw"
 install -m 600 "$env_nieuw" /etc/reelstreamer.env
 rm -f "$env_nieuw"
+if [ -z "$meilisearch" ] && [ -t 0 ] && ! grep -q '^MEILI_URL=.' /etc/reelstreamer.env; then
+  printf "Meilisearch mee installeren (sneller zoeken)? [j/N] "
+  IFS= read -r antwoord || antwoord=""
+  case "$antwoord" in j|J|ja|JA) meilisearch=ja ;; esac
+fi
+# Mislukt dit, dan werkt ReelStreamer gewoon verder met de eigen zoekindex.
+if [ -n "$meilisearch" ]; then
+  sh "$(dirname "$0")/meilisearch.sh" || echo "Meilisearch is niet geinstalleerd; later opnieuw: sh $(dirname "$0")/meilisearch.sh && systemctl restart reelstreamer" >&2
+fi
 
 if [ -n "$keuze" ]; then
   systemctl stop reelstreamer 2>/dev/null || true

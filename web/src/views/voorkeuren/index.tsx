@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { Alert, Button, Card, Form, Spinner } from 'react-bootstrap'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import { Navigate } from 'react-router'
+import { Navigate, useSearchParams } from 'react-router'
 import PageMeta from '@/components/PageMeta'
+import { TalenKeuze } from '@/onderdelen/TalenKeuze'
 import ComponentCard from '@/components/ComponentCard'
-import Verplaatsbaar from '@/components/Verplaatsbaar'
+import SleepTabs from '@/components/SleepTabs'
 import { haal } from '@/api/client'
 import type { PluginGebruikersVoorkeuren } from '@/api/typen'
 import { useAanmelding } from '@/onderdelen/aanmelding'
@@ -26,6 +27,7 @@ const Voorkeuren = () => {
   const [concept, setConcept] = useState<Record<string, Waarden>>({})
   const [melding, setMelding] = useState('')
   const [opgeslagen, setOpgeslagen] = useState('')
+  const [adres] = useSearchParams()
 
   useEffect(() => {
     if (query.data) setConcept(Object.fromEntries(query.data.map((p) => [p.id, p.waarden])))
@@ -56,6 +58,9 @@ const Voorkeuren = () => {
     }
   }
 
+  const tabs: [string, string][] = [...(release.data ? [['releasekeuze', 'Releasekeuze'] as [string, string]] : []), ...(query.data ?? []).map((p): [string, string] => [p.id, p.naam])]
+  const tab = tabs.find(([id]) => id === adres.get('tab'))?.[0] ?? tabs[0]?.[0]
+
   return (
     <div className="content-wrapper">
       <PageMeta title="Mijn pluginvoorkeuren" />
@@ -65,14 +70,19 @@ const Voorkeuren = () => {
       {query.isPending && <Spinner animation="border" role="status" />}
       {query.isError && <Alert variant="danger">Pluginvoorkeuren konden niet worden geladen.</Alert>}
       {query.data?.length === 0 && <Card body>Er zijn nog geen persoonlijke plugininstellingen beschikbaar.</Card>}
-      {/* Releasekeuze en elke plugin als eigen paneel; sleep ze aan de titelbalk, de indeling blijft per gebruiker bewaard. */}
-      {!query.isPending && <Verplaatsbaar opslag="voorkeuren-panelen" blokken={{
-        ...(release.data ? { releasekeuze: <ReleasekeuzeFormulier bron={release.data} bijwerken={waarden => cache.setQueryData(['instellingen', 'release'], waarden)} /> } : {}),
-        ...Object.fromEntries((query.data ?? []).map((plugin) => [plugin.id, (
+      {/* Releasekeuze en elke plugin als eigen tab. */}
+      {!query.isPending && tabs.length > 0 && <>
+        <SleepTabs balk="voorkeuren" label="Mijn voorkeuren">
+          {tabs.map(([id, naam]) => <a key={id} data-tab={id} className={`nav-link text-body ${id === tab ? 'active' : ''}`} aria-current={id === tab ? 'page' : undefined} href={`#/mijn-voorkeuren?tab=${encodeURIComponent(id)}`}>{naam}</a>)}
+        </SleepTabs>
+        <div className="border border-top-0 rounded-bottom p-3">
+          {tab === 'releasekeuze' && release.data && <ReleasekeuzeFormulier bron={release.data} bijwerken={waarden => cache.setQueryData(['instellingen', 'release'], waarden)} />}
+          {(query.data ?? []).filter((plugin) => plugin.id === tab).map((plugin) => (
         <ComponentCard key={plugin.id} title={<h2>{plugin.naam}</h2>} toolbox zonderSluiten>
           <div className="panel-content">
             {plugin.instellingen.map((instelling) => {
               const waarde = concept[plugin.id]?.[instelling.sleutel] ?? instelling.standaard ?? ''
+              if (instelling.sleutel === 'talen') return <Form.Group key={instelling.sleutel} className="mb-3"><Form.Label htmlFor={`${plugin.id}-talen`}>{instelling.label}</Form.Label><TalenKeuze id={`${plugin.id}-talen`} waarde={String(waarde)} wijzig={(talen) => wijzig(plugin.id, instelling.sleutel, talen)} /></Form.Group>
               if (instelling.soort === 'aan') return <Form.Check key={instelling.sleutel} type="switch" className="mb-3" label={instelling.label} checked={Boolean(waarde)} onChange={(e) => wijzig(plugin.id, instelling.sleutel, e.target.checked)} />
               if (instelling.soort === 'keuze') return <Form.Group key={instelling.sleutel} className="mb-3"><Form.Label>{instelling.label}</Form.Label><Form.Select value={String(waarde)} onChange={(e) => wijzig(plugin.id, instelling.sleutel, e.target.value)}>{(instelling.keuzes ?? []).map((keuze) => <option key={keuze}>{keuze}</option>)}</Form.Select></Form.Group>
               if (instelling.soort === 'getal') return <Form.Group key={instelling.sleutel} className="mb-3"><Form.Label>{instelling.label}</Form.Label><Form.Control type="number" min={instelling.min ?? undefined} max={instelling.max ?? undefined} value={String(waarde)} onChange={(e) => wijzig(plugin.id, instelling.sleutel, e.target.value === '' ? null : Number(e.target.value))} /></Form.Group>
@@ -82,11 +92,9 @@ const Voorkeuren = () => {
             <Button onClick={() => void bewaar(plugin)}>{opgeslagen === plugin.id ? 'Opgeslagen' : 'Opslaan'}</Button>
           </div>
         </ComponentCard>
-        )])),
-      }} kolommen={[
-        { naam: 'links', breedte: { xs: 12, lg: 6 }, standaard: ['releasekeuze', ...(query.data ?? []).filter((_, i) => i % 2 === 1).map((p) => p.id)] },
-        { naam: 'rechts', breedte: { xs: 12, lg: 6 }, standaard: (query.data ?? []).filter((_, i) => i % 2 === 0).map((p) => p.id) },
-      ]} />}
+          ))}
+        </div>
+      </>}
     </div>
   )
 }

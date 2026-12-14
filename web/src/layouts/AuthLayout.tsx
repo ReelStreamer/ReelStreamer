@@ -1,5 +1,5 @@
-import logoLight from '@/assets/img/logo-light.svg'
 import BackgroundAnimation from '@/components/BackgroundAnimation'
+import { basePath } from '@/helpers'
 import { Outlet } from 'react-router'
 
 const AuthLayout = () => {
@@ -8,7 +8,10 @@ const AuthLayout = () => {
       <nav className="navbar navbar-expand-lg navbar-dark position-fixed w-100 py-3" style={{ zIndex: 1000 }}>
         <div className="container">
           <span className="navbar-brand">
-            <img src={logoLight} alt="logo" />
+            <span className="d-flex align-items-center gap-3 text-white">
+              <svg className="sa-icon sa-icon-2x" style={{ stroke: 'currentColor' }} aria-hidden="true"><use href={`${basePath}/icons/sprite.svg#play-circle`}></use></svg>
+              <span className="fw-bold fs-4">ReelStreamer</span>
+            </span>
           </span>
         </div>
       </nav>

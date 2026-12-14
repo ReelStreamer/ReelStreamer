@@ -19,6 +19,7 @@ export type SpotWeergaveInstellingen = {
   kaartvelden: { imdb: boolean; reacties: boolean; grootte: boolean; afzender: boolean; datum: boolean; ster: boolean; nzb: boolean; ddl: boolean; speel: boolean; sab: boolean }
   verborgenKnoppen?: string[] // pluginknoppen (plugin/actie) die niet op de kaart staan
   verborgenGenres?: string[] // genrecodes van films, series en erotiek die niet getoond worden
+  verborgenBalk?: string[] // knoppen die niet in de filterbalk staan, als "categorie:naam"
   lijstkolommen?: string[] // extra kolommen in de lijstweergave
   kolomvolgorde?: string[]
 }
@@ -57,6 +58,7 @@ export function leesWeergave(): SpotWeergaveInstellingen {
         kaartvelden: { ...STANDAARD_WEERGAVE.kaartvelden, ...waarde.kaartvelden },
         verborgenKnoppen: Array.isArray(waarde.verborgenKnoppen) ? waarde.verborgenKnoppen : [],
         verborgenGenres: Array.isArray(waarde.verborgenGenres) ? waarde.verborgenGenres : [],
+        verborgenBalk: Array.isArray(waarde.verborgenBalk) ? waarde.verborgenBalk : [],
         lijstkolommen: Array.isArray(waarde.lijstkolommen) ? waarde.lijstkolommen : [],
         kolomvolgorde: Array.isArray(waarde.kolomvolgorde) ? waarde.kolomvolgorde : [],
       }
