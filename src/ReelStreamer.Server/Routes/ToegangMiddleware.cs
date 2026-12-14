@@ -90,9 +90,10 @@ internal static class ToegangMiddleware
                     || pad.StartsWith("/api/beschikbaarheid", StringComparison.Ordinal);
                 gedeeld |= actiesRoute || pluginGebruikerRoute;
                 var streamId = pad.StartsWith("/api/stream/", StringComparison.Ordinal) ? Uri.UnescapeDataString(pad[12..].Split('/', StringSplitOptions.RemoveEmptyEntries)[0]) : null;
-                if (sessie.IsApiSleutel && (streamId is null || sessie.Scope is null ||
-                    !(string.Equals(sessie.Scope, "bibliotheek:" + streamId, StringComparison.Ordinal) || sessie.Scope.StartsWith("bibliotheek:" + streamId + ":plugin:", StringComparison.Ordinal)))) { ctx.Response.StatusCode = 403; return; }
-                if (sessie.Gebruiker.Rol != "beheerder" && (gebruikerRoute || !eigenRoute && !gedeeld)) { ctx.Response.StatusCode = 403; return; }
+                var eigenSleutel = sessie.IsApiSleutel && sessie.Scope == ApiToegang.Scope;
+                if (sessie.IsApiSleutel && !ApiToegang.Mag(ctx.Request, sessie.Scope, streamId, gedeeld && !gebruikerRoute)) { ctx.Response.StatusCode = 403; return; }
+                // Een eigen API-sleutel geeft nooit meer dan een gewone gebruiker, ook niet van een beheerder.
+                if ((eigenSleutel || sessie.Gebruiker.Rol != "beheerder") && (gebruikerRoute || !eigenRoute && !gedeeld)) { ctx.Response.StatusCode = 403; return; }
                 await next();
             }
             finally { if (sessie.SessieHash is not null) System.Security.Cryptography.CryptographicOperations.ZeroMemory(sessie.SessieHash); }
