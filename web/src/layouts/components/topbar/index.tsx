@@ -12,7 +12,7 @@ import LiveVerkeer from '@/onderdelen/LiveVerkeer'
 const Topbar = () => {
   return (
     <header className="app-header">
-      <div className="d-flex flex-grow-1 w-100 me-auto align-items-center">
+      <div className="d-flex flex-grow-1 me-auto align-items-center topbar-links">
         <AppLogo />
 
         <ToggleMobileMenu />
