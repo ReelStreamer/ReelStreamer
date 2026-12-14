@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
-import { Navigate, useLocation, useRoutes } from 'react-router'
-import { routes } from '@/routes'
+import { Suspense, useEffect, useState } from 'react'
+import { matchPath, Navigate, useLocation, useNavigate, useRoutes } from 'react-router'
+import { Detail, routes } from '@/routes'
+import { useWeergave } from '@/views/spots/filterState/useWeergave'
+import MuziekProvider from '@/onderdelen/muziek/MuziekProvider'
 import { useAanmelding } from '@/onderdelen/aanmelding'
 import Splash from '@/components/Splash'
 import { useQuery } from '@tanstack/react-query'
@@ -44,8 +46,28 @@ const GeenServer = ({ opnieuw }: { opnieuw: () => void }) => {
 }
 
 const App = () => {
-  const scherm = useRoutes(routes)
-  const { pathname } = useLocation()
+  const locatie = useLocation()
+  const { pathname } = locatie
+  const navigeer = useNavigate()
+  const weergave = useWeergave()
+  const isDetail = Boolean(matchPath('/detail/:id', pathname))
+  const [achtergrond, zetAchtergrond] = useState<{ locatie: typeof locatie; index: number }>()
+  const geschiedenisIndex = (window.history.state as { idx?: number } | null)?.idx ?? 0
+
+  useEffect(() => {
+    if (!isDetail && !pathname.startsWith('/auth/')) zetAchtergrond({ locatie, index: geschiedenisIndex })
+  }, [locatie, isDetail, pathname, geschiedenisIndex])
+
+  const alsModal = isDetail && weergave.detail.opening === 'modal'
+  const terug = () => {
+    if (achtergrond && geschiedenisIndex > achtergrond.index) void navigeer(achtergrond.index - geschiedenisIndex)
+    else void navigeer('/', { replace: true })
+  }
+  const scherm = useRoutes(routes, alsModal ? achtergrond?.locatie ?? '/' : undefined)
+  const detail = useRoutes([
+    { path: '/detail/:id', element: alsModal ? <Detail sluitModal={terug} doorzichtigheid={weergave.detail.achtergrondDoorzichtigheid} /> : null },
+    { path: '*', element: null },
+  ])
   const status = useAanmelding()
   const installatie = useQuery({ queryKey: ['installatie-status'], queryFn: () => haal<{ nodig: boolean; accountsAan: boolean; accountsVereist?: boolean }>('/api/instellen/status'), staleTime: 30_000, retry: false })
   if (status.isPending || installatie.isPending) return <Splash />
@@ -57,7 +79,7 @@ const App = () => {
   // Zijn er accounts en is niemand aangemeld, dan eerst aanmelden.
   if (status.data?.accountsAan && !status.data.aangemeld) return <Navigate to="/auth/login" replace />
   if (installatie.data?.nodig) return <InstallatieWizard accountsVereist={installatie.data.accountsVereist} />
-  return <>{scherm}<ServerUpdateWaarschuwing /></>
+  return <MuziekProvider>{scherm}<Suspense fallback={<Splash />}>{detail}</Suspense><ServerUpdateWaarschuwing /></MuziekProvider>
 }
 
 export default App

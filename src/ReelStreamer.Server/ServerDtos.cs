@@ -74,7 +74,7 @@ public sealed record UpdateVerzoek(string Tag, string Bestand);
 public sealed record ServerMappenDto(string? Huidig, string? Boven, string[] Mappen);
 public sealed record SabnzbdWijziging(string? Url, string? ApiSleutel, bool SleutelWissen = false, bool? Aan = null);
 public sealed record SabnzbdPluginInstellingen(string Url, string ApiSleutel, string Categorie);
-public sealed record InfoVerzoek(List<string>? Ids);
+public sealed record InfoVerzoek(List<string>? Ids, bool RottenTomatoes = false);
 public sealed record ArchiefInhoud(IReadOnlyList<RarNaam> Bestanden);
 public sealed record SpotExtra(ReelStreamer.Core.Metadata.Persoon[] Regie, ReelStreamer.Core.Metadata.Persoon[] Cast, List<ReelStreamer.Core.Metadata.EigenSpot> Verwant);
 public sealed record SpotInfo(string MessageId, ReelStreamer.Core.Metadata.FilmInfo? Info);

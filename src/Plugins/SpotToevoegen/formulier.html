@@ -4,13 +4,22 @@
 /* Alleen voor als de pagina los geopend wordt; in de app komt de opmaak van de app (zie formulier.js). */
 :root{color-scheme:light dark;font-family:system-ui,sans-serif}
 html,body{background:transparent!important;margin:0;min-height:0}body::before,body::after{display:none!important}
+.panel-toolbar .sa-icon{width:1rem;height:1rem}
+.panel-container[hidden]{display:none!important}
 #spot label.form-label,#spot .veld{display:block}
 #groepen fieldset{margin-bottom:1rem}#groepen legend{font-size:1rem;font-weight:600;margin-bottom:.25rem}
 </style></head>
 <body>
 <h1 class="subheader-title mb-3">Spot toevoegen</h1>
 <form id="spot">
-<div class="panel"><div class="panel-hdr"><h2>De spot</h2></div><div class="panel-container"><div class="panel-content">
+<section class="panel panel-icon">
+<div class="panel-hdr">
+<h2>De spot</h2>
+<div class="panel-toolbar"><button type="button" class="btn btn-panel" data-action="panel-collapse" aria-label="De spot inklappen" aria-expanded="true" aria-controls="paneel-spot">
+<svg class="sa-icon" aria-hidden="true"><use href="/icons/sprite.svg#minus-circle"></use></svg>
+</button></div>
+</div>
+<div class="panel-container" id="paneel-spot"><div class="panel-content">
 <div class="row g-3">
 <label class="col-12 form-label">Titel<input class="form-control" name="titel" maxlength="120" required></label>
 <label class="col-12 form-label">Omschrijving<textarea class="form-control" name="omschrijving" rows="7" maxlength="9500" required></textarea></label>
@@ -18,12 +27,28 @@ html,body{background:transparent!important;margin:0;min-height:0}body::before,bo
 <label class="col-md-4 form-label">Tag (optioneel)<input class="form-control" name="tag" maxlength="25"></label>
 <label class="col-md-4 form-label">Website (optioneel)<input class="form-control" name="website" type="url"></label>
 <label class="col-12 form-label">Afbeelding (optioneel, PNG of JPEG tot 900 kB)<input class="form-control" name="afbeelding" type="file" accept="image/png,image/jpeg"></label>
-</div></div></div></div>
-<div class="panel"><div class="panel-hdr"><h2>Categorie</h2></div><div class="panel-container"><div class="panel-content">
+</div></div></div>
+</section>
+<section class="panel panel-icon">
+<div class="panel-hdr">
+<h2>Categorie</h2>
+<div class="panel-toolbar"><button type="button" class="btn btn-panel" data-action="panel-collapse" aria-label="Categorie inklappen" aria-expanded="true" aria-controls="paneel-categorie">
+<svg class="sa-icon" aria-hidden="true"><use href="/icons/sprite.svg#minus-circle"></use></svg>
+</button></div>
+</div>
+<div class="panel-container" id="paneel-categorie"><div class="panel-content">
 <label class="veld form-label mb-3">Categorie<select class="form-select" name="categorie" id="categorie"></select></label>
 <div id="groepen" class="row"></div>
-</div></div></div>
-<div class="panel"><div class="panel-hdr"><h2>Bestanden</h2></div><div class="panel-container"><div class="panel-content">
+</div></div>
+</section>
+<section class="panel panel-icon">
+<div class="panel-hdr">
+<h2>Bestanden</h2>
+<div class="panel-toolbar"><button type="button" class="btn btn-panel" data-action="panel-collapse" aria-label="Bestanden inklappen" aria-expanded="true" aria-controls="paneel-bestanden">
+<svg class="sa-icon" aria-hidden="true"><use href="/icons/sprite.svg#minus-circle"></use></svg>
+</button></div>
+</div>
+<div class="panel-container" id="paneel-bestanden"><div class="panel-content">
 <div class="row g-3">
 <label class="col-12 form-label">Bestanden om te uploaden<input class="form-control" name="bestanden" type="file" multiple></label>
 <div class="col-12"><ul class="list-group" id="bestandenlijst"></ul><div id="bestandentotaal" class="form-text"></div></div>
@@ -35,5 +60,6 @@ html,body{background:transparent!important;margin:0;min-height:0}body::before,bo
 </div>
 <button type="submit" class="btn btn-primary mt-3">Publiceren op Spotnet</button>
 <p role="status" id="status" class="mt-2 mb-0"></p>
-</div></div></div>
+</div></div>
+</section>
 </form><script src="formulier.js"></script></body></html>

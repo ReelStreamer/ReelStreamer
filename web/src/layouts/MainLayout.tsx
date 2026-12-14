@@ -5,7 +5,6 @@ import Sidenav from '@/layouts/components/sidenav'
 import Topbar from '@/layouts/components/topbar'
 import Loader from '@/components/Loader'
 import { Outlet } from 'react-router'
-import MuziekProvider from '@/onderdelen/muziek/MuziekProvider'
 
 const MainLayout = () => {
   const [hasMounted, setHasMounted] = useState(false)
@@ -22,11 +21,9 @@ const MainLayout = () => {
       <Sidenav />
       <main className="app-body">
         <div className="app-content">
-          <MuziekProvider>
-            <Suspense fallback={<Loader />}>
-              <Outlet />
-            </Suspense>
-          </MuziekProvider>
+          <Suspense fallback={<Loader />}>
+            <Outlet />
+          </Suspense>
         </div>
         <Footer />
       </main>

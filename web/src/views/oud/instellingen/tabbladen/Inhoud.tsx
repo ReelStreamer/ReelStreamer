@@ -10,6 +10,7 @@ import { GeblokkeerdPaneel } from './Geblokkeerd'
 import { WachtwoordenPaneel } from './Wachtwoorden'
 import { SpelerVoorkeur } from './SpelerVoorkeur'
 import { WeergaveInstellingenFormulier } from './WeergaveFormulier'
+import DetailFormulier from './DetailFormulier'
 import { InstellingenMeenemen } from './Meenemen'
 import TakenPaneel from '../TakenPaneel'
 import Filterprofielen from '../Filterprofielen'
@@ -17,6 +18,7 @@ import Onderhoud from '../Onderhoud'
 import WensMeldingen from '../WensMeldingen'
 import MeilisearchForm from '../MeilisearchForm'
 import { ReleasekeuzeFormulier } from '../ReleasekeuzeFormulier'
+import ApiSleutels from '@/views/api-sleutels'
 import Pluginvoorkeuren from '@/views/voorkeuren'
 
 /** Gegevens ophalen en na opslaan meteen in de cache zetten. */
@@ -56,7 +58,9 @@ export const INHOUD: Record<InstellingenTab, ComponentType> = {
   wachtwoorden: WachtwoordenPaneel,
   speler: SpelerVoorkeur,
   pluginvoorkeuren: Pluginvoorkeuren,
+  'api-sleutels': ApiSleutels,
   weergave: WeergaveInstellingenFormulier,
+  detail: DetailFormulier,
   meenemen: InstellingenMeenemen,
   filters: Filterprofielen,
   onderhoud: Onderhoud,

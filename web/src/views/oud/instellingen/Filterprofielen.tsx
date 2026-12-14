@@ -27,7 +27,8 @@ export default function Filterprofielen() {
   const bewaar = (profielen: Profiel[], actiefId = bron.actiefId) => opslaan.mutate({ actiefId, profielen })
   const nieuwProfiel = () => {
     if (!naam.trim() || bron.profielen.length >= 30) return
-    const profiel: Profiel = { id: crypto.randomUUID(), naam: naam.trim(), categorie: categorie ? Number(categorie) : null, sub: sub.trim() || null, poster: poster.trim() || null, veld: veld || null, jaar: jaar.trim() || null, sorteer: sorteer || null, oplopend, minimumCijfer: minimumCijfer ? Number(minimumCijfer) : null }
+    const id = Array.from(crypto.getRandomValues(new Uint8Array(16)), byte => byte.toString(16).padStart(2, '0')).join('')
+    const profiel: Profiel = { id, naam: naam.trim(), categorie: categorie ? Number(categorie) : null, sub: sub.trim() || null, poster: poster.trim() || null, veld: veld || null, jaar: jaar.trim() || null, sorteer: sorteer || null, oplopend, minimumCijfer: minimumCijfer ? Number(minimumCijfer) : null }
     bewaar([...bron.profielen, profiel], profiel.id)
   }
   const toepas = (p: Profiel) => {

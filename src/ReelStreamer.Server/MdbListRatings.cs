@@ -14,6 +14,8 @@ public sealed class MdbListRatings : IDisposable
     private readonly string connectie;
     private readonly Func<string?> sleutel;
     private readonly HttpClient http;
+    private readonly SemaphoreSlim batchSlot = new(1, 1);
+    private DateTimeOffset batchHervatten;
     public MdbListRatings(string map,Func<string?> sleutel,HttpMessageHandler? handler=null)
     {
         this.sleutel=sleutel;http=handler is null?new HttpClient():new HttpClient(handler);http.Timeout=TimeSpan.FromSeconds(12);
@@ -41,6 +43,78 @@ public sealed class MdbListRatings : IDisposable
         }
         catch(OperationCanceledException) when(ct.IsCancellationRequested){throw;}
         catch(Exception e) when(e is HttpRequestException or TaskCanceledException or JsonException or IOException){return Leeg;}
+    }
+
+    public async Task<Dictionary<(string Soort, long Id), double?>> LeesTomatometerAsync(IEnumerable<FilmInfo> titels, CancellationToken ct)
+    {
+        var uit = new Dictionary<(string, long), double?>();
+        if (string.IsNullOrWhiteSpace(sleutel())) return uit;
+
+        await batchSlot.WaitAsync(ct);
+        try
+        {
+            if (sleutel()?.Trim() is not { Length: > 0 } key) return uit;
+            foreach (var groep in titels.Where(f => f.TmdbId > 0 && f.Soort is ("film" or "serie")).GroupBy(f => f.Soort))
+            {
+                var ontbrekend = new List<long>();
+                var cacheSoort = "tomatoes-" + groep.Key;
+                foreach (var id in groep.Select(f => f.TmdbId).Distinct())
+                {
+                    if ((LeesCache(groep.Key, id) ?? LeesCache(cacheSoort, id)) is { } cache)
+                        uit[(groep.Key, id)] = cache.Critici;
+                    else
+                        ontbrekend.Add(id);
+                }
+                // Tien ids is de gedocumenteerde limiet voor een gewoon MDBList-account.
+                foreach (var batch in ontbrekend.Chunk(10))
+                {
+                    if (DateTimeOffset.UtcNow < batchHervatten) break;
+                    var cijfers = await VraagTomatometerAsync(groep.Key, batch, key, ct);
+                    if (cijfers is null) break;
+                    foreach (var id in batch)
+                    {
+                        var cijfer = cijfers.GetValueOrDefault(id);
+                        BewaarCache(cacheSoort, id, new(null, cijfer, null));
+                        uit[(groep.Key, id)] = cijfer;
+                    }
+                }
+            }
+            return uit;
+        }
+        finally { batchSlot.Release(); }
+    }
+
+    private async Task<Dictionary<long, double?>?> VraagTomatometerAsync(string soort, long[] ids, string key, CancellationToken ct)
+    {
+        var type = soort == "serie" ? "show" : "movie";
+        var url = $"https://api.mdblist.com/rating/{type}/tomatoes?apikey={Uri.EscapeDataString(key)}";
+        var verzoek = new TomatometerVerzoek(ids.Select(id => id.ToString(CultureInfo.InvariantCulture)).ToArray(), "tmdb");
+        try
+        {
+            using var inhoud = System.Net.Http.Json.JsonContent.Create(verzoek, CijfersJson.Default.TomatometerVerzoek);
+            using var response = await http.PostAsync(url, inhoud, ct);
+            if (response.StatusCode == HttpStatusCode.TooManyRequests)
+            {
+                var wacht = response.Headers.RetryAfter;
+                batchHervatten = wacht?.Date ?? DateTimeOffset.UtcNow + (wacht?.Delta ?? TimeSpan.FromMinutes(5));
+            }
+            if (!response.IsSuccessStatusCode) return null;
+            await using var stream = await response.Content.ReadAsStreamAsync(ct);
+            using var json = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+            var rijen = json.RootElement;
+            if (rijen.ValueKind == JsonValueKind.Object && rijen.TryGetProperty("ratings", out var ratings))
+                rijen = ratings;
+            if (rijen.ValueKind != JsonValueKind.Array) return null;
+            var uit = new Dictionary<long, double?>();
+            foreach (var rij in rijen.EnumerateArray())
+            {
+                if (Number(rij, "provider_id") is { } id && id > 0 && id < long.MaxValue && id == Math.Truncate(id))
+                    uit[(long)id] = Number(rij, "provider_rating") is { } score ? ToPercent(score) : null;
+            }
+            return uit;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { throw; }
+        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or IOException) { return null; }
     }
 
     public async Task<bool> TestSleutelAsync(string? kandidaat,CancellationToken ct=default)
@@ -96,9 +170,16 @@ public sealed class MdbListRatings : IDisposable
     {
         var json=JsonSerializer.Serialize(value,CijfersJson.Default.MdbListCijfers);using var c=Open();using var cmd=c.CreateCommand();cmd.CommandText="INSERT OR REPLACE INTO cijfers(soort,tmdb_id,json,opgehaald) VALUES($s,$i,$j,$n)";cmd.Parameters.AddWithValue("$s",soort);cmd.Parameters.AddWithValue("$i",id);cmd.Parameters.AddWithValue("$j",json);cmd.Parameters.AddWithValue("$n",DateTimeOffset.UtcNow.ToUnixTimeSeconds());cmd.ExecuteNonQuery();
     }
-    public void Dispose()=>http.Dispose();
+    public void Dispose()
+    {
+        http.Dispose();
+        batchSlot.Dispose();
+    }
 }
 
+internal sealed record TomatometerVerzoek(string[] Ids, string Provider);
+
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSerializable(typeof(TomatometerVerzoek))]
 [JsonSerializable(typeof(MdbListCijfers))]
 internal sealed partial class CijfersJson:JsonSerializerContext;

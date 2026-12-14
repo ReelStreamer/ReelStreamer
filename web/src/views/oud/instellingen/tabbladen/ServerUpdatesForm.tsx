@@ -18,7 +18,7 @@ export function ServerUpdatesForm({ bron, bijwerken }: { bron: ServerUpdatesGege
   })
   const controleren = useMutation({
     mutationFn: api.serverUpdatesControleren,
-    onSuccess: waarde => { zetStatus(waarde); zetMelding(waarde.melding ?? '') },
+    onSuccess: zetStatus,
     onError: error => zetMelding(error instanceof Error ? error.message : 'GitHub-release controleren is mislukt.'),
   })
   const installeren = useMutation({
@@ -63,7 +63,7 @@ export function ServerUpdatesForm({ bron, bijwerken }: { bron: ServerUpdatesGege
       {status.nieuwsteVersie && status.nieuwsteVersie !== status.huidigeVersie && <p>Beschikbaar: {status.nieuwsteVersie}{status.releaseUrl && <> — <a href={status.releaseUrl} target="_blank" rel="noreferrer">release bekijken</a></>}</p>}
       {updateBeschikbaar && <p>Bestand: {status.bestand} (SHA-256 gecontroleerd na download)</p>}
       {status.melding && <p role={status.fase === 'fout' ? 'alert' : 'status'}>{status.melding}</p>}
-      {melding && <p role={opslaan.isError || controleren.isError ? 'alert' : 'status'}>{melding}</p>}
+      {melding && <p role={opslaan.isError || controleren.isError || installeren.isError ? 'alert' : 'status'}>{melding}</p>}
       {status.gecontroleerd && <small>Laatst gecontroleerd: {new Date(status.gecontroleerd).toLocaleString('nl-NL')}</small>}
     </div></Paneel>
   </div>

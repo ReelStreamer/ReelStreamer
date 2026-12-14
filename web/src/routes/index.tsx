@@ -4,7 +4,7 @@ import MainLayout from '@/layouts/MainLayout.tsx'
 import AuthLayout from '@/layouts/AuthLayout.tsx'
 
 const Spots = lazy(() => import('@/views/spots'))
-const Detail = lazy(() => import('@/views/detail'))
+export const Detail = lazy(() => import('@/views/detail'))
 const OudScherm = lazy(() => import('@/views/oud'))
 const Nzb = lazy(() => import('@/views/nzb'))
 const Downloaded = lazy(() => import('@/views/downloads'))
@@ -14,9 +14,9 @@ const Titel = lazy(() => import('@/views/titel'))
 const Persoon = lazy(() => import('@/views/persoon'))
 const Speler = lazy(() => import('@/views/speler'))
 const Gebruikers = lazy(() => import('@/views/gebruikers'))
-const ApiSleutels = lazy(() => import('@/views/api-sleutels'))
 const ReelStreamer = lazy(() => import('@/views/reelstreamer'))
 const LokaleMedia = lazy(() => import('@/views/lokale-media'))
+const TorznabSearch = lazy(() => import('@/views/torznab-search'))
 
 //auth pages
 const Login = lazy(() => import('@/views/auth/login'))
@@ -39,11 +39,12 @@ const appPages: RouteObject[] = [
       { path: '/', element: <Spots /> },
       { path: '/spot-toevoegen', element: <ReelStreamer /> },
       { path: '/lokale-media', element: <LokaleMedia /> },
+      { path: '/torznab-search', element: <TorznabSearch /> },
       { path: '/mijn-voorkeuren', element: <Navigate to="/persoonlijke-instellingen?tab=pluginvoorkeuren" replace /> },
       { path: '/detail/:id', element: <Detail /> },
       { path: '/afspelen/:id', element: <Speler /> },
       { path: '/gebruikers', element: <Gebruikers /> },
-      { path: '/api-sleutels', element: <ApiSleutels /> },
+      { path: '/api-sleutels', element: <Navigate to="/persoonlijke-instellingen?tab=api-sleutels" replace /> },
       { path: '/nzb/:id', element: <Nzb /> },
       { path: '/downloads', element: <Downloaded /> },
       { path: '/meldingen', element: <Meldingen /> },

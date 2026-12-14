@@ -1,0 +1,4 @@
+.achtergrond:global(.modal-backdrop) {
+  --bs-backdrop-bg: #000;
+  --bs-backdrop-opacity: var(--detail-achtergrond-dekking);
+}

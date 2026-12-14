@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { Fragment, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { ApiFout, api } from '../../../api/client'
+import { ApiFout, api, haal } from '../../../api/client'
 import { type PluginManifest } from '../../../api/typen'
 import styles from '../instellingen/Instellingen.module.css'
 import { Alert, Button } from 'react-bootstrap'
@@ -48,17 +48,42 @@ export function PluginFormulier({ plugin }: { plugin: PluginManifest }) {
 
   const gewijzigd = Object.keys(wijzigingen).length > 0
   return <form className={styles.velden} onSubmit={e => { e.preventDefault(); if (gewijzigd) opslaan.mutate(wijzigingen) }}>
-    {plugin.instellingen?.map(instelling => plugin.id === 'ondertitels' && instelling.sleutel === 'volgorde'
-      ? <OndertitelBronnen key={instelling.sleutel} waarde={String(Object.hasOwn(wijzigingen, instelling.sleutel) ? wijzigingen[instelling.sleutel] : basis[instelling.sleutel] ?? instelling.standaard ?? '')} onChange={waarde => wijzig(instelling.sleutel, waarde)} />
-      : <PluginVeld key={instelling.sleutel} instelling={instelling}
-      waarde={Object.hasOwn(wijzigingen, instelling.sleutel) ? wijzigingen[instelling.sleutel] : basis[instelling.sleutel] ?? instelling.standaard ?? ''}
-      gewijzigd={Object.hasOwn(wijzigingen, instelling.sleutel)}
-      geheimIngesteld={geheimen[instelling.sleutel] === true}
-      fout={fouten[instelling.sleutel]}
-      onChange={waarde => wijzig(instelling.sleutel, waarde)}
-      onWissen={() => wijzig(instelling.sleutel, '', true)}
-      onStandaard={() => wijzig(instelling.sleutel, Object.hasOwn(basis, instelling.sleutel) && !Object.is(basis[instelling.sleutel], instelling.standaard) ? null : instelling.standaard)} />)}
+    {plugin.instellingen?.map(instelling => {
+      if (plugin.id === 'ondertitels' && instelling.sleutel === 'volgorde')
+        return <OndertitelBronnen key={instelling.sleutel} waarde={String(Object.hasOwn(wijzigingen, instelling.sleutel) ? wijzigingen[instelling.sleutel] : basis[instelling.sleutel] ?? instelling.standaard ?? '')} onChange={waarde => wijzig(instelling.sleutel, waarde)} />
+      const veld = <PluginVeld instelling={instelling}
+        waarde={Object.hasOwn(wijzigingen, instelling.sleutel) ? wijzigingen[instelling.sleutel] : basis[instelling.sleutel] ?? instelling.standaard ?? ''}
+        gewijzigd={Object.hasOwn(wijzigingen, instelling.sleutel)}
+        geheimIngesteld={geheimen[instelling.sleutel] === true}
+        fout={fouten[instelling.sleutel]}
+        onChange={waarde => wijzig(instelling.sleutel, waarde)}
+        onWissen={() => wijzig(instelling.sleutel, '', true)}
+        onStandaard={() => wijzig(instelling.sleutel, Object.hasOwn(basis, instelling.sleutel) && !Object.is(basis[instelling.sleutel], instelling.standaard) ? null : instelling.standaard)} />
+      const bron = plugin.id === 'torznabsearch' ? /^bron([1-5])Sleutel$/.exec(instelling.sleutel) : null
+      if (!bron) return <Fragment key={instelling.sleutel}>{veld}</Fragment>
+      const nummer = Number(bron[1])
+      const bronAangepast = ['Naam', 'Url', 'Sleutel'].some(deel => Object.hasOwn(wijzigingen, `bron${nummer}${deel}`))
+      const ingesteld = typeof basis[`bron${nummer}Url`] === 'string' && String(basis[`bron${nummer}Url`]).trim() !== '' && geheimen[`bron${nummer}Sleutel`] === true
+      const reden = bronAangepast ? 'Sla deze bron eerst op om de verbinding te testen.' : !ingesteld ? 'Vul de URL en API-sleutel in en sla de bron op.' : undefined
+      return <Fragment key={instelling.sleutel}>{veld}<TorznabBronTest nummer={nummer} reden={reden} /></Fragment>
+    })}
     <div><Button type="submit" disabled={!gewijzigd || opslaan.isPending}>{opslaan.isPending ? 'Opslaan…' : 'Opslaan'}</Button></div>
     {melding && <Alert variant={opslaan.isError ? 'danger' : 'success'} role={opslaan.isError ? 'alert' : 'status'} className="mb-0">{melding}</Alert>}
   </form>
+}
+
+function TorznabBronTest({ nummer, reden }: { nummer: number; reden?: string }) {
+  const [bezig, zetBezig] = useState(false)
+  const [uitslag, zetUitslag] = useState<{ goed: boolean; melding: string }>()
+  const test = async () => {
+    zetBezig(true); zetUitslag(undefined)
+    try { const antwoord = await haal<{ goed: boolean; melding: string }>(`/api/plugin/torznabsearch/test/${nummer}`, { method: 'POST' }); zetUitslag(antwoord) }
+    catch (e) { zetUitslag({ goed: false, melding: e instanceof Error ? e.message : 'Verbindingstest mislukt.' }) }
+    finally { zetBezig(false) }
+  }
+  return <div className="mb-3">
+    <Button type="button" size="sm" variant="outline-primary" disabled={bezig || Boolean(reden)} onClick={() => void test()}>{bezig ? 'Verbinding testen…' : `Bron ${nummer}: test verbinding`}</Button>
+    {reden && <div className="form-text">{reden}</div>}
+    {uitslag && <Alert variant={uitslag.goed ? 'success' : 'danger'} role={uitslag.goed ? 'status' : 'alert'} className="mt-2 mb-0 py-2">{uitslag.melding}</Alert>}
+  </div>
 }

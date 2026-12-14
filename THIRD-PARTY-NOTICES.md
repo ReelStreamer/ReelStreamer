@@ -6,3 +6,7 @@ De meegeleverde webclient bevat SmartAdmin, een commercieel gelicentieerde templ
 
 Derdepartijcomponenten houden hun eigen licenties. Deze melding vervangt geen licentieteksten of notices die bij die componenten horen.
 TagLibSharp 2.3.0 declares LGPL-2.1-only; its compatibility with AGPL-3.0 requires legal review. ApexCharts uses a custom license URL and requires separate review.
+
+## MonoTorrent 3.0.2
+
+`TorrReelStreamer` gebruikt de MonoTorrent-bibliotheek onder de MIT-licentie: https://github.com/alanmcgovern/monotorrent/blob/master/LICENSE

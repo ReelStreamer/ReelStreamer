@@ -135,3 +135,16 @@ definieert `ratings` als een lijst objecten, maar documenteert de velden daarbin
 requests per dag op het gratis account (hoger per supporter-tier) en 1.000 read-requests per vijf minuten voor alle
 tiers; `429` levert `Retry-After`. MDBList-voorwaarden verbieden misbruik en verwijzen naar toepasselijke wetgeving en
 voorwaarden van derden; ze geven geen expliciete licentie voor verdere verspreiding van ratings.
+
+## Torrentplugins
+
+`TorznabSearch` zoekt parallel in maximaal vijf Torznab-bronnen. Stel per bron de naam, Torznab-API-URL (bijvoorbeeld
+`http://indexer:9696/1/api`) en API-sleutel in via Pluginbeheer; sleutels blijven versleuteld in de plugininstellingen.
+De zoekpagina verzamelt maximaal 100 resultaten en toont seeders, grootte en bron.
+
+`TorrReelStreamer` is een C#-torrentstreamer op basis van MonoTorrent. Het neemt magnetlinks aan, haalt torrentmetadata
+op en streamt geselecteerde bestanden met HTTP Range, zodat afspelen en doorspoelen in de browser kan werken. Gebruik
+`Stream stoppen` na het kijken om de torrentverbinding te sluiten; gedownloade data blijft in de plugin-gegevensmap.
+Beide
+plugins moeten draaien om zoekresultaten vanuit TorznabSearch af te spelen. De ingebouwde speler is afhankelijk van
+browserondersteuning voor de video- en audiocodecs; deze eerste versie zet media niet om.

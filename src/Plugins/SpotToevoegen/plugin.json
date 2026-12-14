@@ -1,7 +1,7 @@
 {
   "id": "spottoevoegen",
   "naam": "Spot toevoegen",
-  "versie": "0.3.4",
+  "versie": "0.3.5",
   "programma": "spottoevoegen",
   "omschrijving": "Plaatst een Spotnet-spot en uploadt de bestanden, met herstelbestanden (par2).",
   "instellingen": [

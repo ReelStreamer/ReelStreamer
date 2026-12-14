@@ -54,13 +54,20 @@ const Sidenav = () => {
     refetchInterval: 15_000,   // een plugin die net is aan- of uitgezet verschijnt zo vanzelf in het menu
     retry: false,
   })
+  const torznabSearch = useQuery({
+    queryKey: ['plugin-beschikbaar', 'torznabsearch'],
+    queryFn: async () => (await fetch('/api/plugin/torznabsearch/beschikbaar')).ok,
+    staleTime: 30_000,
+    refetchInterval: 15_000,
+    retry: false,
+  })
   const items = useMemo(() => {
     const verborgen = new Set<string>(CATEGORIEEN.filter((c) => !zichtbareCategorie(c.id as Categorie, weergave)).map((c) => c.id))
     const tellers: Record<string, number> = { ...aantallen }
     if (Object.keys(aantallen).length) tellers.alles = Object.entries(aantallen).reduce((som, [naam, n]) => (verborgen.has(naam) ? som : som + n), 0)
-    return menuVoorRol(menuItems.filter((item) => !verborgen.has(item.key) && (item.key !== 'spot-toevoegen' || spotToevoegen.data === true) && (item.key !== 'lokale-media' || lokaleMedia.data === true)), gewoon)
+    return menuVoorRol(menuItems.filter((item) => !verborgen.has(item.key) && (item.key !== 'spot-toevoegen' || spotToevoegen.data === true) && (item.key !== 'lokale-media' || lokaleMedia.data === true) && (item.key !== 'torrent-zoeken' || torznabSearch.data === true)), gewoon)
       .map((item) => (item.teller && item.teller in tellers ? { ...item, badge: { variant: 'secondary' as const, text: String(tellers[item.teller]) } } : item))
-  }, [aantallen, weergave, gewoon, spotToevoegen.data, lokaleMedia.data])
+  }, [aantallen, weergave, gewoon, spotToevoegen.data, lokaleMedia.data, torznabSearch.data])
   const { filtered, openKeys } = useMemo<{ filtered: MenuItemType[]; openKeys: Set<string> }>(() => {
     if (!search.trim()) return { filtered: items, openKeys: new Set<string>() }
     const keyword = search.toLowerCase()

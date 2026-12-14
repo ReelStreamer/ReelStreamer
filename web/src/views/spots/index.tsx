@@ -4,6 +4,8 @@ import { Badge, Button, Card, Spinner } from 'react-bootstrap'
 import PageMeta from '@/components/PageMeta'
 import { leesWeergave, schrijfWeergave, toonSpot } from '@/views/spots/filterState/weergaveInstellingen'
 import type { Categorie } from '@/api/typen'
+import { useQueries } from '@tanstack/react-query'
+import { api } from '@/api/client'
 import FilterBalk from './FilterBalk'
 import { SUBFILTERS } from './filters'
 import SpotKaart from './SpotKaart'
@@ -12,7 +14,7 @@ import { filterLokaal, meng, useLokaal } from './lokaal'
 import SpotTabel from './SpotTabel'
 import Treffers from '../wensen/Treffers'
 import { useSabIngebouwd } from '@/onderdelen/pluginActies'
-import type { FilmInfo, Spot } from './types'
+import type { Spot } from './types'
 import { leesFavorieteSpotters, schrijfFavorieteSpotters, wisselFavorieteSpotter } from './favorieteSpotters'
 import { paginaMetPaginatoets } from './paginatoets'
 
@@ -51,7 +53,6 @@ const SpotsPagina = () => {
   const autoLaden = weergave.autoLaden
 
   const [spots, setSpots] = useState<Spot[]>([])
-  const [info, setInfo] = useState<Record<string, FilmInfo | null>>({})
   const [totaal, setTotaal] = useState(0)
   const [serieAantallen, setSerieAantallen] = useState<{ uniek: number; totaal: number } | null>(null)
   const [pagina, setPagina] = useState(1)
@@ -138,15 +139,7 @@ const SpotsPagina = () => {
         setTotaal(lijst.totaal)
         setSpots((oud) => (pagina === 1 ? lijst.spots : [...oud, ...lijst.spots]))
         setBezig(false)
-        if (!lijst.spots.length) return
-        // Cijfers komen apart (TMDB); zonder sleutel blijven de kaarten gewoon zonder cijfer.
-        void json<{ messageId: string; info: FilmInfo | null }[]>('/api/spots/info', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ids: lijst.spots.map((s) => s.messageId) }),
-        })
-          .then((rijen) => setInfo((oud) => ({ ...oud, ...Object.fromEntries(rijen.map((r) => [r.messageId, r.info])) })))
-          .catch(() => {})
+
       })
       .catch((e: Error) => {
         if (e.name === 'AbortError') return
@@ -157,6 +150,20 @@ const SpotsPagina = () => {
   }, [sleutel, pagina])
 
   const zichtbaar = spots.filter((s) => toonSpot(s, weergave))
+  const rottenTomatoes = weergave.indeling === 'kaarten' && weergave.kaartvelden.rottenTomatoes
+  const metadataIds = zichtbaar.filter((s) => s.categorie === 0).map((s) => s.messageId)
+  const metadataVragen = useQueries({
+    queries: Array.from({ length: Math.ceil(metadataIds.length / 50) }, (_, batch) => {
+      const ids = metadataIds.slice(batch * 50, (batch + 1) * 50)
+      return {
+        queryKey: ['spot-info-overzicht', rottenTomatoes, ids],
+        queryFn: ({ signal }: { signal: AbortSignal }) => api.spotsInfo(ids, rottenTomatoes, signal),
+        retry: false,
+        staleTime: 60_000,
+      }
+    }),
+  })
+  const info = Object.fromEntries(metadataVragen.flatMap((vraag) => (vraag.data ?? []).map((rij) => [rij.messageId, rij.info] as const)))
 
   const lokaleBestanden = useLokaal()
   // Pas mengen als de eerste pagina er is, anders springt de lijst.

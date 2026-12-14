@@ -17,6 +17,8 @@
     <Project Path="src/Plugins/Boekenlezer/Boekenlezer.csproj" />
     <Project Path="src/Plugins/SpotToevoegen/SpotToevoegen.csproj" />
     <Project Path="src/Plugins/LokaleMedia/LokaleMedia.csproj" />
+    <Project Path="src/Plugins/TorznabSearch/TorznabSearch.csproj" />
+    <Project Path="src/Plugins/TorrReelStreamer/TorrReelStreamer.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/ReelStreamer.Tests/ReelStreamer.Tests.csproj" />

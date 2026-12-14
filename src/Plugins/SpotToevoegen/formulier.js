@@ -14,6 +14,28 @@ function neemOpmaakOver() {
 if (window.parent !== window) try { neemOpmaakOver() } catch { /* ander adres: de eenvoudige opmaak blijft */ }
 
 const formulier = document.getElementById('spot')
+const panelen = new Map()
+for (const knop of formulier.querySelectorAll('[data-action="panel-collapse"]')) {
+  const inhoud = document.getElementById(knop.getAttribute('aria-controls'))
+  const paneel = knop.closest('.panel')
+  const titel = paneel.querySelector('h2').textContent
+  const icoon = knop.querySelector('use')
+  const zetOpen = open => {
+    inhoud.hidden = !open
+    paneel.classList.toggle('panel-collapsed', !open)
+    knop.setAttribute('aria-expanded', String(open))
+    knop.setAttribute('aria-label', titel + (open ? ' inklappen' : ' uitklappen'))
+    icoon.setAttribute('href', '/icons/sprite.svg#' + (open ? 'minus-circle' : 'plus-circle'))
+  }
+  panelen.set(inhoud, zetOpen)
+  knop.addEventListener('click', () => zetOpen(inhoud.hidden))
+}
+
+// Maak een ongeldig veld zichtbaar voordat de browser het probeert te focussen.
+formulier.addEventListener('invalid', e => {
+  panelen.get(e.target.closest('.panel-container'))?.(true)
+}, true)
+
 const keuze = document.getElementById('categorie')
 const groepen = document.getElementById('groepen')
 const status = document.getElementById('status')
@@ -74,7 +96,7 @@ async function volg(taak) {
 formulier.addEventListener('submit', async e => {
   e.preventDefault()
   if (!confirm('Deze spot wordt openbaar op Usenet geplaatst en is niet terug te halen. Doorgaan?')) return
-  const knop = formulier.querySelector('button')
+  const knop = formulier.querySelector('button[type="submit"]')
   const gegevens = new FormData(formulier)
   gegevens.append('bevestig', 'ja')
   // De keuzerondjes gaan als gewone "sub" mee, de bestanden uit de lijst in plaats van uit het veld.

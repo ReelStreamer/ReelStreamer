@@ -1,0 +1,28 @@
+{
+  "id": "torznabsearch",
+  "naam": "TorznabSearch",
+  "versie": "0.1.0",
+  "programma": "torznab-search",
+  "omschrijving": "Zoekt via meerdere Torznab-indexers en geeft resultaten door aan TorrReelStreamer.",
+  "gebruikersRoutes": [
+    { "methode": "GET", "pad": "/beschikbaar" },
+    { "methode": "GET", "pad": "/zoeken" }
+  ],
+  "instellingen": [
+    { "sleutel": "bron1Naam", "soort": "tekst", "label": "Bron 1 naam", "standaard": "" },
+    { "sleutel": "bron1Url", "soort": "tekst", "label": "Bron 1 Torznab URL", "standaard": "", "uitleg": "De API URL, meestal eindigend op /api." },
+    { "sleutel": "bron1Sleutel", "soort": "geheim", "label": "Bron 1 API-sleutel" },
+    { "sleutel": "bron2Naam", "soort": "tekst", "label": "Bron 2 naam", "standaard": "" },
+    { "sleutel": "bron2Url", "soort": "tekst", "label": "Bron 2 Torznab URL", "standaard": "" },
+    { "sleutel": "bron2Sleutel", "soort": "geheim", "label": "Bron 2 API-sleutel" },
+    { "sleutel": "bron3Naam", "soort": "tekst", "label": "Bron 3 naam", "standaard": "" },
+    { "sleutel": "bron3Url", "soort": "tekst", "label": "Bron 3 Torznab URL", "standaard": "" },
+    { "sleutel": "bron3Sleutel", "soort": "geheim", "label": "Bron 3 API-sleutel" },
+    { "sleutel": "bron4Naam", "soort": "tekst", "label": "Bron 4 naam", "standaard": "" },
+    { "sleutel": "bron4Url", "soort": "tekst", "label": "Bron 4 Torznab URL", "standaard": "" },
+    { "sleutel": "bron4Sleutel", "soort": "geheim", "label": "Bron 4 API-sleutel" },
+    { "sleutel": "bron5Naam", "soort": "tekst", "label": "Bron 5 naam", "standaard": "" },
+    { "sleutel": "bron5Url", "soort": "tekst", "label": "Bron 5 Torznab URL", "standaard": "" },
+    { "sleutel": "bron5Sleutel", "soort": "geheim", "label": "Bron 5 API-sleutel" }
+  ]
+}

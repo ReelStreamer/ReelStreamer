@@ -50,7 +50,7 @@ describe('Instellingen via het schermadres', () => {
     const { gebruiker } = openScherm('/instellingen?tab=weergave', {
       'GET /api/aanmelden/status': json({ ...beheerder, rol: 'gebruiker' }),
     })
-    expect(await screen.findByRole('link', { name: 'Weergave' })).toHaveAttribute('aria-current', 'page')
+    expect(await screen.findByRole('link', { name: 'Overzicht' })).toHaveAttribute('aria-current', 'page')
     await gebruiker.selectOptions(screen.getByLabelText(/^Standaardweergave/), 'lijst')
     await gebruiker.selectOptions(screen.getByLabelText(/^Aantal per pagina/), '100')
     expect(leesWeergave()).toMatchObject({ indeling: 'lijst', perPagina: 100 })

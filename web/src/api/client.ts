@@ -112,7 +112,7 @@ export const api = {
     if (!r.ok) throw new ApiFout(r.status, 'Steam-sleutel opslaan mislukt.')
   },
   metadataTesten: () => haal<{ melding: string }>('/api/instellingen/metadata/test', { method: 'POST' }),
-  spotsInfo: (ids: string[]) => haal<SpotInfo[]>('/api/spots/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids }) }),
+  spotsInfo: (ids: string[], rottenTomatoes = false, signal?: AbortSignal) => haal<SpotInfo[]>('/api/spots/info', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ids, rottenTomatoes }), signal }),
   releaseVoorkeur: () => haal<ReleaseVoorkeur>('/api/ik/release'),
   releaseVoorkeurOpslaan: async (waarden: ReleaseVoorkeur) => {
     const r = await fetch('/api/ik/release', { method: 'PUT', headers: { Accept: 'application/json', 'Content-Type': 'application/json' }, body: JSON.stringify(waarden) })
