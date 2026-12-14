@@ -99,8 +99,12 @@ install -o root -g root -m 755 "$(dirname "$0")/reelstreamer-update.sh" /usr/loc
 printf 'reelstreamer ALL=(root) NOPASSWD: /usr/local/sbin/reelstreamer-update *\n' > /etc/sudoers.d/reelstreamer-update
 chmod 440 /etc/sudoers.d/reelstreamer-update
 visudo -cf /etc/sudoers.d/reelstreamer-update >/dev/null
-printf 'ASPNETCORE_URLS=http://%s:%s\n' "$bindadres" "$poort" > /etc/reelstreamer.env
-chmod 600 /etc/reelstreamer.env
+# Alleen het luisteradres vervangen: eigen regels (Meilisearch, DevLogin, ...) blijven staan.
+env_nieuw=$(mktemp)
+if [ -f /etc/reelstreamer.env ]; then grep -v '^ASPNETCORE_URLS=' /etc/reelstreamer.env > "$env_nieuw" || true; fi
+printf 'ASPNETCORE_URLS=http://%s:%s\n' "$bindadres" "$poort" >> "$env_nieuw"
+install -m 600 "$env_nieuw" /etc/reelstreamer.env
+rm -f "$env_nieuw"
 
 if [ -n "$keuze" ]; then
   systemctl stop reelstreamer 2>/dev/null || true

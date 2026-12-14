@@ -20,6 +20,11 @@ if [ -d "/var/lib/$oud" ] && [ ! -L "/var/lib/$oud" ] && [ ! -e "/var/lib/$nieuw
 fi
 if [ -f "/etc/$oud.env" ] && [ ! -f "/etc/$nieuw.env" ]; then mv "/etc/$oud.env" "/etc/$nieuw.env"; fi
 
+# Eigen aanvullingen op de dienst (zoals extra schrijfbare mappen) verhuizen mee.
+if [ -d "/etc/systemd/system/$oud.service.d" ] && [ ! -e "/etc/systemd/system/$nieuw.service.d" ]; then
+  mv "/etc/systemd/system/$oud.service.d" "/etc/systemd/system/$nieuw.service.d"
+fi
+
 # De webclient met zijn nginx-site verhuist mee.
 if [ -d /opt/NZBstreamer/client ] && [ ! -e /opt/ReelStreamer/client ]; then
   install -d -m 755 /opt/ReelStreamer
