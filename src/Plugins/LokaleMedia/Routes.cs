@@ -40,7 +40,7 @@ public static class Routes
             var instellingen = await kern.InstellingenAsync(ct);
             return Results.Json(await index.LeesAsync(Mappen.Alle(instellingen), opnieuw == true, ct), PluginJson.Default.ListMapInhoud);
         });
-        app.MapOverzicht(kern, new MediaIndex(TimeSpan.FromMinutes(5)));
+        app.MapOverzicht(kern, index);
         app.MapGet("/downloads", async (CancellationToken ct) =>
         {
             var instellingen = await kern.InstellingenAsync(ct);

@@ -68,15 +68,38 @@ async function toon() {
 const mappen = document.getElementById('mappen')
 const indexeer = document.getElementById('indexeer')
 
+function mapRegel(map) {
+  const bestanden = map.bestanden ?? []
+  const details = element('details', {},
+    element('summary', { textContent: `${map.soort}: ${map.fout ?? `${bestanden.length} bestanden`}` }),
+    element('small', { textContent: map.map }))
+  if (bestanden.length) {
+    const lijst = element('div', {})
+    const meer = element('button', { type: 'button', className: 'btn btn-sm btn-outline-primary mt-2', textContent: 'Meer bestanden tonen' })
+    let getoond = 0
+    const volgende = () => {
+      const deel = bestanden.slice(getoond, getoond + 250)
+      lijst.append(...deel.map(b => element('small', { textContent: `${b.pad} (${(b.grootte / 1e9).toFixed(2)} GB)` })))
+      getoond += deel.length
+      meer.hidden = getoond >= bestanden.length
+    }
+    details.addEventListener('toggle', () => { if (details.open && getoond === 0) volgende() })
+    meer.addEventListener('click', volgende)
+    meer.hidden = true
+    details.append(lijst, meer)
+  }
+  return element('li', { className: 'list-group-item' }, details)
+}
+
 async function toonMappen(opnieuw) {
   indexeer.disabled = true
   try {
-    const inhoud = await (await fetch(`bestanden${opnieuw ? '?opnieuw=true' : ''}`)).json()
-    mappen.replaceChildren(...(inhoud.length ? inhoud.map(m => element('li', { className: 'list-group-item' },
-      element('details', {},
-        element('summary', { textContent: `${m.soort}: ${m.fout ?? `${m.bestanden.length} bestanden`}` }),
-        element('small', { textContent: m.map }),
-        ...(m.bestanden ?? []).map(b => element('small', { textContent: `${b.pad} (${(b.grootte / 1e9).toFixed(2)} GB)` }))))) : [element('li', { className: 'list-group-item text-muted', textContent: 'Geen mappen ingesteld.' })]))
+    const antwoord = await fetch(`bestanden${opnieuw ? '?opnieuw=true' : ''}`)
+    if (!antwoord.ok) throw new Error('Index niet beschikbaar')
+    const inhoud = await antwoord.json()
+    mappen.replaceChildren(...(inhoud.length ? inhoud.map(mapRegel) : [element('li', {
+      className: 'list-group-item text-muted', textContent: 'Geen mappen ingesteld.',
+    })]))
   } catch {
     mappen.replaceChildren(element('li', { className: 'list-group-item text-danger', textContent: 'De mappen konden niet worden gelezen.' }))
   }
