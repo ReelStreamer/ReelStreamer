@@ -86,10 +86,10 @@ internal static class ExportRoutes
         app.MapPost("/api/instellen/test-json", async (HttpRequest request, GebruikersOpslag users, CancellationToken ct) =>
         {
             if (users.AccountsAan) return Results.Conflict(new Melding("Meld aan als beheerder om instellingen te importeren."));
-            if (!request.HasFormContentType) return Results.BadRequest(new Melding("Stuur test.json als formulierbestand mee."));
+            if (!request.HasFormContentType) return Results.BadRequest(new Melding("Stuur inrichting.json als formulierbestand mee."));
             var form = await request.ReadFormAsync(ct);
             var jsonFile = form.Files.GetFile("bestand");
-            if (jsonFile is null || jsonFile.Length is 0 or > 1024 * 1024) return Results.BadRequest(new Melding("test.json ontbreekt of is groter dan 1 MB."));
+            if (jsonFile is null || jsonFile.Length is 0 or > 1024 * 1024) return Results.BadRequest(new Melding("inrichting.json ontbreekt of is groter dan 1 MB."));
             var total = 0L;
             var zips = new Dictionary<string, byte[]>(StringComparer.OrdinalIgnoreCase);
             foreach (var zip in form.Files.Where(f => f.Name == "plugins"))

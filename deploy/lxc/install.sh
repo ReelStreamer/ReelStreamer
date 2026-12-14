@@ -1,7 +1,14 @@
 #!/bin/sh
 # Installeert ReelStreamer (linux-x64 of linux-arm64) en optioneel generieke plugin-ZIP's.
-# Gebruik: install.sh <map-met-build> [plugin-id,plugin-id,...] [serverpoort] [bindadres]
+# Gebruik: install.sh [--inrichting <bestand.json>] <map-met-build> [plugin-id,plugin-id,...] [serverpoort] [bindadres]
+# Met --inrichting (of een inrichting.json in de map met de build) is een nieuwe server meteen ingericht.
 set -eu
+inrichting=""
+if [ "${1:-}" = "--inrichting" ]; then
+  inrichting="${2:?Geef het inrichtingsbestand}"
+  [ -f "$inrichting" ] || { echo "Inrichtingsbestand niet gevonden: $inrichting" >&2; exit 1; }
+  shift 2
+fi
 bron="$(cd "${1:?Geef de map met reelstreamer en appsettings.json}" && pwd)"
 keuze="${2:-}"
 poort="${3:-8100}"
@@ -90,7 +97,7 @@ install -d -m 755 /opt/ReelStreamer/Server
 # De .NET-apphost laadt de DLL's en runtimebestanden naast het uitvoerbare bestand.
 find "$bron" -mindepth 1 -maxdepth 1 \
   ! -name deploy ! -name plugins ! -name webclient ! -name SHA256SUMS \
-  ! -name reelstreamer ! -name appsettings.json \
+  ! -name reelstreamer ! -name appsettings.json ! -name inrichting.json \
   -exec cp -Rt /opt/ReelStreamer/Server/ -- {} +
 install -m 755 "$bron/reelstreamer" /opt/ReelStreamer/Server/reelstreamer
 install -m 644 "$bron/appsettings.json" /opt/ReelStreamer/Server/appsettings.json
@@ -139,6 +146,16 @@ fi
 
 nieuwe_installatie=0
 if [ ! -f /var/lib/reelstreamer/settings.json ] && [ ! -f /var/lib/reelstreamer/gebruikers.db ]; then nieuwe_installatie=1; fi
+if [ -z "$inrichting" ] && [ -f "$bron/inrichting.json" ]; then inrichting="$bron/inrichting.json"; fi
+# Alleen een nieuwe server leest het bestand; na het inlezen wist de server zijn kopie.
+if [ -n "$inrichting" ]; then
+  if [ "$nieuwe_installatie" -eq 1 ]; then
+    install -o reelstreamer -g reelstreamer -m 600 "$inrichting" /var/lib/reelstreamer/inrichting.json
+    echo "Inrichtingsbestand klaargezet. Haal het origineel ($inrichting) zelf weg: er staan wachtwoorden in."
+  else
+    echo "Er is al een installatie; het inrichtingsbestand wordt niet gebruikt."
+  fi
+fi
 systemctl daemon-reload
 systemctl enable --now reelstreamer
 systemctl restart reelstreamer
@@ -150,7 +167,7 @@ for poging in $(seq 1 60); do
   fi
   sleep 1
 done
-if [ -t 0 ] && [ "$nieuwe_installatie" -eq 1 ]; then
+if [ -t 0 ] && [ "$nieuwe_installatie" -eq 1 ] && [ -z "$inrichting" ]; then
   printf "Wil je ReelStreamer nu instellen? [j/N] "
   IFS= read -r antwoord || antwoord=""
   case "$antwoord" in

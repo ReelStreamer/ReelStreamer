@@ -53,7 +53,7 @@ consoleversie met nagebootste invoer. Webchecks groen. Niets op deze machine ins
 - Staat er bij een open inrichting een `test.json` **naast de exe** (of is een pad opgegeven met `--inrichting <bestand>`
   of `REELSTREAMER_INRICHTING`), lees die in, sla alles op zoals de wizard zou doen en sluit de wizard af.
 - Inhoud: gebruikersmodus (en beheerder), nieuwsserver, TMDB/MDBList-sleutel, downloadmap, SABnzbd, aantal dagen spots,
-  gekozen plugins met hun instellingen. Lever `test.voorbeeld.json` met nepwaarden en uitleg mee.
+  gekozen plugins met hun instellingen. Lever `inrichting.voorbeeld.json` met nepwaarden en uitleg mee.
 - Alleen bij een nog niet ingerichte installatie; bestaande instellingen worden nooit overschreven.
 - Het bestand bevat wachtwoorden: zet `test.json` in `.gitignore` en `.dockerignore`, neem hem nooit op in een pakket,
   log geen waarden en zeg in de uitleg dat de gebruiker het bestand zelf veilig bewaart. Het wordt niet verwijderd.

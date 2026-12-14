@@ -6,6 +6,7 @@ tests/
 HTML-template/
 **/node_modules/
 test.json
+inrichting.json
 web/dist/
 graphify-out/
 tools/

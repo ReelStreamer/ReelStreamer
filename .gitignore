@@ -35,4 +35,5 @@ tools/windows/WinRAR/
 
 # lokale testinrichting met wachtwoorden
 test.json
+inrichting.json
 web/coverage/

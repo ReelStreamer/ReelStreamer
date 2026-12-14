@@ -115,9 +115,9 @@ public sealed class InstallatieWizard
 
     public async Task<bool> ProbeerInrichtingBestandAsync(string dataMap, string? opgegevenPad = null)
     {
-        var pad = InrichtingTestBestand.Pad(AppContext.BaseDirectory, opgegevenPad);
+        var pad = InrichtingTestBestand.Pad(AppContext.BaseDirectory, opgegevenPad, dataMap);
         var (gelukt, fout) = await InrichtingTestBestand.ImporteerAsync(dataMap, pad);
-        if (gelukt) { uitvoer.WriteLine("Inrichting uit bestand toegepast."); return true; }
+        if (gelukt) { uitvoer.WriteLine("Inrichting uit bestand toegepast."); InrichtingTestBestand.Wis(pad, uitvoer); return true; }
         if (fout is not null && fout != "bestaande installatie") uitvoer.WriteLine($"Inrichting niet geïmporteerd ({fout}); de wizard blijft beschikbaar.");
         return false;
     }
