@@ -22,8 +22,9 @@ fetch('categorieen.json').then(r => r.json()).then(categorieen => {
       const vak = element('fieldset', { className: 'col-md-6 col-xl-4' })
       vak.append(element('legend', { textContent: g.naam }), ...g.codes.map(k => {
         const label = element('label', { className: 'form-check' })
-        // Formaat (a) is precies één keuze, de rest mag meerdere.
-        label.append(element('input', { className: 'form-check-input', type: k.code[0] === 'a' ? 'radio' : 'checkbox', name: 'sub', value: k.code }), element('span', { className: 'form-check-label', textContent: k.label }))
+        // Formaat (a) en Bron zijn precies één keuze, de rest mag meerdere. Elke keuzegroep krijgt een eigen naam.
+        const een = k.code[0] === 'a' || g.naam === 'Bron'
+        label.append(element('input', { className: 'form-check-input', type: een ? 'radio' : 'checkbox', name: een ? 'sub-' + g.naam : 'sub', value: k.code }), element('span', { className: 'form-check-label', textContent: k.label }))
         return label
       }))
       return vak
@@ -31,6 +32,29 @@ fetch('categorieen.json').then(r => r.json()).then(categorieen => {
   }
   keuze.addEventListener('change', toon)
   toon()
+})
+
+// Gekozen bestanden in een eigen lijst: nog eens kiezen voegt toe, en elk bestand kan er weer uit.
+const kiezer = formulier.querySelector('input[name="bestanden"]')
+const lijst = document.getElementById('bestandenlijst')
+let gekozenBestanden = []
+const grootte = n => n >= 1e9 ? (n / 1e9).toFixed(2) + ' GB' : n >= 1e6 ? (n / 1e6).toFixed(1) + ' MB' : Math.ceil(n / 1e3) + ' kB'
+const toonBestanden = () => {
+  lijst.replaceChildren(...gekozenBestanden.map(bestand => {
+    const regel = element('li', { className: 'list-group-item d-flex align-items-center gap-3' })
+    const weg = element('button', { type: 'button', className: 'btn btn-sm btn-outline-danger', textContent: 'Verwijderen' })
+    weg.addEventListener('click', () => { gekozenBestanden = gekozenBestanden.filter(b => b !== bestand); toonBestanden() })
+    regel.append(element('span', { className: 'me-auto text-break', textContent: bestand.name }), element('span', { className: 'text-nowrap', textContent: grootte(bestand.size) }), weg)
+    return regel
+  }))
+  document.getElementById('bestandentotaal').textContent = gekozenBestanden.length
+    ? `${gekozenBestanden.length} bestand(en), samen ${grootte(gekozenBestanden.reduce((som, b) => som + b.size, 0))}` : ''
+}
+kiezer.addEventListener('change', () => {
+  const zelfde = (a, b) => a.name === b.name && a.size === b.size && a.lastModified === b.lastModified
+  gekozenBestanden.push(...[...kiezer.files].filter(nieuw => !gekozenBestanden.some(b => zelfde(b, nieuw))))
+  kiezer.value = ''
+  toonBestanden()
 })
 
 async function volg(taak) {
@@ -48,6 +72,10 @@ formulier.addEventListener('submit', async e => {
   const knop = formulier.querySelector('button')
   const gegevens = new FormData(formulier)
   gegevens.append('bevestig', 'ja')
+  // De keuzerondjes gaan als gewone "sub" mee, de bestanden uit de lijst in plaats van uit het veld.
+  for (const [naam, waarde] of [...gegevens]) if (naam.startsWith('sub-')) { gegevens.delete(naam); gegevens.append('sub', waarde) }
+  gegevens.delete('bestanden')
+  for (const bestand of gekozenBestanden) gegevens.append('bestanden', bestand)
   knop.disabled = true
   status.textContent = 'Bezig met plaatsen…'
   try {
