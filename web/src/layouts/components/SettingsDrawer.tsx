@@ -27,7 +27,7 @@ const SettingsDrawer = () => {
   }, [navCollapsed])
 
   const themes = [
-    { id: 'default', name: 'Default', gradient: 'linear-gradient(135deg, #FF6A00, #F6A2D5, #4C91BF, #7A8B92, #AB7C9A)' },
+    { id: 'default', name: 'Standaard', gradient: 'linear-gradient(135deg, #FF6A00, #F6A2D5, #4C91BF, #7A8B92, #AB7C9A)' },
     { id: 'smart-default', name: 'Smart Default', gradient: 'linear-gradient(135deg, #f7f8fc, #8064c8, #4f62a8)' },
     { id: 'dark-elegance', name: 'Dark Elegance', gradient: 'linear-gradient(135deg, #111827, #292640, #b27aff)' },
     { id: 'ultra-light', name: 'Ultra Light', gradient: 'linear-gradient(135deg, #fff, #eef2f5, #8b9aaa)' },
@@ -70,7 +70,7 @@ const SettingsDrawer = () => {
     <>
       <Offcanvas show={customizer.isOpen} placement="end" onHide={customizer.toggle} className={`js-drawer-settings`}>
         <OffcanvasHeader className="app-drawer-header">
-          <div className="h4 mb-0">App Builder</div>
+          <div className="h4 mb-0">Indeling</div>
           <button type="button" className="btn btn-system ms-auto" onClick={customizer.toggle}>
             <svg className="sa-icon sa-icon-2x">
               <use href={`${basePath}/icons/sprite.svg#x`}></use>
@@ -80,11 +80,10 @@ const SettingsDrawer = () => {
 
         <OffcanvasBody className="custom-scrollbar h-100">
           <div className="info-container">
-            Unlock limitless design potential with 16+ layout combinations and extensive customization options—tailor your dashboard to fit your exact
-            needs.
+            Kies hoe de app eruitziet: de plek van de kopbalk en het menu, extra leesbaarheid en het thema.
           </div>
 
-          <div className="d-flex justify-content-spaced w-100 app-fob-showcase-text" data-prefix="Preview">
+          <div className="d-flex justify-content-spaced w-100 app-fob-showcase-text" data-prefix="Voorbeeld">
             <div className="app-fob app-fob-lg app-fob-showcase">
               <div></div>
               <div></div>
@@ -92,7 +91,7 @@ const SettingsDrawer = () => {
             </div>
           </div>
 
-          <div className="mod-status primary-mod" data-prefix="Primary Settings">
+          <div className="mod-status primary-mod" data-prefix="Hoofdinstellingen">
             <div className="form-check">
               <input
                 type="checkbox"
@@ -102,7 +101,7 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('headerFixed', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionHeaderFixed">
-                Header position fixed
+                Kopbalk blijft bovenaan staan
               </label>
             </div>
             <div className="form-check d-none d-lg-block d-xl-block d-xxl-block">
@@ -114,12 +113,12 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('navFull', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionNavFull">
-                Navigation full height
+                Menu over de volle hoogte
               </label>
             </div>
           </div>
 
-          <div className="mod-status d-none d-lg-block d-xl-block d-xxl-block" data-prefix="Addon Settings">
+          <div className="mod-status d-none d-lg-block d-xl-block d-xxl-block" data-prefix="Menu">
             <div className="form-check">
               <input
                 type="checkbox"
@@ -129,7 +128,7 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('navFixed', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionNavFixed">
-                Navigation position fixed
+                Menu blijft staan bij scrollen
               </label>
             </div>
             <div className="form-check">
@@ -141,12 +140,12 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('navCollapsed', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionNavCollapsed">
-                Navigation collapsed
+                Menu ingeklapt
               </label>
             </div>
           </div>
 
-          <div className="mod-status" data-prefix="Misc Settings">
+          <div className="mod-status" data-prefix="Overig">
             <div className="form-check d-none d-lg-block d-xl-block d-xxl-block">
               <input
                 type="checkbox"
@@ -157,7 +156,7 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('navMinified', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionNavMinified">
-                Navigation Minified
+                Smal menu (alleen pictogrammen)
               </label>
             </div>
             <div className="form-check">
@@ -169,12 +168,12 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('darkNavigation', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="darkNavigation">
-                Dark Navigation
+                Donker menu
               </label>
             </div>
           </div>
 
-          <div className="mod-status" data-prefix="Aria Settings">
+          <div className="mod-status" data-prefix="Toegankelijkheid">
             <div className="form-check">
               <input
                 type="checkbox"
@@ -184,7 +183,7 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('colorblindMode', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionColorblindMode">
-                Colorblind Mode
+                Kleurenblindstand
               </label>
             </div>
             <div className="form-check">
@@ -196,12 +195,12 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('highContrastMode', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionHighContrastMode">
-                High Contrast Mode
+                Hoog contrast
               </label>
             </div>
           </div>
 
-          <div className="mod-status app-themes" data-prefix="Themes">
+          <div className="mod-status app-themes" data-prefix="Thema's">
             <div className="clickable-boxes">
               {themes.map((theme, index) => (
                 <React.Fragment key={theme.id}>
@@ -220,7 +219,7 @@ const SettingsDrawer = () => {
 
           <div className="d-flex" style={{ gap: '10px' }}>
             <button type="button" onClick={reset} className="btn reset-button btn-outline-danger flex-grow-1">
-              &#x21bb; Factory Reset
+              &#x21bb; Standaardinstellingen herstellen
             </button>
           </div>
         </OffcanvasBody>

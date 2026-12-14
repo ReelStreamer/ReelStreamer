@@ -4,6 +4,11 @@ import App from './App.tsx'
 import { neemOudeNaamOver } from './oudeNaam'
 
 import 'node-waves/dist/waves.css'
+// Lettertype van het Glass-thema; meegeleverd, dus ook zonder internet.
+import '@fontsource/open-sans/300.css'
+import '@fontsource/open-sans/400.css'
+import '@fontsource/open-sans/600.css'
+import '@fontsource/open-sans/700.css'
 import '@/assets/webfonts/smartadmin/scss/sa-icons.scss'
 import '@/assets/sass/smartapp.scss'
 import '@/reelstreamer.css'
