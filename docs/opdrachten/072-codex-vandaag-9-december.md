@@ -167,7 +167,7 @@ blijft bij de eigenaar. Beschrijf in het verslag wat je hebt gebouwd en wat nog 
   eigenaar.
 - Opdracht 069 (Bazarr) en 070 (wensenlijst als spots) staan al als eigen opdrachten; niet hier
   opnieuw doen.
-- De Jellyfin-plugin (`JellyfinNZBReciever`, nieuwe eigen repo) staat los genoteerd in
+- De Jellyfin-plugin (`JellyfinReelReciever`, nieuwe eigen repo) staat los genoteerd in
   `docs/nog-te-doen.md` en is geen onderdeel van deze opdracht.
 - Privé-e-mailadres uit de commitgeschiedenis verwijderen: git-geschiedenis herschrijven is
   risicovol, dat stem ik eerst af met de eigenaar.

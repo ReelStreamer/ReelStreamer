@@ -1,4 +1,4 @@
-# 075 - Jellyfin-plugin `JellyfinNZBReciever`: eerste opzet
+# 075 - Jellyfin-plugin `JellyfinReelReciever`: eerste opzet
 
 Nieuw, los traject (zie `docs/nog-te-doen.md` regel 82). Doel: een eigen Jellyfin-plugin die
 binnen Jellyfin draait en ReelStreamer als bron kan doorzoeken/tonen — het spiegelbeeld van de
@@ -20,17 +20,17 @@ ReelStreamer-koppeling. Ga niet verder dan hieronder beschreven zonder tussentij
   heel anders: `/api/spots`, directe RAR/NZB-streaming, **geen** `.strm`-bestanden. De hele laag
   die de backend aanspreekt moet dus later herschreven worden tegen ReelStreamer's eigen API — dat
   gebeurt niet in deze eerste stap.
-- **Nieuwe, aparte repo**: `JellyfinNZBReciever` (niet de ReelStreamer-monorepo, niet
+- **Nieuwe, aparte repo**: `JellyfinReelReciever` (niet de ReelStreamer-monorepo, niet
   `StartJellyfinStreamer` zelf hernoemen/aanpassen — die blijft ongewijzigd staan totdat de nieuwe
   plugin werkt en Start gearchiveerd kan worden).
 
 ## Stap 1 van dit traject
 
-1. Maak lokaal een nieuwe mapstructuur `D:\Project\JellyfinNZBReciever` (nog geen GitHub-repo
+1. Maak lokaal een nieuwe mapstructuur `D:\Project\JellyfinReelReciever` (nog geen GitHub-repo
    aanmaken — dat doet de eigenaar/Claude zelf wanneer de code er klaar voor is).
 2. Zet daarin een werkend Jellyfin-pluginskelet op (project/csproj, manifest, build-script),
    gebaseerd op de structuur van `StartJellyfinStreamer`, maar met eigen naam/namespace
-   (`JellyfinNZBReciever` i.p.v. `StartJellyfinStreamer`), eigen plugin-GUID, en een kale
+   (`JellyfinReelReciever` i.p.v. `StartJellyfinStreamer`), eigen plugin-GUID, en een kale
    instellingenpagina (nog zonder echte velden).
 3. Geen ReelStreamer-koppeling bouwen in deze stap — geen `/api/spots`-aanroepen, geen
    streaminglogica. Dat komt in een vervolgopdracht, zodra dit skelet compileert en als plugin in
@@ -51,5 +51,5 @@ ReelStreamer-koppeling. Ga niet verder dan hieronder beschreven zonder tussentij
 ## Verslag
 
 Beschrijf in `docs/opdrachten/075-verslag.md` (in de ReelStreamer-repo, ook al staat de code zelf
-in `D:\Project\JellyfinNZBReciever`) wat er is opgezet, of het compileert/laadt, en wat de
+in `D:\Project\JellyfinReelReciever`) wat er is opgezet, of het compileert/laadt, en wat de
 concrete volgende stap is voor de echte API-koppeling.

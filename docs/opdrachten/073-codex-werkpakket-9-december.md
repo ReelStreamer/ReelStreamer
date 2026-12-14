@@ -45,7 +45,7 @@ uitgangspunt en breid dat uit, in plaats van een compleet nieuw systeem te bouwe
 
 - **"Cast en regie"-layoutbug** (titelpagina, `CastEnMeer.tsx`?): wacht nog op het ontbrekende
   screenshot van de eigenaar waarop te zien is wat er precies mis is — niet bouwen zonder dat.
-- **Jellyfin-plugin (`JellyfinNZBReciever`)**: groot, los traject (nieuwe eigen repo, API-laag
+- **Jellyfin-plugin (`JellyfinReelReciever`)**: groot, los traject (nieuwe eigen repo, API-laag
   volledig herschrijven tegen ReelStreamer's eigen endpoints i.p.v. Start's `.strm`-model). Dit
   hoort niet in een dagelijks werkpakket; als de eigenaar hier een start mee wil maken, komt daar
   een eigen opdracht voor met een duidelijke eerste stap (bijv. alleen het pluginskelet opzetten).

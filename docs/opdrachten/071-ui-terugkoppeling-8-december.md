@@ -117,7 +117,7 @@ bouwen.
 ## Niet in deze opdracht
 
 - Opdracht 069 (Bazarr) en 070 (wensenlijst als spots) staan al als eigen opdrachten; niet hier opnieuw doen.
-- De Jellyfin-plugin (`JellyfinNZBReciever`, nieuwe eigen repo) staat los genoteerd in `docs/nog-te-doen.md` en is
+- De Jellyfin-plugin (`JellyfinReelReciever`, nieuwe eigen repo) staat los genoteerd in `docs/nog-te-doen.md` en is
   geen onderdeel van deze opdracht.
 
 ## Testen
