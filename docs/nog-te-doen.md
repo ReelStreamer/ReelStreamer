@@ -5,6 +5,14 @@
 Samengesteld uit `PVA-verolg.md` en `funct-verschillend.md`. Die tweede loopt achter: onder meer SABnzbd, watchlist,
 sorteren, zoekveldkeuze, centrale blacklist, export en trailerknop staan daar nog als ontbrekend, maar zijn gebouwd.
 
+## Dubbele instellingen
+
+- [ ] Bibliotheekmap en serveradres één keer instellen bij Instellingen → Bibliotheek; de plugins Jellyfin, Emby, Kodi en Plex nemen die over (nu per plugin opnieuw invullen). Ingevulde waarden mogen niet verloren gaan.
+
+## Detailpagina
+
+- [ ] De bewaar-ster (favoriet) terugbrengen op de detailpagina; `web/src/onderdelen/BewaardeSter.tsx` bestaat al.
+
 ## MVP
 
 Zie `mvp.md`: pakketten, platforms en wanneer de repo openbaar gaat.
