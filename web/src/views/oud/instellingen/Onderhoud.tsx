@@ -1,10 +1,10 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
+import { grootte } from '@/onderdelen/opmaak'
 
 type Onderdeel = { items: number; bytes: number }
 type Status = { spots: Onderdeel; afbeeldingen: Onderdeel }
 const lees = async (): Promise<Status> => { const r = await fetch('/api/onderhoud/wissen'); if (!r.ok) throw new Error('Onderhoudsstatus kon niet worden opgehaald.') ; return r.json() as Promise<Status> }
-const grootte = (n: number) => new Intl.NumberFormat('nl-NL', { style: 'unit', unit: 'byte', notation: 'compact' }).format(n)
 
 export default function Onderhoud() {
   const cache = useQueryClient(); const status = useQuery({ queryKey: ['onderhoud', 'wissen'], queryFn: lees, retry: false })

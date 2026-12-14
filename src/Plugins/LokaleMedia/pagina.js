@@ -1,3 +1,17 @@
+// In de app staat deze pagina in een venster op hetzelfde adres: neem de stijlen en het thema van de app over.
+function neemOpmaakOver() {
+  const app = window.parent.document
+  for (const stijl of app.querySelectorAll('link[rel="stylesheet"], style')) {
+    const kopie = document.importNode(stijl, true)
+    if (kopie.tagName === 'LINK' && kopie.getAttribute('href')) kopie.href = new URL(kopie.getAttribute('href'), app.location.href).href
+    document.head.prepend(kopie)
+  }
+  const volgThema = () => { for (const a of app.documentElement.attributes) document.documentElement.setAttribute(a.name, a.value) }
+  volgThema()
+  new MutationObserver(volgThema).observe(app.documentElement, { attributes: true })
+}
+if (window.parent !== window) try { neemOpmaakOver() } catch { /* ander adres: de eenvoudige opmaak blijft */ }
+
 const lijst = document.getElementById('lijst')
 const status = document.getElementById('status')
 const element = (soort, eigenschappen, ...kinderen) => {
@@ -16,10 +30,10 @@ async function volg() {
 }
 
 function kaart(d, eigen) {
-  const soort = element('select', {}, ...[['films', 'Film'], ['series', 'Serie'], ['muziek', 'Muziek'], ...eigen.map(r => [r.naam, r.naam])].map(([value, textContent]) => element('option', { value, textContent })))
+  const soort = element('select', { className: 'form-select' }, ...[['films', 'Film'], ['series', 'Serie'], ['muziek', 'Muziek'], ...eigen.map(r => [r.naam, r.naam])].map(([value, textContent]) => element('option', { value, textContent })))
   soort.value = d.soort
-  const map = element('input', { value: d.map, })
-  const knop = element('button', { type: 'button', textContent: 'Naar mijn media' })
+  const map = element('input', { className: 'form-control', value: d.map })
+  const knop = element('button', { type: 'button', className: 'btn btn-primary mt-3', textContent: 'Naar mijn media' })
   knop.addEventListener('click', async () => {
     if (!confirm(`${d.titel} verplaatsen naar ${soort.selectedOptions[0].textContent.toLowerCase()} / ${map.value}?`)) return
     knop.disabled = true
@@ -31,12 +45,14 @@ function kaart(d, eigen) {
     }
     knop.disabled = false
   })
-  return element('article', {},
-    element('h2', { textContent: d.titel }),
+  return element('article', { className: 'border rounded p-3 mb-3' },
+    element('div', { className: 'd-flex align-items-start justify-content-between gap-2 mb-2' },
+      element('h3', { className: 'fs-5 mb-0', textContent: d.titel }),
+      element('span', { className: 'badge bg-secondary text-nowrap', textContent: `${(d.grootte / 1e9).toFixed(2)} GB` })),
     ...d.bestanden.map(naam => element('small', { textContent: naam })),
-    element('small', { textContent: `${(d.grootte / 1e9).toFixed(2)} GB` }),
-    element('label', {}, 'Soort', soort),
-    element('label', {}, 'Map (bijv. Titel (2026) of Serie/Season 01)', map),
+    element('div', { className: 'row g-3 mt-1' },
+      element('label', { className: 'col-md-4 form-label' }, 'Soort', soort),
+      element('label', { className: 'col-md-8 form-label' }, 'Map (bijv. Titel (2026) of Serie/Season 01)', map)),
     knop)
 }
 
@@ -56,12 +72,13 @@ async function toonMappen(opnieuw) {
   indexeer.disabled = true
   try {
     const inhoud = await (await fetch(`bestanden${opnieuw ? '?opnieuw=true' : ''}`)).json()
-    mappen.replaceChildren(...inhoud.map(m => element('details', {},
-      element('summary', { textContent: `${m.soort}: ${m.fout ?? `${m.bestanden.length} bestanden`}` }),
-      element('small', { textContent: m.map }),
-      ...m.bestanden.map(b => element('small', { textContent: `${b.pad} (${(b.grootte / 1e9).toFixed(2)} GB)` })))))
+    mappen.replaceChildren(...(inhoud.length ? inhoud.map(m => element('li', { className: 'list-group-item' },
+      element('details', {},
+        element('summary', { textContent: `${m.soort}: ${m.fout ?? `${m.bestanden.length} bestanden`}` }),
+        element('small', { textContent: m.map }),
+        ...(m.bestanden ?? []).map(b => element('small', { textContent: `${b.pad} (${(b.grootte / 1e9).toFixed(2)} GB)` }))))) : [element('li', { className: 'list-group-item text-muted', textContent: 'Geen mappen ingesteld.' })]))
   } catch {
-    mappen.replaceChildren(element('p', { textContent: 'De mappen konden niet worden gelezen.' }))
+    mappen.replaceChildren(element('li', { className: 'list-group-item text-danger', textContent: 'De mappen konden niet worden gelezen.' }))
   }
   indexeer.disabled = false
 }
@@ -69,7 +86,7 @@ async function toonMappen(opnieuw) {
 async function toonSlapers() {
   try {
     const slapers = (await (await fetch('mappen')).json()).filter(m => m.fout)
-    document.getElementById('slapers').replaceChildren(...slapers.map(m => element('p', { textContent: `In slaapstand: ${m.map}. ${m.fout} Er wordt elke 5 minuten opnieuw getest.` })))
+    document.getElementById('slapers').replaceChildren(...slapers.map(m => element('div', { className: 'alert alert-warning', role: 'alert', textContent: `In slaapstand: ${m.map}. ${m.fout} Er wordt elke 5 minuten opnieuw getest.` })))
   } catch { /* de volgende keer opnieuw */ }
 }
 

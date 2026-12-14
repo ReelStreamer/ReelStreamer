@@ -17,7 +17,6 @@ const Gebruikers = lazy(() => import('@/views/gebruikers'))
 const ApiSleutels = lazy(() => import('@/views/api-sleutels'))
 const ReelStreamer = lazy(() => import('@/views/reelstreamer'))
 const LokaleMedia = lazy(() => import('@/views/lokale-media'))
-const MijnVoorkeuren = lazy(() => import('@/views/voorkeuren'))
 
 //auth pages
 const Login = lazy(() => import('@/views/auth/login'))
@@ -40,7 +39,7 @@ const appPages: RouteObject[] = [
       { path: '/', element: <Spots /> },
       { path: '/spot-toevoegen', element: <ReelStreamer /> },
       { path: '/lokale-media', element: <LokaleMedia /> },
-      { path: '/mijn-voorkeuren', element: <MijnVoorkeuren /> },
+      { path: '/mijn-voorkeuren', element: <Navigate to="/persoonlijke-instellingen?tab=pluginvoorkeuren" replace /> },
       { path: '/detail/:id', element: <Detail /> },
       { path: '/afspelen/:id', element: <Speler /> },
       { path: '/gebruikers', element: <Gebruikers /> },

@@ -9,7 +9,7 @@ import { Teken, Veld } from './gedeeld'
 import { getalvelden, nntpPresets, beginwaarden } from './verbindingModel'
 import { Snelheidstest } from './Snelheidstest'
 
-export function Formulier({ bron, bijwerken }: { bron: Verbindingen; bijwerken: (waarden: Verbindingen) => void }) {
+export function Formulier({ bron, bijwerken, controlePaneel }: { bron: Verbindingen; bijwerken: (waarden: Verbindingen) => void; controlePaneel?: React.ReactNode }) {
   const [waarden, zetWaarden] = useState(() => beginwaarden(bron))
   const [wijzigWachtwoord, zetWijzigWachtwoord] = useState(false)
   const [bezig, zetBezig] = useState<'test' | 'opslaan' | null>(null)
@@ -162,6 +162,7 @@ export function Formulier({ bron, bijwerken }: { bron: Verbindingen; bijwerken: 
       </fieldset></form></Paneel>,
       "Snelheidstest": <Snelheidstest recenteNzbs={recenteNzbs} maximum={bron.maxVerbindingen} gebruik={gebruikVerbindingen} />,
       "Snelheidslimiet": <Paneel titel="Snelheidslimiet"><SnelheidForm /></Paneel>,
+      ...(controlePaneel ? { "Usenet-controle": controlePaneel } : {}),
     }} />
       {melding && <p role="status">{melding}</p>}
       {actieFout && <p role="alert" className={styles.fout}>{actieFout}</p>}

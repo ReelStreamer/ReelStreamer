@@ -1,7 +1,12 @@
 // In de app staat deze pagina in een venster op hetzelfde adres: neem de stijlen en het thema van de app over.
 function neemOpmaakOver() {
   const app = window.parent.document
-  for (const stijl of app.querySelectorAll('link[rel="stylesheet"], style')) document.head.prepend(document.importNode(stijl, true))
+  for (const stijl of app.querySelectorAll('link[rel="stylesheet"], style')) {
+    const kopie = document.importNode(stijl, true)
+    // Een relatief adres (zoals ./assets/...) geldt op het adres van de app, niet van deze pagina.
+    if (kopie.tagName === 'LINK' && kopie.getAttribute('href')) kopie.href = new URL(kopie.getAttribute('href'), app.location.href).href
+    document.head.prepend(kopie)
+  }
   const volg = () => { for (const a of app.documentElement.attributes) document.documentElement.setAttribute(a.name, a.value) }
   volg()
   new MutationObserver(volg).observe(app.documentElement, { attributes: true })

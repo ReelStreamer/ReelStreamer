@@ -1,7 +1,7 @@
 {
   "id": "lokalemedia",
   "naam": "Lokale media",
-  "versie": "0.7.0",
+  "versie": "0.7.1",
   "programma": "lokalemedia",
   "omschrijving": "Verplaatst afgeronde downloads naar je eigen mediamappen en houdt bij wat daar staat.",
   "gebruikersRoutes": [

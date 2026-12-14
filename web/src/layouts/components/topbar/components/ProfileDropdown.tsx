@@ -29,7 +29,7 @@ const ProfileDropdown = () => {
           <span>Instellingen</span>
         </DropdownItem>
         <DropdownItem as="button" type="button" onClick={customizer.toggle}><span>Indeling</span></DropdownItem>
-        {status?.accountsAan && status.aangemeld && <DropdownItem as={Link} to="/mijn-voorkeuren"><span>Mijn pluginvoorkeuren</span></DropdownItem>}
+        {status?.accountsAan && status.aangemeld && <DropdownItem as={Link} to="/persoonlijke-instellingen?tab=pluginvoorkeuren"><span>Mijn pluginvoorkeuren</span></DropdownItem>}
         {status?.aangemeld && <DropdownItem as={Link} to="/gebruikers"><span>Mijn wachtwoord</span></DropdownItem>}
         <DropdownDivider className="m-0"></DropdownDivider>
         {status?.aangemeld
