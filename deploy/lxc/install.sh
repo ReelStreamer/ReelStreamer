@@ -74,7 +74,7 @@ fi
 id reelstreamer >/dev/null 2>&1 || useradd --system --home /var/lib/reelstreamer --shell /usr/sbin/nologin reelstreamer
 
 # GPU doorgegeven: stuurprogramma's voor omzetten van video, en toegang voor de dienst. Mag mislukken.
-if compgen -G "/dev/dri/renderD*" >/dev/null; then
+if ls /dev/dri/renderD* >/dev/null 2>&1; then
   DEBIAN_FRONTEND=noninteractive apt-get install -y va-driver-all || echo "Geen VA-API-stuurprogramma's; video wordt niet op de GPU omgezet."
   for apparaat in /dev/dri/renderD*; do usermod -aG "$(stat -c %g "$apparaat")" reelstreamer || true; done
 fi
@@ -129,6 +129,8 @@ EOF_ENTRIES
     rm -rf "$oud"
     if [ -d "$doel" ]; then mv "$doel" "$oud"; fi
     if mv "$tmp" "$doel"; then rm -rf "$oud"; else [ ! -d "$oud" ] || mv "$oud" "$doel"; exit 1; fi
+    # Een ZIP die op Windows is gemaakt, kent geen uitvoerrecht.
+    if [ -f "$doel/$id" ]; then chmod 755 "$doel/$id"; fi
     chown -R reelstreamer:reelstreamer "$doel"
     IFS=,
   done
