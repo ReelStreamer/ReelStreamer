@@ -106,3 +106,11 @@ Daarna haalt de server de spots vanzelf op. De eerste keer duurt dat enkele minu
 serverinstellingen, wachtwoorden en API-sleutels, plugininstellingen en eigen blokkades.
 `POST /api/instellingen/import` met `{ wachtwoord, bestand }` (base64) zet ze terug. Weergavevoorkeuren staan in de
 browser en zitten er niet in. Plugins zelf (de programma's) installeer je apart.
+
+## Meteen ingericht met een JSON-bestand
+
+Kopieer `inrichting.voorbeeld.json`, vul je gegevens in en geef het mee bij een nieuwe installatie:
+
+    sh deploy/lxc/install.sh --inrichting /root/inrichting.json <map-met-build>
+
+Zonder `install.sh`: zet `inrichting.json` vóór de eerste start in de datamap of naast het programma. De server leest het één keer, wist het daarna en negeert het bij een bestaande installatie. In je eigen kopie (bijvoorbeeld `/root/inrichting.json`) staan wachtwoorden; haal die zelf weg.

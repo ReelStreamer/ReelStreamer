@@ -78,7 +78,7 @@ internal static class InrichtingTestBestand
                 root["plugins"] = plugins;
                 if (root["downloadMap"]?.GetValue<string>() is { Length: > 0 } map && !Path.IsPathRooted(map))
                     root["downloadMap"] = Path.GetFullPath(Path.Combine(AppContext.BaseDirectory, map));
-                var jsonPad = Path.Combine(tijdelijk, "test.json");
+                var jsonPad = Path.Combine(tijdelijk, "inrichting.json");
                 await File.WriteAllTextAsync(jsonPad, root.ToJsonString());
                 return await ImporteerAsync(dataMap, jsonPad);
             }
@@ -88,12 +88,25 @@ internal static class InrichtingTestBestand
         catch (Exception e) when (e is IOException or UnauthorizedAccessException or ArgumentException or PluginPakketFout) { return (false, "invoer: bestand, map of plugin kon niet worden verwerkt"); }
     }
 
+    /// <summary>Het bestand bevat wachtwoorden en is na het inlezen niet meer nodig.</summary>
+    public static void Wis(string pad, TextWriter uitvoer)
+    {
+        try { File.Delete(pad); uitvoer.WriteLine("Het inrichtingsbestand is gewist."); }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException)
+        {
+            uitvoer.WriteLine($"Let op: {pad} kon niet worden gewist. Er staan wachtwoorden in; haal het zelf weg.");
+        }
+    }
+
     private static string NaamPluginZip(string? pad) => string.IsNullOrWhiteSpace(pad) ? "" : Path.GetFileName(pad.Replace('\\', '/'));
 
-    public static string Pad(string basis, string? opgegeven)
+    public static string Pad(string basis, string? opgegeven, string? dataMap = null)
     {
         var env = Environment.GetEnvironmentVariable("REELSTREAMER_INRICHTING");
-        var waarde = !string.IsNullOrWhiteSpace(opgegeven) ? opgegeven : !string.IsNullOrWhiteSpace(env) ? env : Path.Combine(basis, "test.json");
+        // Zonder opgave: eerst de datamap (daar zet install.sh hem neer), dan naast het programma.
+        var inData = dataMap is null ? null : Path.GetFullPath(Path.Combine(dataMap, "inrichting.json"));
+        var waarde = !string.IsNullOrWhiteSpace(opgegeven) ? opgegeven : !string.IsNullOrWhiteSpace(env) ? env
+            : File.Exists(inData) ? inData : Path.Combine(basis, "inrichting.json");
         return Path.GetFullPath(Path.IsPathRooted(waarde!) ? waarde! : Path.Combine(basis, waarde!));
     }
 
