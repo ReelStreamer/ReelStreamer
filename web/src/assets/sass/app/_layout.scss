@@ -77,9 +77,16 @@
 		transform: translate3d(0, 0, 0);
 	}
 
+	.topbar-links {
+		min-width: 0;
+	}
+
 	.app-search {
+		flex: 1 1 0;
+		min-width: 0;
+
 		.form-control {
-			max-width: 21.875rem;
+			width: 100%;
 			height: 2.625rem;
 			line-height: normal;
 			border-radius: 4px;
