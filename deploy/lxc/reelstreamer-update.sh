@@ -89,6 +89,11 @@ if [ "$ok" -ne 1 ]; then
   systemctl start "$service"
   ongeldig 'nieuwe server startte niet; vorige versie is teruggezet.'
 fi
+# Een aparte webclient achter nginx krijgt dezelfde versie als de server.
+client=/opt/ReelStreamer/client
+if [ -d "$client" ] && [ -f "$install/wwwroot/index.html" ]; then
+  cp -r "$install/wwwroot/." "$client/" && chmod -R a+rX "$client" || echo "ReelStreamer-updater: de webclient is niet bijgewerkt." >&2
+fi
 rm -rf "$backup"
 rm -f "$pakket"
 echo "ReelStreamer $versie is bijgewerkt."
