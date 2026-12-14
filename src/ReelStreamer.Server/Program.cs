@@ -77,6 +77,7 @@ builder.Services.AddSingleton(new MeldingenOpslag(data));
 builder.Services.AddSingleton<IWensMeldingenVerzender,WensMeldingenVerzender>();
 builder.Services.AddSingleton<ReelStreamer.Core.Nntp.IUsenetVerbruik>(sp => sp.GetRequiredService<VerbruikOpslag>());
 builder.Services.AddHostedService<VerbruikFlusher>();
+builder.Services.AddHostedService<Vindbaar>();
 builder.Logging.Services.AddSingleton<ILoggerProvider>(sp => new PersistentLoggerProvider(sp.GetRequiredService<VerbruikOpslag>()));
 builder.Services.AddSingleton(new NzbOpslag(data));
 builder.Services.AddSingleton(sp => new StreamSessies(() => sp.GetRequiredService<Verbindingen>().Stream));

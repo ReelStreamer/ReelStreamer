@@ -515,7 +515,7 @@ public sealed class GebruikersOpslag
     public List<ApiSleutelInfo> LijstSleutels(long gebruikerId)
     {
         using var c = Open(); using var cmd = c.CreateCommand();
-        cmd.CommandText = "SELECT id,naam,aangemaakt FROM api_sleutels WHERE gebruiker_id=$u AND ingetrokken IS NULL ORDER BY aangemaakt DESC";
+        cmd.CommandText = "SELECT id,naam,aangemaakt FROM api_sleutels WHERE gebruiker_id=$u AND ingetrokken IS NULL AND scope='api' ORDER BY aangemaakt DESC";
         cmd.Parameters.AddWithValue("$u", gebruikerId); using var r = cmd.ExecuteReader(); var lijst = new List<ApiSleutelInfo>();
         while (r.Read()) lijst.Add(new(r.GetString(0), r.GetString(1), DateTimeOffset.FromUnixTimeSeconds(r.GetInt64(2))));
         return lijst;

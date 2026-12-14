@@ -82,6 +82,11 @@ internal static class IkRoutes
         app.MapPut("/api/ik/filters",(FilterProfielen v,HttpContext ctx,GebruikersOpslag users)=>users.BewaarFilterProfielen(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id,v)?Results.NoContent():Results.BadRequest(new Melding("Filterprofielen ongeldig: maximaal 30 profielen met unieke ids en geldige filters.")));
         app.MapPut("/api/ik/wachtwoord", (WachtwoordWijziging v, HttpContext ctx, GebruikersOpslag opslag) => opslag.WachtwoordWijzigen(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, v.Oud, v.Nieuw) ? Results.NoContent() : Results.BadRequest(new Melding("Wachtwoord ongeldig of huidig wachtwoord onjuist.")));
         app.MapGet("/api/sleutels", (HttpContext ctx, GebruikersOpslag opslag) => opslag.LijstSleutels(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id));
+        app.MapPost("/api/sleutels", (ApiSleutelAanmaak v, HttpContext ctx, GebruikersOpslag opslag) =>
+        {
+            try { return Results.Ok(opslag.NieuweApiSleutel(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, v.Naam, ApiToegang.Scope)); }
+            catch (ArgumentException e) { return Results.BadRequest(new Melding(e.Message)); }
+        });
         app.MapPost("/api/sleutels/stream/{id}", (string id, HttpContext ctx, GebruikersOpslag opslag) => Results.Ok(opslag.VervangBibliotheekSleutel(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, id)));
         app.MapDelete("/api/sleutels/{id}", (string id, HttpContext ctx, GebruikersOpslag opslag) => opslag.TrekSleutelIn(((GebruikerSessie)ctx.Items[GebruikersOpslag.ContextSleutel]!).Gebruiker.Id, id) ? Results.NoContent() : Results.NotFound());
     }
