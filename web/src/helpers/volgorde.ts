@@ -22,7 +22,7 @@ export function leesVolgordeVan(plek: string, voor?: string): string[] {
 export const zetVolgordeVan = (plek: string, ids: string[], voor?: string) => zetKoekje(eigenNaam(plek, voor), JSON.stringify(ids))
 
 /** Bewaarde volgorde eerst; onbekende onderdelen houden hun eigen plek erachter. */
-export function opVolgorde<T>(items: T[], sleutel: (item: T) => string, volgorde: string[]): T[] {
+export function opVolgorde<T>(items: readonly T[], sleutel: (item: T) => string, volgorde: string[]): T[] {
   const plek = (item: T) => { const i = volgorde.indexOf(sleutel(item)); return i < 0 ? volgorde.length : i }
   return [...items].sort((a, b) => plek(a) - plek(b))
 }

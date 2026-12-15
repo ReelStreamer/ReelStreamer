@@ -3,6 +3,7 @@ import { fireEvent, render, screen, waitFor, within } from '@testing-library/rea
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { zetVolgordeVan } from '@/helpers/volgorde'
 import { leesWeergave } from '../spots/filterState/weergaveInstellingen'
 import OudScherm from './index'
 
@@ -35,9 +36,31 @@ function openScherm(adres: string, extra: Record<string, Antwoord> = {}) {
   return { gebruiker: userEvent.setup(), verzoek }
 }
 
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  for (const balk of ['serverinstellingen', 'persoonlijk', 'plugins']) zetVolgordeVan(balk, [], beheerder.naam)
+})
 
 describe('Instellingen via het schermadres', () => {
+  it.each([
+    ['/instellingen', 'serverinstellingen', ['sabnzbd', 'posters', 'verbindingen'], 'Extra metadata'],
+    ['/persoonlijke-instellingen', 'persoonlijk', ['weergave', 'speler'], 'Overzicht'],
+  ] as const)('opent %s op de eerste zichtbare tab uit de opgeslagen volgorde', async (adres, balk, volgorde, naam) => {
+    zetVolgordeVan(balk, [...volgorde], beheerder.naam)
+    openScherm(adres)
+    const navigatie = await screen.findByRole('navigation', { name: balk === 'persoonlijk' ? 'Persoonlijke instellingen' : 'Serverinstellingen' })
+    const eerste = within(navigatie).getAllByRole('link')[0]
+    expect(eerste).toHaveAccessibleName(naam)
+    expect(eerste).toHaveAttribute('aria-current', 'page')
+    expect(screen.getByRole('region', { name: naam })).toBeVisible()
+  })
+
+  it('geeft een opgegeven tab voorrang op de opgeslagen volgorde', async () => {
+    zetVolgordeVan('serverinstellingen', ['posters', 'verbindingen'], beheerder.naam)
+    openScherm('/instellingen?tab=downloadmap')
+    expect(await screen.findByRole('link', { name: 'Tijdelijke bestanden' })).toHaveAttribute('aria-current', 'page')
+  })
+
   it('blokkeert serverinstellingen voor een regulier account', async () => {
     const { verzoek } = openScherm('/instellingen', {
       'GET /api/aanmelden/status': json({ ...beheerder, rol: 'gebruiker' }),
@@ -110,6 +133,25 @@ describe('Instellingen via het schermadres', () => {
     expect(screen.getByText('voorbeeldwoord')).toBeVisible()
     await gebruiker.click(screen.getByRole('button', { name: 'Wachtwoord verbergen' }))
     expect(screen.queryByText('voorbeeldwoord')).not.toBeInTheDocument()
+  })
+})
+
+describe('Starttab in Pluginbeheer', () => {
+  it.each([
+    ['/plugins', 'Voorbeeld'],
+    ['/plugins?tab=overzicht', 'Overzicht'],
+    ['/plugins/ander', 'Andere plugin'],
+  ])('opent %s met %s actief', async (adres, tab) => {
+    zetVolgordeVan('plugins', ['verwijderd', 'voorbeeld', 'overzicht'], beheerder.naam)
+    openScherm(adres, {
+      'GET /api/plugins': json([
+        { id: 'voorbeeld', naam: 'Voorbeeld', omschrijving: 'Eerste plugin', versie: '1.0' },
+        { id: 'ander', naam: 'Andere plugin', omschrijving: 'Tweede plugin', versie: '2.0' },
+      ]),
+    })
+    const balk = await screen.findByRole('navigation', { name: 'Plugins' })
+    await waitFor(() => expect(within(balk).getByRole('link', { name: tab })).toHaveAttribute('aria-current', 'page'))
+    expect(within(balk).getByRole('link', { name: 'Overzicht' })).toHaveAttribute('href', '#/plugins?tab=overzicht')
   })
 })
 

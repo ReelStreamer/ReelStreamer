@@ -11,8 +11,7 @@ export const PERSOONLIJKE_INSTELLINGEN_TABS = [
 
 export const INSTELLINGEN_TABS = [...SERVER_INSTELLINGEN_TABS, ...PERSOONLIJKE_INSTELLINGEN_TABS] as const
 export type InstellingenTab = typeof INSTELLINGEN_TABS[number][0]
+export type InstellingenTabOptie = readonly [InstellingenTab, string]
 
-export const PERSOONLIJKE_TAB_START: InstellingenTab = 'speler'
-export const isPersoonlijkeTab = (tab: InstellingenTab) => PERSOONLIJKE_INSTELLINGEN_TABS.some(([id]) => id === tab)
 export const magServerInstellingenTonen = (aanmelding?: { accountsAan: boolean; rol: string | null }) =>
   aanmelding?.accountsAan === false || aanmelding?.rol === 'beheerder'
