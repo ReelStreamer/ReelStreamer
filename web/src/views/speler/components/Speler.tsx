@@ -249,7 +249,9 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
         } else {
           setFout(d.melding || 'Je browser kan dit formaat niet afspelen — gebruik Open in VLC.')
           // Niet te streamen (gecomprimeerd, 7z, ZIP): meteen eerst downloaden, daarna speelt hij vanzelf.
-          if (!omgezet && r.status === 409 && !status.data) { setReden(d.melding || ''); setFout(''); starten.mutate(wachtwoord || undefined) }
+          // !status.data voorkomt dat dit blijft herhalen zodra de download eenmaal gestart is; starten.isPending
+          // voorkomt overlappende pogingen zolang de eerste nog niet is teruggekomen.
+          if (!omgezet && r.status === 409 && !status.data && !starten.isPending) { setReden(d.melding || ''); setFout(''); starten.mutate(wachtwoord || undefined) }
         }
       }
     } catch { setFout('Je browser kan dit formaat niet afspelen — gebruik Open in VLC.') }
