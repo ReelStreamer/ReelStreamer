@@ -27,5 +27,5 @@ export const menuItems: MenuItemType[] = [
   { key: 'gebruikers', label: 'Gebruikers', icon: '/icons/sprite.svg#users', url: '/gebruikers' },
   { key: 'instellingen-server', label: 'Serverinstellingen', icon: '/icons/sprite.svg#settings', url: '/instellingen', elkeTab: true },
   { key: 'instellingen-persoonlijk', label: 'Persoonlijke instellingen', icon: '/icons/sprite.svg#user', url: '/persoonlijke-instellingen', elkeTab: true },
-  { key: 'instellingen-plugins', label: 'Pluginbeheer', icon: '/icons/sprite.svg#package', url: '/plugins' },
+  { key: 'instellingen-plugins', label: 'Pluginbeheer', icon: '/icons/sprite.svg#package', url: '/plugins', elkeTab: true },
 ]

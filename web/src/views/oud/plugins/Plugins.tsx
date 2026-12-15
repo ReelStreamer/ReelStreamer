@@ -7,6 +7,7 @@ import styles from '../instellingen/Instellingen.module.css'
 import ComponentCard from '@/components/ComponentCard'
 import { Alert, Badge, Button, Table } from 'react-bootstrap'
 import SleepTabs from '@/components/SleepTabs'
+import { opTabVolgorde } from '@/components/tabVolgorde'
 import MappenForm from './MappenForm'
 import StreamerBibliotheek, { streamers } from '@/views/bibliotheek/StreamerBibliotheek'
 import { BeschikbarePlugins, PluginBijwerken } from './PluginBijwerken'
@@ -16,8 +17,10 @@ import { PluginVerwijderDialoog } from './PluginVerwijderDialoog'
 
 const Teken = ({ naam }: { naam: string }) => <svg className={`sa-icon me-2 ${styles.icoon}`} aria-hidden="true"><use href={`/icons/sprite.svg#${naam}`}></use></svg>
 
-// Met een id (gekozen in het menu links) alleen die plugin; zonder id het beheer en alle plugins.
-export function Plugins({ id }: { id?: string } = {}) {
+const BALK = 'plugins'
+const OVERZICHT = 'overzicht'
+
+export function Plugins({ id: gevraagdeId, overzicht }: { id?: string; overzicht?: boolean } = {}) {
   const cache = useQueryClient()
   const [teVerwijderen, zetTeVerwijderen] = useState<PluginManifest | null>(null)
   const [beheerMelding, zetBeheerMelding] = useState('')
@@ -35,6 +38,10 @@ export function Plugins({ id }: { id?: string } = {}) {
   })
   const statusPerId = new Map((statussen.data ?? []).map(status => [status.id, status]))
 
+  const ids = [OVERZICHT, ...(plugins.data ?? []).map(plugin => plugin.id)]
+  const eerste = opTabVolgorde(BALK, ids, tab => tab)[0]
+  const id = gevraagdeId ?? (overzicht || eerste === OVERZICHT ? undefined : eerste)
+  const overzichtActief = !id && (overzicht || !plugins.isPending)
   const gekozen = id ? plugins.data?.find(plugin => plugin.id === id) : undefined
   const tabKlasse = (actief: boolean) => `nav-link d-flex align-items-center text-body ${actief ? 'active' : ''}`
   const badge = (status?: PluginStatus) => <Badge bg={status?.draait ? 'success' : status?.ingeschakeld ? 'danger' : 'secondary'}>{statusTekst(status)}</Badge>
@@ -43,8 +50,8 @@ export function Plugins({ id }: { id?: string } = {}) {
     <main className={styles.scherm}>
       <ComponentCard title={<h2>Plugins <span className="fw-300"><i>{id ? gekozen?.naam ?? id : 'beheer'}</i></span></h2>} toolbox zonderSluiten>
         <div className="panel-content">
-          <SleepTabs balk="plugins" label="Plugins">
-            <a key="overzicht" data-tab="overzicht" className={tabKlasse(!id)} aria-current={!id ? 'page' : undefined} href="#/plugins"><Teken naam="grid" />Overzicht</a>
+          <SleepTabs balk={BALK} label="Plugins">
+            <a key={OVERZICHT} data-tab={OVERZICHT} className={tabKlasse(overzichtActief)} aria-current={overzichtActief ? 'page' : undefined} href="#/plugins?tab=overzicht"><Teken naam="grid" />Overzicht</a>
             {plugins.data?.map(plugin => <a key={plugin.id} data-tab={plugin.id} className={tabKlasse(id === plugin.id)} aria-current={id === plugin.id ? 'page' : undefined} href={`#/plugins/${encodeURIComponent(plugin.id)}`}><Teken naam="package" />{plugin.naam}</a>)}
           </SleepTabs>
           <div className="border border-top-0 rounded-bottom p-3">
@@ -61,7 +68,7 @@ export function Plugins({ id }: { id?: string } = {}) {
             {statusWijzigen.isError && <Alert variant="danger">{statusWijzigen.error.message || 'Pluginstatus wijzigen is mislukt.'}</Alert>}
             {id && plugins.data && !gekozen && <Alert variant="warning">Deze plugin is niet geïnstalleerd.</Alert>}
 
-            {!id && <PluginBeheer extra={{
+            {overzichtActief && <PluginBeheer extra={{
               geinstalleerd: plugins.data && <Paneel titel="Geïnstalleerde plugins">
                 {plugins.data.length === 0 ? <p className="mb-0">Nog geen plugins. Installeer er hieronder een.</p> : <Table hover responsive className="align-middle mb-0">
                   <thead><tr><th>Naam</th><th>Versie</th><th>Status</th><th>Bijwerken</th><th><span className="visually-hidden">Acties</span></th></tr></thead>

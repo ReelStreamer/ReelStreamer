@@ -3,7 +3,9 @@ import { useQuery } from '@tanstack/react-query'
 import { api } from '@/api/client'
 import Paneel from '@/ui/Paneel'
 import { useAanmelding } from '@/onderdelen/aanmelding'
-import { INSTELLINGEN_TABS, PERSOONLIJKE_TAB_START, isPersoonlijkeTab, magServerInstellingenTonen } from './tabs'
+import { opTabVolgorde } from '@/components/tabVolgorde'
+import { useSabIngebouwd } from '@/onderdelen/pluginActies'
+import { PERSOONLIJKE_INSTELLINGEN_TABS, SERVER_INSTELLINGEN_TABS, magServerInstellingenTonen, type InstellingenTabOptie } from './tabs'
 import { INTRO } from './tabbladen/teksten'
 import { INHOUD } from './tabbladen/Inhoud'
 import TabKeuze from './TabKeuze'
@@ -13,16 +15,18 @@ import styles from './Instellingen.module.css'
 export function Instellingen({ persoonlijk, gevraagdeTab }: { persoonlijk: boolean; gevraagdeTab: string | null }) {
   const aanmelding = useAanmelding()
   const gezondheid = useQuery({ queryKey: ['gezondheid'], queryFn: api.gezondheid, staleTime: 5 * 60_000, retry: false })
-  const gevraagd = INSTELLINGEN_TABS.find(([id]) => id === gevraagdeTab)?.[0]
-  const tab = gevraagd && isPersoonlijkeTab(gevraagd) === persoonlijk ? gevraagd : persoonlijk ? PERSOONLIJKE_TAB_START : 'verbindingen'
-  const naam = INSTELLINGEN_TABS.find(([id]) => id === tab)![1]
+  const sabIngebouwd = useSabIngebouwd()
+  const balk = persoonlijk ? 'persoonlijk' : 'serverinstellingen'
+  const tabs: readonly InstellingenTabOptie[] = persoonlijk ? PERSOONLIJKE_INSTELLINGEN_TABS
+    : SERVER_INSTELLINGEN_TABS.filter(([id]) => id !== 'sabnzbd' || sabIngebouwd || gevraagdeTab === 'sabnzbd')
+  const [tab, naam] = tabs.find(([id]) => id === gevraagdeTab) ?? opTabVolgorde(balk, tabs, ([id]) => id)[0]
   const Inhoud = INHOUD[tab]
   const mag = persoonlijk || magServerInstellingenTonen(aanmelding.data)
 
   return (
     <main className={styles.scherm}>
       <Paneel titel={persoonlijk ? 'Persoonlijke instellingen' : 'Serverinstellingen'} bijschrift={naam}>
-        <TabKeuze persoonlijk={persoonlijk} tab={tab} />
+        <TabKeuze persoonlijk={persoonlijk} balk={balk} tabs={tabs} tab={tab} />
         <div className="border border-top-0 rounded-bottom p-3">
           <div className={`alert alert-success border-0 border-start border-4 border-success bg-success bg-opacity-10 text-body ${styles.intro}`}>
             <p className="mb-1">{INTRO[tab][0]}</p>

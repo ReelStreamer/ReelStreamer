@@ -30,7 +30,7 @@ const OudScherm = () => {
       {(!beheerpagina || aanmelding.data && !geenBeheerToegang) && <>
       {/* key: een ander onderdeel uit het menu bouwt het scherm opnieuw op */}
       {route.scherm === 'instellingen' && <Instellingen key={pathname + search} persoonlijk={persoonlijk} gevraagdeTab={oudeTab} />}
-      {route.scherm === 'plugins' && <Plugins id={route.id} />}
+      {route.scherm === 'plugins' && <Plugins id={route.id} overzicht={oudeTab === 'overzicht'} />}
       {route.scherm === 'status' && <StatusOverzicht />}
       </>}
       </div>

@@ -1,7 +1,8 @@
 // Een tabbalk waarvan je de tabbladen zelf kunt verslepen. Elk kind heeft een data-tab met een vaste naam.
 import { Children, useEffect, useRef, useState, type ReactElement } from 'react'
 import Sortable from 'sortablejs'
-import { leesVolgordeVan, opVolgorde, zetVolgordeVan } from '@/helpers/volgorde'
+import { zetVolgordeVan } from '@/helpers/volgorde'
+import { opTabVolgorde } from './tabVolgorde'
 
 type Tab = ReactElement<{ 'data-tab': string }>
 
@@ -29,7 +30,7 @@ export default function SleepTabs({ balk, label, children }: { balk: string; lab
 
   return (
     <nav ref={lijst} aria-label={label} className="nav nav-tabs" title="Sleep een tabblad om de volgorde te wijzigen">
-      {opVolgorde(tabs, (t) => t.props['data-tab'], leesVolgordeVan(balk))}
+      {opTabVolgorde(balk, tabs, (t) => t.props['data-tab'])}
     </nav>
   )
 }
