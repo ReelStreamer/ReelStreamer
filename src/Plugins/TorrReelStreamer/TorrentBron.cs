@@ -1,3 +1,4 @@
+using System.Net;
 using System.Text.Json;
 using MonoTorrent;
 using MonoTorrent.BEncoding;
@@ -19,13 +20,18 @@ sealed class TorrentBron(Kern kern) : IDisposable
             Uri.Compare(download, bron, UriComponents.SchemeAndServer, UriFormat.SafeUnescaped, StringComparison.OrdinalIgnoreCase) == 0);
     }
 
-    public async Task<Torrent> LaadAsync(Uri uri, CancellationToken ct)
+    public async Task<(Torrent? Torrent, MagnetLink? Magnet)> LaadAsync(Uri uri, CancellationToken ct)
     {
         using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeout.CancelAfter(TimeSpan.FromSeconds(30));
         try
         {
             using var response = await http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            if (response.StatusCode is HttpStatusCode.MovedPermanently or HttpStatusCode.Found or HttpStatusCode.SeeOther
+                    or HttpStatusCode.TemporaryRedirect or HttpStatusCode.PermanentRedirect &&
+                response.Headers.Location is { IsAbsoluteUri: true, Scheme: "magnet" } magnet)
+                return (null, MagnetLink.Parse(magnet.OriginalString));
+
             response.EnsureSuccessStatusCode();
             if (response.Content.Headers.ContentLength > MaximaleTorrentGrootte)
                 throw new InvalidDataException("Torrentbestand is te groot.");
@@ -40,15 +46,15 @@ sealed class TorrentBron(Kern kern) : IDisposable
                     throw new InvalidDataException("Torrentbestand is te groot.");
                 buffer.Write(blok, 0, gelezen);
             }
-            return await Torrent.LoadAsync(buffer.ToArray());
+            try { return (await Torrent.LoadAsync(buffer.ToArray()), null); }
+            catch (Exception e) when (e is TorrentException or BEncodingException or FormatException)
+            {
+                throw new InvalidDataException("De URL bevat geen geldig torrentbestand.", e);
+            }
         }
         catch (OperationCanceledException) when (timeout.IsCancellationRequested && !ct.IsCancellationRequested)
         {
             throw new TimeoutException("Ophalen van het torrentbestand duurde te lang.");
-        }
-        catch (Exception e) when (e is TorrentException or BEncodingException or FormatException)
-        {
-            throw new InvalidDataException("De URL bevat geen geldig torrentbestand.", e);
         }
     }
 

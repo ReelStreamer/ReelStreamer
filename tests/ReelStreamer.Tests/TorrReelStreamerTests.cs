@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
+using System.Security.Cryptography;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -13,13 +14,17 @@ public sealed class TorrReelStreamerTests
     [Test]
     public async Task Toevoegen_LeestTorrentEnGeeftNetteFouten()
     {
-        byte[] torrent = [.."d4:infod6:lengthi1e4:name8:test.mp412:piece lengthi16384e6:pieces20:"u8, ..new byte[20], .."ee"u8];
+        byte[] infoBytes = [.."d6:lengthi1e4:name8:test.mp412:piece lengthi16384e6:pieces20:"u8, ..new byte[20], (byte)'e'];
+        byte[] torrent = [.."d4:info"u8, ..infoBytes, (byte)'e'];
+        var magnet = "magnet:?xt=urn:btih:" + Convert.ToHexString(SHA1.HashData(infoBytes));
         var builder = WebApplication.CreateSlimBuilder();
         builder.WebHost.UseUrls("http://127.0.0.1:0");
         await using var bron = builder.Build();
         bron.MapGet("/geldig", () => Results.Bytes(torrent, "application/x-bittorrent"));
         bron.MapGet("/ongeldig", () => Results.Text("<html>Geen torrent</html>"));
         bron.MapGet("/doorsturen", () => Results.Redirect("/geldig"));
+        bron.MapGet("/magnet", () => Results.Redirect(magnet, permanent: true));
+        bron.MapGet("/ongeldige-magnet", () => Results.Redirect("magnet:?dn=test", permanent: true));
         bron.MapGet("/api/kern/instellingen", () => Results.Json(new { torrentBronnen = bron.Urls.Single() }));
         await bron.StartAsync();
         var bronUrl = bron.Urls.Single();
@@ -64,13 +69,19 @@ public sealed class TorrReelStreamerTests
             using var info = JsonDocument.Parse(await geldig.Content.ReadAsStringAsync());
             Assert.That(info.RootElement.GetProperty("bestanden")[0].GetProperty("naam").GetString(), Is.EqualTo("test.mp4"));
 
+            using var magnetRedirect = await client.PostAsJsonAsync("/toevoegen", new { link = bronUrl + "/magnet" });
+            magnetRedirect.EnsureSuccessStatusCode();
+            Assert.That(await magnetRedirect.Content.ReadAsStringAsync(), Is.EqualTo(info.RootElement.GetRawText()));
+
             using var ongeldig = await client.PostAsJsonAsync("/toevoegen", new { link = bronUrl + "/ongeldig" });
+            using var ongeldigeMagnet = await client.PostAsJsonAsync("/toevoegen", new { link = bronUrl + "/ongeldige-magnet" });
             using var ontbreekt = await client.PostAsJsonAsync("/toevoegen", new { link = bronUrl + "/ontbreekt" });
             using var redirect = await client.PostAsJsonAsync("/toevoegen", new { link = bronUrl + "/doorsturen" });
             using var onbekendeBron = await client.PostAsJsonAsync("/toevoegen", new { link = $"http://localhost:{new Uri(bronUrl).Port}/geldig" });
             Assert.Multiple(() =>
             {
                 Assert.That(ongeldig.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+                Assert.That(ongeldigeMagnet.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
                 Assert.That(ontbreekt.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
                 Assert.That(redirect.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
                 Assert.That(onbekendeBron.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));

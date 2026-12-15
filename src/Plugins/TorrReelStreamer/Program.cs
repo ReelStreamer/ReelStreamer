@@ -61,8 +61,9 @@ sealed class TorrentEngine : IDisposable
 
     public async Task<TorrentInfo> VoegToeAsync(string link, CancellationToken ct)
     {
-        var magnet = link.StartsWith("magnet:", StringComparison.OrdinalIgnoreCase) ? MagnetLink.Parse(link) : null;
-        var geladenTorrent = magnet is null ? await bron.LaadAsync(new Uri(link), ct) : null;
+        (Torrent? geladenTorrent, MagnetLink? magnet) = link.StartsWith("magnet:", StringComparison.OrdinalIgnoreCase)
+            ? (null, MagnetLink.Parse(link))
+            : await bron.LaadAsync(new Uri(link), ct);
         var hash = magnet?.InfoHashes.V1OrV2.ToHex() ?? geladenTorrent!.InfoHashes.V1OrV2.ToHex();
         if (torrents.TryGetValue(hash, out var bestaand)) return Info(bestaand);
         var manager = magnet is not null
