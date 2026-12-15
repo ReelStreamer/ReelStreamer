@@ -51,7 +51,12 @@ jobs:
         working-directory: web
       - name: Generieke pluginpakketten
         shell: pwsh
-        run: ./plugins.ps1 -Uit dist/plugins
+        run: |
+          if ($env:GITHUB_REF_TYPE -eq 'tag') {
+            ./plugins.ps1 -Uit dist/plugins -Versie $env:GITHUB_REF_NAME.TrimStart('v')
+          } else {
+            ./plugins.ps1 -Uit dist/plugins
+          }
       - uses: actions/upload-artifact@v4
         with: { name: web, path: web/dist, retention-days: 1 }
       - uses: actions/upload-artifact@v4

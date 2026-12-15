@@ -8,7 +8,7 @@ $linuxApp = Join-Path $werk "uit-$Rid"
 dotnet publish src/ReelStreamer.Server -c Release -r $Rid --self-contained true -p:PublishAot=false -o $linuxApp "-p:Version=$Versie" -maxcpucount
 Copy-Inhoud $Webroot (Join-Path $linuxApp 'wwwroot')
 $linuxPlugins = Join-Path $werk "plugins-$Rid"
-& ./plugins.ps1 -Uit $linuxPlugins -Rid $Rid
+& ./plugins.ps1 -Uit $linuxPlugins -Rid $Rid -Versie $Versie
 Copy-Inhoud $linuxPlugins (Join-Path $linuxApp 'plugins')
 Copy-Item README.md, THIRD-PARTY.md $linuxApp
 $lxc = Join-Path $linuxApp 'deploy/lxc'

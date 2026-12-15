@@ -35,7 +35,7 @@ jobs:
           versie="$(date -u +%Y.%m.%d).$GITHUB_RUN_NUMBER"
           echo "VERSIE=$versie" >> "$GITHUB_ENV"
           mkdir -p release
-          pwsh ./plugins.ps1 -Uit "$PWD/release-plugins"
+          pwsh ./plugins.ps1 -Uit "$PWD/release-plugins" -Versie "$versie"
           for rid in linux-x64 linux-arm64; do
             uitvoer="$PWD/pakket-$rid"
             dotnet publish src/ReelStreamer.Server -c Release -r "$rid" --self-contained true \
