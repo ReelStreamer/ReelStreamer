@@ -1,8 +1,8 @@
 // Tabbladen van een detailpagina: versleepbaar; de volgorde wordt bewaard en het eerste tabblad opent.
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useRef } from 'react'
 import { Nav } from 'react-bootstrap'
-import Sortable from 'sortablejs'
 import { leesVolgordeVan, opVolgorde, zetVolgordeVan } from '@/helpers/volgorde'
+import useSleepbareTabvolgorde from '@/components/useSleepbareTabvolgorde'
 
 export type Tab = { sleutel: string; icoon: string; naam: string }
 
@@ -19,30 +19,14 @@ function bewaar(zichtbaar: string[]) {
 }
 
 export function InhoudTabs({ tabs, actief, kies }: { tabs: Tab[]; actief: string; kies: (sleutel: string) => void }) {
-  const houder = useRef<HTMLDivElement>(null)
-  const [volgorde, setVolgorde] = useState(leesVolgorde)
-
-  useEffect(() => {
-    const lijst = houder.current?.querySelector<HTMLElement>('.nav')
-    if (!lijst) return
-    const sortable = Sortable.create(lijst, {
-      animation: 150,
-      onEnd: ({ item, from, oldIndex, newIndex }) => {
-        if (oldIndex === undefined || oldIndex === newIndex) return
-        const nieuw = [...from.children].map((el) => (el as HTMLElement).dataset.tab!)
-        // Terugzetten, zodat React zelf de volgorde regelt.
-        from.removeChild(item)
-        from.insertBefore(item, from.children[oldIndex] ?? null)
-        bewaar(nieuw)
-        setVolgorde(leesVolgorde())
-      },
-    })
-    return () => sortable.destroy()
-  }, [])
+  const lijst = useRef<HTMLDivElement>(null)
+  const lees = useCallback(leesVolgorde, [])
+  const bewaarVolgorde = useCallback(bewaar, [])
+  const volgorde = useSleepbareTabvolgorde(lijst, PLEK, lees, bewaarVolgorde)
 
   return (
-    <div ref={houder} className="me-auto">
-      <Nav variant="tabs" activeKey={actief} onSelect={(k) => k && kies(k)}>
+    <div className="me-auto">
+      <Nav ref={lijst} variant="tabs" activeKey={actief} onSelect={(k) => k && kies(k)}>
         {sorteerTabs(tabs, volgorde).map((t) => (
           <Nav.Item key={t.sleutel} data-tab={t.sleutel} title="Sleep om de volgorde te wijzigen">
             <Nav.Link as="button" type="button" eventKey={t.sleutel}>
