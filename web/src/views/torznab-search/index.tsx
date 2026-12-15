@@ -12,6 +12,7 @@ import { bijbehorendeMetadata, torrentGrootte, type TorrentMetadata, type Torren
 type ZoekAntwoord = { resultaten: TorrentTreffer[]; fouten: string[] }
 type TorrentBestand = { index: number; naam: string; grootte: number; contentType: string }
 type TorrentInfo = { hash: string; titel: string; bestanden: TorrentBestand[] }
+type TorrentProef = { streambaar: boolean; bestand?: string; verbondenPeers: number; testBytes: number; duurMs: number; bytesPerSeconde: number; melding: string }
 
 const zoekenUrl = '/api/plugin/torznabsearch'
 const spelerUrl = '/api/plugin/torrreelstreamer'
@@ -53,6 +54,12 @@ export default function TorznabSearchPagina() {
       zetGestopt(undefined)
       zetBestand(info.bestanden.find(f => /\.(mkv|mp4|m4v|avi|webm|mov)$/i.test(f.naam))?.index ?? 0)
     },
+  })
+  const controleer = useMutation({
+    mutationFn: (treffer: TorrentTreffer) => haal<TorrentProef>(`${spelerUrl}/controleren`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ link: treffer.magnetUrl ?? treffer.downloadUrl }),
+    }),
   })
   const stop = useMutation({
     mutationFn: (hash: string) => haal<void>(`${spelerUrl}/stop/${encodeURIComponent(hash)}`, { method: 'POST' }),
@@ -96,6 +103,10 @@ export default function TorznabSearchPagina() {
       fout={(zelfdeTorrent ? start.error?.message : undefined)
         ?? (stop.variables === huidigeTorrent?.hash ? stop.error?.message : undefined) ?? ''}
       speel={() => start.mutate(treffer)}
+      controleer={() => controleer.mutate(treffer)}
+      controleBezig={controleer.isPending}
+      controleResultaat={controleer.variables?.downloadUrl === treffer.downloadUrl ? controleer.data : undefined}
+      controleFout={controleer.variables?.downloadUrl === treffer.downloadUrl ? controleer.error?.message ?? '' : ''}
       speler={torrent && <Card body className="mb-3">
         <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
           <Card.Title className="mb-0">{torrent.titel}</Card.Title>

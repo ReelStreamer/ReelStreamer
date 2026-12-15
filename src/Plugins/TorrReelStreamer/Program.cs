@@ -13,22 +13,8 @@ builder.Services.AddSingleton<TorrentBron>();
 builder.Services.AddSingleton<TorrentEngine>();
 var app = builder.Build().MetHealth();
 app.MapGet("/beschikbaar", () => Results.Ok());
-app.MapPost("/toevoegen", async (VoegToeVraag vraag, TorrentEngine engine, TorrentBron bron, CancellationToken ct) =>
-{
-    if (vraag.Link is not { Length: > 0 and <= 4096 } ||
-        (!vraag.Link.StartsWith("magnet:", StringComparison.OrdinalIgnoreCase) &&
-         (!Uri.TryCreate(vraag.Link, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || uri.UserInfo.Length > 0)))
-        return Results.BadRequest(new FoutAntwoord("Gebruik een geldige magnetlink of http(s)-link naar een torrentbestand."));
-    if (Uri.TryCreate(vraag.Link, UriKind.Absolute, out var download) &&
-        download.Scheme is "http" or "https" && !await bron.IsToegestaanAsync(download, ct))
-        return Results.Json(new FoutAntwoord("Stel het basisadres van de torrentbron in bij TorrReelStreamer in Pluginbeheer."), TorrentJson.Default.FoutAntwoord, statusCode: 403);
-    try { return Results.Ok(await engine.VoegToeAsync(vraag.Link, ct)); }
-    catch (TimeoutException) { return Results.Json(new FoutAntwoord("Ophalen van het torrentbestand duurde te lang."), TorrentJson.Default.FoutAntwoord, statusCode: 502); }
-    catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return Results.Json(new FoutAntwoord("Torrentmetadata kwam niet op tijd binnen."), TorrentJson.Default.FoutAntwoord, statusCode: 504); }
-    catch (HttpRequestException) { return Results.Json(new FoutAntwoord("Het torrentbestand kon niet worden opgehaald."), TorrentJson.Default.FoutAntwoord, statusCode: 502); }
-    catch (FormatException) { return Results.BadRequest(new FoutAntwoord("De magnetlink is ongeldig.")); }
-    catch (InvalidDataException) { return Results.BadRequest(new FoutAntwoord("De URL bevat geen geldig torrentbestand.")); }
-});
+app.MapPost("/toevoegen", TorrentRoutes.ToevoegenAsync);
+app.MapPost("/controleren", TorrentRoutes.ControleerAsync);
 app.MapPost("/stop/{hash}", async (string hash, TorrentEngine engine) =>
     await engine.StopAsync(hash) ? Results.NoContent() : Results.NotFound());
 app.MapGet("/bestanden/{hash}", (string hash, TorrentEngine engine) =>
@@ -37,7 +23,7 @@ app.MapGet("/stream/{hash}/{index:int}", (string hash, int index, HttpContext ct
 app.Lifetime.ApplicationStopping.Register(() => app.Services.GetRequiredService<TorrentEngine>().Dispose());
 app.Run();
 
-sealed class TorrentEngine : IDisposable
+sealed partial class TorrentEngine : IDisposable
 {
     private readonly ConcurrentDictionary<string, TorrentManager> torrents = new(StringComparer.OrdinalIgnoreCase);
     private readonly ClientEngine engine;
@@ -57,38 +43,6 @@ sealed class TorrentEngine : IDisposable
         engine = new ClientEngine(engineSettings);
         var settings = kern.InstellingenAsync().GetAwaiter().GetResult();
         metadataTimeout = settings.TryGetValue("maximaleMetadataWachttijd", out var waarde) && waarde.TryGetInt32(out var seconden) ? Math.Clamp(seconden, 10, 180) : 60;
-    }
-
-    public async Task<TorrentInfo> VoegToeAsync(string link, CancellationToken ct)
-    {
-        (Torrent? geladenTorrent, MagnetLink? magnet) = link.StartsWith("magnet:", StringComparison.OrdinalIgnoreCase)
-            ? (null, MagnetLink.Parse(link))
-            : await bron.LaadAsync(new Uri(link), ct);
-        var hash = magnet?.InfoHashes.V1OrV2.ToHex() ?? geladenTorrent!.InfoHashes.V1OrV2.ToHex();
-        if (torrents.TryGetValue(hash, out var bestaand)) return Info(bestaand);
-        var manager = magnet is not null
-            ? await engine.AddStreamingAsync(magnet, downloadMap)
-            : await engine.AddStreamingAsync(geladenTorrent!, downloadMap);
-        if (!torrents.TryAdd(hash, manager))
-        {
-            await engine.RemoveAsync(manager, RemoveMode.KeepAllData);
-            return Info(torrents[hash]);
-        }
-        try
-        {
-            await manager.StartAsync();
-            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            timeout.CancelAfter(TimeSpan.FromSeconds(metadataTimeout));
-            await manager.WaitForMetadataAsync(timeout.Token);
-        }
-        catch
-        {
-            torrents.TryRemove(hash, out _);
-            await manager.StopAsync();
-            await engine.RemoveAsync(manager, RemoveMode.KeepAllData);
-            throw;
-        }
-        return Info(manager);
     }
 
     public TorrentManager? Zoek(string hash) => torrents.TryGetValue(hash, out var torrent) ? torrent : null;
@@ -156,7 +110,7 @@ sealed class TorrentEngine : IDisposable
 
     private static string Type(string pad) => Path.GetExtension(pad).ToLowerInvariant() switch
     {
-        ".mp4" or ".m4v" => "video/mp4", ".mkv" => "video/x-matroska", ".webm" => "video/webm", ".mp3" => "audio/mpeg", ".m4a" => "audio/mp4", ".flac" => "audio/flac", _ => "application/octet-stream"
+        ".mp4" or ".m4v" or ".mov" => "video/mp4", ".mkv" => "video/x-matroska", ".webm" => "video/webm", ".avi" => "video/x-msvideo", ".mp3" => "audio/mpeg", ".m4a" => "audio/mp4", ".flac" => "audio/flac", _ => "application/octet-stream"
     };
 
     public void Dispose() => engine.Dispose();
@@ -165,6 +119,7 @@ sealed class TorrentEngine : IDisposable
 sealed record VoegToeVraag(string Link);
 sealed record TorrentBestand(int Index, string Naam, long Grootte, string ContentType);
 sealed record TorrentInfo(string Hash, string Titel, IReadOnlyList<TorrentBestand> Bestanden);
+sealed record TorrentProef(bool Streambaar, string? Bestand, int VerbondenPeers, int TestBytes, int DuurMs, int BytesPerSeconde, string Melding);
 sealed record FoutAntwoord(string Melding);
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
@@ -172,5 +127,6 @@ sealed record FoutAntwoord(string Melding);
 [JsonSerializable(typeof(TorrentBestand))]
 [JsonSerializable(typeof(TorrentBestand[]))]
 [JsonSerializable(typeof(TorrentInfo))]
+[JsonSerializable(typeof(TorrentProef))]
 [JsonSerializable(typeof(FoutAntwoord))]
 internal sealed partial class TorrentJson : JsonSerializerContext;
