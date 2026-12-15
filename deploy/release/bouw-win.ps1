@@ -29,7 +29,7 @@ Copy-Item deploy/windows/reelstreamer-update.ps1 $app
 Copy-Item deploy/windows/LEESMIJ.txt $uit
 Copy-Item deploy/lxc/ReelStreamer-lxc.sh $uit
 $plugins = Join-Path $uit 'plugins'
-& ./plugins.ps1 -Uit $plugins
+& ./plugins.ps1 -Uit $plugins -Versie $Versie
 Copy-Item (Join-Path $plugins 'plugins-catalogus.json') $uit
 Copy-Inhoud $plugins (Join-Path $app 'plugins')
 Get-ChildItem -LiteralPath $plugins -Filter *.zip -File | ForEach-Object {

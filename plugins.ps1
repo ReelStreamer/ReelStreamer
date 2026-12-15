@@ -1,9 +1,10 @@
 # Maakt installatie-ZIP's van de plugins in src/Plugins, om bij Plugins -> "Plugin installeren" te kiezen.
 #   pwsh plugins.ps1                  alle plugins (behalve het voorbeeld), voor deze PC (.NET 10 nodig)
 #   pwsh plugins.ps1 -Aot -Rid linux-x64   los draaiende AOT-versie (C++-buildtools of Linux nodig)
-param([string]$Rid, [switch]$Aot, [string]$Uit = (Join-Path $PSScriptRoot 'dist/plugins'))
+param([string]$Rid, [switch]$Aot, [string]$Uit = (Join-Path $PSScriptRoot 'dist/plugins'), [string]$Versie)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
+if ($Versie -and $Versie -notmatch '^[0-9]+([.][0-9]+){2,3}$') { throw "Ongeldig releasenummer: $Versie" }
 if (-not $Rid) { $Rid = if ($IsWindows) { 'win-x64' } elseif ((uname -m) -eq 'aarch64') { 'linux-arm64' } else { 'linux-x64' } }
 New-Item -ItemType Directory -Force $Uit | Out-Null
 $catalogusPlugins = [Collections.Generic.List[object]]::new()
@@ -17,6 +18,10 @@ foreach ($map in Get-ChildItem (Join-Path $PSScriptRoot 'src/Plugins') -Director
     # Met -Rid ook zonder AOT voor dat systeem bouwen: anders zit er een Windows-programma in het pakket voor Linux.
     elseif ($PSBoundParameters.ContainsKey('Rid')) { dotnet publish $map.FullName -c Release -r $Rid -o $tmp @opties | Out-Null }
     else { dotnet publish $map.FullName -c Release -o $tmp @opties | Out-Null }
+    if ($Versie) {
+        $manifest.versie = $Versie
+        $manifest | ConvertTo-Json -Depth 100 | Set-Content -LiteralPath (Join-Path $tmp 'plugin.json') -Encoding utf8NoBOM
+    }
     Get-ChildItem $tmp -Include *.pdb, *.dbg -Recurse | Remove-Item
     if (-not $Aot) {
         $ondersteund = @('win-x64', 'win-arm64', 'linux-x64', 'linux-arm64')
