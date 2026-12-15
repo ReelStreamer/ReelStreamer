@@ -10,6 +10,7 @@ export type Gemengd = { voor: Map<string, Lokaal[]>; einde: Lokaal[]; aantal: nu
 const SOORTEN: Record<string, Categorie> = { films: 'beeld', series: 'series', muziek: 'muziek', boeken: 'boeken', spellen: 'spellen', apps: 'applicaties', erotiek: 'erotiek' }
 // Filters die alleen over spots iets zeggen: dan blijven lokale bestanden weg.
 const ALLEEN_SPOTS = ['subfilters', 'favorieteSpotters', 'bewaard', 'jaar', 'poster', 'minimumCijfer', 'beginletter', 'alleenSeries', 'perSerie', 'veld']
+export const alleenSpots = (adres: URLSearchParams) => ALLEEN_SPOTS.some(naam => adres.get(naam))
 
 export const lokaleTitel = (l: Lokaal) => l.pad.split(/[\\/]/).pop()!.replace(/\.[^.]+$/, '').replace(/[._]+/g, ' ')
 export const lokaalUrl = (l: Lokaal, route: 'bestand' | 'omzetten' | 'poster' = 'bestand') =>
@@ -29,7 +30,7 @@ export function useLokaal() {
 }
 
 export function filterLokaal(lijst: Lokaal[], adres: URLSearchParams, weergave: SpotWeergaveInstellingen) {
-  if (ALLEEN_SPOTS.some((naam) => adres.get(naam))) return []
+  if (alleenSpots(adres)) return []
   const categorie = adres.get('categorie')
   const woorden = (adres.get('q') ?? '').toLowerCase().split(/\s+/).filter(Boolean)
   return lijst.filter((l) => {

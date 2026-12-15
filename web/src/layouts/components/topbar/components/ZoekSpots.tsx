@@ -22,7 +22,7 @@ const ZoekSpots = () => {
         if (tekst.trim()) params.set('q', tekst.trim())
         void navigeer({ pathname: '/', search: params.toString() })
       }}>
-      <FormControl type="search" aria-label="Zoeken in spots" placeholder="Zoeken in spots…" value={tekst} onChange={(e) => setTekst(e.target.value)} />
+      <FormControl type="search" aria-label="Zoeken" placeholder="Zoeken…" value={tekst} onChange={(e) => setTekst(e.target.value)} />
     </form>
   )
 }
