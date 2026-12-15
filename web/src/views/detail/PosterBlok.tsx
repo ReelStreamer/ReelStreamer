@@ -4,6 +4,7 @@ import { Badge, Button, Card } from 'react-bootstrap'
 import { api } from '@/api/client'
 import type { SpotVolledig } from '@/api/typen'
 import { afspeelbaarMet } from '@/onderdelen/afspeelbaar'
+import { useWeergave } from '@/views/spots/filterState/useWeergave'
 import CompleetLabel from './CompleetLabel'
 import { Icoon, soort } from './gedeeld'
 import type { SpotActie } from './useSpotActie'
@@ -12,9 +13,10 @@ import type { SpotInfo } from './useSpotGegevens'
 export default function PosterBlok({ id, f, info, actie }: { id: string; f: SpotVolledig; info: SpotInfo; actie?: SpotActie }) {
   const [geenBeeld, setGeenBeeld] = useState(false)
   const [extern, setExtern] = useState(false)
+  const { knoppen } = useWeergave().detail
   const intern = f.afbeelding.length > 0
   const isBoek = soort(f) === 'Boeken' || afspeelbaarMet([], f.titel) === 'boek'
-  const afspeelbaar = actie && (['Films', 'Series', 'Erotiek'].includes(soort(f)) || isBoek)
+  const afspeelbaar = knoppen.afspelen && actie && (['Films', 'Series', 'Erotiek'].includes(soort(f)) || isBoek)
   // De server kiest: wat al lokaal staat, anders de poster van internet, anders de afbeelding uit de spot.
   const beeld = extern && f.afbeeldingUrl ? f.afbeeldingUrl : api.spotPosterUrl(id)
   const origineel = intern ? api.spotAfbeeldingUrl(id) : beeld

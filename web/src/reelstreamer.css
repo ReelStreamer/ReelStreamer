@@ -34,7 +34,8 @@
 .spotkaart-knoppen .btn, .spotkaart-knoppen .dropdown, .spotkaart-knoppen a.btn { position: relative; z-index: 2; }
 .spotkaart-knoppen .dropdown-menu { z-index: 1050; }
 .kaart-speelknop { position: absolute; inset: 0; margin: auto; width: 3.5rem; height: 3.5rem; z-index: 2; border-radius: 50%; border: 2px solid #fff; background: rgb(0 0 0 / .45); color: #fff; font-size: 1.4rem; line-height: 1; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity .15s, background .15s, color .15s; cursor: pointer; }
-.spotkaart:hover .kaart-speelknop, .spotkaart:focus-within .kaart-speelknop { opacity: 1; }
+.spotkaart:hover .kaart-speelknop, .spotkaart:focus-within .kaart-speelknop,
+.detail-poster:hover .kaart-speelknop, .detail-poster:focus-within .kaart-speelknop { opacity: 1; }
 .kaart-speelknop:hover, .kaart-speelknop:focus-visible { background: #fff; color: #000; }
 .kaart-speelknop:disabled { cursor: progress; }
 @media (max-width: 600px) { .spotwand { --hoogte: 13rem !important; } }
