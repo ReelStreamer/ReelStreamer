@@ -11,6 +11,9 @@
 @media (prefers-reduced-motion: reduce) { .nzb-wizard::before { animation: none; } }
 .menu-teller { margin-left: auto; min-width: 2rem; border-radius: 1rem; color: #fff; background: color-mix(in srgb, var(--tegel) 55%, transparent); }
 .set-nav-minified .menu-teller { display: none; }
+.primary-nav .nav-sectie-knop { display: flex; align-items: center; justify-content: space-between; gap: .5rem; width: 100%; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: start; text-transform: inherit; letter-spacing: inherit; visibility: visible; }
+.primary-nav .nav-sectie-knop .sa-icon { width: .875rem; height: .875rem; flex-shrink: 0; }
+.set-nav-minified .primary-nav .nav-title.nav-sectie::before { display: none; }
 /* Teller helemaal rechts, ook als de template de linktekst anders uitlijnt. */
 .app-sidebar .nav-menu li > a .nav-link-text:has(+ .menu-teller) { flex: 1 1 auto; }
 .app-sidebar .nav-menu li > a .menu-teller { position: static; margin-left: auto; }
