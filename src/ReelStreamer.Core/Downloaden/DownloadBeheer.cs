@@ -21,7 +21,7 @@ public sealed record DownloadBestand(int Nr, string Naam, long Grootte);
 /// na een herstart blijft een klare download bruikbaar (bestand <c>video.txt</c>).
 /// </summary>
 /// <param name="werkte">Melding (download-id, wachtwoord) als een wachtwoord het archief opende (wachtwoordboek, 5.7).</param>
-public sealed partial class DownloadBeheer(string map, Func<IArtikelBron> bron, Func<IUitpakker?> uitpakker, Func<IHersteller?> hersteller, int parallel = 8, Action<string, string>? werkte = null, string? downloadMap = null)
+public sealed partial class DownloadBeheer(string map, Func<IArtikelBron> bron, Func<IUitpakker?> uitpakker, Func<IHersteller?> hersteller, int parallel = 8, Action<string, string>? werkte = null, string? downloadMap = null, Func<int>? paralleliteit = null)
 {
     private string? ingesteldeDownloadMap = string.IsNullOrWhiteSpace(downloadMap) ? null : Path.GetFullPath(downloadMap);
     private sealed class Taak
@@ -323,7 +323,7 @@ public sealed partial class DownloadBeheer(string map, Func<IArtikelBron> bron, 
         {
             var werk = lijst.SelectMany(b => b.Segmenten.Select(s => (b, s)));
             var b0 = bron();
-            await Parallel.ForEachAsync(werk, new ParallelOptions { MaxDegreeOfParallelism = parallel, CancellationToken = ct }, async (w, c) =>
+            await Parallel.ForEachAsync(werk, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(paralleliteit?.Invoke() ?? parallel, 1, 100), CancellationToken = ct }, async (w, c) =>
             {
                 try
                 {
