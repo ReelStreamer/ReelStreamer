@@ -10,7 +10,7 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResol
 builder.Services.AddSingleton<TorznabOpslag>();
 var app = builder.Build().MetHealth();
 var kern = app.Services.GetRequiredService<Kern>();
-using var http = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(18) };
+using var http = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = Timeout.InfiniteTimeSpan };
 
 app.MapGet("/beschikbaar", () => Results.Ok());
 app.MapGet("/metadata", async (string? tekst, string? imdb, long? tmdb, string? soort, TorznabOpslag opslag, CancellationToken ct) =>
@@ -63,20 +63,26 @@ static async Task<BronUitslag> ZoekBronAsync(HttpClient http, TorznabBron bron, 
 {
     if (bron.Url is null) return new BronUitslag(bron.Naam, [], "De Torznab-URL is ongeldig.");
     if (bron.Type == "Prowlarr") return await ProwlarrZoeker.ZoekAsync(http, bron, tekst, ct);
+    using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+    timeout.CancelAfter(TimeSpan.FromSeconds(18));
     try
     {
         var uri = TorznabBronInstellingen.MaakZoekUrl(bron, tekst);
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
         request.Headers.UserAgent.ParseAdd("TorznabSearch/ReelStreamer");
-        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+        using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
         if (response.StatusCode != HttpStatusCode.OK) return new BronUitslag(bron.Naam, [], $"Indexer antwoordde met HTTP {(int)response.StatusCode}.");
-        await using var stream = await response.Content.ReadAsStreamAsync(ct);
-        var items = await LeesFeedAsync(stream, bron.Naam, ct);
+        await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
+        var items = await LeesFeedAsync(stream, bron.Naam, timeout.Token);
         return new BronUitslag(bron.Naam, items, null);
     }
-    catch (Exception e) when (e is HttpRequestException or TaskCanceledException or XmlException or InvalidOperationException or IOException)
+    catch (OperationCanceledException) when (!ct.IsCancellationRequested)
     {
-        return new BronUitslag(bron.Naam, [], e is TaskCanceledException ? "Zoeken duurde te lang." : "Indexer is niet bereikbaar of gaf een ongeldig antwoord.");
+        return new BronUitslag(bron.Naam, [], "De indexer antwoordde niet binnen 18 seconden.");
+    }
+    catch (Exception e) when (e is HttpRequestException or XmlException or InvalidOperationException or IOException)
+    {
+        return new BronUitslag(bron.Naam, [], "Indexer is niet bereikbaar of gaf een ongeldig antwoord.");
     }
 }
 
