@@ -1,6 +1,6 @@
 import { Fragment, type CSSProperties } from 'react'
 import { Link, useSearchParams } from 'react-router'
-import { Badge, Button, Card, Spinner } from 'react-bootstrap'
+import { Alert, Badge, Button, Card, Spinner } from 'react-bootstrap'
 import PageMeta from '@/components/PageMeta'
 import { schrijfWeergave } from '@/views/spots/filterState/weergaveInstellingen'
 import FilterBalk from './FilterBalk'
@@ -9,20 +9,21 @@ import { LokaalKaart } from './LokaalKaart'
 import SpotTabel from './SpotTabel'
 import Treffers from '../wensen/Treffers'
 import { useSpotsPagina } from './useSpotsPagina'
+import TorrentKaart from '../torznab-search/TorrentKaart'
 
 const SpotsPagina = () => {
   const [adres] = useSearchParams()
   const {
     gekozen, q, perSerie, favorieteSpotters, weergave, setWeergave, subfilters, totaal, serieAantallen, bezig, fout,
-    bewaard, sab, meer, autoLaden, zichtbaar, info, lokaal, leeg, onderkant, setPagina, wisselBewaard, wisselSpotter,
+    bewaard, sab, meer, autoLaden, zichtbaar, info, lokaal, torrents, torrentBezig, torrentMeldingen, leeg, onderkant, setPagina, wisselBewaard, wisselSpotter,
   } = useSpotsPagina(adres)
 
   return (
     <div className="content-wrapper">
-      <PageMeta title={gekozen?.naam ?? 'Spots'} />
+      <PageMeta title={q ? 'Zoekresultaten' : gekozen?.naam ?? 'Spots'} />
       <div className="d-flex align-items-baseline gap-3 mb-3">
-        <h1 className="subheader-title mb-0">{gekozen?.naam ?? 'Alle spots'}</h1>
-        {!bezig && <span className="text-muted">{(totaal + lokaal.aantal).toLocaleString('nl-NL')} {perSerie ? 'series' : 'spots'}</span>}
+        <h1 className="subheader-title mb-0">{q ? 'Zoekresultaten' : gekozen?.naam ?? 'Alle spots'}</h1>
+        {!bezig && <span className="text-muted">{(totaal + lokaal.aantal + torrents.length).toLocaleString('nl-NL')} {q ? 'resultaten' : perSerie ? 'series' : 'spots'}</span>}
         {gekozen?.naam === 'Series' && !perSerie && serieAantallen && <span className="text-muted">{serieAantallen.uniek.toLocaleString('nl-NL')} unieke series · {serieAantallen.totaal.toLocaleString('nl-NL')} spots</span>}
         {q && (
           <Badge bg="primary">
@@ -50,10 +51,11 @@ const SpotsPagina = () => {
       />
 
       {fout && <Card body className="text-danger">{fout}</Card>}
-      {!bezig && !fout && leeg && <Card body>Geen spots gevonden.</Card>}
+      {torrentMeldingen.map(melding => <Alert key={melding} variant="warning">{melding}</Alert>)}
+      {!bezig && !torrentBezig && !fout && leeg && <Card body>{q ? 'Geen resultaten gevonden.' : 'Geen spots gevonden.'}</Card>}
 
       {weergave.indeling === 'lijst' ? (
-        !leeg && <SpotTabel lokaal={lokaal} spots={zichtbaar} info={info} bewaard={bewaard} favorieteSpotters={favorieteSpotters} sab={sab} wisselBewaard={wisselBewaard} wisselSpotter={wisselSpotter} weergave={weergave} zetWeergave={(nieuw) => { schrijfWeergave(nieuw); setWeergave(nieuw) }} />
+        !leeg && <SpotTabel lokaal={lokaal} torrents={torrents} spots={zichtbaar} info={info} bewaard={bewaard} favorieteSpotters={favorieteSpotters} sab={sab} wisselBewaard={wisselBewaard} wisselSpotter={wisselSpotter} weergave={weergave} zetWeergave={(nieuw) => { schrijfWeergave(nieuw); setWeergave(nieuw) }} />
       ) : (
         <div className="spotwand" style={{ '--hoogte': '22rem' } as CSSProperties}>
           {zichtbaar.map((spot) => (
@@ -63,14 +65,16 @@ const SpotsPagina = () => {
             </Fragment>
           ))}
           {lokaal.einde.map((l) => <LokaalKaart key={l.soort + l.pad} bestand={l} />)}
+          {torrents.map(({ treffer, detail }) => <TorrentKaart key={detail} treffer={treffer} detail={detail} />)}
         </div>
       )}
 
       {/* onder het zoeken: wat er (nog) niet is op de wensenlijst zetten */}
-      {q && !bezig && !meer && <Treffers stil kaarten={weergave.indeling !== 'lijst'} leeg={!fout && zichtbaar.length === 0} tekst={q} soort={adres.get('categorie') === 'beeld' ? 'film' : adres.get('categorie') === 'series' ? 'serie' : ''} />}
+      {q && !bezig && !torrentBezig && !meer && <Treffers stil kaarten={weergave.indeling !== 'lijst'} leeg={!fout && leeg} tekst={q} soort={adres.get('categorie') === 'beeld' ? 'film' : adres.get('categorie') === 'series' ? 'serie' : ''} />}
 
       <div className="text-center my-3" ref={onderkant}>
         {bezig && <Spinner animation="border" variant="primary" role="status" />}
+        {torrentBezig && <Spinner animation="border" size="sm" role="status" aria-label="Torrents zoeken" />}
         {meer && !autoLaden && <Button onClick={() => setPagina((p) => p + 1)}>Meer laden</Button>}
       </div>
     </div>

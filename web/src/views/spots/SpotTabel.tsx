@@ -13,6 +13,7 @@ import Sortable from 'sortablejs'
 import { isNieuweSpot } from './spotNieuw'
 import type { Gemengd } from './lokaal'
 import { LokaalRij } from './LokaalKaart'
+import { torrentGrootte, type TorrentTreffer } from '../torznab-search/gegevens'
 
 // Extra kolommen die je zelf aan de lijst kunt toevoegen.
 const EXTRA: { id: string; naam: string; waarde: (spot: Spot) => string | number }[] = [
@@ -78,7 +79,7 @@ const Rij = ({ spot, info, bewaard, favorieteSpotter, sab, wisselBewaard, wissel
   )
 }
 
-type Props = { lokaal?: Gemengd; weergave: SpotWeergaveInstellingen; zetWeergave: (nieuw: SpotWeergaveInstellingen) => void; spots: Spot[]; info: Record<string, FilmInfo | null>; bewaard: Set<string>; favorieteSpotters: string[]; sab: boolean; wisselBewaard: (id: string) => void; wisselSpotter: (id: string) => void }
+type Props = { lokaal?: Gemengd; torrents?: { treffer: TorrentTreffer; detail: string }[]; weergave: SpotWeergaveInstellingen; zetWeergave: (nieuw: SpotWeergaveInstellingen) => void; spots: Spot[]; info: Record<string, FilmInfo | null>; bewaard: Set<string>; favorieteSpotters: string[]; sab: boolean; wisselBewaard: (id: string) => void; wisselSpotter: (id: string) => void }
 
 // Klikbare kolomkop: sorteert alle spots op de server; nog eens klikken keert de volgorde om.
 const Kop = ({ veld, kolom, eerst = 'asc', rechts, children }: { kolom?: string; veld: string; eerst?: 'asc' | 'desc'; rechts?: boolean; children: string }) => {
@@ -99,7 +100,7 @@ const Kop = ({ veld, kolom, eerst = 'asc', rechts, children }: { kolom?: string;
   )
 }
 
-const SpotTabel = ({ spots, info, bewaard, favorieteSpotters, sab, wisselBewaard, wisselSpotter, weergave, zetWeergave, lokaal }: Props) => {
+const SpotTabel = ({ spots, info, bewaard, favorieteSpotters, sab, wisselBewaard, wisselSpotter, weergave, zetWeergave, lokaal, torrents }: Props) => {
   const velden = weergave.kaartvelden
   const gekozen = weergave.lijstkolommen ?? []
   const bewaardeVolgorde = weergave.kolomvolgorde ?? []
@@ -162,6 +163,15 @@ const SpotTabel = ({ spots, info, bewaard, favorieteSpotters, sab, wisselBewaard
           <Rij spot={spot} info={info[spot.messageId] ?? null} bewaard={bewaard.has(spot.messageId)} favorieteSpotter={spot.spotterId !== null && favorieteSpotters.includes(spot.spotterId)} sab={sab} wisselBewaard={wisselBewaard} wisselSpotter={wisselSpotter} kolommen={kolommen} />
         </Fragment>)}
         {lokaal?.einde.map((l) => <LokaalRij key={l.soort + l.pad} bestand={l} kolommen={kolommen} />)}
+        {torrents?.map(({ treffer, detail }) => <tr key={detail}>
+          <td className="spotlijst-beeld" />
+          <td className="text-break">
+            <Link className="fw-bold" to={detail}>{treffer.titel}</Link>
+            <div className="small text-muted"><Badge bg="secondary">Torrent</Badge> {treffer.bron}{treffer.seeders != null && ` · ${treffer.seeders} seeders`}</div>
+          </td>
+          {kolommen.map(k => <td key={k} className={celKlasse(k)}>{k === 'grootte' ? torrentGrootte(treffer.grootte) : k === 'datum' && treffer.datum ? datum(treffer.datum) : ''}</td>)}
+          <td />
+        </tr>)}
       </tbody>
     </Table>
   </Card>

@@ -2,9 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { leesWeergave, toonSpot } from '@/views/spots/filterState/weergaveInstellingen'
 import type { Categorie } from '@/api/typen'
 import { useQueries } from '@tanstack/react-query'
-import { api } from '@/api/client'
+import { api, ApiFout } from '@/api/client'
 import { SUBFILTERS } from './filters'
-import { filterLokaal, meng, useLokaal } from './lokaal'
+import { alleenSpots, filterLokaal, meng, useLokaal } from './lokaal'
+import { torrentDetailAdres, useTorznabZoeken } from '../torznab-search/zoeken'
 import { useSabIngebouwd } from '@/onderdelen/pluginActies'
 import { useBewaardeSpots, useBewaarSpot } from '@/onderdelen/bewaardeSpots'
 import type { Spot } from './types'
@@ -158,7 +159,21 @@ export function useSpotsPagina(adres: URLSearchParams) {
   const lokaleBestanden = useLokaal()
   // Pas mengen als de eerste pagina er is, anders springt de lijst.
   const lokaal = meng(zichtbaar, bezig && pagina === 1 ? [] : filterLokaal(lokaleBestanden ?? [], adres, weergave), adres.get('sorteer') ?? 'datum-desc', !bezig && pagina * weergave.perPagina >= totaal)
-  const leeg = zichtbaar.length === 0 && lokaal.aantal === 0
+  const torrentSoort = categorieId === 'beeld' ? 'film' : categorieId === 'series' ? 'serie' : undefined
+  const zoekTorrents = q.trim().length >= 2 && (!gekozen || torrentSoort !== undefined) && !alleenSpots(adres)
+  const torrentZoekactie = useTorznabZoeken(q.trim(), zoekTorrents)
+  const torrentTreffers = zoekTorrents ? torrentZoekactie.data?.resultaten ?? [] : []
+  const torrents = torrentTreffers.flatMap((treffer, index) => {
+    if (torrentSoort && treffer.soort && treffer.soort !== torrentSoort) return []
+    return [{ treffer, detail: torrentDetailAdres(q.trim(), torrentTreffers, index) }]
+  })
+  const torrentBezig = zoekTorrents && torrentZoekactie.isFetching
+  const torrentFout = torrentZoekactie.error
+  const torrentNietBeschikbaar = torrentFout instanceof ApiFout && [404, 503].includes(torrentFout.status)
+  const torrentMeldingen = zoekTorrents ? torrentFout && !torrentNietBeschikbaar
+    ? ['Torrents konden niet worden opgehaald.']
+    : torrentZoekactie.data?.fouten ?? [] : []
+  const leeg = zichtbaar.length === 0 && lokaal.aantal === 0 && torrents.length === 0
 
   // Voor Vorige en Volgende op de detailpagina.
   const ids = zichtbaar.map((s) => s.messageId).join('\n')
@@ -178,6 +193,6 @@ export function useSpotsPagina(adres: URLSearchParams) {
 
   return {
     gekozen, q, perSerie, favorieteSpotters, weergave, setWeergave, subfilters, totaal, serieAantallen, bezig, fout,
-    bewaard, sab, meer, autoLaden, zichtbaar, info, lokaal, leeg, onderkant, pagina, setPagina, wisselBewaard, wisselSpotter,
+    bewaard, sab, meer, autoLaden, zichtbaar, info, lokaal, torrents, torrentBezig, torrentMeldingen, leeg, onderkant, pagina, setPagina, wisselBewaard, wisselSpotter,
   }
 }

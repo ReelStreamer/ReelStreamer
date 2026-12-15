@@ -15,7 +15,7 @@ const spot = {
 }
 const toegelaten = { accountsAan: true, aangemeld: true, rol: 'gebruiker', naam: 'Eva' }
 
-function openApp(adres: string, aanmelding = toegelaten, nodig = false) {
+function openApp(adres: string, aanmelding = toegelaten, nodig = false, extraAntwoorden: Record<string, unknown> = {}) {
   const berekenStijl = window.getComputedStyle.bind(window)
   vi.spyOn(window, 'getComputedStyle').mockImplementation((element) => berekenStijl(element))
   const updates = new EventTarget()
@@ -55,6 +55,7 @@ function openApp(adres: string, aanmelding = toegelaten, nodig = false) {
       '/api/plugin/lokalemedia/overzicht': [],
       '/api/instellingen/sabnzbd': { aan: false },
       '/api/meldingen': { meldingen: [], totaal: 0, ongelezen: 0, perSoort: {} },
+      ...extraAntwoorden,
     }
     return Promise.resolve(Object.hasOwn(data, url.pathname)
       ? Response.json(data[url.pathname])
@@ -79,6 +80,29 @@ afterEach(() => {
 })
 
 describe('ReelStreamer via de app-routes', () => {
+  it('toont NZB, torrent en lokaal in één zoekopdracht en opent de torrentdetails', async () => {
+    const { gebruiker } = openApp('/?q=aflevering', toegelaten, false, {
+      '/api/plugin/lokalemedia/overzicht': [
+        { soort: 'Series', pad: 'Lokale.aflevering.mkv', gewijzigd: '2026-12-10', grootte: 2048 },
+      ],
+      '/api/plugin/torznabsearch/zoeken': {
+        resultaten: [{
+          id: 'torrent-1', titel: 'Torrent aflevering', bron: 'Testindexer', grootte: null, seeders: 3,
+          leechers: null, downloadUrl: 'magnet:?xt=urn:btih:example', datum: null,
+        }],
+        fouten: [],
+      },
+    })
+
+    expect(await screen.findByRole('link', { name: 'Open Eerste aflevering' })).toBeVisible()
+    expect(await screen.findByRole('button', { name: 'Bekijk Lokale aflevering' })).toBeVisible()
+    const torrent = await screen.findByRole('link', { name: 'Open Torrent aflevering' })
+    expect(torrent).toHaveAttribute('href', '/torznab-search?tekst=aflevering&torrent=Torrent+aflevering&bron=Testindexer')
+    await gebruiker.click(screen.getByRole('button', { name: 'Toon als lijst' }))
+    await gebruiker.click(await screen.findByRole('link', { name: 'Torrent aflevering' }))
+    expect(await screen.findByRole('heading', { name: 'Torrent aflevering' })).toBeVisible()
+  })
+
   it('stuurt een afgemelde bezoeker van een beschermde route naar aanmelden', async () => {
     const { fetchMock } = openApp('/downloads', { ...toegelaten, aangemeld: false, naam: '', rol: '' })
     expect(await screen.findByRole('button', { name: /aanmelden/i }, { timeout: 5000 })).toBeVisible()

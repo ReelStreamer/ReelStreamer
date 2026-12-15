@@ -8,8 +8,8 @@ import TorrentKaart from './TorrentKaart'
 import TorrentDetails from './TorrentDetails'
 import TorrentVideo from './TorrentVideo'
 import { bijbehorendeMetadata, torrentGrootte, type TorrentMetadata, type TorrentTreffer } from './gegevens'
+import { torrentDetailAdres, useTorznabZoeken } from './zoeken'
 
-type ZoekAntwoord = { resultaten: TorrentTreffer[]; fouten: string[] }
 type TorrentBestand = { index: number; naam: string; grootte: number; contentType: string }
 type TorrentInfo = { hash: string; titel: string; bestanden: TorrentBestand[] }
 type TorrentProef = { streambaar: boolean; bestand?: string; verbondenPeers: number; testBytes: number; duurMs: number; bytesPerSeconde: number; melding: string }
@@ -25,13 +25,7 @@ export default function TorznabSearchPagina() {
   const zoekparams = new URLSearchParams(gezocht ? { tekst: gezocht } : {})
   const terug = `/torznab-search${gezocht ? `?${zoekparams}` : ''}`
   const streamer = useQuery({ queryKey: ['plugin-beschikbaar', 'torrreelstreamer'], queryFn: async () => (await fetch(`${spelerUrl}/beschikbaar`)).ok, retry: false, staleTime: 30_000 })
-  const zoek = useQuery({
-    queryKey: ['torznab-zoeken', gezocht],
-    queryFn: ({ signal }) => haal<ZoekAntwoord>(`${zoekenUrl}/zoeken?${zoekparams}`, { signal }),
-    enabled: gezocht.length >= 2,
-    staleTime: 60_000,
-    retry: false,
-  })
+  const zoek = useTorznabZoeken(gezocht)
   const metadata = useQuery({
     queryKey: ['torznab-metadata', gezocht],
     queryFn: ({ signal }) => {
@@ -67,16 +61,8 @@ export default function TorznabSearchPagina() {
   })
   const resultaten = zoek.data?.resultaten ?? []
   const detail = params.has('torrent')
-  const gelijk = (a: TorrentTreffer, b: TorrentTreffer) => a.titel === b.titel && a.bron === b.bron
   const treffer = resultaten.filter(t => t.titel === params.get('torrent') && t.bron === params.get('bron'))[Number(params.get('versie') ?? 0)]
   const gekozen = resultaten.indexOf(treffer)
-
-  function detailAdres(t: TorrentTreffer, index: number) {
-    const adres = new URLSearchParams({ tekst: gezocht, torrent: t.titel, bron: t.bron })
-    const versie = resultaten.slice(0, index).filter(ander => gelijk(ander, t)).length
-    if (versie) adres.set('versie', String(versie))
-    return `/torznab-search?${adres}`
-  }
 
   function zoekOpTitel(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
@@ -96,8 +82,8 @@ export default function TorznabSearchPagina() {
       treffer={treffer}
       kandidaat={bijbehorendeMetadata(treffer.titel, metadata.data ?? legeMetadata)}
       terug={terug}
-      vorige={resultaten[gekozen - 1] && detailAdres(resultaten[gekozen - 1], gekozen - 1)}
-      volgende={resultaten[gekozen + 1] && detailAdres(resultaten[gekozen + 1], gekozen + 1)}
+      vorige={gekozen > 0 ? torrentDetailAdres(gezocht, resultaten, gekozen - 1) : undefined}
+      volgende={gekozen + 1 < resultaten.length ? torrentDetailAdres(gezocht, resultaten, gekozen + 1) : undefined}
       kanSpelen={streamer.data === true}
       bezig={start.isPending}
       fout={(zelfdeTorrent ? start.error?.message : undefined)
@@ -141,7 +127,7 @@ export default function TorznabSearchPagina() {
       {zoek.data && resultaten.length === 0 && <Card body>Geen resultaten gevonden.</Card>}
       <div className="spotwand" style={{ '--hoogte': '22rem' } as CSSProperties}>
         {resultaten.map((t, index) => {
-          const adres = detailAdres(t, index)
+          const adres = torrentDetailAdres(gezocht, resultaten, index)
           return <TorrentKaart key={t.downloadUrl} treffer={t} detail={adres}
             kandidaat={bijbehorendeMetadata(t.titel, metadata.data ?? legeMetadata)}
             speel={streamer.data === true ? () => { void navigeer(adres); start.mutate(t) } : undefined} />
