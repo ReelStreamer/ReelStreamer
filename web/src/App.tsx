@@ -55,7 +55,9 @@ const App = () => {
   const geschiedenisIndex = (window.history.state as { idx?: number } | null)?.idx ?? 0
 
   useEffect(() => {
-    if (!isDetail && !pathname.startsWith('/auth/')) zetAchtergrond({ locatie, index: geschiedenisIndex })
+    // Niet overschrijven op /afspelen/*: die wordt vaak vanuit de detail-popup geopend (Afspelen-knop) en moet de
+    // oorspronkelijke achtergrond (het overzicht erachter) niet vervangen door zichzelf.
+    if (!isDetail && !pathname.startsWith('/auth/') && !pathname.startsWith('/afspelen/')) zetAchtergrond({ locatie, index: geschiedenisIndex })
   }, [locatie, isDetail, pathname, geschiedenisIndex])
 
   const alsModal = isDetail && weergave.detail.opening === 'modal'
