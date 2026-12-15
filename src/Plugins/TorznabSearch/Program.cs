@@ -49,7 +49,7 @@ app.MapPost("/test/{nummer:int}", async (int nummer, CancellationToken ct) =>
     if (nummer is < 1 or > 5) return Results.NotFound();
     var instellingen = await kern.InstellingenAsync(ct);
     var bron = LeesBron(instellingen, nummer);
-    if (bron is null) return Results.Ok(new VerbindingTest(false, "Vul de URL en API-sleutel in en sla de bron op."));
+    if (bron is null) return Results.Ok(new VerbindingTest(false, "Vul de URL en, indien vereist voor deze bron, de API-sleutel in en sla de bron op."));
     var uitslag = await ZoekBronAsync(http, bron, "test", ct);
     return Results.Ok(new VerbindingTest(uitslag.Fout is null, uitslag.Fout ?? $"Verbinding werkt; {uitslag.Resultaten.Count} resultaten ontvangen."));
 });
@@ -65,7 +65,7 @@ static async Task<BronUitslag> ZoekBronAsync(HttpClient http, TorznabBron bron, 
     if (bron.Type == "Prowlarr") return await ProwlarrZoeker.ZoekAsync(http, bron, tekst, ct);
     try
     {
-        var uri = MaakZoekUrl(bron.Url, bron.Sleutel, tekst);
+        var uri = TorznabBronInstellingen.MaakZoekUrl(bron, tekst);
         using var request = new HttpRequestMessage(HttpMethod.Get, uri);
         request.Headers.UserAgent.ParseAdd("TorznabSearch/ReelStreamer");
         using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
@@ -78,18 +78,6 @@ static async Task<BronUitslag> ZoekBronAsync(HttpClient http, TorznabBron bron, 
     {
         return new BronUitslag(bron.Naam, [], e is TaskCanceledException ? "Zoeken duurde te lang." : "Indexer is niet bereikbaar of gaf een ongeldig antwoord.");
     }
-}
-
-static Uri MaakZoekUrl(Uri basis, string sleutel, string tekst)
-{
-    var builder = new UriBuilder(basis);
-    if (!builder.Path.TrimEnd('/').EndsWith("/api", StringComparison.OrdinalIgnoreCase)) builder.Path = builder.Path.TrimEnd('/') + "/api";
-    var query = System.Web.HttpUtility.ParseQueryString(builder.Query);
-    query["apikey"] = sleutel;
-    query["t"] = "search";
-    query["q"] = tekst;
-    builder.Query = query.ToString();
-    return builder.Uri;
 }
 
 static async Task<IReadOnlyList<TorznabTreffer>> LeesFeedAsync(Stream stream, string bron, CancellationToken ct)
