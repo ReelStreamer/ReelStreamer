@@ -5,7 +5,7 @@ $PSNativeCommandUseErrorActionPreference = $true
 . (Join-Path $PSScriptRoot 'gedeeld.ps1')
 Set-Location $Werk
 $linuxApp = Join-Path $werk "uit-$Rid"
-dotnet publish src/ReelStreamer.Server -c Release -r $Rid --self-contained true -p:PublishAot=false -o $linuxApp "-p:Version=$Versie"
+dotnet publish src/ReelStreamer.Server -c Release -r $Rid --self-contained true -p:PublishAot=false -o $linuxApp "-p:Version=$Versie" -maxcpucount
 Copy-Inhoud $Webroot (Join-Path $linuxApp 'wwwroot')
 $linuxPlugins = Join-Path $werk "plugins-$Rid"
 & ./plugins.ps1 -Uit $linuxPlugins -Rid $Rid

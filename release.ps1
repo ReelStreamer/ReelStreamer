@@ -81,7 +81,7 @@ try {
     $scripts = Join-Path $PSScriptRoot 'deploy/release'
     Start-Naast @(
         @{ naam = 'webclient'; opdracht = @('-File', (Join-Path $scripts 'controle-web.ps1'), '-Werk', $werk) }
-        @{ naam = 'tests'; opdracht = @('-Command', "Set-Location '$werk'; dotnet test -c Release --nologo; exit `$LASTEXITCODE") }
+        @{ naam = 'tests'; opdracht = @('-Command', "Set-Location '$werk'; dotnet test -c Release --nologo -maxcpucount; exit `$LASTEXITCODE") }
     )
     $webroot = Join-Path $werk 'web/dist'
     $builds = @(@{ naam = 'windows'; opdracht = @('-File', (Join-Path $scripts 'bouw-win.ps1'), '-Werk', $werk, '-Uit', $uit, '-Versie', $Versie) })
