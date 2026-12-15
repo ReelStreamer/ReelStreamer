@@ -109,6 +109,17 @@ try {
     }
     $bestanden = @(Get-ChildItem $uit -File | Where-Object Name -ne 'bouwlog.txt' | ForEach-Object FullName)
     gh release create $tag @bestanden --target $commit --title "ReelStreamer $Versie" --notes-file $changelog --prerelease
+
+    try {
+        graphify update .
+        $mergeGraph = Join-Path (Split-Path $PSScriptRoot -Parent) 'windowsscripts/Update-ProjectGraph.ps1'
+        if (Test-Path -LiteralPath $mergeGraph) {
+            pwsh -NoProfile -File $mergeGraph -MergeOnly
+        }
+    }
+    catch {
+        Write-Warning "Release $tag is gepubliceerd, maar Graphify bijwerken is mislukt: $($_.Exception.Message)"
+    }
 }
 finally {
     try { Stop-Transcript | Out-Null } catch { }
