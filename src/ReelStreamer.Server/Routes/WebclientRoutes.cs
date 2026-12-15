@@ -26,10 +26,19 @@ internal static class WebclientRoutes
         {
             var bestanden = new Microsoft.Extensions.FileProviders.PhysicalFileProvider(web);
             app.UseDefaultFiles(new DefaultFilesOptions { FileProvider = bestanden });
-            app.UseStaticFiles(new StaticFileOptions { FileProvider = bestanden });
+            app.UseStaticFiles(new StaticFileOptions
+            {
+                FileProvider = bestanden,
+                OnPrepareResponse = antwoord =>
+                {
+                    if (antwoord.File.Name == "index.html") antwoord.Context.Response.Headers.CacheControl = "no-store";
+                },
+            });
             app.MapFallback(async ctx =>
             {
-                if (ctx.Request.Path.StartsWithSegments("/api")) { ctx.Response.StatusCode = 404; return; }
+                if (ctx.Request.Path.StartsWithSegments("/api") || ctx.Request.Path.StartsWithSegments("/assets"))
+                { ctx.Response.StatusCode = 404; return; }
+                ctx.Response.Headers.CacheControl = "no-store";
                 ctx.Response.ContentType = "text/html; charset=utf-8";
                 await ctx.Response.SendFileAsync(bestanden.GetFileInfo("index.html"));
             });

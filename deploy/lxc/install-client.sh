@@ -42,6 +42,14 @@ server {
         proxy_send_timeout 3600s;
     }
 
+    location = /index.html {
+        add_header Cache-Control "no-store" always;
+    }
+
+    location /assets/ {
+        try_files \$uri =404;
+    }
+
     location / {
         try_files \$uri \$uri/ /index.html;
     }

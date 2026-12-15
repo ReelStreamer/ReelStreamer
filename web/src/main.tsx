@@ -1,4 +1,4 @@
-import { StrictMode } from 'react'
+import { StrictMode, Suspense } from 'react'
 import { createRoot } from 'react-dom/client'
 import App from './App.tsx'
 import { neemOudeNaamOver } from './oudeNaam'
@@ -15,8 +15,12 @@ import '@/reelstreamer.css'
 import { HashRouter } from 'react-router'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import AppWrapper from '@/components/AppWrapper.tsx'
+import Splash from '@/components/Splash'
+import WebclientFoutgrens from '@/components/WebclientFoutgrens'
+import { herlaadWebclientEenmaal } from './webclientHerstel'
 
 neemOudeNaamOver()
+window.addEventListener('vite:preloadError', () => herlaadWebclientEenmaal(import.meta.url, window))
 
 const client = new QueryClient({ defaultOptions: { queries: { staleTime: 10_000 } } })
 
@@ -24,9 +28,13 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={client}>
     <HashRouter>
-      <AppWrapper>
-        <App />
-      </AppWrapper>
+      <WebclientFoutgrens>
+        <Suspense fallback={<Splash />}>
+          <AppWrapper>
+            <App />
+          </AppWrapper>
+        </Suspense>
+      </WebclientFoutgrens>
     </HashRouter>
     </QueryClientProvider>
   </StrictMode>,
