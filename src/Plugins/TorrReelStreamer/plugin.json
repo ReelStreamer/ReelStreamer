@@ -1,7 +1,7 @@
 {
   "id": "torrreelstreamer",
   "naam": "TorrReelStreamer",
-  "versie": "0.1.1",
+  "versie": "0.1.2",
   "programma": "torr-reelstreamer",
   "omschrijving": "Voegt torrents toe en streamt bestanden met een C#-torrentengine.",
   "gebruikersRoutes": [
