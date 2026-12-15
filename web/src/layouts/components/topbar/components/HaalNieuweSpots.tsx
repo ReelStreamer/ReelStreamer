@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { api } from '@/api/client'
 import { basePath } from '@/helpers'
@@ -19,15 +20,15 @@ const HaalNieuweSpots = () => {
     <button
       type="button"
       className="btn btn-system"
-      aria-label="Verversen & Nieuwe spots ophalen"
-      title={synchroniseren.isError ? 'Synchroniseren is niet gestart' : 'Verversen & Nieuwe spots ophalen'}
+      aria-label={vertaalTaal('auto.verversen_nieuwe_spots_ophalen_f44b22b2')}
+      title={synchroniseren.isError ? vertaalTaal('auto.synchroniseren_is_niet_gestart_011aef6d') : vertaalTaal('auto.verversen_nieuwe_spots_ophalen_f44b22b2')}
       disabled={synchroniseren.isPending}
       onClick={() => synchroniseren.mutate()}>
-      <svg className={`sa-icon sa-icon-2x${synchroniseren.isPending ? ' icoon-draait' : ''}`} aria-hidden="true">
+      <svg className={`sa-icon sa-icon-2x${synchroniseren.isPending ? "icoon-draait" : ''}`} aria-hidden="true">
         <use href={`${basePath}/icons/sprite.svg#refresh-ccw`} />
       </svg>
       <span className="visually-hidden" role="status" aria-live="polite">
-        {synchroniseren.isPending ? 'Spots verversen…' : synchroniseren.isError ? 'Spots synchroniseren is niet gelukt.' : ''}
+        {synchroniseren.isPending ? vertaalTaal('auto.spots_verversen_66c712b0') : synchroniseren.isError ? vertaalTaal('auto.spots_synchroniseren_is_niet_gelukt_06f22068') : ''}
       </span>
     </button>
   )

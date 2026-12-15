@@ -1,4 +1,5 @@
 // De werkende schermen uit web-old, getoond binnen de SmartAdmin-indeling.
+import { vertaalTaal } from '@/taal'
 import { Navigate, useLocation } from 'react-router'
 import { leesRoute } from '@/onderdelen/route'
 import { Instellingen } from '@/views/oud/instellingen/Instellingen'
@@ -22,11 +23,11 @@ const OudScherm = () => {
   return (
     <div className="content-wrapper">
       {/* De oude stijlen zijn donker; dit kader houdt ze leesbaar tot ze licht zijn gemaakt. */}
-      <div className={['instellingen', 'plugins', 'status'].includes(route.scherm) ? undefined : 'oud-scherm'} data-bs-theme={['instellingen', 'plugins', 'status'].includes(route.scherm) ? undefined : 'dark'}>
-      {beheerpagina && aanmelding.isPending && <p role="status">Toegang controleren…</p>}
-      {beheerpagina && aanmelding.isError && <Alert variant="danger" role="alert">De beheerdersrechten konden niet worden gecontroleerd. Vernieuw de pagina of meld opnieuw aan.</Alert>}
+      <div className={['instellingen', 'plugins', 'status'].includes(route.scherm) ? undefined : "oud-scherm"} data-bs-theme={['instellingen', 'plugins', 'status'].includes(route.scherm) ? undefined : "dark"}>
+      {beheerpagina && aanmelding.isPending && <p role="status">{vertaalTaal('auto.toegang_controleren_8c77295d')}</p>}
+      {beheerpagina && aanmelding.isError && <Alert variant="danger" role="alert">{vertaalTaal('auto.de_beheerdersrechten_konden_niet_worden_gecontroleer_b7a2e4f3')}</Alert>}
       {beheerpagina && geenBeheerToegang && route.scherm === 'status' && <EenvoudigeStatus />}
-      {beheerpagina && geenBeheerToegang && route.scherm !== 'status' && <Alert variant="danger" role="alert">Deze pagina is alleen toegankelijk voor beheerders.</Alert>}
+      {beheerpagina && geenBeheerToegang && route.scherm !== 'status' && <Alert variant="danger" role="alert">{vertaalTaal('auto.deze_pagina_is_alleen_toegankelijk_voor_beheerders_a4d364ab')}</Alert>}
       {(!beheerpagina || aanmelding.data && !geenBeheerToegang) && <>
       {/* key: een ander onderdeel uit het menu bouwt het scherm opnieuw op */}
       {route.scherm === 'instellingen' && <Instellingen key={pathname + search} persoonlijk={persoonlijk} gevraagdeTab={oudeTab} />}

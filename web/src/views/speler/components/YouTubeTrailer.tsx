@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useEffect, useRef } from 'react'
 
 interface YouTubePlayerEvent { data: number }
@@ -49,5 +50,5 @@ export function YouTubeTrailer({ id, titel, onEinde, onFout }: { id: string; tit
     }).catch(() => { if (!weg) fout.current() })
     return () => { weg = true; speler?.destroy() }
   }, [id])
-  return <div className="ratio ratio-16x9" aria-label={`Trailer: ${titel}`}><div ref={plek} /></div>
+  return <div className="ratio ratio-16x9" aria-label={vertaalTaal('auto.trailer_titel_1c4a947c', { titel: titel })}><div ref={plek} /></div>
 }

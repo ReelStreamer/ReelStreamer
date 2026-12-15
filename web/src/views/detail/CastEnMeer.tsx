@@ -1,4 +1,5 @@
 // Regisseur, cast en "meer zoals dit" (alleen titels waarvan je ook zelf een spot hebt).
+import { vertaalTaal } from '@/taal'
 import type { ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Card } from 'react-bootstrap'
@@ -26,18 +27,18 @@ const Persoonkaart = ({ persoon, children }: { persoon: Persoon; children: React
 const CastEnMeer = ({ id, deel }: { id: string; deel: 'cast' | 'meer' }) => {
   const extra = useQuery({ queryKey: ['spot-extra', id, deel], queryFn: () => haalExtra(id, deel), retry: false })
   if (deel === 'meer' && !extra.data) return null
-  if (extra.isPending) return <p className="text-muted" role="status">Cast ophalen…</p>
+  if (extra.isPending) return <p className="text-muted" role="status">{vertaalTaal('auto.cast_ophalen_a2f12d45')}</p>
   if (extra.isError)
     return (
       <p className="text-muted">
-        Geen cast: {extra.error.message} <Link to="/instellingen?tab=posters">Naar Posters</Link>
+        {vertaalTaal('auto.geen_cast_0f699fb9')} {extra.error.message} <Link to="/instellingen?tab=posters">{vertaalTaal('auto.naar_posters_05e0e711')}</Link>
       </p>
     )
   const personen = [...extra.data.regie, ...extra.data.cast]
   return (
     <>
       {deel === 'cast' && personen.length > 0 && (
-        <ComponentCard title={<h2>Cast en regie</h2>} toolbox zonderSluiten onthoud="nzbs_paneel_cast">
+        <ComponentCard title={<h2>{vertaalTaal('auto.cast_en_regie_e0a6079d')}</h2>} toolbox zonderSluiten onthoud="nzbs_paneel_cast">
         <div className="panel-content detail-rij">
           {personen.map((p, i) => (
             <Persoonkaart key={`${p.naam}-${i}`} persoon={p}>
@@ -50,7 +51,7 @@ const CastEnMeer = ({ id, deel }: { id: string; deel: 'cast' | 'meer' }) => {
         </ComponentCard>
       )}
       {deel === 'meer' && extra.data.verwant.length > 0 && (
-        <ComponentCard title={<h2>Meer zoals dit <span className="fw-light"><i>staan ook in je spots</i></span></h2>} toolbox zonderSluiten onthoud="nzbs_paneel_meer">
+        <ComponentCard title={<h2>{vertaalTaal('auto.meer_zoals_dit_f69db9fa')} <span className="fw-light"><i>{vertaalTaal('auto.staan_ook_in_je_spots_5c21cd3c')}</i></span></h2>} toolbox zonderSluiten onthoud="nzbs_paneel_meer">
           <div className="panel-content detail-rij">
             {extra.data.verwant.map((v) => (
               <Link key={v.messageId} to={`/detail/${encodeURIComponent(v.messageId)}`} className="detail-verwant" title={v.titel}>

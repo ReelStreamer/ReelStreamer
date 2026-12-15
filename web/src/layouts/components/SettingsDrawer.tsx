@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import React, { useEffect } from 'react'
 import { useLayoutContext } from '@/context/useLayoutContext'
 import { Offcanvas, OffcanvasBody, OffcanvasHeader } from 'react-bootstrap'
@@ -70,7 +71,7 @@ const SettingsDrawer = () => {
     <>
       <Offcanvas show={customizer.isOpen} placement="end" onHide={customizer.toggle} className={`js-drawer-settings`}>
         <OffcanvasHeader className="app-drawer-header">
-          <div className="h4 mb-0">Indeling</div>
+          <div className="h4 mb-0">{vertaalTaal('auto.indeling_6db0f231')}</div>
           <button type="button" className="btn btn-system ms-auto" onClick={customizer.toggle}>
             <svg className="sa-icon sa-icon-2x">
               <use href={`${basePath}/icons/sprite.svg#x`}></use>
@@ -80,7 +81,7 @@ const SettingsDrawer = () => {
 
         <OffcanvasBody className="custom-scrollbar h-100">
           <div className="info-container">
-            Kies hoe de app eruitziet: de plek van de kopbalk en het menu, extra leesbaarheid en het thema.
+            {vertaalTaal('auto.kies_hoe_de_app_eruitziet_de_plek_van_de_kopbalk_en__cdd9a6ac')}
           </div>
 
           <div className="d-flex justify-content-spaced w-100 app-fob-showcase-text" data-prefix="Voorbeeld">
@@ -101,7 +102,7 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('headerFixed', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionHeaderFixed">
-                Kopbalk blijft bovenaan staan
+                {vertaalTaal('auto.kopbalk_blijft_bovenaan_staan_43588d95')}
               </label>
             </div>
             <div className="form-check d-none d-lg-block d-xl-block d-xxl-block">
@@ -113,7 +114,7 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('navFull', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionNavFull">
-                Menu over de volle hoogte
+                {vertaalTaal('auto.menu_over_de_volle_hoogte_4a8c0897')}
               </label>
             </div>
           </div>
@@ -128,7 +129,7 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('navFixed', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionNavFixed">
-                Menu blijft staan bij scrollen
+                {vertaalTaal('auto.menu_blijft_staan_bij_scrollen_9e8409e9')}
               </label>
             </div>
             <div className="form-check">
@@ -140,7 +141,7 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('navCollapsed', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionNavCollapsed">
-                Menu ingeklapt
+                {vertaalTaal('auto.menu_ingeklapt_93c4619d')}
               </label>
             </div>
           </div>
@@ -156,7 +157,7 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('navMinified', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionNavMinified">
-                Smal menu (alleen pictogrammen)
+                {vertaalTaal('auto.smal_menu_alleen_pictogrammen_790f7b77')}
               </label>
             </div>
             <div className="form-check">
@@ -168,7 +169,7 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('darkNavigation', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="darkNavigation">
-                Donker menu
+                {vertaalTaal('auto.donker_menu_d9d4b893')}
               </label>
             </div>
           </div>
@@ -183,7 +184,7 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('colorblindMode', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionColorblindMode">
-                Kleurenblindstand
+                {vertaalTaal('auto.kleurenblindstand_067a36d4')}
               </label>
             </div>
             <div className="form-check">
@@ -195,7 +196,7 @@ const SettingsDrawer = () => {
                 onChange={(e) => toggleSetting('highContrastMode', e.target.checked)}
               />
               <label className="form-check-label" htmlFor="actionHighContrastMode">
-                Hoog contrast
+                {vertaalTaal('auto.hoog_contrast_40f39a70')}
               </label>
             </div>
           </div>
@@ -219,7 +220,7 @@ const SettingsDrawer = () => {
 
           <div className="d-flex" style={{ gap: '10px' }}>
             <button type="button" onClick={reset} className="btn reset-button btn-outline-danger flex-grow-1">
-              &#x21bb; Standaardinstellingen herstellen
+              {vertaalTaal('auto.x21bb_standaardinstellingen_herstellen_2d0476de')}
             </button>
           </div>
         </OffcanvasBody>

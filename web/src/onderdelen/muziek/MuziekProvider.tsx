@@ -1,4 +1,5 @@
 // Eén muziekspeler onderaan de indeling: de muziek loopt door terwijl je bladert.
+import { vertaalTaal } from '@/taal'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useLocation } from 'react-router'
 import { useQueryClient } from '@tanstack/react-query'
@@ -42,7 +43,7 @@ const MuziekProvider = ({ children }: { children: ReactNode }) => {
     if (aanmelding?.accountsAan && aanmelding.aangemeld)
       void haal<void>('/api/ik/plugins/muziek/voorkeuren', { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ waarden: { autoplay: aan } }) })
         .then(() => cache.invalidateQueries({ queryKey: ['mijn-pluginvoorkeur', 'muziek'] }))
-        .catch(() => setFout('Autoplayvoorkeur kon niet worden opgeslagen.'))
+        .catch(() => setFout(vertaalTaal('auto.autoplayvoorkeur_kon_niet_worden_opgeslagen_776d2c21')))
   }
 
   // Speelt het niet rechtstreeks (ingepakt), dan eerst uitpakken; anders de reden van de server tonen.
@@ -72,11 +73,11 @@ const MuziekProvider = ({ children }: { children: ReactNode }) => {
               <div className="d-flex align-items-center gap-2">
                 <img src={huidig.hoes} alt="" width={40} height={40} className="rounded flex-shrink-0" style={{ objectFit: 'cover' }} onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} onLoad={(e) => { e.currentTarget.style.visibility = 'visible' }} />
                 <span className="text-truncate fw-bold d-none d-md-block" style={{ maxWidth: '16rem' }} title={huidig.titel}>{huidig.titel}</span>
-                <Button size="sm" variant="outline-secondary" aria-label="Vorig nummer" disabled={nu === 0} onClick={() => ga(nu - 1)}>⏮</Button>
+                <Button size="sm" variant="outline-secondary" aria-label={vertaalTaal('auto.vorig_nummer_f80fc330')} disabled={nu === 0} onClick={() => ga(nu - 1)}>⏮</Button>
                 <audio ref={koppelAudio} key={huidig.src} className="flex-grow-1" style={{ minWidth: 0 }} controls autoPlay={autoplay} src={huidig.src} onTimeUpdate={(e) => { if (huidig.voorbeeldSec && e.currentTarget.currentTime >= huidig.voorbeeldSec) { e.currentTarget.pause(); setLijst([]); setNu(0) } }} onEnded={() => { if (autoplay) ga(nu + 1) }} onError={() => void mislukt(huidig)} />
-                <Button size="sm" variant={autoplay ? 'success' : 'outline-secondary'} aria-pressed={autoplay} onClick={() => wisselAutoplay(!autoplay)}>Autoplay {autoplay ? 'aan' : 'uit'}</Button>
-                <Button size="sm" variant="outline-secondary" aria-label="Volgend nummer" disabled={nu >= lijst.length - 1} onClick={() => ga(nu + 1)}>⏭</Button>
-                <Button size="sm" variant="outline-secondary" aria-label="Muziekspeler sluiten" title="Stoppen" onClick={() => { setLijst([]); setNu(0) }}>✕</Button>
+                <Button size="sm" variant={autoplay ? "success" : "outline-secondary"} aria-pressed={autoplay} onClick={() => wisselAutoplay(!autoplay)}>{vertaalTaal('auto.autoplay_0af0c568')} {autoplay ? vertaalTaal('auto.aan_3745d81b') : vertaalTaal('auto.uit_4cc7cd9d')}</Button>
+                <Button size="sm" variant="outline-secondary" aria-label={vertaalTaal('auto.volgend_nummer_8782bcc0')} disabled={nu >= lijst.length - 1} onClick={() => ga(nu + 1)}>⏭</Button>
+                <Button size="sm" variant="outline-secondary" aria-label={vertaalTaal('auto.muziekspeler_sluiten_b79ff443')} title={vertaalTaal('auto.stoppen_7c3f0a30')} onClick={() => { setLijst([]); setNu(0) }}>✕</Button>
               </div>
             </Card.Body>
           </Card>

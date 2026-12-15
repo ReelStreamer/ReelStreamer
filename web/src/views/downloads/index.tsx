@@ -1,4 +1,5 @@
 // Downloaded: alles wat de server heeft gedownload, naar voorbeeld van onze eigen webspeler-plugin voor Start.
+import { vertaalTaal } from '@/taal'
 import { useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -102,12 +103,12 @@ const DownloadedPagina = () => {
   }
 
   const wis = (k: Kaart) => {
-    if (!window.confirm(`Definitief verwijderen?\n\n${k.naam}`)) return
+    if (!window.confirm(vertaalTaal('auto.definitief_verwijderen_naam_6dfa69b3', { naam: k.naam }))) return
     void doe(() => verwijder(k.nr === null ? downloadAdres(k.item.id) : `${downloadAdres(k.item.id)}/bestanden/${k.nr}?naam=${encodeURIComponent(k.naam)}`))
   }
 
   const wisAlles = () => {
-    if (!window.confirm('Alle downloads definitief verwijderen, ook buiten het huidige filter? Downloads die nog bezig zijn blijven staan.')) return
+    if (!window.confirm(vertaalTaal('auto.alle_downloads_definitief_verwijderen_ook_buiten_het_62f70db1'))) return
     void doe(async () => {
       for (const i of items) if (['klaar', 'fout'].includes(i.status.fase)) await verwijder(downloadAdres(i.id))
     })
@@ -117,35 +118,35 @@ const DownloadedPagina = () => {
 
   return (
     <div className="content-wrapper">
-      <PageMeta title="Downloaded" />
+      <PageMeta title={vertaalTaal('auto.downloaded_36a229f0')} />
       <div className="d-flex flex-wrap align-items-center gap-3 mb-3">
-        <h1 className="subheader-title mb-0">Downloaded</h1>
-        {q.data && <span className="text-muted">{grootte(items.reduce((som, i) => som + i.bytes, 0))} in Downloads · {grootte(q.data.vrij)} vrij</span>}
-        {tab === 'klaar' && <><Button size="sm" variant="outline-danger" disabled={!items.length} onClick={wisAlles}>Alles verwijderen</Button>
-        <Form.Control size="sm" type="search" className="ms-auto" style={{ maxWidth: '14rem' }} placeholder="Zoeken in downloads" aria-label="Zoeken in downloads" value={zoek} onChange={(e) => setZoek(e.target.value)} /></>}
+        <h1 className="subheader-title mb-0">{vertaalTaal('auto.downloaded_36a229f0')}</h1>
+        {q.data && <span className="text-muted">{grootte(items.reduce((som, i) => som + i.bytes, 0))} {vertaalTaal('auto.in_downloads_ecbd11c2')} {grootte(q.data.vrij)} {vertaalTaal('auto.vrij_5affb6f6')}</span>}
+        {tab === 'klaar' && <><Button size="sm" variant="outline-danger" disabled={!items.length} onClick={wisAlles}>{vertaalTaal('auto.alles_verwijderen_11bd3b03')}</Button>
+        <Form.Control size="sm" type="search" className="ms-auto" style={{ maxWidth: '14rem' }} placeholder={vertaalTaal('auto.zoeken_in_downloads_e3558065')} aria-label={vertaalTaal('auto.zoeken_in_downloads_e3558065')} value={zoek} onChange={(e) => setZoek(e.target.value)} /></>}
       </div>
       <Nav variant="tabs" className="mb-3" activeKey={tab} onSelect={(k) => zetAdresbalk(k === 'wachtrij' ? { tab: 'wachtrij' } : {}, { replace: true })}>
-        <Nav.Item><Nav.Link as="button" type="button" eventKey="klaar">Gedownload</Nav.Link></Nav.Item>
-        <Nav.Item><Nav.Link as="button" type="button" eventKey="wachtrij">Wachtrij {onaf.length > 0 && <Badge bg="primary">{onaf.length}</Badge>}</Nav.Link></Nav.Item>
+        <Nav.Item><Nav.Link as="button" type="button" eventKey="klaar">{vertaalTaal('auto.gedownload_8c494485')}</Nav.Link></Nav.Item>
+        <Nav.Item><Nav.Link as="button" type="button" eventKey="wachtrij">{vertaalTaal('auto.wachtrij_a7e40287')} {onaf.length > 0 && <Badge bg="primary">{onaf.length}</Badge>}</Nav.Link></Nav.Item>
       </Nav>
 
       {melding && <Alert variant="danger">{melding}</Alert>}
-      {q.isPending && <p role="status">Downloads lezen…</p>}
+      {q.isPending && <p role="status">{vertaalTaal('auto.downloads_lezen_47665d8c')}</p>}
       {q.isError && <Alert variant="danger">{q.error.message}</Alert>}
 
       {tab === 'wachtrij' ? (
         <>
-          <h2 className="h5">Op deze server</h2>
-          {q.data && !onaf.length && <Card body>Er wordt niets gedownload.</Card>}
+          <h2 className="h5">{vertaalTaal('auto.op_deze_server_034c1e17')}</h2>
+          {q.data && !onaf.length && <Card body>{vertaalTaal('auto.er_wordt_niets_gedownload_a927a919')}</Card>}
         {onaf.map((i) => (
           <Card key={i.id} body className="mb-2">
             <div className="d-flex align-items-center gap-3">
               <div className="flex-grow-1 text-break">
                 <strong>{i.titel}</strong>
-                <div className="small text-muted">{i.status.fase === 'fout' ? i.status.melding || 'Mislukt' : `${i.status.fase} ${i.status.procent}%`}</div>
+                <div className="small text-muted">{i.status.fase === 'fout' ? i.status.melding || 'Mislukt' : vertaalTaal('auto.fase_procent_627e8282', { fase: i.status.fase, procent: i.status.procent })}</div>
                 {i.status.fase !== 'fout' && <ProgressBar now={i.status.procent} />}
               </div>
-              <Button size="sm" variant="outline-danger" onClick={() => { if (window.confirm(`Verwijderen?\n\n${i.titel}`)) void doe(() => verwijder(downloadAdres(i.id))) }}>{i.status.fase === 'fout' ? 'Verwijderen' : 'Stoppen'}</Button>
+              <Button size="sm" variant="outline-danger" onClick={() => { if (window.confirm(vertaalTaal('auto.verwijderen_titel_a0a9c76f', { titel: i.titel }))) void doe(() => verwijder(downloadAdres(i.id))) }}>{i.status.fase === 'fout' ? vertaalTaal('auto.verwijderen_f69c8424') : vertaalTaal('auto.stoppen_7c3f0a30')}</Button>
             </div>
           </Card>
         ))}
@@ -153,22 +154,22 @@ const DownloadedPagina = () => {
         </>
       ) : (
         <>
-        <div className="d-flex flex-wrap gap-2 mb-3" role="group" aria-label="Soort">
-          {FILTERS.map(([id, naam]) => <Button key={id} size="sm" variant={filter === id ? 'primary' : 'outline-primary'} aria-pressed={filter === id} onClick={() => setFilter(id)}>{naam}</Button>)}
+        <div className="d-flex flex-wrap gap-2 mb-3" role="group" aria-label={vertaalTaal('auto.soort_05a1848e')}>
+          {FILTERS.map(([id, naam]) => <Button key={id} size="sm" variant={filter === id ? "primary" : "outline-primary"} aria-pressed={filter === id} onClick={() => setFilter(id)}>{naam}</Button>)}
         </div>
-        {q.data && !zichtbaar.length && <Card body>Geen passende downloads gevonden.</Card>}
+        {q.data && !zichtbaar.length && <Card body>{vertaalTaal('auto.geen_passende_downloads_gevonden_582424d2')}</Card>}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(min(100%, 13rem), 1fr))', gap: '0.75rem' }}>
           {zichtbaar.map((k) => (
             <Card key={`${k.item.id}/${k.nr}`} className="text-white overflow-hidden shadow-sm" style={{ aspectRatio: '2 / 3', background: '#1f2430' }}>
               {hoes(k.item) && <img src={hoes(k.item)} alt="" loading="lazy" className="position-absolute w-100 h-100" style={{ objectFit: 'cover' }} onError={(e) => { e.currentTarget.style.display = 'none' }} />}
               <div className="position-absolute w-100 h-100" style={{ background: 'linear-gradient(to top, #000f, #000a 25%, transparent 65%)' }} />
-              <button type="button" className="position-absolute w-100 h-100 border-0 bg-transparent" aria-label={`${actie(k)}: ${titelVan(k)}`} disabled={bezig !== ''} onClick={() => openKaart(k)} />
+              <button type="button" className="position-absolute w-100 h-100 border-0 bg-transparent" aria-label={vertaalTaal('auto.waarde1_waarde2_138e5272', { waarde1: actie(k), waarde2: titelVan(k) })} disabled={bezig !== ''} onClick={() => openKaart(k)} />
               <div className="position-relative d-flex justify-content-between p-2 pe-none"><Badge bg="dark">{SOORTEN[k.soort]}</Badge><Badge bg="dark">{grootte(k.bytes)}</Badge></div>
               <div className="position-relative mt-auto p-2">
                 <h2 className="h6 text-white text-break pe-none" title={k.item.titel}>{titelVan(k)}</h2>
                 <div className="d-flex justify-content-between gap-2">
-                  <Button size="sm" disabled={bezig !== ''} onClick={() => openKaart(k)}>{bezig === adres(k) ? 'Ophalen…' : actie(k)}</Button>
-                  <Button size="sm" variant="outline-light" onClick={() => wis(k)}>Verwijderen</Button>
+                  <Button size="sm" disabled={bezig !== ''} onClick={() => openKaart(k)}>{bezig === adres(k) ? vertaalTaal('auto.ophalen_5b34b5fe') : actie(k)}</Button>
+                  <Button size="sm" variant="outline-light" onClick={() => wis(k)}>{vertaalTaal('auto.verwijderen_f69c8424')}</Button>
                 </div>
               </div>
             </Card>

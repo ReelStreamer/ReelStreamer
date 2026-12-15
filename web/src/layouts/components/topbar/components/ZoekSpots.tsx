@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useEffect, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { FormControl } from 'react-bootstrap'
@@ -22,7 +23,7 @@ const ZoekSpots = () => {
         if (tekst.trim()) params.set('q', tekst.trim())
         void navigeer({ pathname: '/', search: params.toString() })
       }}>
-      <FormControl type="search" aria-label="Zoeken" placeholder="Zoeken…" value={tekst} onChange={(e) => setTekst(e.target.value)} />
+      <FormControl type="search" aria-label={vertaalTaal('auto.zoeken_23d150c5')} placeholder={vertaalTaal('auto.zoeken_45b4b559')} value={tekst} onChange={(e) => setTekst(e.target.value)} />
     </form>
   )
 }

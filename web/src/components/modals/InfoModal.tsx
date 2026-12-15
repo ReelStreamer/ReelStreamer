@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import React from 'react'
 import { Modal, Button } from 'react-bootstrap'
 
@@ -18,7 +19,7 @@ const InfoModal: React.FC<InfoModalProps> = ({ show, title, children, size, onCl
       <Modal.Body>{children}</Modal.Body>
       <Modal.Footer>
         <Button variant="primary" onClick={onClose}>
-          Close
+          {vertaalTaal('auto.close_cd86acc3')}
         </Button>
       </Modal.Footer>
     </Modal>

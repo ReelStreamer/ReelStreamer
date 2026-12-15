@@ -18,6 +18,7 @@ import AppWrapper from '@/components/AppWrapper.tsx'
 import Splash from '@/components/Splash'
 import WebclientFoutgrens from '@/components/WebclientFoutgrens'
 import { herlaadWebclientEenmaal } from './webclientHerstel'
+import { Taalweergave } from './taal'
 
 neemOudeNaamOver()
 window.addEventListener('vite:preloadError', () => herlaadWebclientEenmaal(import.meta.url, window))
@@ -28,13 +29,15 @@ createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <QueryClientProvider client={client}>
     <HashRouter>
-      <WebclientFoutgrens>
-        <Suspense fallback={<Splash />}>
-          <AppWrapper>
-            <App />
-          </AppWrapper>
-        </Suspense>
-      </WebclientFoutgrens>
+      <Taalweergave>
+        <WebclientFoutgrens>
+          <Suspense fallback={<Splash />}>
+            <AppWrapper>
+              <App />
+            </AppWrapper>
+          </Suspense>
+        </WebclientFoutgrens>
+      </Taalweergave>
     </HashRouter>
     </QueryClientProvider>
   </StrictMode>,

@@ -1,4 +1,5 @@
 // ⬇ voor één bestand uit een release; pakt zo nodig eerst uit.
+import { vertaalTaal } from '@/taal'
 import { useState } from 'react'
 import { Button } from 'react-bootstrap'
 import { waarschuw } from '@/views/spots/waarschuw'
@@ -16,7 +17,7 @@ const DownloadBestandKnop = ({ nzbId, naam, label }: { nzbId: string; naam: stri
       setStap('')
     }
   }
-  return <Button size="sm" variant="outline-secondary" className="text-nowrap" disabled={stap !== ''} aria-label={`${label} downloaden`} title="Dit bestand downloaden" onClick={() => void haal()}>{stap || '⬇'}</Button>
+  return <Button size="sm" variant="outline-secondary" className="text-nowrap" disabled={stap !== ''} aria-label={vertaalTaal('auto.label_downloaden_375b358e', { label: label })} title={vertaalTaal('auto.dit_bestand_downloaden_42431928')} onClick={() => void haal()}>{stap || '⬇'}</Button>
 }
 
 export default DownloadBestandKnop

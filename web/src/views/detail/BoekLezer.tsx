@@ -1,4 +1,5 @@
 // Bladeren door een EPUB of CBZ, hoofdstuk voor hoofdstuk.
+import { vertaalTaal } from '@/taal'
 import { useEffect, useState } from 'react'
 import { Alert, Button } from 'react-bootstrap'
 import type { Boek } from './epub'
@@ -21,9 +22,9 @@ const BoekLezer = ({ boek, titel }: { boek: Boek; titel: string }) => {
   return (
     <div className="d-flex flex-column h-100">
       <div className="d-flex justify-content-center align-items-center gap-3 py-2 border-bottom">
-        <Button size="sm" variant="outline-primary" disabled={nr === 0} onClick={() => setNr(nr - 1)}>← Vorige</Button>
-        <span>{nr + 1} van {boek.aantal}</span>
-        <Button size="sm" variant="outline-primary" disabled={nr === boek.aantal - 1} onClick={() => setNr(nr + 1)}>Volgende →</Button>
+        <Button size="sm" variant="outline-primary" disabled={nr === 0} onClick={() => setNr(nr - 1)}>{vertaalTaal('auto.vorige_9647384b')}</Button>
+        <span>{nr + 1} {vertaalTaal('auto.van_9625faa2')} {boek.aantal}</span>
+        <Button size="sm" variant="outline-primary" disabled={nr === boek.aantal - 1} onClick={() => setNr(nr + 1)}>{vertaalTaal('auto.volgende_88b8d391')}</Button>
       </div>
       {fout ? <Alert variant="danger" className="m-3">{fout}</Alert> : <iframe key={nr} sandbox="" srcDoc={html} title={titel} className="flex-grow-1 w-100 border-0 bg-white" />}
     </div>

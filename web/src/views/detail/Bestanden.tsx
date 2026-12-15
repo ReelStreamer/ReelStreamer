@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { bestandAdres, bewaarAls } from '@/onderdelen/uitpakken'
 // De bestanden in een NZB, elk met een eigen knop voor SABnzbd en NZB.
 import { useState } from 'react'
@@ -72,31 +73,31 @@ const Bestanden = ({ nzb, sab }: { nzb: NzbInfo; sab: boolean }) => {
   return (
     <>
       <div className="d-flex flex-wrap align-items-baseline gap-2 mb-2">
-        <span className="fw-bold me-auto">Inhoud van deze NZB ({nzb.bestanden.length} bestanden)</span>
+        <span className="fw-bold me-auto">{vertaalTaal('auto.inhoud_van_deze_nzb_254dac15')}{nzb.bestanden.length} {vertaalTaal('auto.bestanden_a7430d2e')}</span>
         {nzb.bestanden.some((b) => isRar(b.naam)) && !echt.data && (
           <Button size="sm" variant="outline-success" disabled={echt.isFetching} onClick={() => void echt.refetch()}>
-            {echt.isFetching ? 'Inhoud lezen…' : 'Onthul echte inhoud in RAR'}
+            {echt.isFetching ? vertaalTaal('auto.inhoud_lezen_17e25974') : vertaalTaal('auto.onthul_echte_inhoud_in_rar_2da15101')}
           </Button>
         )}
-        <small className="text-muted">Download losse bestanden met {sab ? 'SAB of ' : ''}NZB</small>
+        <small className="text-muted">{vertaalTaal('auto.download_losse_bestanden_met_2a9b9c59')} {sab ? vertaalTaal('auto.sab_of_017056f6') : ''}{vertaalTaal('auto.nzb_67be7e69')}</small>
       </div>
       {echt.isError && <Alert variant="warning" className="py-2">{echt.error.message}</Alert>}
       {echt.data && (
         <Alert variant="success" className="py-2">
-          <strong>Echte inhoud onthuld ({echt.data.length} {echt.data.length === 1 ? 'bestand' : 'bestanden'} in archief)</strong>
+          <strong>{vertaalTaal('auto.echte_inhoud_onthuld_28bdbc7b')}{echt.data.length} {echt.data.length === 1 ? vertaalTaal('auto.bestand_e37c52b0') : vertaalTaal('auto.bestanden_a32132f3')} {vertaalTaal('auto.in_archief_ee029065')}</strong>
           {echt.data.map((e) => (
             <div key={e.naam} className="d-flex align-items-center gap-2 mt-1">
               <span className="text-break me-auto">{e.naam}</span>
               {e.grootte !== null && <span className="text-nowrap">{grootte(e.grootte)}</span>}
-              <Badge bg="success">{e.versleuteld ? 'Versleuteld' : 'Ingepakt'}</Badge>
-              <Button size="sm" variant="success" disabled={bezig !== null} aria-label={`${kort(e.naam)} downloaden`} onClick={() => void download(e.naam)}>
-                {bezig === -1 ? 'Openen…' : 'Downloaden'}
+              <Badge bg="success">{e.versleuteld ? vertaalTaal('auto.versleuteld_80951594') : vertaalTaal('auto.ingepakt_7110ac72')}</Badge>
+              <Button size="sm" variant="success" disabled={bezig !== null} aria-label={vertaalTaal('auto.waarde1_downloaden_3c1fbab3', { waarde1: kort(e.naam) })} onClick={() => void download(e.naam)}>
+                {bezig === -1 ? vertaalTaal('auto.openen_f9061848') : vertaalTaal('auto.downloaden_40a239ae')}
               </Button>
             </div>
           ))}
         </Alert>
       )}
-      {melding && <Alert variant={melding.goed ? 'success' : 'danger'} className="py-2">{melding.tekst}</Alert>}
+      {melding && <Alert variant={melding.goed ? "success" : "danger"} className="py-2">{melding.tekst}</Alert>}
       <Table hover size="sm" className="mb-0 align-middle">
         <tbody>
           {nzb.bestanden.map((b, i) => (
@@ -104,13 +105,13 @@ const Bestanden = ({ nzb, sab }: { nzb: NzbInfo; sab: boolean }) => {
               <td className="text-break">
                 <svg className="sa-icon knop-icoon me-1" aria-hidden="true"><use href={`/icons/sprite.svg#${icoon(b.naam)}`}></use></svg>
                 {enige && isRar(b.naam) ? <><strong className="text-success">{enige}</strong> <small className="text-muted">({b.naam})</small></> : b.naam}
-                {b.ontbrekend > 0 && <Badge bg="danger" className="ms-2">{b.ontbrekend} ontbreekt</Badge>}
+                {b.ontbrekend > 0 && <Badge bg="danger" className="ms-2">{b.ontbrekend} {vertaalTaal('auto.ontbreekt_2c1eb049')}</Badge>}
               </td>
               <td className="text-end text-nowrap">{grootte(b.grootte)}</td>
               <td className="text-end text-nowrap" style={{ width: '1%' }}>
-                {!isRar(b.naam) && !/.par2$/i.test(b.naam) && <Button size="sm" variant="outline-success" className="me-1" disabled={bezig !== null} aria-label={`${b.naam} downloaden`} onClick={() => void download(b.naam)}>Bestand</Button>}
-                {sab && <Button size="sm" variant="success" className="me-1" disabled={bezig !== null} aria-label={`${b.naam} naar SABnzbd`} onClick={() => void doe(i, 'sab')}>SAB</Button>}
-                <Button size="sm" variant="outline-primary" disabled={bezig !== null} aria-label={`NZB van ${b.naam} downloaden`} onClick={() => void doe(i, 'nzb')}>{bezig === i ? '…' : 'NZB'}</Button>
+                {!isRar(b.naam) && !/.par2$/i.test(b.naam) && <Button size="sm" variant="outline-success" className="me-1" disabled={bezig !== null} aria-label={vertaalTaal('auto.naam_downloaden_06bb4ea3', { naam: b.naam })} onClick={() => void download(b.naam)}>{vertaalTaal('auto.bestand_6a1eba50')}</Button>}
+                {sab && <Button size="sm" variant="success" className="me-1" disabled={bezig !== null} aria-label={vertaalTaal('auto.naam_naar_sabnzbd_b0eba192', { naam: b.naam })} onClick={() => void doe(i, 'sab')}>{vertaalTaal('auto.sab_26f6c001')}</Button>}
+                <Button size="sm" variant="outline-primary" disabled={bezig !== null} aria-label={vertaalTaal('auto.nzb_van_naam_downloaden_dbf99afc', { naam: b.naam })} onClick={() => void doe(i, 'nzb')}>{bezig === i ? '…' : vertaalTaal('auto.nzb_67be7e69')}</Button>
               </td>
             </tr>
           ))}

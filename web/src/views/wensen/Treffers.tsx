@@ -1,4 +1,5 @@
 // TMDB-treffers met de knop "Op wensenlijst"; ook onder de zoekresultaten van de spots.
+import { vertaalTaal } from '@/taal'
 import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
@@ -53,22 +54,22 @@ const Treffers = ({ tekst, soort = '', stil, leeg, kaarten }: { tekst: string; s
       <Card body className="mt-3">
         <div className="d-flex flex-wrap align-items-center gap-2">
           <span className="me-auto">
-            <strong>Staat “{tekst}” er nog niet?</strong>{' '}
-            {geenPlugin ? <>Met de plugin Wensenlijst krijg je een melding zodra hij verschijnt. <Link to="/plugins">Naar Plugins</Link></>
-              : q.isError ? q.error.message : 'Zet hem op je wensenlijst, dan krijg je een melding.'}
+            <strong>{vertaalTaal('auto.staat_0d442f20')}{tekst}{vertaalTaal('auto.er_nog_niet_91ccc2ea')}</strong>{' '}
+            {geenPlugin ? <>{vertaalTaal('auto.met_de_plugin_wensenlijst_krijg_je_een_melding_zodra_b9b3abf2')} <Link to="/plugins">{vertaalTaal('auto.naar_plugins_a8509ba7')}</Link></>
+              : q.isError ? q.error.message : vertaalTaal('auto.zet_hem_op_je_wensenlijst_dan_krijg_je_een_melding_18b929ad')}
           </span>
-          {!geenPlugin && <Button size="sm" disabled={gezet === tekst} onClick={() => void zoZetten()}>{gezet === tekst ? 'Staat op de lijst' : 'Op wensenlijst'}</Button>}
+          {!geenPlugin && <Button size="sm" disabled={gezet === tekst} onClick={() => void zoZetten()}>{gezet === tekst ? vertaalTaal('auto.staat_op_de_lijst_f2daa016') : vertaalTaal('auto.op_wensenlijst_14642e2e')}</Button>}
         </div>
         {fout && <div className="text-danger small mt-1">{fout}</div>}
       </Card>
     )
   }
-  if (q.isLoading) return <p role="status">Zoeken bij TMDB…</p>
-  if (q.isError) return <Alert variant="warning">{q.error instanceof ApiFout && (q.error.status === 404 || q.error.status === 503) ? 'De plugin Wensenlijst is niet geïnstalleerd.' : q.error.message}</Alert>
-  if (q.data && !treffers.length) return <Card body>Niets gevonden bij TMDB.</Card>
+  if (q.isLoading) return <p role="status">{vertaalTaal('auto.zoeken_bij_tmdb_ff0e6b39')}</p>
+  if (q.isError) return <Alert variant="warning">{q.error instanceof ApiFout && (q.error.status === 404 || q.error.status === 503) ? vertaalTaal('auto.de_plugin_wensenlijst_is_niet_geinstalleerd_affe7d9a') : q.error.message}</Alert>
+  if (q.data && !treffers.length) return <Card body>{vertaalTaal('auto.niets_gevonden_bij_tmdb_34e5a510')}</Card>
   return (
     <>
-      {stil && <h2 className="h5 mt-4">Niet gevonden wat je zocht?</h2>}
+      {stil && <h2 className="h5 mt-4">{vertaalTaal('auto.niet_gevonden_wat_je_zocht_3e3dc887')}</h2>}
       {fout && <Alert variant="danger">{fout}</Alert>}
       {kaarten ? (
         <div className="spotwand" style={{ '--hoogte': '22rem' } as CSSProperties}>
@@ -81,13 +82,13 @@ const Treffers = ({ tekst, soort = '', stil, leeg, kaarten }: { tekst: string; s
               {t.poster ? <img src={t.poster} alt="" width={60} loading="lazy" referrerPolicy="no-referrer" className="rounded" /> : <span className="d-inline-block" style={{ width: 60 }} />}
             </Link>
             <div className="flex-grow-1">
-              <div className="fw-bold"><Link to={`/titel/${t.soort}/${t.tmdbId}`}>{t.titel}{t.jaar ? ` (${t.jaar})` : ''}</Link> <Badge bg="secondary">{t.soort === 'serie' ? 'Serie' : 'Film'}</Badge></div>
+              <div className="fw-bold"><Link to={`/titel/${t.soort}/${t.tmdbId}`}>{t.titel}{t.jaar ? vertaalTaal('auto.jaar_e3b21598', { jaar: t.jaar }) : ''}</Link> <Badge bg="secondary">{t.soort === 'serie' ? vertaalTaal('auto.serie_a7216083') : vertaalTaal('auto.film_331842fb')}</Badge></div>
               <div className="small">{t.omschrijving}</div>
-              {t.releaseDatum && <div className="small text-muted">Verschijnt: {new Date(t.releaseDatum).toLocaleDateString('nl-NL')}</div>}
-              {t.spot && <Link className="small" to={`/detail/${encodeURIComponent(t.spot)}`}>Staat al in de spots</Link>}
+              {t.releaseDatum && <div className="small text-muted">{vertaalTaal('auto.verschijnt_12048451')} {new Date(t.releaseDatum).toLocaleDateString('nl-NL')}</div>}
+              {t.spot && <Link className="small" to={`/detail/${encodeURIComponent(t.spot)}`}>{vertaalTaal('auto.staat_al_in_de_spots_2c98148e')}</Link>}
             </div>
-            <Button size="sm" className="text-nowrap" variant={t.wensId ? 'outline-secondary' : 'primary'} disabled={Boolean(t.wensId) || bezig === t.tmdbId} onClick={() => void voegToe(t)}>
-              {t.wensId ? 'Staat op de lijst' : 'Op wensenlijst'}
+            <Button size="sm" className="text-nowrap" variant={t.wensId ? "outline-secondary" : "primary"} disabled={Boolean(t.wensId) || bezig === t.tmdbId} onClick={() => void voegToe(t)}>
+              {t.wensId ? vertaalTaal('auto.staat_op_de_lijst_f2daa016') : vertaalTaal('auto.op_wensenlijst_14642e2e')}
             </Button>
           </ListGroup.Item>
         ))}

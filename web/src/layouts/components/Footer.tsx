@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { appName, basePath, currentYear } from '@/helpers'
@@ -8,8 +9,8 @@ const Footer: React.FC = () => {
   return (
     <footer className="app-footer">
       <div className="app-footer-content flex-grow-1">
-        {appName} &copy; {currentYear}{gezondheid.data?.versie && <span className="ms-2 text-muted">v{gezondheid.data.versie}</span>}
-        <a href="#top" className="ms-auto hidden-mobile" aria-label="Naar boven">
+        {appName} &copy; {currentYear}{gezondheid.data?.versie && <span className="ms-2 text-muted">{vertaalTaal('auto.v_f30c40c9')}{gezondheid.data.versie}</span>}
+        <a href="#top" className="ms-auto hidden-mobile" aria-label={vertaalTaal('auto.naar_boven_85875d17')}>
           <svg className="sa-icon sa-thick sa-icon-primary">
             <use href={`${basePath}/icons/sprite.svg#arrow-up`}></use>
           </svg>

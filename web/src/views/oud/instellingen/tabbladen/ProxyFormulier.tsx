@@ -1,4 +1,5 @@
 // Vertrouwde proxies: de herkende proxy met één klik toevoegen, of zelf een adres of reeks intypen.
+import { vertaalTaal } from '@/taal'
 import { useState, type FormEvent } from 'react'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { ApiFout } from '@/api/client'
@@ -23,37 +24,36 @@ export function ProxyFormulier({ bron }: { bron: ProxyOverzicht }) {
     <Paneel titel="Vertrouwde proxies">
       <div className={styles.formulier}>
         <p>
-          Staat er een proxy vóór de server (bijvoorbeeld voor HTTPS), voeg zijn adres dan toe. De server ziet dan het
-          adres van de bezoeker en dat de verbinding beveiligd is. Een proxy op dezelfde computer werkt vanzelf.
+          {vertaalTaal('auto.staat_er_een_proxy_voor_de_server_bijvoorbeeld_voor__67a598e8')}
         </p>
-        <p>Je verbindt nu vanaf <strong>{bron.jouwAdres ?? 'een onbekend adres'}</strong>.</p>
+        <p>{vertaalTaal('auto.je_verbindt_nu_vanaf_c4889421')} <strong>{bron.jouwAdres ?? 'een onbekend adres'}</strong>.</p>
         <label className="form-check form-switch mb-3">
           <input role="switch" type="checkbox" className="form-check-input" checked={bron.eigenNetwerk} disabled={opslaan.isPending}
             onChange={(e) => opslaan.mutate({ adressen: bron.eigen, eigenNetwerk: e.target.checked })} />
-          {' '}Alle adressen op het eigen netwerk vertrouwen (bijvoorbeeld je router)
+          {' '}{vertaalTaal('auto.alle_adressen_op_het_eigen_netwerk_vertrouwen_bijvoo_6c21cdd1')}
         </label>
         {bron.herkend.map((adres) => (
           <div key={adres} className="alert alert-warning d-flex flex-wrap align-items-center gap-2">
-            <span className="me-auto">Via <strong>{adres}</strong> komt doorgestuurd verkeer binnen. Vertrouw dit alleen als het jouw proxy is.</span>
-            <button type="button" className="btn btn-warning btn-sm" disabled={opslaan.isPending} onClick={() => voegToe(adres)}>Vertrouwen</button>
+            <span className="me-auto">{vertaalTaal('auto.via_cb9e56b3')} <strong>{adres}</strong> {vertaalTaal('auto.komt_doorgestuurd_verkeer_binnen_vertrouw_dit_alleen_9ddc1b2f')}</span>
+            <button type="button" className="btn btn-warning btn-sm" disabled={opslaan.isPending} onClick={() => voegToe(adres)}>{vertaalTaal('auto.vertrouwen_e38beba2')}</button>
           </div>
         ))}
         <ul className="list-group">
           {bron.eigen.map((adres) => (
             <li key={adres} className="list-group-item d-flex align-items-center gap-2">
               <span className="me-auto">{adres}</span>
-              <button type="button" className="btn btn-outline-danger btn-sm" disabled={opslaan.isPending} aria-label={`${adres} verwijderen`}
-                onClick={() => opslaan.mutate({ adressen: bron.eigen.filter((a) => a !== adres) })}>Verwijderen</button>
+              <button type="button" className="btn btn-outline-danger btn-sm" disabled={opslaan.isPending} aria-label={vertaalTaal('auto.adres_verwijderen_ed757541', { adres: adres })}
+                onClick={() => opslaan.mutate({ adressen: bron.eigen.filter((a) => a !== adres) })}>{vertaalTaal('auto.verwijderen_f69c8424')}</button>
             </li>
           ))}
-          {bron.vast.map((adres) => <li key={`vast-${adres}`} className="list-group-item">{adres} <span className="text-muted">(vast ingesteld bij het starten)</span></li>)}
-          {!bron.eigen.length && !bron.vast.length && <li className="list-group-item text-muted">Nog geen proxies toegevoegd.</li>}
+          {bron.vast.map((adres) => <li key={`vast-${adres}`} className="list-group-item">{adres} <span className="text-muted">{vertaalTaal('auto.vast_ingesteld_bij_het_starten_000d48dc')}</span></li>)}
+          {!bron.eigen.length && !bron.vast.length && <li className="list-group-item text-muted">{vertaalTaal('auto.nog_geen_proxies_toegevoegd_928d80c3')}</li>}
         </ul>
         <form onSubmit={verzend}>
-          <label className="form-label" htmlFor="proxy-adres">Adres of reeks</label>
+          <label className="form-label" htmlFor="proxy-adres">{vertaalTaal('auto.adres_of_reeks_0d54bf59')}</label>
           <div className="input-group">
-            <input className="form-control" id="proxy-adres" placeholder="192.168.1.1 of 10.0.0.0/8" value={nieuw} onChange={(e) => zetNieuw(e.target.value)} />
-            <button type="submit" className="btn btn-primary" disabled={opslaan.isPending || !nieuw.trim()}>Toevoegen</button>
+            <input className="form-control" id="proxy-adres" placeholder={vertaalTaal('auto.192_168_1_1_of_10_0_0_0_8_5e222ae7')} value={nieuw} onChange={(e) => zetNieuw(e.target.value)} />
+            <button type="submit" className="btn btn-primary" disabled={opslaan.isPending || !nieuw.trim()}>{vertaalTaal('auto.toevoegen_3ac669cb')}</button>
           </div>
         </form>
         {fout && <p role="alert">{fout}</p>}

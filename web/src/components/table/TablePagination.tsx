@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import clsx from 'clsx'
 import { Col, Dropdown, DropdownItem, DropdownMenu, DropdownToggle, Row } from 'react-bootstrap'
 import { FaAnglesLeft, FaAnglesRight, FaChevronLeft, FaChevronRight } from 'react-icons/fa6'
@@ -66,7 +67,7 @@ const TablePagination = ({
   const pages = getPageNumbers(pageCount, pageIndex)
 
   return (
-    <Row className={clsx('align-items-center text-center text-sm-start', showInfo ? 'justify-content-between' : 'justify-content-end')}>
+    <Row className={clsx('align-items-center text-center text-sm-start', showInfo ? "justify-content-between" : "justify-content-end")}>
       {showInfo && (
         <Col sm={6} className="d-flex align-items-center justify-content-sm-start justify-content-center gap-2 order-1 order-sm-0">
           {showPageLimit && (
@@ -84,7 +85,7 @@ const TablePagination = ({
             </Dropdown>
           )}
           <div className="text-muted small">
-            {start}–{end} van {totalItems} {itemsName}
+            {start}–{end} {vertaalTaal('auto.van_9625faa2')} {totalItems} {itemsName}
           </div>
         </Col>
       )}
@@ -98,7 +99,7 @@ const TablePagination = ({
             </li>
             <li className="page-item">
               <button className="page-link" onClick={previousPage} disabled={!canPreviousPage}>
-                <span className="d-none d-sm-none d-md-inline-block">Vorige</span>
+                <span className="d-none d-sm-none d-md-inline-block">{vertaalTaal('auto.vorige_3f9ac2f3')}</span>
                 <span className="d-inline-block d-sm-inline-block d-md-none">
                   <FaChevronLeft size={8} />
                 </span>
@@ -111,7 +112,7 @@ const TablePagination = ({
                   <span className="page-link">...</span>
                 </li>
               ) : (
-                <li key={p} className={`page-item ${pageIndex === p ? 'active' : ''}`}>
+                <li key={p} className={`page-item ${pageIndex === p ? "active" : ''}`}>
                   <button className="page-link" onClick={() => setPageIndex(p)}>
                     {p + 1}
                   </button>
@@ -121,7 +122,7 @@ const TablePagination = ({
 
             <li className="page-item">
               <button className="page-link" onClick={nextPage} disabled={!canNextPage}>
-                <span className="d-none d-sm-none d-md-inline-block">Volgende</span>
+                <span className="d-none d-sm-none d-md-inline-block">{vertaalTaal('auto.volgende_2c6c48c3')}</span>
                 <span className="d-inline-block d-sm-inline-block d-md-none">
                   <FaChevronRight size={8} />
                 </span>

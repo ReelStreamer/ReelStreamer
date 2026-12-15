@@ -1,4 +1,5 @@
 // Zet de blokken van de detailpagina in kolommen die je kunt verslepen.
+import { vertaalTaal } from '@/taal'
 import { useState } from 'react'
 import { Alert } from 'react-bootstrap'
 import PageMeta from '@/components/PageMeta'
@@ -51,7 +52,7 @@ export default function DetailInhoud({ id, f, sluitModal }: { id: string; f: Spo
       <GegevensBalk id={id} f={f} gegevens={gegevens} actie={actie} blokkeer={() => setBlokkade({ spotterId: f.spotterId!, poster: f.poster, soort: 'spot' })} />
       {f.categorie === 2 && <Steam id={id} />}
 
-      {actie.isPending && <p role="status">NZB ophalen…</p>}
+      {actie.isPending && <p role="status">{vertaalTaal('auto.nzb_ophalen_1f379678')}</p>}
       {actie.isError && <Alert variant="danger">{actie.error.message || 'De NZB kon niet worden opgehaald.'}</Alert>}
       {actie.data && <Alert variant="success">{actie.data}</Alert>}
 

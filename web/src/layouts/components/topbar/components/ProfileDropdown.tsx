@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { Dropdown, DropdownDivider, DropdownItem, DropdownMenu, DropdownToggle } from 'react-bootstrap'
 import { Link } from 'react-router'
 import { afmelden, naarStart, useAanmelding } from '@/onderdelen/aanmelding'
@@ -11,7 +12,7 @@ const ProfileDropdown = () => {
 
   return (
     <Dropdown>
-      <DropdownToggle as={'a'} type="button" title={naam} className="btn-system bg-transparent d-flex flex-shrink-0 align-items-center justify-content-center no-arrow" aria-label="Accountmenu openen">
+      <DropdownToggle as={'a'} type="button" title={naam} className="btn-system bg-transparent d-flex flex-shrink-0 align-items-center justify-content-center no-arrow" aria-label={vertaalTaal('auto.accountmenu_openen_5f4df59a')}>
         {letter}
       </DropdownToggle>
 
@@ -25,16 +26,16 @@ const ProfileDropdown = () => {
             </div>
           </div>
         </div>
-        <DropdownItem as={Link} to={status?.accountsAan && status.rol !== 'beheerder' ? '/persoonlijke-instellingen' : '/instellingen'}>
-          <span>Instellingen</span>
+        <DropdownItem as={Link} to={status?.accountsAan && status.rol !== 'beheerder' ? "/persoonlijke-instellingen" : "/instellingen"}>
+          <span>{vertaalTaal('auto.instellingen_7c98cf1f')}</span>
         </DropdownItem>
-        <DropdownItem as="button" type="button" onClick={customizer.toggle}><span>Indeling</span></DropdownItem>
-        {status?.accountsAan && status.aangemeld && <DropdownItem as={Link} to="/persoonlijke-instellingen?tab=pluginvoorkeuren"><span>Mijn pluginvoorkeuren</span></DropdownItem>}
-        {status?.aangemeld && <DropdownItem as={Link} to="/gebruikers"><span>Mijn wachtwoord</span></DropdownItem>}
+        <DropdownItem as="button" type="button" onClick={customizer.toggle}><span>{vertaalTaal('auto.indeling_6db0f231')}</span></DropdownItem>
+        {status?.accountsAan && status.aangemeld && <DropdownItem as={Link} to="/persoonlijke-instellingen?tab=pluginvoorkeuren"><span>{vertaalTaal('auto.mijn_pluginvoorkeuren_12a8e5ac')}</span></DropdownItem>}
+        {status?.aangemeld && <DropdownItem as={Link} to="/gebruikers"><span>{vertaalTaal('auto.mijn_wachtwoord_26f7ba67')}</span></DropdownItem>}
         <DropdownDivider className="m-0"></DropdownDivider>
         {status?.aangemeld
-          ? <DropdownItem className="py-3 fw-500 text-danger" onClick={() => void afmelden().then(() => naarStart('/auth/login'))}>Afmelden</DropdownItem>
-          : <DropdownItem className="py-3 fw-500" as={Link} to="/auth/register">Eerste account maken</DropdownItem>}
+          ? <DropdownItem className="py-3 fw-500 text-danger" onClick={() => void afmelden().then(() => naarStart('/auth/login'))}>{vertaalTaal('auto.afmelden_2f7165b7')}</DropdownItem>
+          : <DropdownItem className="py-3 fw-500" as={Link} to="/auth/register">{vertaalTaal('auto.eerste_account_maken_b05fe750')}</DropdownItem>}
       </DropdownMenu>
     </Dropdown>
   )

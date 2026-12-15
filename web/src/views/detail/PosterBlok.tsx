@@ -1,4 +1,5 @@
 // Poster met daaronder cijfer, controle-labels en genres.
+import { vertaalTaal } from '@/taal'
 import { useState } from 'react'
 import { Badge, Button, Card } from 'react-bootstrap'
 import { api } from '@/api/client'
@@ -25,22 +26,22 @@ export default function PosterBlok({ id, f, info, actie }: { id: string; f: Spot
     <Card className="detail-poster shadow-sm">
       <Card.Body className="p-0 position-relative">
         {!geenBeeld ? (
-          <a href={origineel} target="_blank" rel="noopener noreferrer" title="Originele afbeelding openen">
-            <img src={beeld} alt={`Afbeelding: ${f.titel}`} onError={() => setGeenBeeld(true)} />
+          <a href={origineel} target="_blank" rel="noopener noreferrer" title={vertaalTaal('auto.originele_afbeelding_openen_f045dfe7')}>
+            <img src={beeld} alt={vertaalTaal('auto.afbeelding_titel_58fb277e', { titel: f.titel })} onError={() => setGeenBeeld(true)} />
           </a>
         ) : (
-          <div className="detail-leeg" role="img" aria-label="Geen afbeelding">{f.titel.charAt(0).toUpperCase()}</div>
+          <div className="detail-leeg" role="img" aria-label={vertaalTaal('auto.geen_afbeelding_c2e50411')}>{f.titel.charAt(0).toUpperCase()}</div>
         )}
         {afspeelbaar && !geenBeeld && (
-          <button type="button" className="kaart-speelknop" disabled={actie.isPending} title="Afspelen" aria-label={`${f.titel} afspelen`} onClick={() => actie.mutate('afspelen')}>
+          <button type="button" className="kaart-speelknop" disabled={actie.isPending} title={vertaalTaal('auto.afspelen_e7ed44a7')} aria-label={vertaalTaal('auto.titel_afspelen_de6d6bd9', { titel: f.titel })} onClick={() => actie.mutate('afspelen')}>
             ▶
           </button>
         )}
-        {geenBeeld && !intern && f.afbeeldingUrl && !extern && <Button variant="link" size="sm" onClick={() => { setGeenBeeld(false); setExtern(true) }}>Externe afbeelding tonen</Button>}
+        {geenBeeld && !intern && f.afbeeldingUrl && !extern && <Button variant="link" size="sm" onClick={() => { setGeenBeeld(false); setExtern(true) }}>{vertaalTaal('auto.externe_afbeelding_tonen_72678b3b')}</Button>}
       </Card.Body>
-      <Card.Footer className="sleepgreep d-flex flex-wrap gap-2 text-start" title="Sleep om de poster te verplaatsen">
-        {cijfer && <Badge bg="warning" text="dark" title={info?.stemmen != null ? `${info.stemmen.toLocaleString('nl-NL')} stemmen` : undefined}><Icoon naam="star" /> {cijfer}</Badge>}
-        {f.geverifieerd && <Badge bg="success">Geverifieerd</Badge>}
+      <Card.Footer className="sleepgreep d-flex flex-wrap gap-2 text-start" title={vertaalTaal('auto.sleep_om_de_poster_te_verplaatsen_d377e60a')}>
+        {cijfer && <Badge bg="warning" text="dark" title={info?.stemmen != null ? vertaalTaal('auto.waarde1_stemmen_99b72417', { waarde1: info.stemmen.toLocaleString('nl-NL') }) : undefined}><Icoon naam="star" /> {cijfer}</Badge>}
+        {f.geverifieerd && <Badge bg="success">{vertaalTaal('auto.geverifieerd_9a9fec80')}</Badge>}
         <CompleetLabel spotId={id} />
         {info?.genres.map((g) => <Badge key={g} bg="secondary">{g}</Badge>)}
       </Card.Footer>

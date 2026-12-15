@@ -41,7 +41,7 @@ const DataTable = <TData,>({ table, className = '', emptyMessage = 'Nothing foun
                     key={header.id}
                     onClick={header.column.getToggleSortingHandler()}
                     style={{
-                      cursor: header.column.getCanSort() ? 'pointer' : 'default',
+                      cursor: header.column.getCanSort() ? "pointer" : "default",
                       userSelect: 'none',
                     }}>
                     <div className="d-flex align-items-center">

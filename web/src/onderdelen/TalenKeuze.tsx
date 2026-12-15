@@ -1,4 +1,5 @@
 // Meerdere talen kiezen; bewaard als "nl,en" in de volgorde van aanklikken.
+import { vertaalTaal } from '@/taal'
 import { useState } from 'react'
 import { Dropdown, Form } from 'react-bootstrap'
 
@@ -22,11 +23,11 @@ export function TalenKeuze({ id, waarde, wijzig }: { id: string; waarde: string;
   const wissel = (code: string) => wijzig((gekozen.includes(code) ? gekozen.filter(c => c !== code) : [...gekozen, code]).join(','))
   return <Dropdown autoClose="outside" onToggle={() => zetZoek('')}>
     <Dropdown.Toggle id={id} variant="outline-primary" className="w-100 text-start text-wrap">
-      {gekozen.length ? gekozen.map(naam).join(', ') : 'Kies talen'}
+      {gekozen.length ? gekozen.map(naam).join(', ') : vertaalTaal('auto.kies_talen_d912b457')}
     </Dropdown.Toggle>
     <Dropdown.Menu className="filter-menu filter-menu-breed" renderOnMount={false}>
-      <Form.Control size="sm" className="mb-1 w-100" style={{ gridColumn: '1 / -1' }} aria-label="Taal zoeken" placeholder="Zoek een taal…" autoFocus value={zoek} onChange={e => zetZoek(e.target.value)} />
-      {!getoond.length && <span className="dropdown-item-text text-muted">Geen taal gevonden.</span>}
+      <Form.Control size="sm" className="mb-1 w-100" style={{ gridColumn: '1 / -1' }} aria-label={vertaalTaal('auto.taal_zoeken_b9ca8ce1')} placeholder={vertaalTaal('auto.zoek_een_taal_f05c0eda')} autoFocus value={zoek} onChange={e => zetZoek(e.target.value)} />
+      {!getoond.length && <span className="dropdown-item-text text-muted">{vertaalTaal('auto.geen_taal_gevonden_d0bd9750')}</span>}
       {getoond.map(([code, label]) => <Dropdown.Item key={code} as="button" type="button" active={gekozen.includes(code)} aria-pressed={gekozen.includes(code)} onClick={() => wissel(code)}>
         {gekozen.includes(code) && <span aria-hidden="true">{gekozen.indexOf(code) + 1}. </span>}{label}
       </Dropdown.Item>)}

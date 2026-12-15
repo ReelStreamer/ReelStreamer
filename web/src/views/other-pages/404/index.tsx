@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import PageMeta from '@/components/PageMeta.tsx'
 
 const page = () => {
@@ -41,12 +42,12 @@ const page = () => {
 
           <div className="h-alt-hf d-flex flex-column align-items-center justify-content-center text-center" style={{ zIndex: 2 }}>
             <h1 className="page-error color-fusion-500" style={{ fontSize: '750%', fontWeight: 700 }}>
-              ERROR <span className="text-gradient">404</span>
+              {vertaalTaal('auto.error_df22b531')} <span className="text-gradient">404</span>
               <small className="fw-500" style={{ fontSize: '40%' }}>
-                Our AI servers are overloaded!
+                {vertaalTaal('auto.our_ai_servers_are_overloaded_8486c5c5')}
               </small>
             </h1>
-            <h3 className="fw-500 mb-5 text-muted">We are sorry, but the page you are looking for does not exist.</h3>
+            <h3 className="fw-500 mb-5 text-muted">{vertaalTaal('auto.we_are_sorry_but_the_page_you_are_looking_for_does_n_bddc9e99')}</h3>
           </div>
         </div>
       </div>

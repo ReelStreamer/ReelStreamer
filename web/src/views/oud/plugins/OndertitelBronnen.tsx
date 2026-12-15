@@ -1,4 +1,5 @@
 // Ondertitelbronnen: aan of uit, op volgorde van voorrang slepen en de verbinding testen.
+import { vertaalTaal } from '@/taal'
 import { useEffect, useRef, useState } from 'react'
 import { Button, Form, ListGroup } from 'react-bootstrap'
 import Sortable from 'sortablejs'
@@ -52,15 +53,15 @@ export function OndertitelBronnen({ waarde, onChange }: { waarde: string; onChan
   }
 
   return <fieldset>
-    <legend className="fs-6 fw-500">Bronnen (bovenste eerst)</legend>
+    <legend className="fs-6 fw-500">{vertaalTaal('auto.bronnen_bovenste_eerst_154ab403')}</legend>
     <ListGroup ref={lijst}>
       {bronnen.map(b => <ListGroup.Item key={b.code} className="d-flex flex-wrap align-items-center gap-2">
-        <span className="sleepgreep" role="img" aria-label={`${NAMEN[b.code]} verslepen`} style={{ cursor: 'grab' }}>☰</span>
+        <span className="sleepgreep" role="img" aria-label={vertaalTaal('auto.waarde1_verslepen_d789cf98', { waarde1: NAMEN[b.code] })} style={{ cursor: 'grab' }}>☰</span>
         <Form.Check type="switch" id={`bron-${b.code}`} label={NAMEN[b.code]} checked={b.aan} onChange={e => bewaar(bronnen.map(x => (x.code === b.code ? { ...x, aan: e.target.checked } : x)))} />
-        <Button type="button" size="sm" variant="outline-primary" className="ms-auto" disabled={bezig !== ''} onClick={() => void test(b.code)}>{bezig === b.code ? 'Testen…' : 'Test verbinding'}</Button>
-        {uitslagen[b.code] && <span role="status" className={`w-100 small ${uitslagen[b.code].goed ? 'text-success' : 'text-danger'}`}>{uitslagen[b.code].tekst}</span>}
+        <Button type="button" size="sm" variant="outline-primary" className="ms-auto" disabled={bezig !== ''} onClick={() => void test(b.code)}>{bezig === b.code ? vertaalTaal('auto.testen_090d7a84') : vertaalTaal('auto.test_verbinding_e8494879')}</Button>
+        {uitslagen[b.code] && <span role="status" className={`w-100 small ${uitslagen[b.code].goed ? "text-success" : "text-danger"}`}>{uitslagen[b.code].tekst}</span>}
       </ListGroup.Item>)}
     </ListGroup>
-    <Form.Text>Er wordt om de beurt gezocht; is er iets gevonden in de eerste taal, dan niet verder. Testen gebruikt de opgeslagen sleutels.</Form.Text>
+    <Form.Text>{vertaalTaal('auto.er_wordt_om_de_beurt_gezocht_is_er_iets_gevonden_in__43d505d8')}</Form.Text>
   </fieldset>
 }

@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useState } from 'react'
 import { Button, Dropdown } from 'react-bootstrap'
 import { useWeergave } from '@/views/spots/filterState/useWeergave'
@@ -30,7 +31,7 @@ const PluginActieKnoppen = ({ messageId, nzbId, categorie, className = '', varia
     ))}
     {spelers.length > 0 && (
       <Dropdown className="d-inline-block">
-        <Dropdown.Toggle size="sm" variant={variant} className={`${className} text-nowrap`} disabled={bezig !== ''}>{teken('plus')}Naar mediaspeler</Dropdown.Toggle>
+        <Dropdown.Toggle size="sm" variant={variant} className={`${className} text-nowrap`} disabled={bezig !== ''}>{teken('plus')}{vertaalTaal('auto.naar_mediaspeler_8269f4ce')}</Dropdown.Toggle>
         <Dropdown.Menu popperConfig={{ strategy: 'fixed' }} renderOnMount>
           {spelers.map((a) => <Dropdown.Item key={`${a.plugin}/${a.id}`} onClick={() => voerUit(a)}>{a.label}</Dropdown.Item>)}
         </Dropdown.Menu>

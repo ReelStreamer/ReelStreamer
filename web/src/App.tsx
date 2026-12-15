@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { Suspense, useEffect, useState } from 'react'
 import { matchPath, Navigate, useLocation, useNavigate, useRoutes } from 'react-router'
 import { Detail, routes } from '@/routes'
@@ -33,7 +34,7 @@ const ServerUpdateWaarschuwing = () => {
   }, [update])
   if (!update) return null
   return <div className="alert alert-warning position-fixed top-0 start-50 translate-middle-x mt-3 shadow" role="alert" aria-live="assertive" style={{ zIndex: 1100, width: 'min(46rem, calc(100vw - 2rem))' }}>
-    <div className="d-flex justify-content-between align-items-start gap-3"><span><strong>Serverherstart aangekondigd.</strong> ReelStreamer werkt bij naar versie {update.nieuwsteVersie ?? 'de nieuwste versie'} en start zo opnieuw.</span><button type="button" className="btn-close" aria-label="Melding sluiten" onClick={() => zetUpdate(null)} /></div>
+    <div className="d-flex justify-content-between align-items-start gap-3"><span><strong>{vertaalTaal('auto.serverherstart_aangekondigd_fc9d1a69')}</strong> {vertaalTaal('auto.reelstreamer_werkt_bij_naar_versie_a6f528e8')} {update.nieuwsteVersie ?? 'de nieuwste versie'} {vertaalTaal('auto.en_start_zo_opnieuw_1512ad9e')}</span><button type="button" className="btn-close" aria-label={vertaalTaal('auto.melding_sluiten_cc923735')} onClick={() => zetUpdate(null)} /></div>
   </div>
 }
 

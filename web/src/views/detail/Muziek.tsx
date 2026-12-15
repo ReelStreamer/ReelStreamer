@@ -1,4 +1,5 @@
 // De audiobestanden van een release als afspeellijst; elk nummer komt rechtstreeks van de newsserver.
+import { vertaalTaal } from '@/taal'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert, Button, ListGroup } from 'react-bootstrap'
 import { grootte } from '@/onderdelen/opmaak'
@@ -26,26 +27,26 @@ const Post = ({ nzb, hoes }: { nzb: NzbInfo; hoes: string }) => {
     const cover = plugin.data.hoes ?? hoes
     const sporen = plugin.data.nummers.filter((n) => n.afspeelbaar).map((n) => ({ id: n.url, src: n.url, nzbId: nzb.id, bestand: n.bestand, titel: n.titel, hoes: cover }))
     return plugin.data.nummers.length ? <>
-      <div className="d-flex flex-wrap align-items-center gap-2 mb-2"><span className="fw-bold me-auto">{plugin.data.nummers.length} {plugin.data.nummers.length === 1 ? 'nummer' : 'nummers'}</span><Button size="sm" variant="success" disabled={!sporen.length} onClick={() => speel(sporen, 0)}>▶ Alles afspelen</Button></div>
+      <div className="d-flex flex-wrap align-items-center gap-2 mb-2"><span className="fw-bold me-auto">{plugin.data.nummers.length} {plugin.data.nummers.length === 1 ? vertaalTaal('auto.nummer_bbb620ad') : vertaalTaal('auto.nummers_5db5bd7a')}</span><Button size="sm" variant="success" disabled={!sporen.length} onClick={() => speel(sporen, 0)}>{vertaalTaal('auto.alles_afspelen_10738878')}</Button></div>
       <ListGroup>{plugin.data.nummers.map((n) => <ListGroup.Item key={`${n.nr}-${n.bestand}`} active={huidig?.bestand === n.bestand} className="d-flex align-items-center gap-2 py-1">
-        <button type="button" className="btn btn-link text-reset text-decoration-none text-start d-flex align-items-center gap-3 flex-grow-1 p-0" disabled={!n.afspeelbaar} onClick={() => { const at = sporen.findIndex(s => s.bestand === n.bestand); if (at >= 0) speel(sporen, at) }}><span style={{ minWidth: '2rem' }}>{n.nr}</span><Hoes src={cover} /><span className="text-break me-auto"><span className="d-block fw-bold">{n.titel}</span><span className="small opacity-75">{[n.artiest,n.album,n.jaar,n.schijf,n.duurSec ? `${Math.floor(n.duurSec/60)}:${String(n.duurSec%60).padStart(2,'0')}` : '',n.bytes ? grootte(n.bytes) : '',!n.afspeelbaar && 'Niet afspeelbaar in browser'].filter(Boolean).join(' · ')}</span></span></button>
+        <button type="button" className="btn btn-link text-reset text-decoration-none text-start d-flex align-items-center gap-3 flex-grow-1 p-0" disabled={!n.afspeelbaar} onClick={() => { const at = sporen.findIndex(s => s.bestand === n.bestand); if (at >= 0) speel(sporen, at) }}><span style={{ minWidth: '2rem' }}>{n.nr}</span><Hoes src={cover} /><span className="text-break me-auto"><span className="d-block fw-bold">{n.titel}</span><span className="small opacity-75">{[n.artiest,n.album,n.jaar,n.schijf,n.duurSec ? vertaalTaal('auto.waarde1_waarde2_ea48d01e', { waarde1: Math.floor(n.duurSec/60), waarde2: String(n.duurSec%60).padStart(2,'0') }) : '',n.bytes ? grootte(n.bytes) : '',!n.afspeelbaar && 'Niet afspeelbaar in browser'].filter(Boolean).join(' · ')}</span></span></button>
         <DownloadBestandKnop nzbId={nzb.id} naam={n.bestand} label={n.titel} />
       </ListGroup.Item>)}</ListGroup>
-    </> : plugin.data.downloadNodig ? <div className="d-flex align-items-center gap-2"><span>{plugin.data.fase && plugin.data.fase !== 'wachten' ? `${plugin.data.fase} · ${plugin.data.procent ?? 0}%` : 'Deze muziek moet eerst worden uitgepakt.'}</span>{(!plugin.data.fase || plugin.data.fase === 'wachten' || plugin.data.fase === 'fout') && <Button size="sm" variant="success" disabled={download.isPending} onClick={() => download.mutate()}>{download.isPending ? 'Starten…' : plugin.data.fase === 'fout' ? 'Opnieuw proberen' : 'Download en uitpakken'}</Button>}</div> : <p className="mb-0">Geen audiobestanden gevonden.</p>
+    </> : plugin.data.downloadNodig ? <div className="d-flex align-items-center gap-2"><span>{plugin.data.fase && plugin.data.fase !== 'wachten' ? vertaalTaal('auto.fase_waarde2_52b0f10e', { fase: plugin.data.fase, waarde2: plugin.data.procent ?? 0 }) : vertaalTaal('auto.deze_muziek_moet_eerst_worden_uitgepakt_45f3ff25')}</span>{(!plugin.data.fase || plugin.data.fase === 'wachten' || plugin.data.fase === 'fout') && <Button size="sm" variant="success" disabled={download.isPending} onClick={() => download.mutate()}>{download.isPending ? vertaalTaal('auto.starten_ba711b52') : plugin.data.fase === 'fout' ? vertaalTaal('auto.opnieuw_proberen_9cfe9e0d') : vertaalTaal('auto.download_en_uitpakken_bcce0630')}</Button>}</div> : <p className="mb-0">{vertaalTaal('auto.geen_audiobestanden_gevonden_b0d606d0')}</p>
   }
   const nummers = (ingepakt ? (archief.data ?? []).filter((b) => AUDIO.test(b.naam)) : los).sort(opVolgorde)
   const adres = (naam: string) => streamAdres(nzb.id, naam)
   const sporen = nummers.map((n) => ({ id: adres(n.naam), src: adres(n.naam), nzbId: nzb.id, bestand: n.naam, titel: kort(n.naam).replace(AUDIO, ''), hoes }))
 
-  if (archief.isFetching) return <p role="status" className="mb-0">Inhoud van het archief lezen…</p>
-  if (archief.isError) return <Alert variant="warning" className="mb-0">{archief.error.message} Download het album met DDL.</Alert>
-  if (!nummers.length) return <p className="mb-0">Geen afspeelbare muziekbestanden gevonden. Download de release met DDL.</p>
+  if (archief.isFetching) return <p role="status" className="mb-0">{vertaalTaal('auto.inhoud_van_het_archief_lezen_2dfc24d8')}</p>
+  if (archief.isError) return <Alert variant="warning" className="mb-0">{archief.error.message} {vertaalTaal('auto.download_het_album_met_ddl_b8e67f79')}</Alert>
+  if (!nummers.length) return <p className="mb-0">{vertaalTaal('auto.geen_afspeelbare_muziekbestanden_gevonden_download_d_6a321875')}</p>
 
   return (
     <>
       <div className="d-flex flex-wrap align-items-center gap-2 mb-2">
-        <span className="fw-bold me-auto">{nummers.length} {nummers.length === 1 ? 'nummer' : 'nummers'}</span>
-        <Button size="sm" variant="success" onClick={() => speel(sporen, 0)}>▶ Alles afspelen</Button>
+        <span className="fw-bold me-auto">{nummers.length} {nummers.length === 1 ? vertaalTaal('auto.nummer_bbb620ad') : vertaalTaal('auto.nummers_5db5bd7a')}</span>
+        <Button size="sm" variant="success" onClick={() => speel(sporen, 0)}>{vertaalTaal('auto.alles_afspelen_10738878')}</Button>
       </div>
       <ListGroup>
         {nummers.map((n, i) => (
@@ -70,8 +71,8 @@ type Props = { nzb: NzbInfo | undefined; hoes: string; laden: boolean; mislukt: 
 
 const Muziek = ({ nzb, hoes, laden, mislukt }: Props) => {
   if (nzb) return <Post key={nzb.id} nzb={nzb} hoes={hoes} />
-  if (laden) return <p role="status" className="mb-0">NZB ophalen…</p>
-  return <p className="mb-0">{mislukt ? 'De NZB kon niet worden opgehaald.' : 'Deze spot heeft geen NZB.'}</p>
+  if (laden) return <p role="status" className="mb-0">{vertaalTaal('auto.nzb_ophalen_1f379678')}</p>
+  return <p className="mb-0">{mislukt ? vertaalTaal('auto.de_nzb_kon_niet_worden_opgehaald_57c65606') : vertaalTaal('auto.deze_spot_heeft_geen_nzb_01bd7570')}</p>
 }
 
 export default Muziek

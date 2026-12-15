@@ -1,4 +1,5 @@
 // Het wachtscherm vóór het afspelen, 1 op 1 naar onze eigen webspeler-plugin voor Start (movieserieswebspeler/speler.js).
+import { vertaalTaal } from '@/taal'
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import type { DownloadStatus } from '../../../api/typen'
 import { haal } from '../../../api/client'
@@ -89,19 +90,19 @@ export function Voorbereiden({ titel, poster, status, reden, laden, stil, releas
       {poster && <img className={styles.poster} src={poster} alt="" onError={e => { e.currentTarget.style.display = 'none' }} />}
       <div className={styles.tekst}>
         <h2>{titel}</h2>
-        <h3 role="status">{stil ? 'Afspelen mislukt' : 'Wordt voorbereid…'}</h3>
-        {reden && <p className={styles.waarschuwing}><b>⚠ {/gecomprimeerd/i.test(reden) ? 'Archief is gecomprimeerd:' : reden}</b> {/gecomprimeerd/i.test(reden) && 'kan niet direct streamen. '}ReelStreamer downloadt hem eerst; daarna begint de film vanzelf.</p>}
-        {laden && !status && <p>Laden… De eerste keer leest ReelStreamer de bestanden van de release. Dat kan tot een halve minuut duren.</p>}
-        {trailer && <div className={styles.trailer} aria-label="Bioscooptrailer">
+        <h3 role="status">{stil ? vertaalTaal('auto.afspelen_mislukt_18af0494') : vertaalTaal('auto.wordt_voorbereid_34f9cb2c')}</h3>
+        {reden && <p className={styles.waarschuwing}><b>⚠ {/gecomprimeerd/i.test(reden) ? vertaalTaal('auto.archief_is_gecomprimeerd_47467e56') : reden}</b> {/gecomprimeerd/i.test(reden) && 'kan niet direct streamen. '}{vertaalTaal('auto.reelstreamer_downloadt_hem_eerst_daarna_begint_de_fi_eec0fb25')}</p>}
+        {laden && !status && <p>{vertaalTaal('auto.laden_de_eerste_keer_leest_reelstreamer_de_bestanden_13ff0e6b')}</p>}
+        {trailer && <div className={styles.trailer} aria-label={vertaalTaal('auto.bioscooptrailer_f39ddc96')}>
           <div className="d-flex align-items-center justify-content-between gap-2">
             <span>{trailer.titel} · {trailer.soort}</span>
-            <button type="button" className="btn btn-sm btn-outline-light" onClick={() => setTrailerNr(trailers.length)}>Naar de film</button>
+            <button type="button" className="btn btn-sm btn-outline-light" onClick={() => setTrailerNr(trailers.length)}>{vertaalTaal('auto.naar_de_film_b66075fc')}</button>
           </div>
           <YouTubeTrailer id={trailer.youtube} titel={trailer.titel} onEinde={eindeTrailer} onFout={() => setTrailerNr(trailers.length)} />
         </div>}
         {status && status.fase !== 'fout' && <ul className={styles.stappen}>
           {STAPPEN.map((stap, plek) => {
-            const soort = plek < nu ? 'af' : plek === nu ? 'bezig' : 'later'
+            const soort = plek < nu ? vertaalTaal('auto.af_4924ff7e') : plek === nu ? vertaalTaal('auto.bezig_76cfb366') : vertaalTaal('auto.later_523ab9a9')
             return <li key={stap} className={styles[soort]}>
               <strong>{soort === 'af' ? '✔' : soort === 'bezig' ? '●' : '○'} {NAMEN[stap]}</strong>
               {uitleg(stap, plek) && <span> — {uitleg(stap, plek)}</span>}

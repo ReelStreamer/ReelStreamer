@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import type { ApexOptions } from 'apexcharts'
 import ApexChartClient from '@/components/client-wrappers/ApexChartClient'
@@ -82,11 +83,11 @@ export default function LiveVerkeer({ compact = false }: { compact?: boolean }) 
     if (isError || !actueel) return null
     return <OverlayTrigger trigger="click" placement="bottom" rootClose overlay={
     <Popover id="live-verkeer-popover" style={{ width: 'min(28rem, calc(100vw - 1rem))', maxWidth: 'calc(100vw - 1rem)' }}>
-      <Popover.Header as="h3">Verbruik vandaag</Popover.Header>
+      <Popover.Header as="h3">{vertaalTaal('auto.verbruik_vandaag_3164819b')}</Popover.Header>
       <Popover.Body>
-        <div className="d-flex justify-content-between gap-3 mb-2"><span>Download: {totalen.data ? grootte(totalen.data.gedownload) : 'laden…'}</span><span>Upload: {totalen.data ? grootte(totalen.data.geserveerd) : 'laden…'}</span></div>
-        <div className="small text-muted mb-2">Actueel: ↓ {mb(actueel.download)} · ↑ {mb(actueel.upload)}<br />Piek gemeten: ↓ {mb(piekDownload)} · ↑ {mb(piekUpload)}</div>
-        <div className="small text-muted mb-2">Maximum: ↓ {maximum(limiet.data?.maxDownload)} · ↑ {maximum(limiet.data?.maxUpload)}</div>
+        <div className="d-flex justify-content-between gap-3 mb-2"><span>{vertaalTaal('auto.download_0c929819')} {totalen.data ? grootte(totalen.data.gedownload) : vertaalTaal('auto.laden_30a07631')}</span><span>{vertaalTaal('auto.upload_9b855b32')} {totalen.data ? grootte(totalen.data.geserveerd) : vertaalTaal('auto.laden_30a07631')}</span></div>
+        <div className="small text-muted mb-2">{vertaalTaal('auto.actueel_4dad9b9f')} {mb(actueel.download)} · ↑ {mb(actueel.upload)}<br />{vertaalTaal('auto.piek_gemeten_a8ce466a')} {mb(piekDownload)} · ↑ {mb(piekUpload)}</div>
+        <div className="small text-muted mb-2">{vertaalTaal('auto.maximum_15ed78a0')} {maximum(limiet.data?.maxDownload)} · ↑ {maximum(limiet.data?.maxUpload)}</div>
         <ApexChartClient type="area" height={180} width="100%" series={series} getOptions={volledigeOpties} />
       </Popover.Body>
     </Popover>
@@ -95,13 +96,13 @@ export default function LiveVerkeer({ compact = false }: { compact?: boolean }) 
   </OverlayTrigger>
   }
 
-  return <section aria-label="Live download- en uploadsnelheid">
-    {actueel && !isError && <div className={compact ? 'small text-nowrap' : 'd-flex flex-wrap gap-3 mb-2'}>
-      <div className="text-success-emphasis">↓ Download {mb(actueel.download)}</div>
-      <div className="text-primary-emphasis">↑ Upload {mb(actueel.upload)}</div>
+  return <section aria-label={vertaalTaal('auto.live_download_en_uploadsnelheid_4704acba')}>
+    {actueel && !isError && <div className={compact ? "small text-nowrap" : "d-flex flex-wrap gap-3 mb-2"}>
+      <div className="text-success-emphasis">{vertaalTaal('auto.download_6fa7202e')} {mb(actueel.download)}</div>
+      <div className="text-primary-emphasis">{vertaalTaal('auto.upload_c66a2435')} {mb(actueel.upload)}</div>
     </div>}
-    {isError ? <p className="text-muted mb-0">Live verkeer kon niet worden geladen.</p>
+    {isError ? <p className="text-muted mb-0">{vertaalTaal('auto.live_verkeer_kon_niet_worden_geladen_ced05f32')}</p>
       : actueel ? <ApexChartClient type="area" height={compact ? 32 : 240} width={compact ? 100 : '100%'} series={series} getOptions={compact ? compacteOpties : volledigeOpties} />
-        : <p className="text-muted mb-0">Verkeer meten…</p>}
+        : <p className="text-muted mb-0">{vertaalTaal('auto.verkeer_meten_49f0d342')}</p>}
   </section>
 }

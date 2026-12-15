@@ -1,4 +1,5 @@
 // Filterbalk boven de posterwand. Alles staat in het adres, dus terugbladeren houdt de keuze vast.
+import { vertaalTaal } from '@/taal'
 import { useSearchParams } from 'react-router'
 import { Badge, Button, Dropdown, Form } from 'react-bootstrap'
 import JaarKiezer from './JaarKiezer'
@@ -52,10 +53,10 @@ const FilterBalk = ({ subfilters, gegroepeerd, zetGegroepeerd, indeling, zetInde
           if (!toon(groep, aantal)) return null
           return (
             <Dropdown key={groep} autoClose="outside">
-              <Dropdown.Toggle size="sm" variant={aantal ? 'primary' : 'outline-primary'}>
+              <Dropdown.Toggle size="sm" variant={aantal ? "primary" : "outline-primary"}>
                 {groep} {aantal > 0 && <Badge bg="light" text="dark">{aantal}</Badge>}
               </Dropdown.Toggle>
-              <Dropdown.Menu className={filters.length > 12 ? 'filter-menu filter-menu-breed' : 'filter-menu'} renderOnMount={false}>
+              <Dropdown.Menu className={filters.length > 12 ? "filter-menu filter-menu-breed" : "filter-menu"} renderOnMount={false}>
                 {filters.map((f) => (
                   <Dropdown.Item key={f.id} as="button" type="button" active={gekozen.includes(f.id)} aria-pressed={gekozen.includes(f.id)} onClick={() => wissel(f.id)}>
                     {gekozen.includes(f.id) && <span aria-hidden="true">✓ </span>}
@@ -67,34 +68,34 @@ const FilterBalk = ({ subfilters, gegroepeerd, zetGegroepeerd, indeling, zetInde
           )
         })}
       </div>
-        <Form.Select size="sm" className="w-auto" aria-label="Sorteren" value={adres.get('sorteer') ?? 'datum-desc'} onChange={(e) => zet('sorteer', e.target.value)}>
+        <Form.Select size="sm" className="w-auto" aria-label={vertaalTaal('auto.sorteren_f57af0a9')} value={adres.get('sorteer') ?? 'datum-desc'} onChange={(e) => zet('sorteer', e.target.value)}>
           {SORTERINGEN.map(([waarde, naam]) => <option key={waarde} value={waarde}>{naam}</option>)}
         </Form.Select>
-        <Form.Select size="sm" className="w-auto" aria-label="Zoeken in" value={adres.get('veld') ?? ''} onChange={(e) => zet('veld', e.target.value)}>
-          <option value="">In alles</option>
-          <option value="titel">In titel</option>
-          <option value="spotter">In spotter</option>
+        <Form.Select size="sm" className="w-auto" aria-label={vertaalTaal('auto.zoeken_in_909cdf24')} value={adres.get('veld') ?? ''} onChange={(e) => zet('veld', e.target.value)}>
+          <option value="">{vertaalTaal('auto.in_alles_fb6abdad')}</option>
+          <option value="titel">{vertaalTaal('auto.in_titel_f9595a6e')}</option>
+          <option value="spotter">{vertaalTaal('auto.in_spotter_465294dd')}</option>
         </Form.Select>
         {toon('Jaar', jaarInAdres) && <JaarKiezer waarde={jaarInAdres} kies={(jaar) => zet('jaar', jaar)} />}
-        {toon('Beginletter', adres.get('beginletter')) && <Form.Select size="sm" className="w-auto" aria-label="Beginletter" value={adres.get('beginletter') ?? ''} onChange={(e) => zet('beginletter', e.target.value)}>
-          <option value="">Alle beginletters</option>
-          {'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#'.split('').map((letter) => <option key={letter} value={letter}>{letter === '#' ? 'Overig' : letter}</option>)}
+        {toon('Beginletter', adres.get('beginletter')) && <Form.Select size="sm" className="w-auto" aria-label={vertaalTaal('auto.beginletter_c0c17462')} value={adres.get('beginletter') ?? ''} onChange={(e) => zet('beginletter', e.target.value)}>
+          <option value="">{vertaalTaal('auto.alle_beginletters_7e51a677')}</option>
+          {'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#'.split('').map((letter) => <option key={letter} value={letter}>{letter === '#' ? vertaalTaal('auto.overig_39dfc8cf') : letter}</option>)}
         </Form.Select>}
-        {toon('Favorieten', bewaard) && <Button size="sm" variant={bewaard ? 'warning' : 'outline-secondary'} aria-pressed={bewaard} onClick={() => zet('bewaard', bewaard ? '' : 'true')}>★ Favorieten</Button>}
-        {toon('Spotters', favorieteSpotters) && <Button size="sm" variant={favorieteSpotters ? 'warning' : 'outline-secondary'} aria-pressed={favorieteSpotters} onClick={() => zet('favorieteSpotters', favorieteSpotters ? '' : 'true')}>★ Spotters</Button>}
-        {adres.get('categorie') === 'series' && <Form.Check type="switch" id="filter-per-serie" className="mb-0" label="Alleen series" title="Elke serie één keer" checked={adres.get('perSerie') === 'true'} onChange={(e) => zet('perSerie', e.target.checked ? 'true' : '')} />}
-        {!adres.get('categorie') && <Form.Check type="switch" id="filter-alleen-series" className="mb-0" label="Toon alleen series" checked={alleenSeries} onChange={(e) => zet('alleenSeries', e.target.checked ? 'true' : '')} />}
-        <Form.Check type="switch" id="filter-versies" className="mb-0" label="Samenvoegen" title="Versies van dezelfde titel samenvoegen" checked={gegroepeerd} onChange={(e) => zetGegroepeerd(e.target.checked)} />
+        {toon('Favorieten', bewaard) && <Button size="sm" variant={bewaard ? "warning" : "outline-secondary"} aria-pressed={bewaard} onClick={() => zet('bewaard', bewaard ? '' : "true")}>{vertaalTaal('auto.favorieten_d82ec71d')}</Button>}
+        {toon('Spotters', favorieteSpotters) && <Button size="sm" variant={favorieteSpotters ? "warning" : "outline-secondary"} aria-pressed={favorieteSpotters} onClick={() => zet('favorieteSpotters', favorieteSpotters ? '' : "true")}>{vertaalTaal('auto.spotters_420e8960')}</Button>}
+        {adres.get('categorie') === 'series' && <Form.Check type="switch" id="filter-per-serie" className="mb-0" label={vertaalTaal('auto.alleen_series_a0139079')} title={vertaalTaal('auto.elke_serie_een_keer_0c7247e7')} checked={adres.get('perSerie') === 'true'} onChange={(e) => zet('perSerie', e.target.checked ? "true" : '')} />}
+        {!adres.get('categorie') && <Form.Check type="switch" id="filter-alleen-series" className="mb-0" label={vertaalTaal('auto.toon_alleen_series_4a25f617')} checked={alleenSeries} onChange={(e) => zet('alleenSeries', e.target.checked ? "true" : '')} />}
+        <Form.Check type="switch" id="filter-versies" className="mb-0" label={vertaalTaal('auto.samenvoegen_450c18b7')} title={vertaalTaal('auto.versies_van_dezelfde_titel_samenvoegen_48921ff2')} checked={gegroepeerd} onChange={(e) => zetGegroepeerd(e.target.checked)} />
         {/* het pictogram toont waar je naartoe wisselt */}
-        <Button size="sm" variant="outline-primary" className="ms-auto" title={indeling === 'lijst' ? 'Toon als kaarten' : 'Toon als lijst'} aria-label={indeling === 'lijst' ? 'Toon als kaarten' : 'Toon als lijst'} onClick={() => zetIndeling(indeling === 'lijst' ? 'kaarten' : 'lijst')}>
-          <svg className="sa-icon knop-icoon" aria-hidden="true"><use href={`/icons/sprite.svg#${indeling === 'lijst' ? 'grid' : 'list'}`}></use></svg>
+        <Button size="sm" variant="outline-primary" className="ms-auto" title={indeling === 'lijst' ? vertaalTaal('auto.toon_als_kaarten_f3b37691') : vertaalTaal('auto.toon_als_lijst_a69a1037')} aria-label={indeling === 'lijst' ? vertaalTaal('auto.toon_als_kaarten_f3b37691') : vertaalTaal('auto.toon_als_lijst_a69a1037')} onClick={() => zetIndeling(indeling === 'lijst' ? "kaarten" : "lijst")}>
+          <svg className="sa-icon knop-icoon" aria-hidden="true"><use href={`/icons/sprite.svg#${indeling === 'lijst' ? "grid" : "list"}`}></use></svg>
         </Button>
       </div>
 
       {actief.length > 0 && (
         <div className="d-flex flex-wrap gap-2 mt-2">
-          {actief.map((f) => <Button key={f.id} size="sm" variant="primary" aria-label={`Filter ${filterLabel(f)} verwijderen`} onClick={() => wissel(f.id)}>{filterLabel(f)} ✕</Button>)}
-          <Button size="sm" variant="link" onClick={() => zet('subfilters', '')}>Alles wissen</Button>
+          {actief.map((f) => <Button key={f.id} size="sm" variant="primary" aria-label={vertaalTaal('auto.filter_waarde1_verwijderen_5d5272f3', { waarde1: filterLabel(f) })} onClick={() => wissel(f.id)}>{filterLabel(f)} ✕</Button>)}
+          <Button size="sm" variant="link" onClick={() => zet('subfilters', '')}>{vertaalTaal('auto.alles_wissen_cf764d51')}</Button>
         </div>
       )}
     </div>

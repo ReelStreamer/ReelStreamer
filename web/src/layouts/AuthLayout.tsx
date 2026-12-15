@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import BackgroundAnimation from '@/components/BackgroundAnimation'
 import { basePath } from '@/helpers'
 import { Outlet } from 'react-router'
@@ -10,7 +11,7 @@ const AuthLayout = () => {
           <span className="navbar-brand">
             <span className="d-flex align-items-center gap-3 text-white">
               <svg className="sa-icon sa-icon-2x" style={{ stroke: 'currentColor' }} aria-hidden="true"><use href={`${basePath}/icons/sprite.svg#play-circle`}></use></svg>
-              <span className="fw-bold fs-4">ReelStreamer</span>
+              <span className="fw-bold fs-4">{vertaalTaal('auto.reelstreamer_62a1a6ba')}</span>
             </span>
           </span>
         </div>

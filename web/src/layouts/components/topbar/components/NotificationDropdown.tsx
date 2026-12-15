@@ -1,4 +1,5 @@
 // Het belletje: de laatste meldingen. Kent de server ze nog niet, dan blijft het leeg.
+import { vertaalTaal } from '@/taal'
 import { useEffect, useRef, useState } from 'react'
 import { Dropdown, DropdownMenu, DropdownToggle, Form, Tab, Tabs } from 'react-bootstrap'
 import { Link } from 'react-router'
@@ -22,7 +23,7 @@ const Lijst = ({ meldingen, leeg, gelezen }: { meldingen: Melding[]; leeg: strin
         <Dropdown.Item key={m.id} as={Link} to={m.link ?? '/meldingen'} className="list-group-item text-wrap d-flex align-items-start gap-2" onClick={() => { if (!m.gelezen) gelezen(m.id) }}>
           {m.poster && <img src={m.poster} alt="" width={32} referrerPolicy="no-referrer" className="rounded flex-shrink-0" />}
           <span className="flex-grow-1">
-            <span className={`d-block ${m.gelezen ? '' : 'fw-bold'}`}><span className={`badge bg-${ERNST[m.ernst] ?? 'secondary'} me-2`}>&nbsp;</span>{m.titel}</span>
+            <span className={`d-block ${m.gelezen ? '' : "fw-bold"}`}><span className={`badge bg-${ERNST[m.ernst] ?? 'secondary'} me-2`}>&nbsp;</span>{m.titel}</span>
             <span className="d-block small">{m.tekst}</span>
             <span className="d-block small text-muted">{new Date(m.tijd).toLocaleString('nl-NL', { dateStyle: 'short', timeStyle: 'short' })}</span>
           </span>
@@ -82,25 +83,25 @@ const NotificationDropdown = () => {
   const geblokkeerd = meldingenMogelijk && Notification.permission === 'denied'
   return (
     <Dropdown>
-      <DropdownToggle as="a" type="button" className="btn btn-system no-arrow" aria-label={ongelezen ? `Meldingen, ${ongelezen} ongelezen` : 'Meldingen'}>
+      <DropdownToggle as="a" type="button" className="btn btn-system no-arrow" aria-label={ongelezen ? vertaalTaal('auto.meldingen_ongelezen_ongelezen_0a142fa6', { ongelezen: ongelezen }) : vertaalTaal('auto.meldingen_41d1e4be')}>
         {ongelezen > 0 && <span className="badge badge-icon pos-top pos-end">{ongelezen > 99 ? '99+' : ongelezen}</span>}
         <svg className="sa-icon sa-icon-2x"><use href={`${basePath}/icons/sprite.svg#bell`}></use></svg>
       </DropdownToggle>
       <DropdownMenu className="dropdown-menu-animated dropdown-xl dropdown-menu-end p-0">
         <div className="notification-header rounded-top mb-2">
-          <h4 className="m-0">Meldingen</h4>
+          <h4 className="m-0">{vertaalTaal('auto.meldingen_41d1e4be')}</h4>
         </div>
-        <div className="px-3 py-2 border-bottom" aria-label="Bureaubladmeldingen">
-          <div className="small fw-bold mb-1">Bureaubladmeldingen</div>
-          <Form.Check type="switch" id="browser-melding-spots" label="Nieuwe spots" checked={instellingen.nieuweSpots} disabled={!meldingenMogelijk || geblokkeerd} onChange={e => zetInstelling('nieuweSpots', e.target.checked)} />
-          <Form.Check type="switch" id="browser-melding-wensen" label="Gevonden wensen" checked={instellingen.wensen} disabled={!meldingenMogelijk || geblokkeerd} onChange={e => zetInstelling('wensen', e.target.checked)} />
-          {!meldingenMogelijk && <p className="small text-muted mb-0">{window.isSecureContext === false ? 'Open ReelStreamer via HTTPS om bureaubladmeldingen in te schakelen.' : 'Deze browser ondersteunt hier geen bureaubladmeldingen.'}</p>}
-          {meldingenMogelijk && (geblokkeerd || toestemmingOntbreekt) && <p className="small text-muted mb-0">Geef deze site toestemming voor meldingen in je browser.</p>}
+        <div className="px-3 py-2 border-bottom" aria-label={vertaalTaal('auto.bureaubladmeldingen_568f59ed')}>
+          <div className="small fw-bold mb-1">{vertaalTaal('auto.bureaubladmeldingen_568f59ed')}</div>
+          <Form.Check type="switch" id="browser-melding-spots" label={vertaalTaal('auto.nieuwe_spots_769173af')} checked={instellingen.nieuweSpots} disabled={!meldingenMogelijk || geblokkeerd} onChange={e => zetInstelling('nieuweSpots', e.target.checked)} />
+          <Form.Check type="switch" id="browser-melding-wensen" label={vertaalTaal('auto.gevonden_wensen_c8c36bd1')} checked={instellingen.wensen} disabled={!meldingenMogelijk || geblokkeerd} onChange={e => zetInstelling('wensen', e.target.checked)} />
+          {!meldingenMogelijk && <p className="small text-muted mb-0">{window.isSecureContext === false ? vertaalTaal('auto.open_reelstreamer_via_https_om_bureaubladmeldingen_i_8ea3cbc3') : vertaalTaal('auto.deze_browser_ondersteunt_hier_geen_bureaubladmelding_d2e40c95')}</p>}
+          {meldingenMogelijk && (geblokkeerd || toestemmingOntbreekt) && <p className="small text-muted mb-0">{vertaalTaal('auto.geef_deze_site_toestemming_voor_meldingen_in_je_brow_2e9fe188')}</p>}
         </div>
         <Tabs activeKey={tab} onSelect={sleutel => { if (sleutel) zetTab(sleutel) }} className="nav-tabs-clean">
-          <Tab eventKey="meldingen" title="Meldingen"><Lijst meldingen={alle.filter((m) => !beheer(m))} leeg="Geen nieuwe meldingen" gelezen={gelezen} /></Tab>
-          <Tab eventKey="server" title="Server"><Lijst meldingen={alle.filter(beheer)} leeg="Niets te melden over de server" gelezen={gelezen} /></Tab>
-          <Tab eventKey="spots" title="Spots">
+          <Tab eventKey="meldingen" title={vertaalTaal('auto.meldingen_41d1e4be')}><Lijst meldingen={alle.filter((m) => !beheer(m))} leeg="Geen nieuwe meldingen" gelezen={gelezen} /></Tab>
+          <Tab eventKey="server" title={vertaalTaal('auto.server_6d7302f2')}><Lijst meldingen={alle.filter(beheer)} leeg="Niets te melden over de server" gelezen={gelezen} /></Tab>
+          <Tab eventKey="spots" title={vertaalTaal('auto.spots_bcd2a7aa')}>
             {!spots.data?.spots.length ? <Leeg icoon="radio" tekst="Geen nieuwe spots" /> : <div className="list-group list-group-flush" style={{ maxHeight: '22rem', overflowY: 'auto' }}>
               {spots.data.spots.slice(0, 10).map(spot => <Dropdown.Item as={Link} to={`/detail/${encodeURIComponent(spot.messageId)}`} key={spot.messageId} className="list-group-item text-wrap d-flex align-items-start gap-2">
                 <img src={`/api/spots/${encodeURIComponent(spot.messageId)}/afbeelding?breedte=400`} alt="" width={32} height={46} loading="lazy" className="rounded flex-shrink-0 object-fit-cover" onError={e => { e.currentTarget.style.visibility = 'hidden' }} />
@@ -109,7 +110,7 @@ const NotificationDropdown = () => {
             </div>}
           </Tab>
         </Tabs>
-        <div className="py-2 px-3 text-end border-top"><Dropdown.Item as={Link} to={tab === 'spots' ? '/meldingen?tab=spots' : '/meldingen'} className="d-inline w-auto small">{tab === 'spots' ? 'Recente spots bekijken' : 'Alle meldingen'}</Dropdown.Item></div>
+        <div className="py-2 px-3 text-end border-top"><Dropdown.Item as={Link} to={tab === 'spots' ? "/meldingen?tab=spots" : "/meldingen"} className="d-inline w-auto small">{tab === 'spots' ? vertaalTaal('auto.recente_spots_bekijken_66ab9ae1') : vertaalTaal('auto.alle_meldingen_ec00502a')}</Dropdown.Item></div>
       </DropdownMenu>
     </Dropdown>
   )

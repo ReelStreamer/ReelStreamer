@@ -1,4 +1,5 @@
 // De glazen kaart van de template, voor aanmelden en het eerste account.
+import { vertaalTaal } from '@/taal'
 import type { FormEvent, ReactNode } from 'react'
 import { Alert, Button, Col, FormControl, FormLabel, Row } from 'react-bootstrap'
 
@@ -20,7 +21,7 @@ const AanmeldKaart = ({ titel, uitleg, knop, bezig, fout, verstuur, children }: 
           {children}
           {fout && <Alert variant="danger" className="py-2">{fout}</Alert>}
           <div className="d-grid">
-            <Button type="submit" variant="primary" size="lg" className="bg-primary bg-opacity-75" disabled={bezig}>{bezig ? 'Even wachten…' : knop}</Button>
+            <Button type="submit" variant="primary" size="lg" className="bg-primary bg-opacity-75" disabled={bezig}>{bezig ? vertaalTaal('auto.even_wachten_581fc827') : knop}</Button>
           </div>
         </form>
       </div>

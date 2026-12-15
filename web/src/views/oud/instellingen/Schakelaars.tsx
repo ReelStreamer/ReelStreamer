@@ -1,4 +1,5 @@
 // Aan/uit-schakelaars voor lijsten waarin je dingen verbergt, in drie kolommen.
+import { vertaalTaal } from '@/taal'
 import type { CSSProperties } from 'react'
 
 // Nooit meer dan drie kolommen; is er minder ruimte dan 10rem per kolom, dan komen ze onder elkaar.
@@ -15,5 +16,5 @@ export function AanUit({ sleutel, naam, verborgen, wijzig }: Keuze & { sleutel: 
 export function AllesAanUit({ sleutels, verborgen, wijzig }: Keuze & { sleutels: string[] }) {
   const allesAan = !sleutels.some(s => verborgen.includes(s))
   const zonder = verborgen.filter(v => !sleutels.includes(v))
-  return <button type="button" className="btn btn-sm btn-link py-0" onClick={() => wijzig(allesAan ? [...zonder, ...sleutels] : zonder)}>{allesAan ? 'alles uit' : 'alles aan'}</button>
+  return <button type="button" className="btn btn-sm btn-link py-0" onClick={() => wijzig(allesAan ? [...zonder, ...sleutels] : zonder)}>{allesAan ? vertaalTaal('auto.alles_uit_4d582312') : vertaalTaal('auto.alles_aan_e164dc48')}</button>
 }

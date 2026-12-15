@@ -1,4 +1,5 @@
 // Jaar kiezen uit een raster; een bereik (2005-2010) kun je typen.
+import { vertaalTaal } from '@/taal'
 import { useEffect, useState } from 'react'
 import { Button, Dropdown, Form } from 'react-bootstrap'
 
@@ -22,20 +23,20 @@ const JaarKiezer = ({ waarde, kies }: { waarde: string; kies: (jaar: string) => 
 
   return (
     <Dropdown show={open} onToggle={setOpen} autoClose="outside">
-      <Dropdown.Toggle size="sm" variant={waarde ? 'primary' : 'outline-secondary'} aria-label="Jaar kiezen">{waarde || 'Jaar'}</Dropdown.Toggle>
+      <Dropdown.Toggle size="sm" variant={waarde ? "primary" : "outline-secondary"} aria-label={vertaalTaal('auto.jaar_kiezen_d850e729')}>{waarde || 'Jaar'}</Dropdown.Toggle>
       <Dropdown.Menu className="p-2" style={{ width: '15rem' }}>
         <div className="d-flex align-items-center justify-content-between mb-2">
-          <Button size="sm" variant="outline-secondary" aria-label="Eerdere jaren" disabled={jaren[0] <= 1900} onClick={() => setBlad(blad + 1)}>‹</Button>
+          <Button size="sm" variant="outline-secondary" aria-label={vertaalTaal('auto.eerdere_jaren_e5aa68fb')} disabled={jaren[0] <= 1900} onClick={() => setBlad(blad + 1)}>‹</Button>
           <span className="small fw-bold">{jaren[0]} – {eind}</span>
-          <Button size="sm" variant="outline-secondary" aria-label="Latere jaren" disabled={blad === 0} onClick={() => setBlad(blad - 1)}>›</Button>
+          <Button size="sm" variant="outline-secondary" aria-label={vertaalTaal('auto.latere_jaren_9dd33326')} disabled={blad === 0} onClick={() => setBlad(blad - 1)}>›</Button>
         </div>
         <div className="d-grid gap-1 mb-2" style={{ gridTemplateColumns: 'repeat(3, 1fr)' }}>
-          {jaren.map((j) => <Button key={j} size="sm" variant={waarde === String(j) ? 'primary' : 'outline-secondary'} aria-pressed={waarde === String(j)} onClick={() => neem(String(j))}>{j}</Button>)}
+          {jaren.map((j) => <Button key={j} size="sm" variant={waarde === String(j) ? "primary" : "outline-secondary"} aria-pressed={waarde === String(j)} onClick={() => neem(String(j))}>{j}</Button>)}
         </div>
         <Form onSubmit={(e) => { e.preventDefault(); neem(tekst.trim()) }}>
-          <Form.Control size="sm" aria-label="Jaar of jaarbereik" placeholder="Bereik, bijv. 2005-2010" value={tekst} onChange={(e) => setTekst(e.target.value)} />
+          <Form.Control size="sm" aria-label={vertaalTaal('auto.jaar_of_jaarbereik_97a9d1fa')} placeholder={vertaalTaal('auto.bereik_bijv_2005_2010_80193365')} value={tekst} onChange={(e) => setTekst(e.target.value)} />
         </Form>
-        {waarde && <Button size="sm" variant="link" className="p-0 mt-2" onClick={() => neem('')}>Alle jaren</Button>}
+        {waarde && <Button size="sm" variant="link" className="p-0 mt-2" onClick={() => neem('')}>{vertaalTaal('auto.alle_jaren_0b7299ad')}</Button>}
       </Dropdown.Menu>
     </Dropdown>
   )

@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert } from 'react-bootstrap'
 import { haal } from '@/api/client'
@@ -12,11 +13,11 @@ const UREN = Array.from({ length: 24 }, (_, u) => u)
 /** Alles wat de server herhaaldelijk doet, met aan/uit, de uren, nu starten en stoppen. */
 export default function TakenPaneel() {
   const q = useQuery({ queryKey: sleutel, queryFn: () => haal<Taak[]>('/api/instellingen/taken'), retry: false, refetchInterval: 3000 })
-  if (q.isError) return <Alert variant="danger">De taken konden niet worden geladen.</Alert>
+  if (q.isError) return <Alert variant="danger">{vertaalTaal('auto.de_taken_konden_niet_worden_geladen_89158e19')}</Alert>
   if (!Array.isArray(q.data)) return null
   return <div className="mt-4">
-    <h3 className="h6">Geplande taken</h3>
-    <p className="small text-muted">Van en tot gelijk = de hele dag. Stoppen geldt tot je weer op starten klikt of de server herstart.</p>
+    <h3 className="h6">{vertaalTaal('auto.geplande_taken_717fd702')}</h3>
+    <p className="small text-muted">{vertaalTaal('auto.van_en_tot_gelijk_de_hele_dag_stoppen_geldt_tot_je_w_939964e7')}</p>
     <ul className="list-group">{q.data.map(t => <Rij key={t.id} taak={t} />)}</ul>
   </div>
 }
@@ -40,7 +41,7 @@ function Rij({ taak }: { taak: Taak }) {
     body: JSON.stringify({ aan: taak.aan, vanUur: taak.vanUur, totUur: taak.totUur, ...w }),
   }])
   const uur = (label: string, waarde: number, veld: 'vanUur' | 'totUur') =>
-    <select className="form-select form-select-sm w-auto" aria-label={`${label} uur van ${taak.naam}`} value={waarde} onChange={e => zet({ [veld]: Number(e.target.value) })}>
+    <select className="form-select form-select-sm w-auto" aria-label={vertaalTaal('auto.label_uur_van_naam_791f6b77', { label: label, naam: taak.naam })} value={waarde} onChange={e => zet({ [veld]: Number(e.target.value) })}>
       {UREN.map(u => <option key={u} value={u}>{u}:00</option>)}
     </select>
 
@@ -51,9 +52,9 @@ function Rij({ taak }: { taak: Taak }) {
       <div className="small text-muted">{stand(taak)}</div>
       {(taak.fout || doe.error) && <div className="small text-danger" role="alert">{taak.fout ?? doe.error?.message}</div>}
     </div>
-    {uur('Van', taak.vanUur, 'vanUur')}<span className="small">tot</span>{uur('Tot', taak.totUur, 'totUur')}
+    {uur('Van', taak.vanUur, 'vanUur')}<span className="small">{vertaalTaal('auto.tot_a310d5f0')}</span>{uur('Tot', taak.totUur, 'totUur')}
     {taak.bezig
-      ? <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => doe.mutate(['/stop', { method: 'POST' }])}>Stoppen</button>
-      : <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => doe.mutate(['/start', { method: 'POST' }])}>Nu starten</button>}
+      ? <button type="button" className="btn btn-sm btn-outline-danger" onClick={() => doe.mutate(['/stop', { method: 'POST' }])}>{vertaalTaal('auto.stoppen_7c3f0a30')}</button>
+      : <button type="button" className="btn btn-sm btn-outline-primary" onClick={() => doe.mutate(['/start', { method: 'POST' }])}>{vertaalTaal('auto.nu_starten_b13c11db')}</button>}
   </li>
 }

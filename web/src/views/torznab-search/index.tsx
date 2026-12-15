@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useState, type CSSProperties, type FormEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { Link, useNavigate, useSearchParams } from 'react-router'
@@ -96,35 +97,35 @@ export default function TorznabSearchPagina() {
       speler={torrent && <Card body className="mb-3">
         <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
           <Card.Title className="mb-0">{torrent.titel}</Card.Title>
-          <Button size="sm" variant="outline-secondary" disabled={stop.isPending} onClick={() => stop.mutate(torrent.hash)}>Stream stoppen</Button>
+          <Button size="sm" variant="outline-secondary" disabled={stop.isPending} onClick={() => stop.mutate(torrent.hash)}>{vertaalTaal('auto.stream_stoppen_be5935da')}</Button>
         </div>
-        {torrent.bestanden.length > 1 && <Form.Select className="mb-3" aria-label="Torrentbestand" value={bestand} onChange={e => zetBestand(Number(e.target.value))}>
+        {torrent.bestanden.length > 1 && <Form.Select className="mb-3" aria-label={vertaalTaal('auto.torrentbestand_fd763410')} value={bestand} onChange={e => zetBestand(Number(e.target.value))}>
           {torrent.bestanden.map(f => <option key={f.index} value={f.index}>{f.naam} · {torrentGrootte(f.grootte)}</option>)}
         </Form.Select>}
         {torrent.bestanden.length > 0
           ? <TorrentVideo key={streamUrl} bron={streamUrl} />
-          : <Alert variant="info">De torrent bevat nog geen bestanden of heeft geen metadata teruggegeven.</Alert>}
+          : <Alert variant="info">{vertaalTaal('auto.de_torrent_bevat_nog_geen_bestanden_of_heeft_geen_me_7cdb98be')}</Alert>}
       </Card>}
     />
   }
 
   return (
     <div className="content-wrapper">
-      <PageMeta title="TorznabSearch" />
+      <PageMeta title={vertaalTaal('auto.torznabsearch_8f89ab2d')} />
       <div className="d-flex flex-wrap align-items-baseline gap-3 mb-3">
-        <h1 className="subheader-title mb-0">TorznabSearch</h1>
-        {zoek.data && <span className="text-muted">{resultaten.length.toLocaleString('nl-NL')} resultaten</span>}
+        <h1 className="subheader-title mb-0">{vertaalTaal('auto.torznabsearch_8f89ab2d')}</h1>
+        {zoek.data && <span className="text-muted">{resultaten.length.toLocaleString('nl-NL')} {vertaalTaal('auto.resultaten_ab3bf0d6')}</span>}
       </div>
       <Form className="d-flex gap-2 mb-3" onSubmit={zoekOpTitel} key={gezocht}>
-        <Form.Control type="search" name="tekst" aria-label="Zoekterm" placeholder="Film, serie of andere titel" defaultValue={gezocht} minLength={2} maxLength={200} required />
-        <Button type="submit" disabled={zoek.isFetching}>Zoeken</Button>
+        <Form.Control type="search" name="tekst" aria-label={vertaalTaal('auto.zoekterm_62debdb4')} placeholder={vertaalTaal('auto.film_serie_of_andere_titel_a10c9e4f')} defaultValue={gezocht} minLength={2} maxLength={200} required />
+        <Button type="submit" disabled={zoek.isFetching}>{vertaalTaal('auto.zoeken_23d150c5')}</Button>
       </Form>
-      {streamer.data === false && <Alert variant="info">Installeer en start de plugin TorrReelStreamer om torrents af te spelen.</Alert>}
+      {streamer.data === false && <Alert variant="info">{vertaalTaal('auto.installeer_en_start_de_plugin_torrreelstreamer_om_to_142fa679')}</Alert>}
       {zoek.error && <Alert variant="danger">{zoek.error.message}</Alert>}
       {zoek.data?.fouten.map(melding => <Alert key={melding} variant="warning">{melding}</Alert>)}
-      {zoek.isFetching && <Spinner animation="border" size="sm" role="status" aria-label="Torrents zoeken" />}
-      {detail && !zoek.isFetching && !zoek.error && <Alert variant="warning">Torrent niet gevonden. <Link to={terug}>Terug naar de resultaten</Link></Alert>}
-      {zoek.data && resultaten.length === 0 && <Card body>Geen resultaten gevonden.</Card>}
+      {zoek.isFetching && <Spinner animation="border" size="sm" role="status" aria-label={vertaalTaal('auto.torrents_zoeken_7ee1bf6a')} />}
+      {detail && !zoek.isFetching && !zoek.error && <Alert variant="warning">{vertaalTaal('auto.torrent_niet_gevonden_12f15c73')} <Link to={terug}>{vertaalTaal('auto.terug_naar_de_resultaten_b903596c')}</Link></Alert>}
+      {zoek.data && resultaten.length === 0 && <Card body>{vertaalTaal('auto.geen_resultaten_gevonden_f33c6cb9')}</Card>}
       <div className="spotwand" style={{ '--hoogte': '22rem' } as CSSProperties}>
         {resultaten.map((t, index) => {
           const adres = torrentDetailAdres(gezocht, resultaten, index)

@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { api } from '../../../api/client'
 import type { PluginStatus, SpotSyncStatus, Uitslag, VideoOmzettingStatus } from '../../../api/typen'
@@ -17,15 +18,15 @@ export function ServerStatus() {
     refetchInterval: 30_000,
   })
   const uitslagen = useQuery({ queryKey: ['beschikbaarheid-lijst'], queryFn: api.beschikbaarheidLijst, retry: false, refetchInterval: 60_000 })
-  const serverLabel = isPending ? <span className={styles.status}>Server: verbinden…</span>
-    : isError || data.status !== 'ok' ? <span className={`${styles.status} ${styles.fout}`}>Server: niet bereikbaar</span>
-      : <span className={`${styles.status} ${styles.ok}`}>Server: ok (v{data.versie})</span>
+  const serverLabel = isPending ? <span className={styles.status}>{vertaalTaal('auto.server_verbinden_7213a979')}</span>
+    : isError || data.status !== 'ok' ? <span className={`${styles.status} ${styles.fout}`}>{vertaalTaal('auto.server_niet_bereikbaar_e21c341e')}</span>
+      : <span className={`${styles.status} ${styles.ok}`}>{vertaalTaal('auto.server_ok_v_3d750b3c')}{data.versie})</span>
   return <div className={styles.wrap}>
     {serverLabel}
     {Boolean(uitslagen.data?.length) && <details className={styles.overzicht}>
-      <summary>Usenet: {uitslagen.data!.length} uitslagen</summary>
+      <summary>{vertaalTaal('auto.usenet_487f39ff')} {uitslagen.data!.length} {vertaalTaal('auto.uitslagen_d92242e9')}</summary>
       <ul>{uitslagen.data!.slice(0, 10).map(r => <li key={r.nzbId}>
-        <a href={`#/nzb/${encodeURIComponent(r.nzbId)}`}>{r.compleet ? 'Compleet' : `${r.percentage.toLocaleString('nl-NL', { maximumFractionDigits: 1 })}%`} · {r.ontbrekend} ontbrekend</a>
+        <a href={`#/nzb/${encodeURIComponent(r.nzbId)}`}>{r.compleet ? vertaalTaal('auto.compleet_4db4e46c') : vertaalTaal('auto.waarde1_a377a87f', { waarde1: r.percentage.toLocaleString('nl-NL', { maximumFractionDigits: 1 }) })} · {r.ontbrekend} {vertaalTaal('auto.ontbrekend_474724a9')}</a>
       </li>)}</ul>
     </details>}
   </div>
@@ -37,7 +38,7 @@ const kaartQuery = { refetchInterval: interval, refetchOnWindowFocus: true, retr
 function Paneel({ titel, laden, fout, children }: { titel: string; laden: boolean; fout: boolean; children: React.ReactNode }) {
   return <ComponentCard title={<h2>{titel}</h2>} toolbox zonderSluiten>
     <div className="panel-content" aria-label={titel}>
-      {laden ? <p role="status" className="mb-0">Laden…</p> : fout ? <Alert variant="danger" className="mb-0">Gegevens konden niet worden geladen.</Alert> : children}
+      {laden ? <p role="status" className="mb-0">{vertaalTaal('auto.laden_76b3f051')}</p> : fout ? <Alert variant="danger" className="mb-0">{vertaalTaal('auto.gegevens_konden_niet_worden_geladen_82423e5f')}</Alert> : children}
     </div>
   </ComponentCard>
 }
@@ -59,56 +60,56 @@ export function StatusOverzicht() {
   const uitslagen = [...(beschikbaarheid.data ?? [])].sort((a, b) => Date.parse(b.wanneer) - Date.parse(a.wanneer)).slice(0, 10)
 
   return <main className={instellingenStijl.scherm}>
-    <ComponentCard title={<h2>Server status <span className="fw-300"><i>Hoe draait alles</i></span></h2>} toolbox zonderSluiten>
+    <ComponentCard title={<h2>{vertaalTaal('auto.server_status_df6cf078')} <span className="fw-300"><i>{vertaalTaal('auto.hoe_draait_alles_92b50b33')}</i></span></h2>} toolbox zonderSluiten>
       <div className="panel-content">
         <div className={`alert alert-success border-0 border-start border-4 border-success bg-success bg-opacity-10 text-body ${instellingenStijl.intro}`}>
-          <p className="mb-1">Hier zie je of de server, het ophalen van spots, de plugins en de Usenet-controles goed werken, hoeveel er is gedownload en verstuurd, en wat de server meldt. De gegevens verversen elke 30 seconden.</p>
-          <p className="mb-0"><strong>Waarom:</strong> als iets niet werkt, zie je hier snel welk onderdeel het is.</p>
+          <p className="mb-1">{vertaalTaal('auto.hier_zie_je_of_de_server_het_ophalen_van_spots_de_pl_e64febac')}</p>
+          <p className="mb-0"><strong>{vertaalTaal('auto.waarom_fc221aa4')}</strong> {vertaalTaal('auto.als_iets_niet_werkt_zie_je_hier_snel_welk_onderdeel__47527f20')}</p>
         </div>
         <Verplaatsbaar opslag="status-panelen" blokken={{
           server: <Paneel titel="Server" laden={server.isPending} fout={server.isError}>
-            <p className="mb-1"><Badge bg={server.data?.status === 'ok' ? 'success' : 'danger'}>{server.data?.status === 'ok' ? 'Gezond' : 'Niet bereikbaar'}</Badge></p>
-            {server.data?.versie && <p className="mb-0">Versie {server.data.versie}</p>}
+            <p className="mb-1"><Badge bg={server.data?.status === 'ok' ? "success" : "danger"}>{server.data?.status === 'ok' ? vertaalTaal('auto.gezond_78d24380') : vertaalTaal('auto.niet_bereikbaar_7c669555')}</Badge></p>
+            {server.data?.versie && <p className="mb-0">{vertaalTaal('auto.versie_d2c6c3e1')} {server.data.versie}</p>}
           </Paneel>,
           video: <Paneel titel="Video-omzetting" laden={video.isPending} fout={video.isError}>
-            {!video.data?.bericht ? <p className="mb-0">Nog geen omzetting geregistreerd.</p> : <>
+            {!video.data?.bericht ? <p className="mb-0">{vertaalTaal('auto.nog_geen_omzetting_geregistreerd_af042ed1')}</p> : <>
               <p className="mb-1 text-break">{video.data.bericht}</p>
-              <p className="mb-0 text-muted">Laatst geregistreerd: {datum(video.data.wanneer)}</p>
+              <p className="mb-0 text-muted">{vertaalTaal('auto.laatst_geregistreerd_452edfae')} {datum(video.data.wanneer)}</p>
             </>}
           </Paneel>,
           spots: <Paneel titel="Spots" laden={spots.isPending} fout={spots.isError}>
-            <p className="mb-1"><strong>{spots.data?.spots.toLocaleString('nl-NL') ?? 0}</strong> spots</p>
-            <p className="text-muted">{spots.data?.bezig ? 'Synchronisatie bezig…' : datum(spots.data?.laatsteRonde ?? null)}</p>
+            <p className="mb-1"><strong>{spots.data?.spots.toLocaleString('nl-NL') ?? 0}</strong> {vertaalTaal('auto.spots_3062580a')}</p>
+            <p className="text-muted">{spots.data?.bezig ? vertaalTaal('auto.synchronisatie_bezig_bb8f48e7') : datum(spots.data?.laatsteRonde ?? null)}</p>
             {spots.data?.fout && <Alert variant="danger">{spots.data.fout}</Alert>}
             <Button size="sm" onClick={() => synchroniseren.mutate()} disabled={spots.data?.bezig || synchroniseren.isPending}>
-              {synchroniseren.isPending ? 'Starten…' : 'Nu synchroniseren'}
+              {synchroniseren.isPending ? vertaalTaal('auto.starten_ba711b52') : vertaalTaal('auto.nu_synchroniseren_aad9df08')}
             </Button>
-            {synchroniseren.isError && <Alert variant="danger" className="mt-2 mb-0">Synchroniseren is niet gestart.</Alert>}
+            {synchroniseren.isError && <Alert variant="danger" className="mt-2 mb-0">{vertaalTaal('auto.synchroniseren_is_niet_gestart_0066a679')}</Alert>}
           </Paneel>,
           plugins: <Paneel titel="Plugins" laden={plugins.isPending} fout={plugins.isError}>
-            {!plugins.data?.length ? <p>Geen plugins geïnstalleerd.</p> : <Table responsive className="align-middle">
-              <thead><tr><th>Plugin</th><th>Status</th><th className="text-end">Herstarts</th></tr></thead>
+            {!plugins.data?.length ? <p>{vertaalTaal('auto.geen_plugins_geinstalleerd_0af2d3db')}</p> : <Table responsive className="align-middle">
+              <thead><tr><th>{vertaalTaal('auto.plugin_038fdf9a')}</th><th>{vertaalTaal('auto.status_005ef20f')}</th><th className="text-end">{vertaalTaal('auto.herstarts_79aa9ca9')}</th></tr></thead>
               <tbody>{plugins.data.map(plugin => <tr key={plugin.id}>
                 <td className="text-break">{plugin.id}</td>
-                <td><Badge bg={plugin.draait ? 'success' : plugin.fout ? 'danger' : 'secondary'}>{plugin.draait ? 'Draait' : plugin.fout ? 'Fout' : 'Gestopt'}</Badge>{!plugin.draait && plugin.fout && <div className="small text-danger text-break">{plugin.fout}</div>}</td>
+                <td><Badge bg={plugin.draait ? "success" : plugin.fout ? "danger" : "secondary"}>{plugin.draait ? vertaalTaal('auto.draait_60206e80') : plugin.fout ? vertaalTaal('auto.fout_a9963853') : vertaalTaal('auto.gestopt_14b90487')}</Badge>{!plugin.draait && plugin.fout && <div className="small text-danger text-break">{plugin.fout}</div>}</td>
                 <td className="text-end">{plugin.herstarts}</td>
               </tr>)}</tbody>
             </Table>}
-            <a href="#/plugins">Pluginbeheer openen</a>
+            <a href="#/plugins">{vertaalTaal('auto.pluginbeheer_openen_becb1006')}</a>
           </Paneel>,
           usenet: <Paneel titel="Usenet-check" laden={beschikbaarheid.isPending} fout={beschikbaarheid.isError}>
-            {!uitslagen.length ? <p className="mb-0">Nog geen controles uitgevoerd.</p> : <Table hover responsive className="align-middle mb-0">
-              <thead><tr><th>Uitslag</th><th className="text-end">Ontbrekend</th><th>Gecontroleerd</th></tr></thead>
+            {!uitslagen.length ? <p className="mb-0">{vertaalTaal('auto.nog_geen_controles_uitgevoerd_370f522b')}</p> : <Table hover responsive className="align-middle mb-0">
+              <thead><tr><th>{vertaalTaal('auto.uitslag_ce587b6a')}</th><th className="text-end">{vertaalTaal('auto.ontbrekend_31c48ac9')}</th><th>{vertaalTaal('auto.gecontroleerd_e01ce306')}</th></tr></thead>
               <tbody>{uitslagen.map(r => <tr key={r.nzbId}>
-                <td><a href={`#/nzb/${encodeURIComponent(r.nzbId)}`}><Badge bg={r.compleet ? 'success' : 'warning'} text={r.compleet ? undefined : 'dark'}>{r.compleet ? 'Compleet' : `${r.percentage.toLocaleString('nl-NL', { maximumFractionDigits: 1 })}%`}</Badge></a></td>
+                <td><a href={`#/nzb/${encodeURIComponent(r.nzbId)}`}><Badge bg={r.compleet ? "success" : "warning"} text={r.compleet ? undefined : "dark"}>{r.compleet ? vertaalTaal('auto.compleet_4db4e46c') : vertaalTaal('auto.waarde1_a377a87f', { waarde1: r.percentage.toLocaleString('nl-NL', { maximumFractionDigits: 1 }) })}</Badge></a></td>
                 <td className="text-end">{r.ontbrekend}</td>
                 <td className="text-nowrap">{datum(r.wanneer)}</td>
               </tr>)}</tbody>
             </Table>}
           </Paneel>,
-          verkeer: <ComponentCard title={<h2>Live verkeer van ReelStreamer</h2>} toolbox zonderSluiten>
+          verkeer: <ComponentCard title={<h2>{vertaalTaal('auto.live_verkeer_van_reelstreamer_a60e7fdf')}</h2>} toolbox zonderSluiten>
           <div className="panel-content">
-            <p className="text-muted">Download van Usenet en upload van streams en bestanden. Elke twee seconden bijgewerkt.</p>
+            <p className="text-muted">{vertaalTaal('auto.download_van_usenet_en_upload_van_streams_en_bestand_cfa46978')}</p>
             <LiveVerkeer />
           </div>
         </ComponentCard>,

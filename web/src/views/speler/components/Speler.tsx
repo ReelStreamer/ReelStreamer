@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useCallback, useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Dropdown } from 'react-bootstrap'
@@ -226,7 +227,7 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
     if (gedownload) {
       // Eerst vanaf schijf omzetten; lukt dat ook niet, dan pas een melding.
       if (!downloadOmgezet) { setFout(''); setMp4Start(0); setDownloadOmgezet(true); return }
-      setFout('De gedownloade video kan niet worden afgespeeld — gebruik Open in VLC.'); setLaden(false); return
+      setFout(vertaalTaal('auto.de_gedownloade_video_kan_niet_worden_afgespeeld_gebr_f672c6b2')); setLaden(false); return
     }
     try {
       const r = await fetch(url, omgezet ? {} : { headers: { Range: 'bytes=0-0' } })
@@ -237,7 +238,7 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
         setMp4Start(0)
       } else if (omgezet && r.ok) {
         await r.body?.cancel()
-        setFout('De omgezette video kon niet worden afgespeeld — gebruik Open in VLC.')
+        setFout(vertaalTaal('auto.de_omgezette_video_kon_niet_worden_afgespeeld_gebrui_dc001407'))
       } else {
         const d = await r.json() as StreamMelding
         if (d.wachtwoordNodig) {
@@ -245,7 +246,7 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
           setFout(d.melding || 'Dit archief heeft een wachtwoord.')
           setWachtwoordInvoer('')
         } else if (r.status === 501) {
-          setFout('ffmpeg ontbreekt op de server — gebruik Open in VLC.')
+          setFout(vertaalTaal('auto.ffmpeg_ontbreekt_op_de_server_gebruik_open_in_vlc_c56c943e'))
         } else {
           setFout(d.melding || 'Je browser kan dit formaat niet afspelen — gebruik Open in VLC.')
           // Niet te streamen (gecomprimeerd, 7z, ZIP): meteen eerst downloaden, daarna speelt hij vanzelf.
@@ -254,7 +255,7 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
           if (!omgezet && r.status === 409 && !status.data && !starten.isPending) { setReden(d.melding || ''); setFout(''); starten.mutate(wachtwoord || undefined) }
         }
       }
-    } catch { setFout('Je browser kan dit formaat niet afspelen — gebruik Open in VLC.') }
+    } catch { setFout(vertaalTaal('auto.je_browser_kan_dit_formaat_niet_afspelen_gebruik_ope_260121d0')) }
     setLaden(false)
   }
   const probeerWachtwoord = (e: FormEvent<HTMLFormElement>) => {
@@ -335,8 +336,8 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
   })
   }
   const kopieer = () => metAdres(async adres => {
-    try { await navigator.clipboard.writeText(adres); setFout('Gekopieerd') }
-    catch { setFout('Kopiëren is niet beschikbaar in deze browser.') }
+    try { await navigator.clipboard.writeText(adres); setFout(vertaalTaal('auto.gekopieerd_eb9c4e58')) }
+    catch { setFout(vertaalTaal('auto.kopieren_is_niet_beschikbaar_in_deze_browser_8f8f4714')) }
   })
   const gb = (bytes: number) => (bytes / 1024 ** 3).toLocaleString('nl-NL', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
   const titel = naam ? naam : context?.titel ? `${context.titel}${context.jaar ? ` (${context.jaar})` : ''}` : nzbInfo?.titel ?? nzbInfo?.bestanden[0]?.naam ?? 'Afspelen'
@@ -355,73 +356,73 @@ export function Speler({ releaseId, standalone = false, context, bestand, poster
     }),
   } as CSSProperties
 
-  return <div className={styles.scherm} style={spelerMaat} data-bs-theme="dark" role="dialog" aria-modal="true" aria-label="Videospeler">
+  return <div className={styles.scherm} style={spelerMaat} data-bs-theme="dark" role="dialog" aria-modal="true" aria-label={vertaalTaal('auto.videospeler_a6531f49')}>
     <header className={styles.kop}>
       <span className={styles.titel}>{titel}</span>
-      {ondertitels.length > 0 && <select className={styles.knop} aria-label="Ondertitels" value={ondertitelKeuze} onChange={e => kiesOndertitel(e.target.value)}>
-        <option value="uit">CC · Uit</option>
-        {ondertitels.map(ondertitel => <option key={ondertitel.id} value={ondertitel.id}>CC · {ondertitel.label}</option>)}
+      {ondertitels.length > 0 && <select className={styles.knop} aria-label={vertaalTaal('auto.ondertitels_e0f24a36')} value={ondertitelKeuze} onChange={e => kiesOndertitel(e.target.value)}>
+        <option value="uit">{vertaalTaal('auto.cc_uit_551e7014')}</option>
+        {ondertitels.map(ondertitel => <option key={ondertitel.id} value={ondertitel.id}>{vertaalTaal('auto.cc_2cd0228a')} {ondertitel.label}</option>)}
       </select>}
-      {converteert && <div className="btn-group btn-group-sm" aria-label="Zoekpositie" title="Omgezet voor de browser">
-        <button className="btn btn-secondary" onClick={() => verspring(-30)}>−30 s</button>
-        <button className="btn btn-secondary" onClick={() => verspring(30)}>+30 s</button>
-        <button className="btn btn-secondary" onClick={() => verspring(300)}>+5 min</button>
+      {converteert && <div className="btn-group btn-group-sm" aria-label={vertaalTaal('auto.zoekpositie_1b0c8307')} title={vertaalTaal('auto.omgezet_voor_de_browser_3fb16519')}>
+        <button className="btn btn-secondary" onClick={() => verspring(-30)}>{vertaalTaal('auto.30_s_8caa9093')}</button>
+        <button className="btn btn-secondary" onClick={() => verspring(30)}>{vertaalTaal('auto.30_s_ab07b150')}</button>
+        <button className="btn btn-secondary" onClick={() => verspring(300)}>{vertaalTaal('auto.5_min_95a82b91')}</button>
       </div>}
       <Dropdown align="end">
-        <Dropdown.Toggle as="button" className={styles.knop} aria-label="Meer opties">Meer</Dropdown.Toggle>
+        <Dropdown.Toggle as="button" className={styles.knop} aria-label={vertaalTaal('auto.meer_opties_666f5bf0')}>{vertaalTaal('auto.meer_f1b4a69c')}</Dropdown.Toggle>
         <Dropdown.Menu>
-          {spelers.map(speler => <Dropdown.Item key={speler.id} onClick={() => openIn(speler)}>{speler.id === 'm3u' ? speler.naam : `Open in ${speler.naam}`}</Dropdown.Item>)}
-          <Dropdown.Item onClick={kopieer}>Kopieer streamadres</Dropdown.Item>
-          {!standalone && <Dropdown.Item onClick={() => openLos(true)}>Nieuw venster</Dropdown.Item>}
-          {!standalone && <Dropdown.Item onClick={() => openLos(false)}>Nieuw tabblad</Dropdown.Item>}
-          {onlinePlugin && <Dropdown.Item onClick={() => { setOnlineFout(''); onlineZoeken.mutate() }} disabled={onlineZoeken.isPending}>{onlineZoeken.isPending ? 'Online zoeken…' : 'Ondertitels online zoeken'}</Dropdown.Item>}
-          {(gedownload || status.data?.fase === 'fout' || downloadLoopt) && <Dropdown.Item className="text-danger" onClick={() => verwijderen.mutate()} disabled={verwijderen.isPending}>{downloadLoopt ? 'Download stoppen' : 'Download verwijderen'}</Dropdown.Item>}
+          {spelers.map(speler => <Dropdown.Item key={speler.id} onClick={() => openIn(speler)}>{speler.id === 'm3u' ? speler.naam : vertaalTaal('auto.open_in_naam_92f65069', { naam: speler.naam })}</Dropdown.Item>)}
+          <Dropdown.Item onClick={kopieer}>{vertaalTaal('auto.kopieer_streamadres_20ab0511')}</Dropdown.Item>
+          {!standalone && <Dropdown.Item onClick={() => openLos(true)}>{vertaalTaal('auto.nieuw_venster_c80b4316')}</Dropdown.Item>}
+          {!standalone && <Dropdown.Item onClick={() => openLos(false)}>{vertaalTaal('auto.nieuw_tabblad_340e764b')}</Dropdown.Item>}
+          {onlinePlugin && <Dropdown.Item onClick={() => { setOnlineFout(''); onlineZoeken.mutate() }} disabled={onlineZoeken.isPending}>{onlineZoeken.isPending ? vertaalTaal('auto.online_zoeken_d2b7dc4c') : vertaalTaal('auto.ondertitels_online_zoeken_6a4b50b3')}</Dropdown.Item>}
+          {(gedownload || status.data?.fase === 'fout' || downloadLoopt) && <Dropdown.Item className="text-danger" onClick={() => verwijderen.mutate()} disabled={verwijderen.isPending}>{downloadLoopt ? vertaalTaal('auto.download_stoppen_10c046ae') : vertaalTaal('auto.download_verwijderen_f4399aa6')}</Dropdown.Item>}
         </Dropdown.Menu>
       </Dropdown>
-      <button className={styles.knop} onClick={sluit}>✕ Sluiten</button>
+      <button className={styles.knop} onClick={sluit}>{vertaalTaal('auto.sluiten_dea9c854')}</button>
     </header>
 
-    {externTip && <p className={styles.melding} role="status">Open het gedownloade .m3u-bestand om de speler te starten. Lukt dat niet, kopieer dan het adres en plak het in VLC → Media → Netwerkstream openen.</p>}
-    {fout === 'Gekopieerd' && <p className={styles.melding} role="status">Gekopieerd</p>}
-    {onlineFout && <p className={styles.melding} role="alert">{onlineFout} {onlineFout.startsWith('Ondertitelplugin') && <a href="#/plugins">Naar plugins</a>}</p>}
-    {onlineResultaten.length > 0 && <div className={`list-group ${styles.resultaten}`} aria-label="Online ondertitelresultaten">
-      {onlineResultaten.map((resultaat, index) => <button key={resultaat.id} type="button" className={`list-group-item list-group-item-action py-1 ${onlineGeselecteerd?.id === resultaat.id ? 'active' : ''}`} aria-pressed={onlineGeselecteerd?.id === resultaat.id} onClick={() => { setOnlineGeselecteerd(resultaat); setOnlineActief(true) }}>
-        {resultaat.taal} · {resultaat.naam} · {resultaat.downloads.toLocaleString('nl-NL')} downloads
-        {resultaat.hashKlopt && <span className="badge bg-success ms-2">past precies</span>}{resultaat.slechthorend && <span className="badge bg-secondary ms-2">SDH</span>}
-        {index === 0 && <span className="badge bg-primary ms-2">Beste match</span>}
+    {externTip && <p className={styles.melding} role="status">{vertaalTaal('auto.open_het_gedownloade_m3u_bestand_om_de_speler_te_sta_a11e49ac')}</p>}
+    {fout === 'Gekopieerd' && <p className={styles.melding} role="status">{vertaalTaal('auto.gekopieerd_eb9c4e58')}</p>}
+    {onlineFout && <p className={styles.melding} role="alert">{onlineFout} {onlineFout.startsWith('Ondertitelplugin') && <a href="#/plugins">{vertaalTaal('auto.naar_plugins_4b68af07')}</a>}</p>}
+    {onlineResultaten.length > 0 && <div className={`list-group ${styles.resultaten}`} aria-label={vertaalTaal('auto.online_ondertitelresultaten_758c3b59')}>
+      {onlineResultaten.map((resultaat, index) => <button key={resultaat.id} type="button" className={`list-group-item list-group-item-action py-1 ${onlineGeselecteerd?.id === resultaat.id ? "active" : ''}`} aria-pressed={onlineGeselecteerd?.id === resultaat.id} onClick={() => { setOnlineGeselecteerd(resultaat); setOnlineActief(true) }}>
+        {resultaat.taal} · {resultaat.naam} · {resultaat.downloads.toLocaleString('nl-NL')} {vertaalTaal('auto.downloads_bab2a23e')}
+        {resultaat.hashKlopt && <span className="badge bg-success ms-2">{vertaalTaal('auto.past_precies_0ccaf6d4')}</span>}{resultaat.slechthorend && <span className="badge bg-secondary ms-2">{vertaalTaal('auto.sdh_1eff022e')}</span>}
+        {index === 0 && <span className="badge bg-primary ms-2">{vertaalTaal('auto.beste_match_895299b3')}</span>}
       </button>)}
     </div>}
 
     <main className={styles.vlak}>
       {anders && nzbInfo && <div className={styles.andersoortig}>
-        <h2>{anders === 'boek' ? 'Dit is geen film maar een boek' : 'Dit is geen film maar muziek'}</h2>
+        <h2>{anders === 'boek' ? vertaalTaal('auto.dit_is_geen_film_maar_een_boek_1c954dcd') : vertaalTaal('auto.dit_is_geen_film_maar_muziek_22b69ef1')}</h2>
         {anders === 'boek' ? <Boeken nzb={nzbInfo} hoes={poster ?? ''} laden={false} mislukt={false} /> : <Muziek nzb={nzbInfo} hoes={poster ?? ''} laden={false} mislukt={false} />}
       </div>}
       {!anders && !geenVideo && !trailerActief && <video ref={koppelVideo} key={url} className={styles.video} src={url} controls autoPlay={!bufferSeconden} preload="auto" onCanPlay={() => { setLaden(false); if (wachtwoordIngevoerd) setWachtwoordIngevoerd(false) }} onError={() => void videoFout()}>
         {ondertitels.map(ondertitel => <track ref={verschuifOndertitels(verschuiving)} key={ondertitel.id} kind="subtitles" src={api.ondertitelUrl(releaseId, ondertitel)} srcLang={ondertitel.taal ?? undefined} label={ondertitel.label} default={ondertitelKeuze === ondertitel.id} />)}
-        {onlineGeselecteerd && <track ref={verschuifOndertitels(verschuiving)} key={`online-${onlineGeselecteerd.id}`} kind="subtitles" src={api.onlineOndertitelUrl(onlineGeselecteerd.id)} srcLang={onlineGeselecteerd.taal} label={`${onlineGeselecteerd.taal} · ${onlineGeselecteerd.naam}`} default={onlineActief} />}
+        {onlineGeselecteerd && <track ref={verschuifOndertitels(verschuiving)} key={`online-${onlineGeselecteerd.id}`} kind="subtitles" src={api.onlineOndertitelUrl(onlineGeselecteerd.id)} srcLang={onlineGeselecteerd.taal} label={vertaalTaal('auto.taal_naam_8f4d4ef7', { taal: onlineGeselecteerd.taal, naam: onlineGeselecteerd.naam })} default={onlineActief} />}
       </video>}
       <BufferWachter video={videoElement} seconden={bufferSeconden} slim={bufferSlim} />
 
       {!anders && voorbereiden && <Voorbereiden titel={titel} poster={poster} status={status.data ?? null} reden={reden} laden={laden && !geenVideo} stil={mislukt || Boolean(fout && fout !== 'Gekopieerd')} releaseId={releaseId} tmdbId={context?.tmdb} trailersAan={trailerPlugin} onTrailerActief={setTrailerActief}>
         {vraagWachtwoord && <form onSubmit={probeerWachtwoord} className="mb-3">
-          <label className="form-label" htmlFor="rar-wachtwoord">Dit archief heeft een wachtwoord. Vul het in om opnieuw te proberen.</label>
+          <label className="form-label" htmlFor="rar-wachtwoord">{vertaalTaal('auto.dit_archief_heeft_een_wachtwoord_vul_het_in_om_opnie_3b787d30')}</label>
           <div className="input-group" style={{ maxWidth: '28rem' }}>
             <input id="rar-wachtwoord" className="form-control" type="password" autoComplete="current-password" value={wachtwoordInvoer}
               onChange={e => setWachtwoordInvoer(e.target.value)} autoFocus />
-            <button type="submit" className="btn btn-success" disabled={!wachtwoordInvoer.trim() || starten.isPending}>Afspelen</button>
+            <button type="submit" className="btn btn-success" disabled={!wachtwoordInvoer.trim() || starten.isPending}>{vertaalTaal('auto.afspelen_e7ed44a7')}</button>
           </div>
         </form>}
-        {fout && fout !== 'Gekopieerd' && <div className="alert alert-danger py-2" role="alert">{fout} {fout.includes('newsserver') && <a href="#/instellingen">Naar instellingen</a>}</div>}
+        {fout && fout !== 'Gekopieerd' && <div className="alert alert-danger py-2" role="alert">{fout} {fout.includes('newsserver') && <a href="#/instellingen">{vertaalTaal('auto.naar_instellingen_da0f5deb')}</a>}</div>}
         {downloadFout && !vraagWachtwoord && <div className="alert alert-danger py-2" role="alert">{downloadFout}</div>}
         {geenRuimte && <div className="alert alert-warning" role="alert">
-          <p>{geenRuimte.melding} Vrij: {gb(geenRuimte.vrij)} GB; nodig: {gb(geenRuimte.nodig)} GB.</p>
+          <p>{geenRuimte.melding} {vertaalTaal('auto.vrij_18fc4944')} {gb(geenRuimte.vrij)} {vertaalTaal('auto.gb_nodig_bfeda12a')} {gb(geenRuimte.nodig)} {vertaalTaal('auto.gb_dee96e66')}</p>
           {geenRuimte.alternatief
-            ? <button className="btn btn-sm btn-success" onClick={() => void neemAlternatief()} disabled={alternatiefBezig}>{alternatiefBezig ? 'Kleinere versie ophalen…' : `Neem ${geenRuimte.alternatief.titel} (${gb(geenRuimte.alternatief.grootte)} GB)`}</button>
-            : <p className="mb-0">Er is geen kleinere versie die past. Maak ruimte vrij of kies een andere film.</p>}
+            ? <button className="btn btn-sm btn-success" onClick={() => void neemAlternatief()} disabled={alternatiefBezig}>{alternatiefBezig ? vertaalTaal('auto.kleinere_versie_ophalen_02327c57') : vertaalTaal('auto.neem_titel_waarde2_gb_2e79cb88', { titel: geenRuimte.alternatief.titel, waarde2: gb(geenRuimte.alternatief.grootte) })}</button>
+            : <p className="mb-0">{vertaalTaal('auto.er_is_geen_kleinere_versie_die_past_maak_ruimte_vrij_d015a6d1')}</p>}
         </div>}
-        {status.data?.fase === 'fout' && !vraagWachtwoord && <button className="btn btn-primary mb-3" onClick={() => starten.mutate(wachtwoord || undefined)} disabled={starten.isPending}>Opnieuw proberen</button>}
-        {nzbBevatWachtwoord && <p className="small">Deze NZB bevat een wachtwoord; de server probeert dat eerst automatisch.</p>}
+        {status.data?.fase === 'fout' && !vraagWachtwoord && <button className="btn btn-primary mb-3" onClick={() => starten.mutate(wachtwoord || undefined)} disabled={starten.isPending}>{vertaalTaal('auto.opnieuw_proberen_9cfe9e0d')}</button>}
+        {nzbBevatWachtwoord && <p className="small">{vertaalTaal('auto.deze_nzb_bevat_een_wachtwoord_de_server_probeert_dat_245efeb5')}</p>}
         {mislukt && <UsenetBeschikbaarheid key={releaseId} nzbId={releaseId} />}
       </Voorbereiden>}
     </main>

@@ -1,4 +1,5 @@
 // Eén vorm voor "laden, mislukt, of tonen".
+import { vertaalTaal } from '@/taal'
 import type { ReactNode } from 'react'
 import type { UseQueryResult } from '@tanstack/react-query'
 
@@ -11,7 +12,7 @@ export default function Laad<T>({ vraag, laden, mislukt, children }: Props<T>) {
       {vraag.isError && !vraag.data && (
         <div role="alert">
           <p>{mislukt}</p>
-          <button className="btn btn-sm btn-outline-primary" type="button" onClick={() => void vraag.refetch()}>Opnieuw proberen</button>
+          <button className="btn btn-sm btn-outline-primary" type="button" onClick={() => void vraag.refetch()}>{vertaalTaal('auto.opnieuw_proberen_9cfe9e0d')}</button>
         </div>
       )}
       {vraag.data && children(vraag.data)}

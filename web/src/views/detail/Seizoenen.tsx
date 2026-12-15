@@ -1,4 +1,5 @@
 // De andere seizoenen en afleveringen van deze serie die ook in je spots staan.
+import { vertaalTaal } from '@/taal'
 import { useQuery } from '@tanstack/react-query'
 import { Link } from 'react-router'
 import { ListGroup } from 'react-bootstrap'
@@ -53,20 +54,20 @@ const Seizoenen = ({ id, titel }: { id: string; titel: string }) => {
   const heel = ditSeizoen.length ? seizoenen.get(hier.seizoen)?.get(0) : undefined
 
   return (
-    <ComponentCard title={<h2>Seizoenen <span className="fw-light"><i>staan ook in je spots</i></span></h2>} toolbox zonderSluiten onthoud="nzbs_paneel_seizoenen">
+    <ComponentCard title={<h2>{vertaalTaal('auto.seizoenen_009e7873')} <span className="fw-light"><i>{vertaalTaal('auto.staan_ook_in_je_spots_5c21cd3c')}</i></span></h2>} toolbox zonderSluiten onthoud="nzbs_paneel_seizoenen">
       <div className="panel-content">
         {ditSeizoen.length > 0 && (
           <>
-            <p className="fw-bold mb-2">Seizoen {hier.seizoen}: {ditSeizoen.length} {ditSeizoen.length === 1 ? 'aflevering' : 'afleveringen'}</p>
+            <p className="fw-bold mb-2">{vertaalTaal('auto.seizoen_4bcfbc30')} {hier.seizoen}: {ditSeizoen.length} {ditSeizoen.length === 1 ? vertaalTaal('auto.aflevering_07dbbcf2') : vertaalTaal('auto.afleveringen_fa2e8bc1')}</p>
             <ListGroup className="mb-3" style={{ maxHeight: '20rem', overflowY: 'auto' }}>
               {ditSeizoen.map(([aflevering, spot]) => (
-                <Link key={aflevering} to={adres(spot)} className={`list-group-item list-group-item-action d-flex gap-3 ${spot.messageId === id ? 'active' : ''}`} aria-current={spot.messageId === id ? 'page' : undefined}>
-                  <strong>E{twee(aflevering)}</strong>
+                <Link key={aflevering} to={adres(spot)} className={`list-group-item list-group-item-action d-flex gap-3 ${spot.messageId === id ? "active" : ''}`} aria-current={spot.messageId === id ? "page" : undefined}>
+                  <strong>{vertaalTaal('auto.e_c00bf080')}{twee(aflevering)}</strong>
                   <span className="text-break">{spot.titel}</span>
                 </Link>
               ))}
             </ListGroup>
-            {heel && <Link className="btn btn-sm btn-outline-secondary mb-3" to={adres(heel)}>Heel seizoen {hier.seizoen}</Link>}
+            {heel && <Link className="btn btn-sm btn-outline-secondary mb-3" to={adres(heel)}>{vertaalTaal('auto.heel_seizoen_308cd448')} {hier.seizoen}</Link>}
           </>
         )}
         {overige.map(([seizoen, delen]) => <SeizoenRij key={seizoen} seizoen={seizoen} delen={delen} huidig={id} />)}

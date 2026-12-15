@@ -1,4 +1,5 @@
 // De boeken en strips van een release als lijst; PDF, EPUB en CBZ lees je meteen in de browser.
+import { vertaalTaal } from '@/taal'
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Alert, Button, ListGroup } from 'react-bootstrap'
@@ -82,13 +83,13 @@ const Post = ({ nzb, hoes }: { nzb: NzbInfo; hoes: string }) => {
     finally { setBezig(''); setStap('') }
   }
 
-  if (archief.isFetching) return <p role="status" className="mb-0">Inhoud van het archief lezen…</p>
-  if (archief.isError) return <Alert variant="warning" className="mb-0">{archief.error.message} Download de release met DDL.</Alert>
-  if (!boeken.length) return <p className="mb-0">Geen losse boeken gevonden. Download de release met DDL.</p>
+  if (archief.isFetching) return <p role="status" className="mb-0">{vertaalTaal('auto.inhoud_van_het_archief_lezen_2dfc24d8')}</p>
+  if (archief.isError) return <Alert variant="warning" className="mb-0">{archief.error.message} {vertaalTaal('auto.download_de_release_met_ddl_3b0ce18f')}</Alert>
+  if (!boeken.length) return <p className="mb-0">{vertaalTaal('auto.geen_losse_boeken_gevonden_download_de_release_met_d_8a630206')}</p>
 
   return (
     <>
-      <div className="fw-bold mb-2">{boeken.length} {boeken.length === 1 ? 'boek' : 'boeken'}</div>
+      <div className="fw-bold mb-2">{boeken.length} {boeken.length === 1 ? vertaalTaal('auto.boek_c1ac8f1e') : vertaalTaal('auto.boeken_3b1dbfdd')}</div>
       {stap && <Alert variant="info" className="py-2" role="status">{stap}</Alert>}
       {fout && <Alert variant="danger" className="py-2">{fout}</Alert>}
       <ListGroup>
@@ -96,19 +97,19 @@ const Post = ({ nzb, hoes }: { nzb: NzbInfo; hoes: string }) => {
           <ListGroup.Item key={b.naam} className="d-flex align-items-center gap-3 py-1">
             <span style={{ minWidth: '2rem' }}>{i + 1}</span>
             {/* ook de hoes en de titel openen het boek */}
-            <button type="button" className="btn btn-link text-reset text-decoration-none text-start d-flex align-items-center gap-3 flex-grow-1 p-0" disabled={bezig !== '' || !LEESBAAR.test(b.naam)} title={LEESBAAR.test(b.naam) ? 'Lezen' : undefined} onClick={() => void lees(b.naam)}>
+            <button type="button" className="btn btn-link text-reset text-decoration-none text-start d-flex align-items-center gap-3 flex-grow-1 p-0" disabled={bezig !== '' || !LEESBAAR.test(b.naam)} title={LEESBAAR.test(b.naam) ? vertaalTaal('auto.lezen_2674cfd3') : undefined} onClick={() => void lees(b.naam)}>
               <img src={hoes} alt="" loading="lazy" referrerPolicy="no-referrer" width={40} height={56} className="rounded flex-shrink-0" style={{ objectFit: 'cover' }} onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
               <span className="text-break">
                 <span className="d-block fw-bold">{kort(b.naam).replace(BOEK, '')}</span>
                 <span className="small text-muted">{[BOEK.exec(b.naam)?.[1].toUpperCase(), b.bytes !== null ? grootte(b.bytes) : ''].filter(Boolean).join(' · ')}</span>
               </span>
             </button>
-            {LEESBAAR.test(b.naam) && <Button size="sm" variant="success" className="text-nowrap" disabled={bezig !== ''} onClick={() => void lees(b.naam)}>{bezig === b.naam ? 'Ophalen…' : 'Lezen'}</Button>}
-            <Button size="sm" variant="outline-secondary" disabled={bezig !== ''} aria-label={`${kort(b.naam)} downloaden`} title="Dit boek downloaden" onClick={() => void bewaar(b.naam)}>⬇</Button>
+            {LEESBAAR.test(b.naam) && <Button size="sm" variant="success" className="text-nowrap" disabled={bezig !== ''} onClick={() => void lees(b.naam)}>{bezig === b.naam ? vertaalTaal('auto.ophalen_5b34b5fe') : vertaalTaal('auto.lezen_2674cfd3')}</Button>}
+            <Button size="sm" variant="outline-secondary" disabled={bezig !== ''} aria-label={vertaalTaal('auto.waarde1_downloaden_3c1fbab3', { waarde1: kort(b.naam) })} title={vertaalTaal('auto.dit_boek_downloaden_4960c338')} onClick={() => void bewaar(b.naam)}>⬇</Button>
           </ListGroup.Item>
         ))}
       </ListGroup>
-      {boeken.some((b) => !LEESBAAR.test(b.naam)) && <p className="small text-muted mt-2 mb-0">Lezen in de browser kan bij PDF, EPUB en CBZ. Andere soorten download je met ⬇.</p>}
+      {boeken.some((b) => !LEESBAAR.test(b.naam)) && <p className="small text-muted mt-2 mb-0">{vertaalTaal('auto.lezen_in_de_browser_kan_bij_pdf_epub_en_cbz_andere_s_41c5ea77')}</p>}
       <LeesVenster open={open} sluit={() => setOpen(null)} />
     </>
   )
@@ -118,8 +119,8 @@ type Props = { nzb: NzbInfo | undefined; hoes: string; laden: boolean; mislukt: 
 
 const Boeken = ({ nzb, hoes, laden, mislukt }: Props) => {
   if (nzb) return <Post key={nzb.id} nzb={nzb} hoes={hoes} />
-  if (laden) return <p role="status" className="mb-0">NZB ophalen…</p>
-  return <p className="mb-0">{mislukt ? 'De NZB kon niet worden opgehaald.' : 'Deze spot heeft geen NZB.'}</p>
+  if (laden) return <p role="status" className="mb-0">{vertaalTaal('auto.nzb_ophalen_1f379678')}</p>
+  return <p className="mb-0">{mislukt ? vertaalTaal('auto.de_nzb_kon_niet_worden_opgehaald_57c65606') : vertaalTaal('auto.deze_spot_heeft_geen_nzb_01bd7570')}</p>
 }
 
 export default Boeken

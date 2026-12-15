@@ -1,4 +1,5 @@
 // "Live streaming met buffer": pas afspelen als er genoeg vooruit geladen is, en bij haperen opnieuw vullen.
+import { vertaalTaal } from '@/taal'
 import { useEffect, useState } from 'react'
 import styles from './Speler.module.css'
 
@@ -72,8 +73,8 @@ export function BufferWachter({ video, seconden, slim = false }: { video: HTMLVi
 
   if (!video || !seconden || !vullen) return null
   return <div className={styles.melding} role="status">
-    Buffer vullen: {Math.min(nu, seconden)} van {seconden} s
+    {vertaalTaal('auto.buffer_vullen_108d4483')} {Math.min(nu, seconden)} {vertaalTaal('auto.van_9625faa2')} {seconden} {vertaalTaal('auto.s_f60c4582')}
     {tempo > 0 && ` · laadt ${tempo.toLocaleString('nl-NL', { maximumFractionDigits: 1 })}× zo snel als afspelen`}
-    <button type="button" className="btn btn-sm btn-outline-light ms-2" onClick={() => void video.play()?.catch(() => {})}>Nu afspelen</button>
+    <button type="button" className="btn btn-sm btn-outline-light ms-2" onClick={() => void video.play()?.catch(() => {})}>{vertaalTaal('auto.nu_afspelen_2de72c76')}</button>
   </div>
 }

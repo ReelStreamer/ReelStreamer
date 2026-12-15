@@ -1,4 +1,5 @@
 // Per categorie kiezen welke knoppen in de filterbalk staan.
+import { vertaalTaal } from '@/taal'
 import { Tab, Tabs } from 'react-bootstrap'
 import { CATEGORIEEN } from '../../spots/filterState/categorieen'
 import { SUBFILTERS, filterGroep } from '../../spots/filters'
@@ -19,7 +20,7 @@ export function FilterbalkKeuze({ verborgen, wijzig }: { verborgen: string[]; wi
       {SOORTEN.map(soort => {
         const sleutels = onderdelen(soort.id).map(naam => `${soort.id}:${naam}`)
         return (
-          <Tab key={soort.id} eventKey={soort.id} title={soort.id === 'erotiek' ? 'Ero' : soort.naam}>
+          <Tab key={soort.id} eventKey={soort.id} title={soort.id === 'erotiek' ? vertaalTaal('auto.ero_e69c94db') : soort.naam}>
             <fieldset className={styles.velden}>
               <legend className="fs-6 fw-500">
                 {soort.naam} <AllesAanUit sleutels={sleutels} verborgen={verborgen} wijzig={wijzig} />

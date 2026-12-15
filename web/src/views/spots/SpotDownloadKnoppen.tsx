@@ -1,4 +1,5 @@
 // DDL (zelf downloaden, zonder SABnzbd) voor elke spot in de lijst; Afspelen alleen bij video.
+import { vertaalTaal } from '@/taal'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -13,20 +14,20 @@ const BestandenMenu = ({ id, naam, lijst, melding, knop }: { knop: string; id: s
   const [gekozen, setGekozen] = useState<number[]>([])
   return (
     <Dropdown className="d-inline-block me-1" autoClose="outside">
-      <Dropdown.Toggle size="sm" className={knop} variant="primary" title={melding ?? undefined}>Opslaan ({lijst.length})</Dropdown.Toggle>
+      <Dropdown.Toggle size="sm" className={knop} variant="primary" title={melding ?? undefined}>{vertaalTaal('auto.opslaan_4f7a183b')}{lijst.length})</Dropdown.Toggle>
       <Dropdown.Menu popperConfig={{ strategy: 'fixed' }} renderOnMount className="py-0 text-start" style={{ maxHeight: '22rem', overflowY: 'auto' }}>
         <div className="sticky-top bg-body border-bottom">
-          <Dropdown.Item className="fw-bold" href={api.downloadZipUrl(id, naam)} download>Alles ({lijst.length} bestanden, zip)</Dropdown.Item>
+          <Dropdown.Item className="fw-bold" href={api.downloadZipUrl(id, naam)} download>{vertaalTaal('auto.alles_c0cc3178')}{lijst.length} {vertaalTaal('auto.bestanden_zip_9e502955')}</Dropdown.Item>
           <div className="d-flex align-items-center gap-2 px-3 pb-2">
-            <Form.Check id={`alles-${id}`} label="Alles aanvinken" checked={gekozen.length === lijst.length} onChange={(e) => setGekozen(e.target.checked ? lijst.map((b) => b.nr) : [])} />
+            <Form.Check id={`alles-${id}`} label={vertaalTaal('auto.alles_aanvinken_3ee19c09')} checked={gekozen.length === lijst.length} onChange={(e) => setGekozen(e.target.checked ? lijst.map((b) => b.nr) : [])} />
             {gekozen.length > 0
-              ? <a className="btn btn-sm btn-primary ms-auto" href={api.downloadZipUrl(id, naam, gekozen)} download>Selectie ({gekozen.length})</a>
-              : <Button size="sm" className="ms-auto" disabled>Selectie</Button>}
+              ? <a className="btn btn-sm btn-primary ms-auto" href={api.downloadZipUrl(id, naam, gekozen)} download>{vertaalTaal('auto.selectie_1abcfabb')}{gekozen.length})</a>
+              : <Button size="sm" className="ms-auto" disabled>{vertaalTaal('auto.selectie_d01a076b')}</Button>}
           </div>
         </div>
         {lijst.map((b) => (
           <div key={b.nr} className="d-flex align-items-center gap-2 px-3 py-1">
-            <Form.Check aria-label={`Selecteer ${b.naam}`} checked={gekozen.includes(b.nr)} onChange={(e) => setGekozen(e.target.checked ? [...gekozen, b.nr] : gekozen.filter((n) => n !== b.nr))} />
+            <Form.Check aria-label={vertaalTaal('auto.selecteer_naam_326e9d08', { naam: b.naam })} checked={gekozen.includes(b.nr)} onChange={(e) => setGekozen(e.target.checked ? [...gekozen, b.nr] : gekozen.filter((n) => n !== b.nr))} />
             <a className="text-body text-nowrap" href={api.downloadBestandUrl(id, b.nr)} download={b.naam}>{b.naam}</a>
           </div>
         ))}
@@ -89,15 +90,15 @@ const SpotDownloadKnoppen = ({ spot, info, video, meld, kaart }: { kaart?: boole
 
   return (
     <>
-      {video && <Button size="sm" className="me-1" variant="success" disabled={bezig} title="Afspelen" onClick={() => void afspelen()}>▶ Afspelen</Button>}
+      {video && <Button size="sm" className="me-1" variant="success" disabled={bezig} title={vertaalTaal('auto.afspelen_e7ed44a7')} onClick={() => void afspelen()}>{vertaalTaal('auto.afspelen_31410439')}</Button>}
       {klaar && lijst.length > 1 ? (
         <BestandenMenu knop={knop} id={id} naam={spot.titel} lijst={lijst} melding={d.melding} />
       ) : klaar && (lijst.length === 1 || d.video) ? (
-        <a className={`btn btn-sm btn-primary ${knop}`} href={lijst.length ? api.downloadBestandUrl(id, 0) : api.downloadStreamUrl(id)} download={lijst[0]?.naam ?? d.video ?? true} title={d.melding ?? 'Opslaan op deze computer'}>Opslaan</a>
+        <a className={`btn btn-sm btn-primary ${knop}`} href={lijst.length ? api.downloadBestandUrl(id, 0) : api.downloadStreamUrl(id)} download={lijst[0]?.naam ?? d.video ?? true} title={d.melding ?? 'Opslaan op deze computer'}>{vertaalTaal('auto.opslaan_414388eb')}</a>
       ) : (
-        <Button size="sm" className={knop} variant={kaart ? 'light' : 'outline-primary'} disabled={bezig || loopt} title={d?.melding ?? 'Downloaden en op deze computer opslaan'} onClick={() => void download()}>
+        <Button size="sm" className={knop} variant={kaart ? "light" : "outline-primary"} disabled={bezig || loopt} title={d?.melding ?? 'Downloaden en op deze computer opslaan'} onClick={() => void download()}>
           {kaart && !loopt && <svg className="sa-icon kaart-icoon" aria-hidden="true"><use href="/icons/sprite.svg#download"></use></svg>}{kaart && !loopt && ' '}
-          {loopt ? `${d!.fase} ${d!.procent}%` : d?.fase === 'fout' ? 'DDL mislukt' : 'DDL'}
+          {loopt ? vertaalTaal('auto.fase_procent_627e8282', { fase: d!.fase, procent: d!.procent }) : d?.fase === 'fout' ? vertaalTaal('auto.ddl_mislukt_7e2457e8') : vertaalTaal('auto.ddl_72117d3b')}
         </Button>
       )}
     </>

@@ -1,5 +1,6 @@
 // Detailpagina in de opzet van de profielpagina van de template.
 // De werking (afspelen, NZB, SABnzbd, blokkeren) komt uit het oude scherm.
+import { vertaalTaal } from '@/taal'
 import { useRef, type CSSProperties } from 'react'
 import { useParams } from 'react-router'
 import { useQuery } from '@tanstack/react-query'
@@ -17,7 +18,7 @@ const DetailPagina = ({ sluitModal, doorzichtigheid = 60 }: { sluitModal?: () =>
     : spot.isError
       ? <div className="content-wrapper">
           <Alert variant="danger">{spot.error.message || 'De spot kon niet worden geladen.'}</Alert>
-          <Button onClick={sluitModal ?? (() => history.back())}>Terug</Button>
+          <Button onClick={sluitModal ?? (() => history.back())}>{vertaalTaal('auto.terug_904ac238')}</Button>
         </div>
       : <DetailInhoud key={id} id={id} f={spot.data} sluitModal={sluitModal} />
 
@@ -26,7 +27,7 @@ const DetailPagina = ({ sluitModal, doorzichtigheid = 60 }: { sluitModal?: () =>
   return (
     <div ref={modalContainer} style={{ '--detail-achtergrond-dekking': 1 - doorzichtigheid / 100 } as CSSProperties}>
       <Modal show onHide={sluitModal} container={() => modalContainer.current} backdropClassName={styles.achtergrond}
-        centered size="xl" scrollable aria-label="Spotdetails">
+        centered size="xl" scrollable aria-label={vertaalTaal('auto.spotdetails_414ad0cd')}>
         {!spot.isSuccess && <Modal.Header closeButton closeLabel="Sluiten" />}
         <Modal.Body>{inhoud}</Modal.Body>
       </Modal>

@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import PageMeta from '@/components/PageMeta.tsx'
 
 type PageBreadcrumbProps = {
@@ -13,7 +14,7 @@ const PageBreadcrumb = ({ subTitle1, subTitle2, title, subText }: PageBreadcrumb
       <div>
         <h1 className="subheader-title mb-2">{title}</h1>
 
-        <nav className="app-breadcrumb" aria-label="breadcrumb">
+        <nav className="app-breadcrumb" aria-label={vertaalTaal('auto.breadcrumb_d43fa44c')}>
           <ol className="breadcrumb ms-0 text-muted mb-0">
             <li className="breadcrumb-item">{subTitle1}</li>
             {subTitle2 && <li className="breadcrumb-item">{subTitle2}</li>}

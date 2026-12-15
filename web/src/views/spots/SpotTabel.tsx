@@ -1,4 +1,5 @@
 // De lijstweergave van het overzicht: één regel per spot, met dezelfde knoppen als de kaart.
+import { vertaalTaal } from '@/taal'
 import { Link, useSearchParams } from 'react-router'
 import { Badge, Button, Card, Dropdown, Form, Table } from 'react-bootstrap'
 import type { SpotWeergaveInstellingen } from '@/views/spots/filterState/weergaveInstellingen'
@@ -57,11 +58,11 @@ const Rij = ({ spot, info, bewaard, favorieteSpotter, sab, wisselBewaard, wissel
         <img src={`/api/spots/${id}/afbeelding?breedte=200`} alt="" loading="lazy" onError={(e) => { e.currentTarget.style.visibility = 'hidden' }} />
       </td>
       <td className="text-break">
-        <Link className="fw-bold" to={`/detail/${id}${spot.groep && (spot.versies ?? 0) > 1 ? `?groep=${encodeURIComponent(spot.groep)}` : ''}`}>{spot.titel}</Link>
+        <Link className="fw-bold" to={`/detail/${id}${spot.groep && (spot.versies ?? 0) > 1 ? vertaalTaal('auto.groep_waarde1_1fa1a213', { waarde1: encodeURIComponent(spot.groep) }) : ''}`}>{spot.titel}</Link>
         <div className="small text-muted">
           <Icoon naam={s.icoon} kleur={s.kleur} /> {s.naam}
-          {isNieuweSpot(spot.datum) && <Badge bg="info" text="dark" className="ms-2">Nieuw</Badge>}
-          {(spot.versies ?? 0) > 1 && <Badge bg="secondary" className="ms-2">{spot.versies} versies</Badge>}
+          {isNieuweSpot(spot.datum) && <Badge bg="info" text="dark" className="ms-2">{vertaalTaal('auto.nieuw_a04b0bc3')}</Badge>}
+          {(spot.versies ?? 0) > 1 && <Badge bg="secondary" className="ms-2">{spot.versies} {vertaalTaal('auto.versies_4989b836')}</Badge>}
           {melding && <span role="status" className="ms-2">{melding}</span>}
         </div>
         {info?.overview && <div className="small text-muted spotlijst-omschrijving">{info.overview}</div>}
@@ -69,11 +70,11 @@ const Rij = ({ spot, info, bewaard, favorieteSpotter, sab, wisselBewaard, wissel
       {kolommen.map((k) => <td key={k} className={celKlasse(k)}>{cel(k, spot, info)}</td>)}
       <td className="text-end text-nowrap">
         <SpotDownloadKnoppen spot={spot} info={info} video={video} meld={(tekst) => waarschuw(spot.titel, tekst)} />
-        {sab && <Button size="sm" className="me-1" variant="success" disabled={bezig} title="Naar SABnzbd" onClick={() => void doe('sab')}>SAB</Button>}
+        {sab && <Button size="sm" className="me-1" variant="success" disabled={bezig} title={vertaalTaal('auto.naar_sabnzbd_3026856f')} onClick={() => void doe('sab')}>{vertaalTaal('auto.sab_26f6c001')}</Button>}
         <PluginActieKnoppen messageId={spot.messageId} categorie={spot.categorie} className="me-1" variant="success" />
-        <Button size="sm" className="me-1" variant="outline-primary" disabled={bezig} title="NZB-bestand downloaden" onClick={() => void doe('nzb')}>NZB</Button>
-        <Button size="sm" variant={bewaard ? 'warning' : 'outline-secondary'} aria-pressed={bewaard} title={bewaard ? 'Geen favoriet meer' : 'Favoriet'} onClick={() => wisselBewaard(spot.messageId)}>★</Button>
-        {spot.spotterId && <Button size="sm" className="ms-1" variant={favorieteSpotter ? 'warning' : 'outline-secondary'} aria-pressed={favorieteSpotter} title={favorieteSpotter ? 'Spotter niet meer volgen' : 'Spotter als favoriet markeren'} aria-label={`${favorieteSpotter ? 'Spotter niet meer volgen' : 'Spotter als favoriet markeren'}: ${spot.poster}`} onClick={() => { if (spot.spotterId) wisselSpotter(spot.spotterId) }}>☆</Button>}
+        <Button size="sm" className="me-1" variant="outline-primary" disabled={bezig} title={vertaalTaal('auto.nzb_bestand_downloaden_94c9c7c2')} onClick={() => void doe('nzb')}>{vertaalTaal('auto.nzb_67be7e69')}</Button>
+        <Button size="sm" variant={bewaard ? 'warning' : 'outline-secondary'} aria-pressed={bewaard} title={bewaard ? vertaalTaal('auto.geen_favoriet_meer_32d6ef91') : vertaalTaal('auto.favoriet_6945982b')} onClick={() => wisselBewaard(spot.messageId)}>★</Button>
+        {spot.spotterId && <Button size="sm" className="ms-1" variant={favorieteSpotter ? 'warning' : 'outline-secondary'} aria-pressed={favorieteSpotter} title={favorieteSpotter ? vertaalTaal('auto.spotter_niet_meer_volgen_0fb8b336') : vertaalTaal('auto.spotter_als_favoriet_markeren_75bb23e5')} aria-label={vertaalTaal('auto.waarde1_poster_a0c4f971', { waarde1: favorieteSpotter ? vertaalTaal('auto.spotter_niet_meer_volgen_0fb8b336') : vertaalTaal('auto.spotter_als_favoriet_markeren_75bb23e5'), poster: spot.poster })} onClick={() => { if (spot.spotterId) wisselSpotter(spot.spotterId) }}>☆</Button>}
       </td>
     </tr>
   )
@@ -92,9 +93,9 @@ const Kop = ({ veld, kolom, eerst = 'asc', rechts, children }: { kolom?: string;
     zetAdres(nieuw)
   }
   return (
-    <th data-kolom={kolom} className={`${kolom ? 'kolom' : ''}${rechts ? ' text-end' : ''}`} title={kolom ? 'Sleep om te verplaatsen' : undefined} aria-sort={actief ? (richting === 'asc' ? 'ascending' : 'descending') : undefined}>
-      <button type="button" className={`btn btn-link p-0 fw-bold text-nowrap text-decoration-none ${actief ? 'text-primary' : 'text-body'}`} title={`Sorteren op ${children.toLowerCase()}`} onClick={klik}>
-        {children} <span aria-hidden="true" className={actief ? undefined : 'opacity-25'}>{actief ? (richting === 'asc' ? '▲' : '▼') : '↕'}</span>
+    <th data-kolom={kolom} className={`${kolom ? "kolom" : ''}${rechts ? "text-end" : ''}`} title={kolom ? vertaalTaal('auto.sleep_om_te_verplaatsen_bd2054ba') : undefined} aria-sort={actief ? (richting === 'asc' ? "ascending" : "descending") : undefined}>
+      <button type="button" className={`btn btn-link p-0 fw-bold text-nowrap text-decoration-none ${actief ? "text-primary" : "text-body"}`} title={vertaalTaal('auto.sorteren_op_waarde1_6930233b', { waarde1: children.toLowerCase() })} onClick={klik}>
+        {children} <span aria-hidden="true" className={actief ? undefined : "opacity-25"}>{actief ? (richting === 'asc' ? '▲' : '▼') : '↕'}</span>
       </button>
     </th>
   )
@@ -131,23 +132,23 @@ const SpotTabel = ({ spots, info, bewaard, favorieteSpotters, sab, wisselBewaard
   }, [])
 
   const kop = (k: string) => {
-    if (k === 'grootte') return <Kop key={k} kolom={k} veld="grootte" eerst="desc" rechts>Grootte</Kop>
-    if (k === 'afzender') return <Kop key={k} kolom={k} veld="afzender">Spotter</Kop>
-    if (k === 'datum') return <Kop key={k} kolom={k} veld="datum" eerst="desc">Datum</Kop>
+    if (k === 'grootte') return <Kop key={k} kolom={k} veld="grootte" eerst="desc" rechts>{vertaalTaal('auto.grootte_608818f5')}</Kop>
+    if (k === 'afzender') return <Kop key={k} kolom={k} veld="afzender">{vertaalTaal('auto.spotter_86d7e948')}</Kop>
+    if (k === 'datum') return <Kop key={k} kolom={k} veld="datum" eerst="desc">{vertaalTaal('auto.datum_56f3988c')}</Kop>
     const naam = STANDAARDKOLOMMEN.find(([id]) => id === k)?.[1] ?? EXTRA.find((e) => e.id === k)?.naam
-    return <th key={k} data-kolom={k} className={`kolom text-nowrap${k === 'reacties' ? ' text-end' : ''}`} title="Sleep om te verplaatsen" style={{ cursor: 'move' }}>{naam}</th>
+    return <th key={k} data-kolom={k} className={`kolom text-nowrap${k === 'reacties' ? "text-end" : ''}`} title={vertaalTaal('auto.sleep_om_te_verplaatsen_bd2054ba')} style={{ cursor: 'move' }}>{naam}</th>
   }
   return (
   <Card className="shadow-sm">
     <Table hover responsive className="spotlijst align-middle mb-0">
       <thead>
         <tr ref={kopregel}>
-          <th><span className="visually-hidden">Afbeelding</span></th>
-          <Kop veld="titel">Titel</Kop>
+          <th><span className="visually-hidden">{vertaalTaal('auto.afbeelding_20aed4e6')}</span></th>
+          <Kop veld="titel">{vertaalTaal('auto.titel_09ea0d77')}</Kop>
           {kolommen.map(kop)}
           <th className="text-end">
             <Dropdown autoClose="outside" align="end">
-              <Dropdown.Toggle size="sm" variant="outline-secondary">Kolommen</Dropdown.Toggle>
+              <Dropdown.Toggle size="sm" variant="outline-secondary">{vertaalTaal('auto.kolommen_a190eea3')}</Dropdown.Toggle>
               <Dropdown.Menu popperConfig={{ strategy: 'fixed' }} renderOnMount className="p-3 fw-normal text-start">
                 {STANDAARDKOLOMMEN.map(([id, naam]) => <Form.Check key={id} type="switch" id={`kolom-${id}`} label={naam} checked={velden[id]} onChange={(e) => zetWeergave({ ...weergave, kaartvelden: { ...velden, [id]: e.target.checked } })} />)}
                 <Dropdown.Divider />
@@ -167,7 +168,7 @@ const SpotTabel = ({ spots, info, bewaard, favorieteSpotters, sab, wisselBewaard
           <td className="spotlijst-beeld" />
           <td className="text-break">
             <Link className="fw-bold" to={detail}>{treffer.titel}</Link>
-            <div className="small text-muted"><Badge bg="secondary">Torrent</Badge> {treffer.bron}{treffer.seeders != null && ` · ${treffer.seeders} seeders`}</div>
+            <div className="small text-muted"><Badge bg="secondary">{vertaalTaal('auto.torrent_eb9280a5')}</Badge> {treffer.bron}{treffer.seeders != null && ` · ${treffer.seeders} seeders`}</div>
           </td>
           {kolommen.map(k => <td key={k} className={celKlasse(k)}>{k === 'grootte' ? torrentGrootte(treffer.grootte) : k === 'datum' && treffer.datum ? datum(treffer.datum) : ''}</td>)}
           <td />

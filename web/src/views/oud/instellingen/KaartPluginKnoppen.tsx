@@ -1,4 +1,5 @@
 // Aan/uit voor de knoppen van plugins (kaart, lijst en detailpagina).
+import { vertaalTaal } from '@/taal'
 import { usePluginActies } from '../../../onderdelen/pluginActies'
 
 const KaartPluginKnoppen = ({ verborgen, wijzig }: { verborgen: string[]; wijzig: (verborgen: string[]) => void }) =>
@@ -8,7 +9,7 @@ const KaartPluginKnoppen = ({ verborgen, wijzig }: { verborgen: string[]; wijzig
       <label key={sleutel}>
         <span className="form-check form-switch d-inline-block mb-0 me-2 align-middle">
           <input role="switch" className="form-check-input" type="checkbox" checked={!verborgen.includes(sleutel)} onChange={(e) => wijzig(e.target.checked ? verborgen.filter((v) => v !== sleutel) : [...verborgen, sleutel])} />
-        </span> Knop “{a.label}” (plugin)
+        </span> {vertaalTaal('auto.knop_67921ef7')}{a.label}{vertaalTaal('auto.plugin_7dd2c81e')}
       </label>
     )
   })

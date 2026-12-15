@@ -1,4 +1,5 @@
 // De videobestanden van een serie als afleveringenlijst, met per aflevering afspelen en downloaden.
+import { vertaalTaal } from '@/taal'
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router'
 import { Alert, Button, ListGroup } from 'react-bootstrap'
@@ -35,9 +36,9 @@ const Lijst = ({ nzb, titel }: { nzb: NzbInfo; titel: string }) => {
   const afleveringen = (ingepakt ? (archief.data ?? []).filter(echt) : los)
     .sort((a, b) => a.naam.localeCompare(b.naam, 'nl', { numeric: true, sensitivity: 'base' }))
 
-  if (archief.isFetching) return <p role="status" className="mb-0">Inhoud van het archief lezen…</p>
-  if (archief.isError) return <Alert variant="warning" className="mb-0">{archief.error.message} Gebruik Afspelen of DDL voor het hele pakket.</Alert>
-  if (!afleveringen.length) return <p className="mb-0">Geen losse afleveringen te zien. Gebruik Afspelen of DDL voor het hele pakket.</p>
+  if (archief.isFetching) return <p role="status" className="mb-0">{vertaalTaal('auto.inhoud_van_het_archief_lezen_2dfc24d8')}</p>
+  if (archief.isError) return <Alert variant="warning" className="mb-0">{archief.error.message} {vertaalTaal('auto.gebruik_afspelen_of_ddl_voor_het_hele_pakket_7009445c')}</Alert>
+  if (!afleveringen.length) return <p className="mb-0">{vertaalTaal('auto.geen_losse_afleveringen_te_zien_gebruik_afspelen_of__03db926c')}</p>
 
   const speel = (naam: string) => {
     const n = nummer(naam)
@@ -48,11 +49,11 @@ const Lijst = ({ nzb, titel }: { nzb: NzbInfo; titel: string }) => {
 
   return (
     <>
-      <p className="fw-bold mb-2">{afleveringen.length} {afleveringen.length === 1 ? 'aflevering' : 'afleveringen'}</p>
+      <p className="fw-bold mb-2">{afleveringen.length} {afleveringen.length === 1 ? vertaalTaal('auto.aflevering_07dbbcf2') : vertaalTaal('auto.afleveringen_fa2e8bc1')}</p>
       <ListGroup>
         {afleveringen.map((b, i) => {
           const n = nummer(b.naam)
-          const label = n ? `S${String(n.seizoen).padStart(2, '0')}E${String(n.aflevering).padStart(2, '0')}` : String(i + 1)
+          const label = n ? vertaalTaal('auto.s_waarde1_e_waarde2_4dcde980', { waarde1: String(n.seizoen).padStart(2, '0'), waarde2: String(n.aflevering).padStart(2, '0') }) : String(i + 1)
           return (
             <ListGroup.Item key={b.naam} className="d-flex align-items-center gap-3 py-2">
               <strong className="text-nowrap" style={{ minWidth: '4.5rem' }}>{label}</strong>
@@ -60,7 +61,7 @@ const Lijst = ({ nzb, titel }: { nzb: NzbInfo; titel: string }) => {
                 <span className="d-block">{kort(b.naam).replace(VIDEO, '')}</span>
                 {b.bytes !== null && <span className="small text-muted">{grootte(b.bytes)}</span>}
               </span>
-              <Button size="sm" variant="success" className="text-nowrap" aria-label={`${label} afspelen`} onClick={() => speel(b.naam)}>▶ Afspelen</Button>
+              <Button size="sm" variant="success" className="text-nowrap" aria-label={vertaalTaal('auto.label_afspelen_ddc9f287', { label: label })} onClick={() => speel(b.naam)}>{vertaalTaal('auto.afspelen_31410439')}</Button>
               <DownloadBestandKnop nzbId={nzb.id} naam={b.naam} label={label} />
             </ListGroup.Item>
           )
@@ -74,8 +75,8 @@ type Props = { nzb: NzbInfo | undefined; titel: string; laden: boolean; mislukt:
 
 const Afleveringen = ({ nzb, titel, laden, mislukt }: Props) => {
   if (nzb) return <Lijst key={nzb.id} nzb={nzb} titel={titel} />
-  if (laden) return <p role="status" className="mb-0">NZB ophalen…</p>
-  return <p className="mb-0">{mislukt ? 'De NZB kon niet worden opgehaald.' : 'Deze spot heeft geen NZB.'}</p>
+  if (laden) return <p role="status" className="mb-0">{vertaalTaal('auto.nzb_ophalen_1f379678')}</p>
+  return <p className="mb-0">{mislukt ? vertaalTaal('auto.de_nzb_kon_niet_worden_opgehaald_57c65606') : vertaalTaal('auto.deze_spot_heeft_geen_nzb_01bd7570')}</p>
 }
 
 export default Afleveringen

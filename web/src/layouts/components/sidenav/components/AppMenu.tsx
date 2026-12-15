@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { scrollToElement } from '@/helpers/layout'
 import type { MenuItemType } from '@/types/layout'
 import { useEffect, useState, type CSSProperties } from 'react'
@@ -51,7 +52,7 @@ const MenuItemWithChildren = ({
   }
 
   return (
-    <li className={`nav-item has-ul ${!isOpen && isActive ? 'active' : ''}`}>
+    <li className={`nav-item has-ul ${!isOpen && isActive ? "active" : ''}`}>
       <a onClick={toggleOpen} aria-expanded={isOpen}>
         {item.icon && (
           <svg className="sa-icon">
@@ -103,8 +104,8 @@ const MenuItem = ({ item }: { item: MenuItemType }) => {
   }
 
   return (
-    <li className={`${isActive ? 'active' : ''}`}>
-      <Link target={item.target} to={naar} className={` ${isActive ? 'active' : ''}`}>
+    <li className={`${isActive ? "active" : ''}`}>
+      <Link target={item.target} to={naar} className={` ${isActive ? "active" : ''}`}>
         {item.icon && (
           <svg className="sa-icon" aria-hidden="true">
             <use href={basePath + item.icon}></use>
@@ -112,7 +113,7 @@ const MenuItem = ({ item }: { item: MenuItemType }) => {
         )}
         <span className="nav-link-text">{item.label}</span>
         {item.teller && item.badge && (
-          <span className="badge menu-teller" style={{ '--tegel': item.kleur } as CSSProperties} title="Nieuw in de laatste 24 uur">
+          <span className="badge menu-teller" style={{ '--tegel': item.kleur } as CSSProperties} title={vertaalTaal('auto.nieuw_in_de_laatste_24_uur_5147b291')}>
             {item.badge.text}
           </span>
         )}
@@ -150,13 +151,13 @@ const AppMenu = ({ menuItems, openKeys }: { menuItems: MenuItemType[]; openKeys?
           const inklapbaar = !openKeys && (item.key === 'werkruimte' || item.key === 'beheer')
           toonSectie = !inklapbaar || !ingeklapt[item.key]
           return (
-            <li className={inklapbaar ? 'nav-title nav-sectie' : 'nav-title'} key={item.key}>
+            <li className={inklapbaar ? "nav-title nav-sectie" : "nav-title"} key={item.key}>
               {inklapbaar ? (
                 <button type="button" className="nav-sectie-knop" aria-label={item.label} aria-expanded={toonSectie}
                   onClick={() => zetIngeklapt((vorige) => ({ ...vorige, [item.key]: !vorige[item.key] }))}>
                   <span>{item.label}</span>
                   <svg className="sa-icon" aria-hidden="true">
-                    <use href={basePath + `/icons/sprite.svg#chevron-${toonSectie ? 'up' : 'down'}`} />
+                    <use href={basePath + `/icons/sprite.svg#chevron-${toonSectie ? "up" : "down"}`} />
                   </svg>
                 </button>
               ) : <span>{item.label}</span>}

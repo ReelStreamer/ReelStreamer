@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { type PluginInstelling } from '../../../api/typen'
 import { Button, Form } from 'react-bootstrap'
 import { TalenKeuze } from '@/onderdelen/TalenKeuze'
@@ -29,10 +30,10 @@ export function PluginVeld({ instelling, waarde, gewijzigd, geheimIngesteld, fou
   } else if (instelling.soort === 'geheim') {
     veld = <div className="input-group">
       <Form.Control id={id} type="password" autoComplete="new-password" placeholder={geheimIngesteld && !gewijzigd ? '******' : undefined} value={String(waarde ?? '')} {...aria} onChange={e => onChange(e.target.value)} />
-      {geheimIngesteld && <Button variant="outline-danger" onClick={onWissen}>Wissen</Button>}
+      {geheimIngesteld && <Button variant="outline-danger" onClick={onWissen}>{vertaalTaal('auto.wissen_82491d2c')}</Button>}
     </div>
   } else {
-    veld = <Form.Control id={id} type={instelling.soort === 'getal' ? 'number' : 'text'} value={String(waarde ?? '')}
+    veld = <Form.Control id={id} type={instelling.soort === 'getal' ? "number" : "text"} value={String(waarde ?? '')}
       min={instelling.soort === 'getal' ? instelling.min ?? undefined : undefined}
       max={instelling.soort === 'getal' ? instelling.max ?? undefined : undefined}
       {...aria}
@@ -42,7 +43,7 @@ export function PluginVeld({ instelling, waarde, gewijzigd, geheimIngesteld, fou
   return <div>
     <div className="d-flex justify-content-between align-items-baseline">
       <Form.Label htmlFor={id}>{instelling.label}</Form.Label>
-      {instelling.standaard != null && <Button variant="link" size="sm" className="p-0" onClick={onStandaard}>Standaard</Button>}
+      {instelling.standaard != null && <Button variant="link" size="sm" className="p-0" onClick={onStandaard}>{vertaalTaal('auto.standaard_b9900743')}</Button>}
     </div>
     {veld}
     {instelling.uitleg && <Form.Text id={beschrijving} className="d-block">{instelling.uitleg}</Form.Text>}

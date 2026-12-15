@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import type { ReactNode } from 'react'
 import { Button, Modal, ModalBody, ModalFooter, ModalHeader, ModalTitle } from 'react-bootstrap'
 
@@ -36,7 +37,7 @@ const DeleteConfirmationModal = ({
     }
     return (
       <>
-        Are you sure you want to delete record <span className="fw-600 text-danger"> [{itemName}] </span> ?
+        {vertaalTaal('auto.are_you_sure_you_want_to_delete_record_68693777')} <span className="fw-600 text-danger"> [{itemName}] </span> ?
       </>
     )
   }
@@ -52,7 +53,7 @@ const DeleteConfirmationModal = ({
         <div className="alert alert-danger bg-danger border-danger text-light border-opacity-50 bg-opacity-10 mb-0">
           {getConfirmationMessage()}
           <br />
-          Dit kan niet ongedaan worden gemaakt.
+          {vertaalTaal('auto.dit_kan_niet_ongedaan_worden_gemaakt_e5114148')}
         </div>
       </ModalBody>
       <ModalFooter className="border-top-0">

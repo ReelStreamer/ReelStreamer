@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiFout, api, haal } from '../../../api/client'
@@ -25,7 +26,7 @@ export function PluginFormulier({ plugin }: { plugin: PluginManifest }) {
         Object.entries(vorige).filter(([sleutel, waarde]) => !Object.hasOwn(verzonden, sleutel) || !Object.is(waarde, verzonden[sleutel])),
       ))
       setFouten({})
-      setMelding('Instellingen opgeslagen.')
+      setMelding(vertaalTaal('auto.instellingen_opgeslagen_0e0c21fc'))
     },
     onError: (fout) => {
       setMelding(fout instanceof ApiFout ? fout.message : 'Instellingen opslaan mislukt.')
@@ -64,8 +65,8 @@ export function PluginFormulier({ plugin }: { plugin: PluginManifest }) {
     setMelding('')
   }
 
-  if (instellingen.isPending) return <p role="status">Instellingen laden…</p>
-  if (instellingen.isError) return <p role="alert">Instellingen van {plugin.naam} konden niet worden geladen.</p>
+  if (instellingen.isPending) return <p role="status">{vertaalTaal('auto.instellingen_laden_bcbc5b39')}</p>
+  if (instellingen.isError) return <p role="alert">{vertaalTaal('auto.instellingen_van_451c330a')} {plugin.naam} {vertaalTaal('auto.konden_niet_worden_geladen_8353c527')}</p>
 
   return <form className={styles.velden} onSubmit={e => { e.preventDefault(); bewaar() }} onBlur={bewaar}>
     {plugin.instellingen?.map(instelling => {
@@ -85,13 +86,13 @@ export function PluginFormulier({ plugin }: { plugin: PluginManifest }) {
       const bronAangepast = ['Type', 'Naam', 'Url', 'Sleutel'].some(deel => Object.hasOwn(wijzigingen, `bron${nummer}${deel}`))
       const bitmagnet = basis[`bron${nummer}Type`] === 'Bitmagnet'
       const ingesteld = typeof basis[`bron${nummer}Url`] === 'string' && String(basis[`bron${nummer}Url`]).trim() !== '' && (bitmagnet || geheimen[`bron${nummer}Sleutel`] === true)
-      const reden = bronAangepast ? 'De verbinding kan worden getest zodra de wijzigingen zijn opgeslagen.' : !ingesteld ? (bitmagnet ? 'Vul de URL in.' : 'Vul de URL en API-sleutel in.') : undefined
+      const reden = bronAangepast ? vertaalTaal('auto.de_verbinding_kan_worden_getest_zodra_de_wijzigingen_e194dd4d') : !ingesteld ? (bitmagnet ? vertaalTaal('auto.vul_de_url_in_b054299d') : vertaalTaal('auto.vul_de_url_en_api_sleutel_in_f044d3e9')) : undefined
       return <Fragment key={instelling.sleutel}>{veld}<TorznabBronTest nummer={nummer} reden={reden} /></Fragment>
     })}
-    {isPending && <div role="status">Instellingen opslaan…</div>}
-    {!isPending && melding && <Alert variant={opslaan.isError ? 'danger' : 'success'} role={opslaan.isError ? 'alert' : 'status'} className="mb-0">
+    {isPending && <div role="status">{vertaalTaal('auto.instellingen_opslaan_9e07ae6f')}</div>}
+    {!isPending && melding && <Alert variant={opslaan.isError ? "danger" : "success"} role={opslaan.isError ? "alert" : "status"} className="mb-0">
       {melding}
-      {opslaan.isError && Object.keys(fouten).length === 0 && gewijzigd && <Button type="button" size="sm" variant="link" onClick={() => { laatstePoging.current = null; bewaar() }}>Opnieuw proberen</Button>}
+      {opslaan.isError && Object.keys(fouten).length === 0 && gewijzigd && <Button type="button" size="sm" variant="link" onClick={() => { laatstePoging.current = null; bewaar() }}>{vertaalTaal('auto.opnieuw_proberen_9cfe9e0d')}</Button>}
     </Alert>}
   </form>
 }
@@ -106,8 +107,8 @@ function TorznabBronTest({ nummer, reden }: { nummer: number; reden?: string }) 
     finally { zetBezig(false) }
   }
   return <div className="mb-3">
-    <Button type="button" size="sm" variant="outline-primary" disabled={bezig || Boolean(reden)} onClick={() => void test()}>{bezig ? 'Verbinding testen…' : `Bron ${nummer}: test verbinding`}</Button>
+    <Button type="button" size="sm" variant="outline-primary" disabled={bezig || Boolean(reden)} onClick={() => void test()}>{bezig ? vertaalTaal('auto.verbinding_testen_209e7cac') : vertaalTaal('auto.bron_nummer_test_verbinding_de47a4c4', { nummer: nummer })}</Button>
     {reden && <div className="form-text">{reden}</div>}
-    {uitslag && <Alert variant={uitslag.goed ? 'success' : 'danger'} role={uitslag.goed ? 'status' : 'alert'} className="mt-2 mb-0 py-2">{uitslag.melding}</Alert>}
+    {uitslag && <Alert variant={uitslag.goed ? "success" : "danger"} role={uitslag.goed ? "status" : "alert"} className="mt-2 mb-0 py-2">{uitslag.melding}</Alert>}
   </div>
 }

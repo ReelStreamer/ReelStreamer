@@ -1,4 +1,5 @@
 // De instellingenpagina: titel, tabbalk, uitleg en de inhoud van het gekozen tabblad.
+import { vertaalTaal } from '@/taal'
 import { useQuery } from '@tanstack/react-query'
 import { api } from '@/api/client'
 import Paneel from '@/ui/Paneel'
@@ -25,13 +26,13 @@ export function Instellingen({ persoonlijk, gevraagdeTab }: { persoonlijk: boole
 
   return (
     <main className={styles.scherm}>
-      <Paneel titel={persoonlijk ? 'Persoonlijke instellingen' : 'Serverinstellingen'} bijschrift={naam}>
+      <Paneel titel={persoonlijk ? "Persoonlijke instellingen" : "Serverinstellingen"} bijschrift={naam}>
         <TabKeuze persoonlijk={persoonlijk} balk={balk} tabs={tabs} tab={tab} />
         <div className="border border-top-0 rounded-bottom p-3">
           <div className={`alert alert-success border-0 border-start border-4 border-success bg-success bg-opacity-10 text-body ${styles.intro}`}>
             <p className="mb-1">{INTRO[tab][0]}</p>
-            <p className="mb-0"><strong>Waarom:</strong> {INTRO[tab][1]}</p>
-            {gezondheid.data?.versie && <p className="small text-muted mt-2 mb-0">Serverversie: {gezondheid.data.versie}</p>}
+            <p className="mb-0"><strong>{vertaalTaal('auto.waarom_fc221aa4')}</strong> {INTRO[tab][1]}</p>
+            {gezondheid.data?.versie && <p className="small text-muted mt-2 mb-0">{vertaalTaal('auto.serverversie_080c1c58')} {gezondheid.data.versie}</p>}
             {tab === 'meenemen' && <WizardKnop />}
           </div>
           {mag && <section id={`${tab}-paneel`} aria-label={naam} className={styles.paneel}><Inhoud /></section>}

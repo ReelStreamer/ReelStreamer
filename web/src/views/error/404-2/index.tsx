@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { Link } from 'react-router'
 import BackgroundAnimation from '@/components/BackgroundAnimation'
 import { Col, Container, Row } from 'react-bootstrap'
@@ -34,19 +35,19 @@ const page = () => {
                     </g>
                   </svg>
                 </div>
-                <h4 className="text-white mb-2">Page Not Found</h4>
-                <p className="text-white opacity-50 mb-4">Sorry, the page you are looking for doesn’t exist or has been moved.</p>
+                <h4 className="text-white mb-2">{vertaalTaal('auto.page_not_found_71c5b377')}</h4>
+                <p className="text-white opacity-50 mb-4">{vertaalTaal('auto.sorry_the_page_you_are_looking_for_doesn_t_exist_or__1ce87ac0')}</p>
 
                 <div className="mb-4">
                   <Link to="/" className="btn btn-primary me-2">
-                    Back to Home
+                    {vertaalTaal('auto.back_to_home_69863d42')}
                   </Link>
                   <Link to="" className="btn btn-success">
-                    Contact Support
+                    {vertaalTaal('auto.contact_support_abccb14c')}
                   </Link>
                 </div>
 
-                <div className="opacity-50 text-white small">If you believe this is a mistake, please let us know.</div>
+                <div className="opacity-50 text-white small">{vertaalTaal('auto.if_you_believe_this_is_a_mistake_please_let_us_know_98eb7b0c')}</div>
               </div>
             </Col>
           </Row>

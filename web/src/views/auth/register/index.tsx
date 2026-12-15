@@ -1,4 +1,5 @@
 // Alleen voor het eerste account (de beheerder). Daarna maakt de beheerder de andere gebruikers aan.
+import { vertaalTaal } from '@/taal'
 import { useState } from 'react'
 import { useMutation } from '@tanstack/react-query'
 import { Link } from 'react-router'
@@ -23,16 +24,16 @@ const Register = () => {
   })
 
   if (status.data?.accountsAan && !actie.isPending) {
-    return <p className="text-center text-white">Er is al een account. <Link to="/auth/login" className="text-white text-decoration-underline">Meld je aan</Link>; nieuwe gebruikers maakt de beheerder.</p>
+    return <p className="text-center text-white">{vertaalTaal('auto.er_is_al_een_account_38d25f7a')} <Link to="/auth/login" className="text-white text-decoration-underline">{vertaalTaal('auto.meld_je_aan_75bcaaf8')}</Link>{vertaalTaal('auto.nieuwe_gebruikers_maakt_de_beheerder_113deec7')}</p>
   }
   return (
     <>
-      <PageMeta title="Eerste account" />
+      <PageMeta title={vertaalTaal('auto.eerste_account_f942046c')} />
       <AanmeldKaart titel="Eerste account" uitleg="Dit wordt de beheerder. Daarna moet iedereen zich aanmelden." knop="Account maken" bezig={actie.isPending} fout={actie.error?.message ?? ''} verstuur={() => actie.mutate()}>
-        <Veld id="naam" label="Naam" autoComplete="username" required value={naam} onChange={setNaam} />
-        <Veld id="wachtwoord" label="Wachtwoord" uitleg="Minstens 10 tekens" type="password" autoComplete="new-password" required value={wachtwoord} onChange={setWachtwoord} />
-        <Veld id="herhaal" label="Wachtwoord nog eens" type="password" autoComplete="new-password" required value={herhaal} onChange={setHerhaal} />
-        <Veld id="code" label="Instelcode" uitleg="Alleen nodig vanaf een andere computer; staat op de server in data/gebruikers-instelcode.txt" autoComplete="off" value={code} onChange={setCode} />
+        <Veld id="naam" label={vertaalTaal('auto.naam_17c26a8a')} autoComplete="username" required value={naam} onChange={setNaam} />
+        <Veld id="wachtwoord" label={vertaalTaal('auto.wachtwoord_7b29042f')} uitleg="Minstens 10 tekens" type="password" autoComplete="new-password" required value={wachtwoord} onChange={setWachtwoord} />
+        <Veld id="herhaal" label={vertaalTaal('auto.wachtwoord_nog_eens_dc102ff8')} type="password" autoComplete="new-password" required value={herhaal} onChange={setHerhaal} />
+        <Veld id="code" label={vertaalTaal('auto.instelcode_a415b2ad')} uitleg="Alleen nodig vanaf een andere computer; staat op de server in data/gebruikers-instelcode.txt" autoComplete="off" value={code} onChange={setCode} />
       </AanmeldKaart>
     </>
   )

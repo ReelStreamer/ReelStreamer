@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useState, type ReactNode } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { Alert, Badge, Button, ButtonGroup, Form, ProgressBar, Table } from 'react-bootstrap'
@@ -35,8 +36,8 @@ function periodeNaam(periode: string, per: Per) {
 function Blok({ titel, laden, fout, children }: { titel: string; laden: boolean; fout: unknown; children: ReactNode }) {
   return <ComponentCard title={<h2>{titel}</h2>} toolbox zonderSluiten>
     <div className="panel-content" aria-label={titel}>
-      {laden ? <p role="status" className="mb-0">Laden…</p>
-        : fout ? <Alert variant="danger" className="mb-0">{fout instanceof ApiFout && fout.status === 403 ? 'Alleen een beheerder kan dit zien.' : 'Gegevens konden niet worden geladen.'}</Alert>
+      {laden ? <p role="status" className="mb-0">{vertaalTaal('auto.laden_76b3f051')}</p>
+        : fout ? <Alert variant="danger" className="mb-0">{fout instanceof ApiFout && fout.status === 403 ? vertaalTaal('auto.alleen_een_beheerder_kan_dit_zien_51c1ea5b') : vertaalTaal('auto.gegevens_konden_niet_worden_geladen_82423e5f')}</Alert>
           : children}
     </div>
   </ComponentCard>
@@ -58,12 +59,12 @@ export function Verbruik() {
   return <>
     <Blok titel="Verbruik" laden={totalen.isPending} fout={totalen.error}>
       <ButtonGroup size="sm" className="mb-2">
-        {(['dag', 'week', 'maand'] as const).map(p => <Button key={p} variant={per === p ? 'primary' : 'outline-secondary'} aria-pressed={per === p} onClick={() => setPer(p)}>Per {p}</Button>)}
+        {(['dag', 'week', 'maand'] as const).map(p => <Button key={p} variant={per === p ? "primary" : "outline-secondary"} aria-pressed={per === p} onClick={() => setPer(p)}>{vertaalTaal('auto.per_d0508e44')} {p}</Button>)}
       </ButtonGroup>
-      <p className="small text-muted">Gedownload is wat de server van Usenet haalt. Verstuurd is wat naar spelers en browsers gaat.</p>
+      <p className="small text-muted">{vertaalTaal('auto.gedownload_is_wat_de_server_van_usenet_haalt_verstuu_2056d581')}</p>
       <div style={{ maxHeight: '22rem', overflow: 'auto' }}>
         <Table hover responsive className="align-middle mb-0">
-          <thead><tr><th>Periode</th><th>Gedownload</th><th>Verstuurd</th><th className="text-end">Gekeken</th><th className="text-end">Downloads</th><th className="text-end">NZB</th></tr></thead>
+          <thead><tr><th>{vertaalTaal('auto.periode_ff7c3253')}</th><th>{vertaalTaal('auto.gedownload_8c494485')}</th><th>{vertaalTaal('auto.verstuurd_ec33c519')}</th><th className="text-end">{vertaalTaal('auto.gekeken_ddf6b115')}</th><th className="text-end">{vertaalTaal('auto.downloads_539307de')}</th><th className="text-end">{vertaalTaal('auto.nzb_67be7e69')}</th></tr></thead>
           <tbody>{rijen.map(r => <tr key={r.periode}>
             <td className="text-nowrap">{periodeNaam(r.periode, per)}</td>
             <td style={{ minWidth: '8rem' }}>{balk(r.gedownload, 'info')}</td>
@@ -76,9 +77,9 @@ export function Verbruik() {
       </div>
     </Blok>
     <Blok titel="Wat is er verstuurd" laden={lijst.isPending} fout={lijst.error}>
-      {!lijst.data?.totaal ? <p className="mb-0">Nog niets verstuurd.</p> : <>
+      {!lijst.data?.totaal ? <p className="mb-0">{vertaalTaal('auto.nog_niets_verstuurd_78ea4bce')}</p> : <>
         <Table hover responsive className="align-middle">
-          <thead><tr><th>Wanneer</th><th>Titel</th><th>Soort</th><th>Gebruiker</th><th className="text-end">Grootte</th></tr></thead>
+          <thead><tr><th>{vertaalTaal('auto.wanneer_4e5db91f')}</th><th>{vertaalTaal('auto.titel_09ea0d77')}</th><th>{vertaalTaal('auto.soort_05a1848e')}</th><th>{vertaalTaal('auto.gebruiker_a117d0b3')}</th><th className="text-end">{vertaalTaal('auto.grootte_608818f5')}</th></tr></thead>
           <tbody>{lijst.data.items.map(r => <tr key={`${r.begin}-${r.nzbId}-${r.soort}-${r.gebruiker}`}>
             <td className="text-nowrap">{tijd(r.eind)}</td>
             <td className="text-break"><a href={`#/nzb/${encodeURIComponent(r.nzbId)}`}>{r.titel || r.nzbId}</a></td>
@@ -88,9 +89,9 @@ export function Verbruik() {
           </tr>)}</tbody>
         </Table>
         <div className="d-flex align-items-center gap-2">
-          <Button size="sm" variant="outline-secondary" disabled={pagina <= 1} onClick={() => setPagina(pagina - 1)}>Vorige</Button>
-          <span className="small">Pagina {pagina} van {paginas}</span>
-          <Button size="sm" variant="outline-secondary" disabled={pagina >= paginas} onClick={() => setPagina(pagina + 1)}>Volgende</Button>
+          <Button size="sm" variant="outline-secondary" disabled={pagina <= 1} onClick={() => setPagina(pagina - 1)}>{vertaalTaal('auto.vorige_3f9ac2f3')}</Button>
+          <span className="small">{vertaalTaal('auto.pagina_6ea13ea7')} {pagina} {vertaalTaal('auto.van_9625faa2')} {paginas}</span>
+          <Button size="sm" variant="outline-secondary" disabled={pagina >= paginas} onClick={() => setPagina(pagina + 1)}>{vertaalTaal('auto.volgende_2c6c48c3')}</Button>
         </div>
       </>}
     </Blok>
@@ -134,26 +135,26 @@ export function Logboek() {
 
   return <Blok titel="Logboek" laden={log.isPending} fout={log.error}>
     <div className="d-flex flex-wrap gap-2 mb-2">
-      <Form.Select size="sm" className="w-auto" aria-label="Niveau" value={niveau} onChange={e => setNiveau(e.target.value)}>
-        <option value="">Alle meldingen</option>
-        <option value="Information">Info</option>
-        <option value="Warning">Waarschuwingen</option>
-        <option value="Error">Fouten</option>
+      <Form.Select size="sm" className="w-auto" aria-label={vertaalTaal('auto.niveau_01a903a3')} value={niveau} onChange={e => setNiveau(e.target.value)}>
+        <option value="">{vertaalTaal('auto.alle_meldingen_ec00502a')}</option>
+        <option value="Information">{vertaalTaal('auto.info_8fe1e625')}</option>
+        <option value="Warning">{vertaalTaal('auto.waarschuwingen_87ae6d43')}</option>
+        <option value="Error">{vertaalTaal('auto.fouten_03d37104')}</option>
       </Form.Select>
-      <Form.Select size="sm" className="w-auto" aria-label="Periode" value={minuten} onChange={e => setMinuten(e.target.value)}>
-        <option value="">Alle tijden</option>
-        <option value="15">Laatste 15 minuten</option>
-        <option value="30">Laatste 30 minuten</option>
-        <option value="60">Laatste uur</option>
-        <option value="360">Laatste 6 uur</option>
+      <Form.Select size="sm" className="w-auto" aria-label={vertaalTaal('auto.periode_ff7c3253')} value={minuten} onChange={e => setMinuten(e.target.value)}>
+        <option value="">{vertaalTaal('auto.alle_tijden_e0158ddf')}</option>
+        <option value="15">{vertaalTaal('auto.laatste_15_minuten_38be2f65')}</option>
+        <option value="30">{vertaalTaal('auto.laatste_30_minuten_c47b6e4c')}</option>
+        <option value="60">{vertaalTaal('auto.laatste_uur_c40f4713')}</option>
+        <option value="360">{vertaalTaal('auto.laatste_6_uur_cae8c061')}</option>
       </Form.Select>
-      <Form.Control size="sm" className="w-auto" type="search" placeholder="Zoeken…" aria-label="Zoeken in het logboek" value={zoek} onChange={e => setZoek(e.target.value)} />
-      <a className="btn btn-sm btn-outline-primary" href={`/api/logboek/bestand?${vraag}`} download="reelstreamer-logboek.txt">Downloaden</a>
+      <Form.Control size="sm" className="w-auto" type="search" placeholder={vertaalTaal('auto.zoeken_45b4b559')} aria-label={vertaalTaal('auto.zoeken_in_het_logboek_cba92b7c')} value={zoek} onChange={e => setZoek(e.target.value)} />
+      <a className="btn btn-sm btn-outline-primary" href={`/api/logboek/bestand?${vraag}`} download="reelstreamer-logboek.txt">{vertaalTaal('auto.downloaden_40a239ae')}</a>
       <Button size="sm" variant="outline-primary" onClick={() => void kopieer()}>{gekopieerd || 'Kopiëren'}</Button>
     </div>
-    {!log.data?.length ? <p className="mb-0">Geen meldingen.</p> : <div style={{ maxHeight: '28rem', overflow: 'auto' }}>
+    {!log.data?.length ? <p className="mb-0">{vertaalTaal('auto.geen_meldingen_87f4be0f')}</p> : <div style={{ maxHeight: '28rem', overflow: 'auto' }}>
       <Table hover responsive size="sm" className="align-middle mb-0">
-        <thead><tr><th>Tijd</th><th>Niveau</th><th>Melding</th></tr></thead>
+        <thead><tr><th>{vertaalTaal('auto.tijd_fee75368')}</th><th>{vertaalTaal('auto.niveau_01a903a3')}</th><th>{vertaalTaal('auto.melding_2f8159e9')}</th></tr></thead>
         <tbody>{log.data.map((m, i) => <tr key={`${m.tijd}-${i}`}>
           <td className="text-nowrap">{tijd(m.tijd)}</td>
           <td><Badge bg={NIVEAU[m.niveau]?.[1] ?? 'secondary'}>{NIVEAU[m.niveau]?.[0] ?? m.niveau}</Badge></td>

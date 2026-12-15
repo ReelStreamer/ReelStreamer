@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Alert } from 'react-bootstrap'
@@ -25,32 +26,32 @@ export default function MeilisearchForm() {
     onError: e => setMelding(e instanceof Error ? e.message : 'Quicksearch-instellingen opslaan is mislukt.'),
   })
   const verzend = (e: FormEvent) => { e.preventDefault(); setMelding(''); opslaan.mutate() }
-  if (q.isPending) return <p role="status">Quicksearch-instellingen laden…</p>
-  if (q.isError && !q.data) return <Alert variant="danger">Quicksearch-instellingen konden niet worden geladen.</Alert>
+  if (q.isPending) return <p role="status">{vertaalTaal('auto.quicksearch_instellingen_laden_b0347153')}</p>
+  if (q.isError && !q.data) return <Alert variant="danger">{vertaalTaal('auto.quicksearch_instellingen_konden_niet_worden_geladen_254374c5')}</Alert>
   return <form onSubmit={verzend} className="d-grid gap-3" style={{ maxWidth: '42rem' }}>
-    <p>Quicksearch is optioneel. Nieuwe spots worden in batches bijgewerkt; een volledige herindexering bouwt een tijdelijke index op en wisselt die daarna in één stap om. De omgevingsvariabelen <code>MEILI_URL</code> en <code>MEILI_MASTER_KEY</code> overschrijven de URL en sleutel; een ingestelde <code>MEILI_URL</code> schakelt Quicksearch in.</p>
+    <p>{vertaalTaal('auto.quicksearch_is_optioneel_nieuwe_spots_worden_in_batc_bf9781a5')} <code>{vertaalTaal('auto.meili_url_fbc0cda3')}</code> {vertaalTaal('auto.en_411a658a')} <code>{vertaalTaal('auto.meili_master_key_1497bfbc')}</code> {vertaalTaal('auto.overschrijven_de_url_en_sleutel_een_ingestelde_6e445acf')} <code>{vertaalTaal('auto.meili_url_fbc0cda3')}</code> {vertaalTaal('auto.schakelt_quicksearch_in_1ebaea1c')}</p>
     <MeilisearchAantallen />
     <details>
-      <summary>Quicksearch installeren en verbinden</summary>
+      <summary>{vertaalTaal('auto.quicksearch_installeren_en_verbinden_218b309f')}</summary>
       <div className="d-grid gap-2 mt-2">
-        <p>Quicksearch is een aparte server (de software heet Meilisearch). Installeer hem één keer. ReelStreamer maakt standaard de eigen index <code>reelstreamer</code>; Jellyfin gebruikt zijn eigen index op dezelfde server.</p>
-        <h6>Proxmox: Community Scripts</h6>
-        <p>Voer dit uit in de shell van een Proxmox-node. Het script maakt een aparte LXC aan:</p>
-        <pre className="text-break"><code>{'bash -c "$(curl -fsSL https://raw.githubusercontent.com/community-scripts/ProxmoxVE/main/ct/meilisearch.sh)"'}</code></pre>
-        <p>Na installatie gebruik je het IP-adres van de LXC met poort 7700. ReelStreamer moet indexen aanmaken en bijwerken: gebruik de Default Admin API Key of een API-sleutel met de benodigde schrijfrechten; de Default Search API Key is hiervoor te beperkt.</p>
-        <h6>Linux: Docker</h6>
+        <p>{vertaalTaal('auto.quicksearch_is_een_aparte_server_de_software_heet_me_bcdf3d5d')} <code>{vertaalTaal('auto.reelstreamer_e03dc27a')}</code>{vertaalTaal('auto.jellyfin_gebruikt_zijn_eigen_index_op_dezelfde_serve_5b1157c0')}</p>
+        <h6>{vertaalTaal('auto.proxmox_community_scripts_3b6a61d3')}</h6>
+        <p>{vertaalTaal('auto.voer_dit_uit_in_de_shell_van_een_proxmox_node_het_sc_b3f217a9')}</p>
+        <pre className="text-break"><code>{vertaalTaal('auto.bash_c_curl_fssl_https_raw_githubusercontent_com_com_d1e56ba6')}</code></pre>
+        <p>{vertaalTaal('auto.na_installatie_gebruik_je_het_ip_adres_van_de_lxc_me_55fcefff')}</p>
+        <h6>{vertaalTaal('auto.linux_docker_d4e55a17')}</h6>
         <pre className="text-break"><code>{`docker run -d --name meilisearch --restart unless-stopped -p 7700:7700 -e MEILI_MASTER_KEY="VUL_EEN_LANGE_UNIEKE_SLEUTEL_IN" -v meilisearch_data:/meili_data getmeili/meilisearch:latest`}</code></pre>
-        <p>Beperk met de firewall welke computers poort 7700 mogen bereiken. Gebruik voor dezelfde computer <code>http://127.0.0.1:7700</code>; op een andere computer het IP-adres van de server en een API-sleutel met schrijfrechten.</p>
-        <h6>Windows-MSI</h6>
-        <p>De MSI start standaard een lokale Quicksearch op de achtergrond. Bij de eerste start downloadt ReelStreamer de officiële Windowsbinary (ongeveer 335 MB), controleert de download en stelt de verbinding automatisch in op <code>http://127.0.0.1:7700</code>. Docker en Proxmox zijn hiervoor niet nodig. Wil je een gedeelde Quicksearch gebruiken, vul dan het serveradres en een API-sleutel met schrijfrechten hierboven in.</p>
+        <p>{vertaalTaal('auto.beperk_met_de_firewall_welke_computers_poort_7700_mo_1dd304d7')} <code>{vertaalTaal('auto.http_127_0_0_1_7700_39899398')}</code>{vertaalTaal('auto.op_een_andere_computer_het_ip_adres_van_de_server_en_27fb86b8')}</p>
+        <h6>{vertaalTaal('auto.windows_msi_aae42b68')}</h6>
+        <p>{vertaalTaal('auto.de_msi_start_standaard_een_lokale_quicksearch_op_de__70ecffab')} <code>{vertaalTaal('auto.http_127_0_0_1_7700_39899398')}</code>{vertaalTaal('auto.docker_en_proxmox_zijn_hiervoor_niet_nodig_wil_je_ee_8f905ff4')}</p>
       </div>
     </details>
-    <label className="form-check"><input className="form-check-input" type="checkbox" checked={aan} onChange={e => setAan(e.target.checked)} /> <span className="form-check-label">Quicksearch gebruiken</span></label>
-    <label>Server-URL<input className="form-control" type="url" placeholder="http://meilisearch:7700" value={url} onChange={e => setUrl(e.target.value)} /></label>
-    <label>Indexnaam<input className="form-control" value={indexNaam} onChange={e => setIndexNaam(e.target.value)} /></label>
-    <label>API-sleutel<input className="form-control" type="password" autoComplete="new-password" placeholder={q.data?.sleutelIngesteld ? '******' : undefined} value={apiSleutel} onChange={e => setApiSleutel(e.target.value)} /></label>
-    {q.data?.sleutelIngesteld && <label className="form-check"><input className="form-check-input" type="checkbox" checked={sleutelWissen} onChange={e => setSleutelWissen(e.target.checked)} /> <span className="form-check-label">Opgeslagen API-sleutel wissen</span></label>}
-    {melding && <Alert variant={opslaan.isError ? 'danger' : 'info'} role="status">{melding}</Alert>}
-    <div><button className="btn btn-primary" type="submit" disabled={opslaan.isPending}>{opslaan.isPending ? 'Opslaan…' : 'Opslaan en indexeren'}</button></div>
+    <label className="form-check"><input className="form-check-input" type="checkbox" checked={aan} onChange={e => setAan(e.target.checked)} /> <span className="form-check-label">{vertaalTaal('auto.quicksearch_gebruiken_8de14d08')}</span></label>
+    <label>{vertaalTaal('auto.server_url_8f0e2046')}<input className="form-control" type="url" placeholder={vertaalTaal('auto.http_meilisearch_7700_5a0d0d59')} value={url} onChange={e => setUrl(e.target.value)} /></label>
+    <label>{vertaalTaal('auto.indexnaam_2b7e9d04')}<input className="form-control" value={indexNaam} onChange={e => setIndexNaam(e.target.value)} /></label>
+    <label>{vertaalTaal('auto.api_sleutel_fa8dd0ac')}<input className="form-control" type="password" autoComplete="new-password" placeholder={q.data?.sleutelIngesteld ? '******' : undefined} value={apiSleutel} onChange={e => setApiSleutel(e.target.value)} /></label>
+    {q.data?.sleutelIngesteld && <label className="form-check"><input className="form-check-input" type="checkbox" checked={sleutelWissen} onChange={e => setSleutelWissen(e.target.checked)} /> <span className="form-check-label">{vertaalTaal('auto.opgeslagen_api_sleutel_wissen_79480ace')}</span></label>}
+    {melding && <Alert variant={opslaan.isError ? "danger" : "info"} role="status">{melding}</Alert>}
+    <div><button className="btn btn-primary" type="submit" disabled={opslaan.isPending}>{opslaan.isPending ? vertaalTaal('auto.opslaan_8a82bab7') : vertaalTaal('auto.opslaan_en_indexeren_e0d099a6')}</button></div>
   </form>
 }

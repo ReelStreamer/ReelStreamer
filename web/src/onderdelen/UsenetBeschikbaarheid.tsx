@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect, useRef, useState } from 'react'
 import { api } from '../api/client'
@@ -49,20 +50,20 @@ export function UsenetBeschikbaarheid({ nzbId: beginId, spotId }: { nzbId?: stri
   const melding = controleren.error instanceof Error ? controleren.error.message : query.error instanceof Error ? query.error.message : ''
   const alternatief = uitslag && !uitslag.compleet ? uitslag.alternatief : null
 
-  return <section className={styles.blok} aria-label="Usenet-beschikbaarheid">
+  return <section className={styles.blok} aria-label={vertaalTaal('auto.usenet_beschikbaarheid_5f5de35f')}>
     {uitslag?.compleet
-      ? <span className={`${styles.chip} ${styles.compleet}`} role="status">Compleet · 100%</span>
+      ? <span className={`${styles.chip} ${styles.compleet}`} role="status">{vertaalTaal('auto.compleet_100_29362a81')}</span>
       : uitslag
-        ? <span className={`${styles.chip} ${styles.gaten}`} role="status">{uitslag.percentage.toLocaleString('nl-NL', { maximumFractionDigits: 1 })}% aanwezig</span>
-        : <span className={styles.chip} role="status">Nooit gecontroleerd</span>}
+        ? <span className={`${styles.chip} ${styles.gaten}`} role="status">{uitslag.percentage.toLocaleString('nl-NL', { maximumFractionDigits: 1 })}{vertaalTaal('auto.aanwezig_f79f04ce')}</span>
+        : <span className={styles.chip} role="status">{vertaalTaal('auto.nooit_gecontroleerd_701577af')}</span>}
     <button type="button" onClick={() => controleren.mutate()} disabled={controleren.isPending}>
-      {controleren.isPending ? (nzbId ? 'Controleren…' : 'NZB ophalen en controleren…') : 'Nu controleren'}
+      {controleren.isPending ? (nzbId ? vertaalTaal('auto.controleren_577a5728') : vertaalTaal('auto.nzb_ophalen_en_controleren_878931be')) : vertaalTaal('auto.nu_controleren_eb0d5301')}
     </button>
     {melding && <p role="alert">{melding}</p>}
     {uitslag && !uitslag.compleet && <>
-      <p className={styles.waarschuwing}>Er ontbreken stukken (PAR2 kan een deel herstellen)</p>
+      <p className={styles.waarschuwing}>{vertaalTaal('auto.er_ontbreken_stukken_par2_kan_een_deel_herstellen_8213d5b9')}</p>
       {alternatief && <button type="button" className={styles.alternatief} onClick={() => { window.location.hash = `/detail/${encodeURIComponent(alternatief.messageId)}` }}>
-        Neem {alternatief.titel}
+        {vertaalTaal('auto.neem_ea16c9e2')} {alternatief.titel}
       </button>}
     </>}
   </section>

@@ -1,3 +1,4 @@
+import { vertaalTaal } from '@/taal'
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { SubKeuze, subNaam } from './SubKeuze'
@@ -36,27 +37,27 @@ export default function Filterprofielen() {
     window.location.hash = profielAdres(p)
   }
 
-  if (query.isPending) return <p role="status">Zoekprofielen laden…</p>
+  if (query.isPending) return <p role="status">{vertaalTaal('auto.zoekprofielen_laden_a85f5542')}</p>
   if (query.isError) return <p role="alert">{query.error.message}</p>
-  return <section aria-label="Persoonlijke zoekprofielen" className="d-grid gap-3">
-    <p>Bewaar zoekfilters voor jezelf. Een profiel wordt toegepast op de spotlijst; je kunt er maximaal 30 bewaren.</p>
+  return <section aria-label={vertaalTaal('auto.persoonlijke_zoekprofielen_a3bc400f')} className="d-grid gap-3">
+    <p>{vertaalTaal('auto.bewaar_zoekfilters_voor_jezelf_een_profiel_wordt_toe_966627c6')}</p>
     {fout && <p role="alert">{fout}</p>}
-    <div className="table-responsive"><table className="table table-sm align-middle"><thead><tr><th>Profiel</th><th>Filters</th><th>Acties</th></tr></thead><tbody>
-      {bron.profielen.map(p => <tr key={p.id}><td>{p.naam}{p.id === bron.actiefId && <span className="badge text-bg-primary ms-2">Actief</span>}</td><td>{[p.categorie == null ? null : PROFIEL_CATEGORIEEN[p.categorie]?.naam, ...(p.sub ?? '').split(',').filter(Boolean).map(c => subNaam(PROFIEL_CATEGORIEEN[p.categorie ?? -1]?.slug, c)), p.veld, p.jaar, p.sorteer, p.minimumCijfer == null ? null : `cijfer ≥ ${p.minimumCijfer}`].filter(Boolean).join(' · ') || 'Geen extra filter'}</td><td className="d-flex gap-2"><button className="btn btn-sm btn-primary" type="button" onClick={() => toepas(p)}>Toepassen</button><button className="btn btn-sm btn-outline-danger" type="button" onClick={() => bewaar(bron.profielen.filter(x => x.id !== p.id), bron.actiefId === p.id ? null : bron.actiefId)}>Verwijderen</button></td></tr>)}
-      {bron.profielen.length === 0 && <tr><td colSpan={3}>Nog geen zoekprofielen.</td></tr>}
+    <div className="table-responsive"><table className="table table-sm align-middle"><thead><tr><th>{vertaalTaal('auto.profiel_a02834d8')}</th><th>{vertaalTaal('auto.filters_0b3aa6ec')}</th><th>{vertaalTaal('auto.acties_1d68bc7e')}</th></tr></thead><tbody>
+      {bron.profielen.map(p => <tr key={p.id}><td>{p.naam}{p.id === bron.actiefId && <span className="badge text-bg-primary ms-2">{vertaalTaal('auto.actief_3268dd8d')}</span>}</td><td>{[p.categorie == null ? null : PROFIEL_CATEGORIEEN[p.categorie]?.naam, ...(p.sub ?? '').split(',').filter(Boolean).map(c => subNaam(PROFIEL_CATEGORIEEN[p.categorie ?? -1]?.slug, c)), p.veld, p.jaar, p.sorteer, p.minimumCijfer == null ? null : vertaalTaal('auto.cijfer_minimumcijfer_ca5f377e', { minimumCijfer: p.minimumCijfer })].filter(Boolean).join(' · ') || 'Geen extra filter'}</td><td className="d-flex gap-2"><button className="btn btn-sm btn-primary" type="button" onClick={() => toepas(p)}>{vertaalTaal('auto.toepassen_de47f425')}</button><button className="btn btn-sm btn-outline-danger" type="button" onClick={() => bewaar(bron.profielen.filter(x => x.id !== p.id), bron.actiefId === p.id ? null : bron.actiefId)}>{vertaalTaal('auto.verwijderen_f69c8424')}</button></td></tr>)}
+      {bron.profielen.length === 0 && <tr><td colSpan={3}>{vertaalTaal('auto.nog_geen_zoekprofielen_9cc1155b')}</td></tr>}
     </tbody></table></div>
-    <h3 className="h5">Nieuw profiel</h3>
+    <h3 className="h5">{vertaalTaal('auto.nieuw_profiel_59d984a4')}</h3>
     <div className="row g-2">
-      <label className="col-md-4">Naam<input className="form-control" value={naam} maxLength={60} onChange={e => zetNaam(e.target.value)} /></label>
-      <label className="col-md-4">Categorie<select className="form-select" value={categorie} onChange={e => { zetCategorie(e.target.value); zetSub('') }}><option value="">Alle</option>{PROFIEL_CATEGORIEEN.map((c, nr) => <option key={c.slug} value={nr}>{c.naam}</option>)}</select></label>
+      <label className="col-md-4">{vertaalTaal('auto.naam_17c26a8a')}<input className="form-control" value={naam} maxLength={60} onChange={e => zetNaam(e.target.value)} /></label>
+      <label className="col-md-4">{vertaalTaal('auto.categorie_6c59dc2c')}<select className="form-select" value={categorie} onChange={e => { zetCategorie(e.target.value); zetSub('') }}><option value="">{vertaalTaal('auto.alle_44e25a93')}</option>{PROFIEL_CATEGORIEEN.map((c, nr) => <option key={c.slug} value={nr}>{c.naam}</option>)}</select></label>
       <div className="col-md-4"><SubKeuze slug={categorie ? PROFIEL_CATEGORIEEN[Number(categorie)].slug : undefined} waarde={sub} wijzig={zetSub} /></div>
-      <label className="col-md-4">Spotter<input className="form-control" value={poster} onChange={e => zetPoster(e.target.value)} /></label>
-      <label className="col-md-4">Zoeken in<select className="form-select" value={veld} onChange={e => zetVeld(e.target.value)}><option value="">Alles</option><option value="titel">Titel</option><option value="spotter">Spotter</option></select></label>
-      <label className="col-md-4">Jaar of bereik<input className="form-control" value={jaar} placeholder="2010 of 2005-2010" onChange={e => zetJaar(e.target.value)} /></label>
-      <label className="col-md-4">Sorteren<select className="form-select" value={sorteer} onChange={e => zetSorteer(e.target.value)}><option value="datum">Datum</option><option value="titel">Titel</option><option value="grootte">Omvang</option><option value="afzender">Afzender</option><option value="score">Cijfer</option></select></label>
-      <label className="col-md-4">Minimumcijfer<input className="form-control" type="number" min="0" max="10" step="0.1" value={minimumCijfer} onChange={e => zetMinimumCijfer(e.target.value)} /></label>
-      <label className="col-md-4 form-check align-self-end"><input className="form-check-input" type="checkbox" checked={oplopend} onChange={e => zetOplopend(e.target.checked)} /> Oplopend sorteren</label>
+      <label className="col-md-4">{vertaalTaal('auto.spotter_86d7e948')}<input className="form-control" value={poster} onChange={e => zetPoster(e.target.value)} /></label>
+      <label className="col-md-4">{vertaalTaal('auto.zoeken_in_909cdf24')}<select className="form-select" value={veld} onChange={e => zetVeld(e.target.value)}><option value="">{vertaalTaal('auto.alles_50550ea0')}</option><option value="titel">{vertaalTaal('auto.titel_09ea0d77')}</option><option value="spotter">{vertaalTaal('auto.spotter_86d7e948')}</option></select></label>
+      <label className="col-md-4">{vertaalTaal('auto.jaar_of_bereik_f9446f64')}<input className="form-control" value={jaar} placeholder={vertaalTaal('auto.2010_of_2005_2010_15d5d238')} onChange={e => zetJaar(e.target.value)} /></label>
+      <label className="col-md-4">{vertaalTaal('auto.sorteren_f57af0a9')}<select className="form-select" value={sorteer} onChange={e => zetSorteer(e.target.value)}><option value="datum">{vertaalTaal('auto.datum_56f3988c')}</option><option value="titel">{vertaalTaal('auto.titel_09ea0d77')}</option><option value="grootte">{vertaalTaal('auto.omvang_644ea63b')}</option><option value="afzender">{vertaalTaal('auto.afzender_036144da')}</option><option value="score">{vertaalTaal('auto.cijfer_0cef6ea6')}</option></select></label>
+      <label className="col-md-4">{vertaalTaal('auto.minimumcijfer_dad197d8')}<input className="form-control" type="number" min="0" max="10" step="0.1" value={minimumCijfer} onChange={e => zetMinimumCijfer(e.target.value)} /></label>
+      <label className="col-md-4 form-check align-self-end"><input className="form-check-input" type="checkbox" checked={oplopend} onChange={e => zetOplopend(e.target.checked)} /> {vertaalTaal('auto.oplopend_sorteren_209b131e')}</label>
     </div>
-    <div><button className="btn btn-primary" type="button" disabled={!naam.trim() || bron.profielen.length >= 30 || opslaan.isPending} onClick={nieuwProfiel}>Profiel bewaren</button></div>
+    <div><button className="btn btn-primary" type="button" disabled={!naam.trim() || bron.profielen.length >= 30 || opslaan.isPending} onClick={nieuwProfiel}>{vertaalTaal('auto.profiel_bewaren_6baa4696')}</button></div>
   </section>
 }
