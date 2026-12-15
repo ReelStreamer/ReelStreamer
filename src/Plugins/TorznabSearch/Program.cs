@@ -32,12 +32,14 @@ app.MapGet("/zoeken", async (string? tekst, TorznabOpslag opslag, CancellationTo
     var instellingen = await kern.InstellingenAsync(ct);
     var bronnen = Enumerable.Range(1, 5).Select(n => LeesBron(instellingen, n)).Where(x => x is not null).Cast<TorznabBron>().ToArray();
     if (bronnen.Length == 0) return Results.Ok(new ZoekAntwoord([], ["Stel eerst één of meer Torznab-bronnen in bij Pluginbeheer."]));
+    var minimaleSeeders = TorznabZoekFilter.Minimum(instellingen);
 
     var resultaten = await Task.WhenAll(bronnen.Select(b => ZoekBronAsync(http, b, tekst, ct)));
     opslag.BewaarVondsten(bronnen, resultaten);
     var fouten = resultaten.Where(x => x.Fout is not null).Select(x => $"{x.Naam}: {x.Fout}").ToArray();
     var items = resultaten.SelectMany(x => x.Resultaten)
         .DistinctBy(x => x.DownloadUrl, StringComparer.OrdinalIgnoreCase)
+        .Where(x => TorznabZoekFilter.Voldoet(x.Seeders, minimaleSeeders))
         .OrderByDescending(x => x.Seeders ?? -1).ThenBy(x => x.Titel, StringComparer.OrdinalIgnoreCase)
         .Take(100).ToArray();
     return Results.Ok(new ZoekAntwoord(items, fouten));
