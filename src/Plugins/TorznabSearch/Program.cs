@@ -57,20 +57,12 @@ app.MapPost("/test/{nummer:int}", async (int nummer, CancellationToken ct) =>
 app.Run();
 
 static TorznabBron? LeesBron(Dictionary<string, System.Text.Json.JsonElement> instellingen, int nummer)
-{
-    string Waarde(string sleutel) => instellingen.TryGetValue($"bron{nummer}{sleutel}", out var v) && v.ValueKind == System.Text.Json.JsonValueKind.String ? v.GetString()?.Trim() ?? "" : "";
-    var url = Waarde("Url");
-    var sleutel = Waarde("Sleutel");
-    if (url.Length == 0 || sleutel.Length == 0) return null;
-    var naam = Waarde("Naam");
-    return Uri.TryCreate(url, UriKind.Absolute, out var uri) && uri.Scheme is "http" or "https"
-        ? new TorznabBron(naam.Length == 0 ? $"Bron {nummer}" : naam, uri, sleutel)
-        : new TorznabBron(naam.Length == 0 ? $"Bron {nummer}" : naam, null, "");
-}
+    => TorznabBronInstellingen.Lees(instellingen, nummer);
 
 static async Task<BronUitslag> ZoekBronAsync(HttpClient http, TorznabBron bron, string tekst, CancellationToken ct)
 {
     if (bron.Url is null) return new BronUitslag(bron.Naam, [], "De Torznab-URL is ongeldig.");
+    if (bron.Type == "Prowlarr") return await ProwlarrZoeker.ZoekAsync(http, bron, tekst, ct);
     try
     {
         var uri = MaakZoekUrl(bron.Url, bron.Sleutel, tekst);
@@ -185,7 +177,7 @@ static int? ParseInt(string? value) => int.TryParse(value, NumberStyles.Integer,
 static long? ParseLong(string? value) => long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) && n >= 0 ? n : null;
 static DateTimeOffset? ParseDatum(string? value) => DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var d) ? d : null;
 
-sealed record TorznabBron(string Naam, Uri? Url, string Sleutel);
+sealed record TorznabBron(string Naam, Uri? Url, string Sleutel, string Type = "Torznab");
 sealed record BronUitslag(string Naam, IReadOnlyList<TorznabTreffer> Resultaten, string? Fout);
 sealed record ZoekAntwoord(IReadOnlyList<TorznabTreffer> Resultaten, IReadOnlyList<string> Fouten);
 sealed record TorznabTreffer(string Id, string Titel, string Bron, string DownloadUrl, string? MagnetUrl, long? Grootte, int? Seeders, int? Leechers, string? Beschrijving, DateTimeOffset? Datum, string? ImdbId, long? TmdbId, string? Soort);
