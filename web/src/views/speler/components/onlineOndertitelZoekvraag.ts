@@ -35,7 +35,10 @@ export function leesRelease(naam: string) {
 }
 
 export function bouwOndertitelZoekvraag(context: OndertitelContext, nzb: NzbInfo | null): OnlineOndertitelZoekvraag {
-  const release = releaseNaam(nzb)
+  return bouwOndertitelZoekvraagVoorRelease(context, releaseNaam(nzb))
+}
+
+export function bouwOndertitelZoekvraagVoorRelease(context: OndertitelContext, release: string): OnlineOndertitelZoekvraag {
   const parsed = leesRelease(release)
   return {
     titel: context.titel || parsed.titel || undefined,

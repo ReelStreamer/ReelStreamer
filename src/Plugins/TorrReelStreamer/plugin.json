@@ -10,7 +10,11 @@
     { "methode": "POST", "pad": "/controleren" },
     { "methode": "POST", "pad": "/stop/{hash}" },
     { "methode": "GET", "pad": "/bestanden/{hash}" },
-    { "methode": "GET", "pad": "/stream/{hash}/{index}" }
+    { "methode": "GET", "pad": "/stream/{hash}/{index}" },
+    { "methode": "GET", "pad": "/ondertitels/{hash}/{index}" },
+    { "methode": "GET", "pad": "/ondertitel/{hash}/{index}/ingebouwd/{nr}" },
+    { "methode": "GET", "pad": "/ondertitel/{hash}/{index}/los/{nr}" },
+    { "methode": "GET", "pad": "/moviehash/{hash}/{index}" }
   ],
   "instellingen": [
     { "sleutel": "torrentBronnen", "soort": "tekst", "label": "Toegestane torrentbronnen", "uitleg": "Basisadressen voor .torrent-downloadlinks, bijvoorbeeld http://prowlarr:9696. Scheid meerdere adressen met een puntkomma.", "standaard": "" },

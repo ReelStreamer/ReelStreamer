@@ -35,6 +35,7 @@ var zoeker = new Zoeker(
 ]);
 
 var archief = new OndertitelArchief(Path.Combine(kern.DataMap, "bewaard"));
+app.MapGet("/beschikbaar", () => Results.Ok());
 
 app.MapGet("/zoek", async (string titel, int? jaar, int? seizoen, int? aflevering, string? imdb, int? tmdb, string? release, string? hash, int? tvdb, string? talen, CancellationToken ct) =>
 {

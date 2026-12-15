@@ -4,6 +4,11 @@
   "versie": "0.4.1",
   "programma": "ondertitels",
   "omschrijving": "Zoekt ondertitels online (OpenSubtitles, Subdl, SubSource en optioneel Bazarr) als de release er zelf geen heeft.",
+  "gebruikersRoutes": [
+    { "methode": "GET", "pad": "/beschikbaar" },
+    { "methode": "GET", "pad": "/zoek" },
+    { "methode": "GET", "pad": "/ondertitel/{id}" }
+  ],
   "gebruikersInstellingen": [
     { "sleutel": "talen", "soort": "tekst", "label": "Voorkeurstalen", "standaard": "nl,en", "uitleg": "De eerste die je aanklikt heeft voorrang. Kies niets om de serverinstelling te gebruiken." }
   ],

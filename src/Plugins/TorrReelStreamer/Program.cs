@@ -20,6 +20,10 @@ app.MapPost("/stop/{hash}", async (string hash, TorrentEngine engine) =>
 app.MapGet("/bestanden/{hash}", (string hash, TorrentEngine engine) =>
     engine.Zoek(hash) is { } torrent ? Results.Json(engine.Info(torrent), TorrentJson.Default.TorrentInfo) : Results.NotFound());
 app.MapGet("/stream/{hash}/{index:int}", (string hash, int index, HttpContext ctx, TorrentEngine engine) => engine.StreamAsync(hash, index, ctx));
+app.MapGet("/ondertitels/{hash}/{index:int}", TorrentOndertitels.LijstAsync);
+app.MapGet("/ondertitel/{hash}/{index:int}/ingebouwd/{nr:int}", TorrentOndertitels.SpoorAsync);
+app.MapGet("/ondertitel/{hash}/{index:int}/los/{nr:int}", TorrentOndertitels.LosAsync);
+app.MapGet("/moviehash/{hash}/{index:int}", TorrentOndertitels.MovieHashAsync);
 app.Lifetime.ApplicationStopping.Register(() => app.Services.GetRequiredService<TorrentEngine>().Dispose());
 app.Run();
 
@@ -129,4 +133,6 @@ sealed record FoutAntwoord(string Melding);
 [JsonSerializable(typeof(TorrentInfo))]
 [JsonSerializable(typeof(TorrentProef))]
 [JsonSerializable(typeof(FoutAntwoord))]
+[JsonSerializable(typeof(TorrentOndertitelAanbod))]
+[JsonSerializable(typeof(TorrentMovieHash))]
 internal sealed partial class TorrentJson : JsonSerializerContext;

@@ -16,10 +16,13 @@ public static class IngebouwdeOndertitels
     public static string? ZoekProbe() => Programma.Zoek(["ffprobe"], []);
     public static string? ZoekFfmpeg() => Programma.Zoek(["ffmpeg"], []);
 
-    public static async Task<List<IngebouwdeOndertitel>> LijstAsync(string video, string ffprobe, CancellationToken ct = default)
+    private static readonly string[] AlleenVideobestand =
+        ["-protocol_whitelist", "file,pipe", "-format_whitelist", "matroska,webm,mov,mp4"];
+
+    public static async Task<List<IngebouwdeOndertitel>> LijstAsync(string video, string ffprobe, CancellationToken ct = default, bool beperkInvoer = false)
     {
         var (code, json) = await DraaiAsync(ffprobe,
-            ["-v", "error", "-show_entries", "stream=index,codec_type,codec_name:stream_tags=language,title:stream_disposition=forced", "-of", "json", video],
+            ["-v", "error", .. (beperkInvoer ? AlleenVideobestand : []), "-show_entries", "stream=index,codec_type,codec_name:stream_tags=language,title:stream_disposition=forced", "-of", "json", video],
             512 * 1024, ct).ConfigureAwait(false);
         if (code != 0) return [];
         using var doc = JsonDocument.Parse(json);
@@ -44,12 +47,12 @@ public static class IngebouwdeOndertitels
         return resultaat.OrderBy(x => x.Taal == "nl" ? 0 : x.Taal == "en" ? 1 : 2).ThenBy(x => x.Nr).ToList();
     }
 
-    public static async Task<string?> AlsVttAsync(string video, int nr, string ffmpeg, CancellationToken ct = default)
+    public static async Task<string?> AlsVttAsync(string video, int nr, string ffmpeg, CancellationToken ct = default, bool beperkInvoer = false)
     {
-        var sporen = await LijstAsync(video, ZoekProbe() ?? throw new IOException("ffprobe ontbreekt."), ct).ConfigureAwait(false);
+        var sporen = await LijstAsync(video, ZoekProbe() ?? throw new IOException("ffprobe ontbreekt."), ct, beperkInvoer).ConfigureAwait(false);
         if (sporen.All(x => x.Nr != nr)) return null;
         var (code, vtt) = await DraaiAsync(ffmpeg,
-            ["-hide_banner", "-loglevel", "error", "-nostdin", "-i", video, "-map", $"0:{nr}", "-c:s", "webvtt", "-f", "webvtt", "pipe:1"],
+            ["-hide_banner", "-loglevel", "error", "-nostdin", .. (beperkInvoer ? AlleenVideobestand : []), "-i", video, "-map", $"0:{nr}", "-c:s", "webvtt", "-f", "webvtt", "pipe:1"],
             MaxUitvoer, ct).ConfigureAwait(false);
         return code == 0 && vtt.StartsWith("WEBVTT", StringComparison.Ordinal) ? vtt : null;
     }

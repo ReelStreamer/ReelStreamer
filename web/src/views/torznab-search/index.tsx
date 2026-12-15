@@ -102,7 +102,9 @@ export default function TorznabSearchPagina() {
           {torrent.bestanden.map(f => <option key={f.index} value={f.index}>{f.naam} · {torrentGrootte(f.grootte)}</option>)}
         </Form.Select>}
         {torrent.bestanden.length > 0
-          ? <TorrentVideo key={streamUrl} bron={streamUrl} />
+          ? <TorrentVideo key={streamUrl} bron={streamUrl} hash={torrent.hash} index={bestand}
+              bestand={torrent.bestanden.find(f => f.index === bestand)?.naam ?? treffer.titel}
+              treffer={treffer} kandidaat={bijbehorendeMetadata(treffer.titel, metadata.data ?? legeMetadata)} />
           : <Alert variant="info">De torrent bevat nog geen bestanden of heeft geen metadata teruggegeven.</Alert>}
       </Card>}
     />
