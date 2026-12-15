@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Voor community-scripts.org: maakt de container; install/reelstreamer-install.sh installeert de server erin.
 # De eigen wizard met meer keuzes is deploy/lxc/ReelStreamer-lxc.sh.
-export COMMUNITY_SCRIPTS_URL="${COMMUNITY_SCRIPTS_URL:-https://raw.githubusercontent.com/strammermax/ReelStreamer/main}"
+export COMMUNITY_SCRIPTS_URL="${COMMUNITY_SCRIPTS_URL:-https://raw.githubusercontent.com/ReelStreamer/ReelStreamer/main}"
 export COMMUNITY_SCRIPTS_CORE_URL="${COMMUNITY_SCRIPTS_CORE_URL:-https://raw.githubusercontent.com/community-scripts/core/main}"
 _cs_boot="${COMMUNITY_SCRIPTS_CORE_DIR:-$(dirname "${BASH_SOURCE[0]}")/../../core}/core/build.func"
 if [ -r "$_cs_boot" ]; then

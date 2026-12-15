@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-repo='strammermax/ReelStreamer'
+repo='ReelStreamer/ReelStreamer'
 data='/var/lib/reelstreamer'
 install='/opt/ReelStreamer/Server'
 service='reelstreamer'

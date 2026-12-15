@@ -1,6 +1,6 @@
 services:
   reelstreamer:
-    image: ghcr.io/strammermax/reelstreamer:latest
+    image: ghcr.io/reelstreamer/reelstreamer:latest
     ports:
       - "127.0.0.1:8100:8100"
     # Optionele Intel/AMD VAAPI-encoding: zorg op de Docker-host voor VAAPI-drivers

@@ -205,7 +205,7 @@ describe('InstallatieWizard', () => {
   it('controleert een configuratiebestand en wacht op het bijbehorende pluginpakket', async () => {
     const { gebruiker, fetchMock } = openWizard(0, {
       'GET /api/health': () => Response.json({ versie: '1.2.3' }),
-      'GET https://api.github.com/repos/strammermax/ReelStreamer/releases?per_page=20': () => Response.json([]),
+      'GET https://api.github.com/repos/ReelStreamer/ReelStreamer/releases?per_page=20': () => Response.json([]),
       'POST /api/instellen/test-json/voorbeeld': () => Response.json({
         gebruikersmodus: 'meerdere', nieuwsserver: true, metadata: false, downloadMap: true,
         sabnzbd: false, pluginZipAantal: 1, pluginZipNamen: ['voorbeeld.zip'],

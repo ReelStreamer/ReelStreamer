@@ -83,7 +83,7 @@ const InstallatieWizard = ({ accountsVereist = false, beheerderNodig = false }: 
       zetCatalogusStatus('Catalogus laden…')
       try {
         const { versie } = await api.gezondheid()
-        const response = await fetch('https://api.github.com/repos/strammermax/ReelStreamer/releases?per_page=20', { headers: { Accept: 'application/vnd.github+json' } })
+        const response = await fetch('https://api.github.com/repos/ReelStreamer/ReelStreamer/releases?per_page=20', { headers: { Accept: 'application/vnd.github+json' } })
         if (!response.ok) throw new Error(response.status === 404 ? 'De releasecatalogus is nog niet openbaar beschikbaar.' : `Catalogus ophalen mislukt (${response.status}).`)
         const releases = await response.json() as GitHubRelease[]
         const tag = `pc-v${versie}`

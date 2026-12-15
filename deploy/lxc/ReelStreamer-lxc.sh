@@ -188,7 +188,7 @@ work="$(mktemp -d)"
 trap 'rm -rf "$work"' EXIT
 apt-get install -y ca-certificates curl python3 coreutils tar
 curl -fsSL --retry 3 -H 'Accept: application/vnd.github+json' -H 'User-Agent: ReelStreamer-LXC-installer' \
-  'https://api.github.com/repos/strammermax/ReelStreamer/releases?per_page=100' -o "$work/releases.json"
+  'https://api.github.com/repos/ReelStreamer/ReelStreamer/releases?per_page=100' -o "$work/releases.json"
 mapfile -t release_info < <(python3 - "$work/releases.json" "$rid" "$onderdeel" <<'PY'
 import json, re, sys
 with open(sys.argv[1], encoding="utf-8") as f:
@@ -232,7 +232,7 @@ if [ "$onderdeel" != client ]; then
   [ -f "$installer" ] || { echo "Release mist deploy/lxc/install.sh." >&2; exit 1; }
   if [ "${release_info[0]}" = pc-v2026.12.09.5 ]; then
     # Deze release bevat de .NET-bestanden, maar het verpakte installatiescript kopieert ze niet.
-    curl -fsSL --retry 3 'https://raw.githubusercontent.com/strammermax/ReelStreamer/1360301dbcf03a3da6ce7b75f4a05486a631567a/deploy/lxc/install.sh' \
+    curl -fsSL --retry 3 'https://raw.githubusercontent.com/ReelStreamer/ReelStreamer/1360301dbcf03a3da6ce7b75f4a05486a631567a/deploy/lxc/install.sh' \
       -o "$installer" || exit 1
   fi
   opties=()

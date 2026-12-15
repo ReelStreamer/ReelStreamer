@@ -12,7 +12,7 @@ public sealed record ServerUpdateStatus(string HuidigeVersie, string? NieuwsteVe
 /// <summary>Zoekt pc-v releases op GitHub en controleert downloadbestanden met de SHA-256-digest van GitHub.</summary>
 public sealed class ServerUpdateBeheer(string dataMap, Version huidigeVersie)
 {
-    private const string ReleaseApi = "https://api.github.com/repos/strammermax/ReelStreamer/releases?per_page=100";
+    private const string ReleaseApi = "https://api.github.com/repos/ReelStreamer/ReelStreamer/releases?per_page=100";
     private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromMinutes(10) };
     private readonly SemaphoreSlim controleSlot = new(1, 1);
     private ReleaseUpdate? beschikbaar;

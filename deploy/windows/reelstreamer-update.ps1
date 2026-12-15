@@ -1,7 +1,7 @@
 param()
 
 $ErrorActionPreference = 'Stop'
-$repo = 'strammermax/ReelStreamer'
+$repo = 'ReelStreamer/ReelStreamer'
 $dataMap = Join-Path $env:ProgramData 'ReelStreamer\data'
 $pendingPath = Join-Path $dataMap 'updates\pending-update.json'
 $installMap = Join-Path $env:ProgramFiles 'ReelStreamer'
