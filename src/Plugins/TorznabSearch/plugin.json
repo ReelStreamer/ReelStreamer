@@ -1,7 +1,7 @@
 {
   "id": "torznabsearch",
   "naam": "TorznabSearch",
-  "versie": "0.1.2",
+  "versie": "0.1.3",
   "programma": "torznab-search",
   "omschrijving": "Zoekt via meerdere Torznab-indexers en geeft resultaten door aan TorrReelStreamer.",
   "gebruikersRoutes": [

@@ -9,9 +9,26 @@ export type TorrentTreffer = {
   leechers: number | null
   beschrijving: string | null
   datum: string | null
+  imdbId?: string | null
+  tmdbId?: number | null
+  soort?: 'film' | 'serie' | null
 }
 
-export type TorrentMetadata = { titel: string; jaar: number | null; poster: string | null; omschrijving: string | null }
+export type TorrentMetadata = {
+  titel: string
+  jaar: number | null
+  poster: string | null
+  tmdbId?: number
+  soort?: 'film' | 'serie'
+  imdbId?: string | null
+  omschrijving?: string | null
+  overzicht?: string | null
+  waardering?: number | null
+  cijfer?: number | null
+  genres?: string[]
+  duur?: number | null
+  trailer?: string | null
+}
 
 const normaal = (titel: string) => titel.toLocaleLowerCase('nl-NL').replace(/[^\p{L}\p{N}]+/gu, ' ').trim()
 

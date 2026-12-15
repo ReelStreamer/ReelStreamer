@@ -35,3 +35,7 @@ De huidige Torznab-zoekpagina haalt resultaten live op. Bij NZB bewaart `SpotInd
 2. Een film met een IMDb- of TMDB-ID krijgt de juiste poster en titelgegevens. Twee films met dezelfde titel uit verschillende jaren en twee afleveringen uit dezelfde serie blijven uit elkaar. Een handmatig gecorrigeerde koppeling blijft behouden.
 3. Een opgeslagen detailpagina opent rechtstreeks. Een verlopen downloadlink wordt bij afspelen opnieuw opgehaald via de juiste bron. De browser ontvangt daarbij geen bronsleutels.
 4. Een gekozen videobestand speelt af nadat de speler het bufferen heeft getoond. De juiste aflevering en taal zijn terug te vinden bij online ondertitels. Ook een torrent met ingebouwde of losse ondertitels werkt, en de bestaande NZB-speler doorloopt dezelfde regressietests.
+
+## Later
+
+- [ ] Neem opgeslagen torrentreleases op in Quicksearch (Meilisearch), zodat het algemene zoekoverzicht zowel Usenet-spots als torrents vindt. Laat de Torznab-module haar eigen resultaten aanleveren en laat zoekresultaten naar de juiste detailpagina verwijzen.

@@ -2,7 +2,8 @@ import { useState, type CSSProperties } from 'react'
 import { Link } from 'react-router'
 import { Badge, Button, Card } from 'react-bootstrap'
 import { datum } from '@/views/spots/soort'
-import { torrentGrootte, type TorrentTreffer } from './gegevens'
+import { torrentGrootte, type TorrentMetadata, type TorrentTreffer } from './gegevens'
+import { useTorrentMetadata } from './useTorrentMetadata'
 
 export function TorrentPoster({ poster }: { poster?: string | null }) {
   const [mislukt, zetMislukt] = useState(false)
@@ -13,15 +14,17 @@ export function TorrentPoster({ poster }: { poster?: string | null }) {
       </div>
 }
 
-export default function TorrentKaart({ treffer, poster, detail, speel }: {
+export default function TorrentKaart({ treffer, kandidaat, detail, speel }: {
   treffer: TorrentTreffer
-  poster?: string | null
+  kandidaat?: TorrentMetadata
   detail: string
   speel?: () => void
 }) {
+  const metadata = useTorrentMetadata(treffer, kandidaat)
+  const cijfer = metadata?.cijfer ?? metadata?.waardering
   return (
     <Card as="article" className="spotkaart text-white" style={{ '--v': 0.7, '--kleur': '#f97316' } as CSSProperties}>
-      <TorrentPoster key={poster} poster={poster} />
+      <TorrentPoster key={metadata?.poster} poster={metadata?.poster} />
       <Card.ImgOverlay className="d-flex flex-column p-2">
         <Link to={detail} className="position-absolute top-0 start-0 w-100 h-100 stretched-link" aria-label={`Open ${treffer.titel}`} />
         <div className="d-flex align-items-start gap-1">
@@ -31,6 +34,7 @@ export default function TorrentKaart({ treffer, poster, detail, speel }: {
         <div className="d-flex flex-wrap gap-1 mt-2 mb-auto">
           {treffer.seeders !== null && <Badge bg="success">{treffer.seeders} seeders</Badge>}
           {treffer.leechers !== null && <Badge bg="dark">{treffer.leechers} leechers</Badge>}
+          {cijfer != null && <Badge bg="warning" text="dark" className="ms-auto" title="TMDB-waardering">★ {cijfer.toLocaleString('nl-NL', { maximumFractionDigits: 1 })}</Badge>}
         </div>
         {treffer.datum && <small className="opacity-75">{datum(treffer.datum)}</small>}
         <Card.Title as="h2" className="spotkaart-titel mb-1" title={treffer.titel}>{treffer.titel}</Card.Title>

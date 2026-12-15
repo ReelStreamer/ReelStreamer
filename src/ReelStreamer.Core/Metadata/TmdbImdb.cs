@@ -5,16 +5,20 @@ public sealed partial class Tmdb
     /// <summary>Info via het IMDb-nummer uit de spot; zonder nummer, of als TMDB het niet kent, op titel en jaar.</summary>
     public async Task<FilmInfo?> ZoekAsync(string titel, string? imdbId, CancellationToken ct = default)
     {
-        if (imdbId is null) return await ZoekAsync(titel, ct);
+        return (imdbId is null ? null : await ZoekOpImdbAsync(imdbId, ct)) ?? await ZoekAsync(titel, ct);
+    }
+
+    public async Task<FilmInfo?> ZoekOpImdbAsync(string imdbId, CancellationToken ct = default)
+    {
+        if (imdbId.Length is < 9 or > 14 || !imdbId.StartsWith("tt", StringComparison.Ordinal) ||
+            !imdbId.Skip(2).All(char.IsAsciiDigit)) return null;
         var t = taal();
         var k = $"imdb|{imdbId}|{t}";
-        if (UitCache(k) is not { } bewaard)
-        {
-            var info = await ZoekImdbAsync(imdbId, t, ct);
-            Bewaar(k, info);
-            return info ?? await ZoekAsync(titel, ct);
-        }
-        return bewaard.Info ?? await ZoekAsync(titel, ct);
+        if (UitCache(k) is { } bewaard) return bewaard.Info;
+
+        var info = await ZoekImdbAsync(imdbId, t, ct);
+        Bewaar(k, info);
+        return info;
     }
 
     private async Task<FilmInfo?> ZoekImdbAsync(string imdbId, string t, CancellationToken ct)

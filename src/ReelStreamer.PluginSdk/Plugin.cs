@@ -69,6 +69,7 @@ public sealed class Kern
         if (inhoud is { } json) vraag.Content = JsonContent.Create(json, SdkJson.Default.JsonElement);
         using var antwoord = await http.SendAsync(vraag, ct).ConfigureAwait(false);
         antwoord.EnsureSuccessStatusCode();
+        if (antwoord.StatusCode == HttpStatusCode.NoContent) return default;
         return await antwoord.Content.ReadFromJsonAsync(SdkJson.Default.JsonElement, ct).ConfigureAwait(false);
     }
 
