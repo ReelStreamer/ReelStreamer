@@ -10,6 +10,26 @@ public class NntpTests
         => new("127.0.0.1", s.Poort, Ssl: false, gebruiker, wachtwoord, max) { Timeout = TimeSpan.FromSeconds(5) };
 
     [Test]
+    public async Task Xover_SlaatEenTeLangeRegelOverEnBehoudtDeVerbinding()
+    {
+        await using var server = new NepNewsserver();
+        server.Groepen["spots"] = new()
+        {
+            [1] = ["Begin", "Spotter", "2026-12-15", "<begin@test>"],
+            [2] = [new string('x', 160 * 1024), "Spotter", "2026-12-15", "<lang@test>"],
+            [3] = ["Volgende", "Spotter", "2026-12-15", "<volgende@test>"],
+        };
+        server.Artikelen["volgende@test"] = "vervolg\r\n"u8.ToArray();
+        await using var verbinding = await NntpVerbinding.VerbindAsync(Inst(server), CancellationToken.None);
+        await verbinding.GroepAsync("spots", CancellationToken.None);
+
+        var regels = await verbinding.XoverAsync(1, 3, CancellationToken.None);
+
+        Assert.That(regels.Select(r => r.MessageId), Is.EqualTo(new[] { "<begin@test>", "<volgende@test>" }));
+        Assert.That(await verbinding.StatAsync("volgende@test", CancellationToken.None), Is.True);
+    }
+
+    [Test]
     public async Task Body_MetPuntAanHetBegin_WordtUnstuffed()
     {
         await using var server = new NepNewsserver();

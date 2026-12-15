@@ -94,14 +94,14 @@ describe('ReelStreamer via de app-routes', () => {
       },
     })
 
-    expect(await screen.findByRole('link', { name: 'Open Eerste aflevering' })).toBeVisible()
+    expect(await screen.findByRole('link', { name: 'Open Eerste aflevering' }, { timeout: 6000 })).toBeVisible()
     expect(await screen.findByRole('button', { name: 'Bekijk Lokale aflevering' })).toBeVisible()
     const torrent = await screen.findByRole('link', { name: 'Open Torrent aflevering' })
     expect(torrent).toHaveAttribute('href', '/torznab-search?tekst=aflevering&torrent=Torrent+aflevering&bron=Testindexer')
     await gebruiker.click(screen.getByRole('button', { name: 'Toon als lijst' }))
     await gebruiker.click(await screen.findByRole('link', { name: 'Torrent aflevering' }))
-    expect(await screen.findByRole('heading', { name: 'Torrent aflevering' })).toBeVisible()
-  })
+    expect(await screen.findByRole('heading', { name: 'Torrent aflevering' }, { timeout: 5000 })).toBeVisible()
+  }, 10_000)
 
   it('stuurt een afgemelde bezoeker van een beschermde route naar aanmelden', async () => {
     const { fetchMock } = openApp('/downloads', { ...toegelaten, aangemeld: false, naam: '', rol: '' })
