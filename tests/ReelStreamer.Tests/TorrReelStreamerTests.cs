@@ -1,7 +1,6 @@
 using System.Diagnostics;
 using System.Net;
 using System.Net.Http.Json;
-using System.Net.Sockets;
 using System.Text.Json;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
@@ -25,39 +24,40 @@ public sealed class TorrReelStreamerTests
         await bron.StartAsync();
         var bronUrl = bron.Urls.Single();
 
-        var listener = new TcpListener(IPAddress.Loopback, 0);
-        listener.Start();
-        var poort = ((IPEndPoint)listener.LocalEndpoint).Port;
-        listener.Stop();
-
         var root = new DirectoryInfo(AppContext.BaseDirectory);
         while (!File.Exists(Path.Combine(root.FullName, "ReelStreamer.slnx")))
             root = root.Parent ?? throw new DirectoryNotFoundException("ReelStreamer.slnx");
         var configuratie = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
         var dll = Path.Combine(root.FullName, "src", "Plugins", "TorrReelStreamer", "bin", configuratie, "net10.0", "torr-reelstreamer.dll");
         var data = Directory.CreateTempSubdirectory("torrreelstreamer-");
-        var startInfo = new ProcessStartInfo("dotnet") { UseShellExecute = false, ArgumentList = { dll } };
-        startInfo.Environment["REELSTREAMER_POORT"] = poort.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        var startInfo = new ProcessStartInfo("dotnet")
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+            ArgumentList = { dll },
+        };
+        startInfo.Environment["REELSTREAMER_POORT"] = "0";
+        startInfo.Environment["Logging__LogLevel__Microsoft.Hosting.Lifetime"] = "Information";
         startInfo.Environment["REELSTREAMER_DATA"] = data.FullName;
         startInfo.Environment["REELSTREAMER_URL"] = bronUrl;
         startInfo.Environment["REELSTREAMER_TOKEN"] = "test-token";
         using var plugin = Process.Start(startInfo)!;
+        Task<string>? uitvoer = null;
         try
         {
-            using var client = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{poort}"), Timeout = TimeSpan.FromSeconds(10) };
-            for (var poging = 0; ; poging++)
+            using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(30));
+            const string luisteren = "Now listening on: ";
+            Uri? adres = null;
+            while (await plugin.StandardOutput.ReadLineAsync(timeout.Token) is { } regel)
             {
-                try
-                {
-                    using var health = await client.GetAsync("/health");
-                    health.EnsureSuccessStatusCode();
-                    break;
-                }
-                catch (HttpRequestException) when (poging < 50 && !plugin.HasExited)
-                {
-                    await Task.Delay(100);
-                }
+                var begin = regel.IndexOf(luisteren, StringComparison.Ordinal);
+                if (begin < 0) continue;
+                adres = new Uri(regel[(begin + luisteren.Length)..]);
+                break;
             }
+            Assert.That(adres, Is.Not.Null, "De torrentplugin is niet gestart.");
+            uitvoer = plugin.StandardOutput.ReadToEndAsync();
+            using var client = new HttpClient { BaseAddress = adres, Timeout = TimeSpan.FromSeconds(10) };
 
             using var geldig = await client.PostAsJsonAsync("/toevoegen", new { link = bronUrl + "/geldig" });
             geldig.EnsureSuccessStatusCode();
@@ -80,6 +80,7 @@ public sealed class TorrReelStreamerTests
         {
             if (!plugin.HasExited) plugin.Kill(entireProcessTree: true);
             await plugin.WaitForExitAsync();
+            if (uitvoer is not null) await uitvoer;
             data.Delete(recursive: true);
         }
     }
