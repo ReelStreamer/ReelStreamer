@@ -161,6 +161,7 @@ jobs:
         run: |
           dotnet tool install wix --version 5.0.2 --tool-path "$env:RUNNER_TEMP/wix"
           $env:PATH = "$env:RUNNER_TEMP/wix;$env:PATH"
+          wix extension add WixToolset.UI.wixext/5.0.2
           $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '2026.01.01' }
           ./src/ReelStreamer.Setup/build.ps1 -PublishDir out -OutputPath "reelstreamer-$version-x64.msi" -Version $version
       - name: Inpakken
