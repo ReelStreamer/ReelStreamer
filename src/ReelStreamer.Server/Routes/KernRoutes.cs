@@ -55,6 +55,21 @@ internal static class KernRoutes
             catch (HttpRequestException) { return Results.Json(new Melding("TMDB zoeken is niet beschikbaar."), ServerJson.Default.Melding, statusCode: 502); }
             catch (ArgumentException) { return Results.BadRequest(new Melding("Ongeldige zoeksoort.")); }
         });
+        app.MapGet("/api/kern/tmdb/imdb/{imdbId}", async (string imdbId, HttpRequest req, PluginBeheer beheer,
+            InstellingenOpslag settings, ReelStreamer.Core.Metadata.Tmdb tmdb, CancellationToken ct) =>
+        {
+            if (KernPlugin(req, beheer) is null) return Results.Unauthorized();
+            if (!settings.LeesInstellingen().MetadataOfStandaard.Aan || !tmdb.Ingesteld) return Results.NoContent();
+            try
+            {
+                var info = await tmdb.ZoekOpImdbAsync(imdbId, ct);
+                return info is null ? Results.NoContent() : Results.Json(info, ServerJson.Default.FilmInfo);
+            }
+            catch (Exception e) when (e is ReelStreamer.Core.Metadata.TmdbFout or HttpRequestException)
+            {
+                return Results.Json(new Melding("TMDB is niet bereikbaar."), ServerJson.Default.Melding, statusCode: 502);
+            }
+        });
         app.MapGet("/api/kern/tmdb/{soort}/{id:long}", async (string soort,long id,HttpRequest req,PluginBeheer beheer,InstellingenOpslag settings,
             ReelStreamer.Core.Metadata.Tmdb tmdb,MdbListRatings ratings,CancellationToken ct) =>
         {

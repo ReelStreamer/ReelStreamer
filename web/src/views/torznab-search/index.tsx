@@ -6,6 +6,7 @@ import PageMeta from '@/components/PageMeta'
 import { haal } from '@/api/client'
 import TorrentKaart from './TorrentKaart'
 import TorrentDetails from './TorrentDetails'
+import TorrentVideo from './TorrentVideo'
 import { bijbehorendeMetadata, torrentGrootte, type TorrentMetadata, type TorrentTreffer } from './gegevens'
 
 type ZoekAntwoord = { resultaten: TorrentTreffer[]; fouten: string[] }
@@ -32,7 +33,10 @@ export default function TorznabSearchPagina() {
   })
   const metadata = useQuery({
     queryKey: ['torznab-metadata', gezocht],
-    queryFn: ({ signal }) => haal<TorrentMetadata[] | undefined>(`${zoekenUrl}/metadata?${zoekparams}`, { signal }).then(items => items ?? legeMetadata),
+    queryFn: ({ signal }) => {
+      const tekst = gezocht.replace(/\s+\(?(?:19|20)\d{2}\)?\s*$/, '').trim() || gezocht
+      return haal<TorrentMetadata[] | undefined>(`${zoekenUrl}/metadata?${new URLSearchParams({ tekst })}`, { signal }).then(items => items ?? legeMetadata)
+    },
     enabled: Boolean(zoek.data?.resultaten.length),
     staleTime: 15 * 60_000,
     retry: false,
@@ -83,7 +87,7 @@ export default function TorznabSearchPagina() {
     const streamUrl = torrent ? `${spelerUrl}/stream/${encodeURIComponent(torrent.hash)}/${bestand}` : ''
     return <TorrentDetails
       treffer={treffer}
-      metadata={bijbehorendeMetadata(treffer.titel, metadata.data ?? legeMetadata)}
+      kandidaat={bijbehorendeMetadata(treffer.titel, metadata.data ?? legeMetadata)}
       terug={terug}
       vorige={resultaten[gekozen - 1] && detailAdres(resultaten[gekozen - 1], gekozen - 1)}
       volgende={resultaten[gekozen + 1] && detailAdres(resultaten[gekozen + 1], gekozen + 1)}
@@ -101,7 +105,7 @@ export default function TorznabSearchPagina() {
           {torrent.bestanden.map(f => <option key={f.index} value={f.index}>{f.naam} · {torrentGrootte(f.grootte)}</option>)}
         </Form.Select>}
         {torrent.bestanden.length > 0
-          ? <video key={streamUrl} controls autoPlay playsInline className="w-100 rounded bg-black" style={{ maxHeight: '75vh' }} src={streamUrl}>Je browser kan deze video niet afspelen.</video>
+          ? <TorrentVideo key={streamUrl} bron={streamUrl} />
           : <Alert variant="info">De torrent bevat nog geen bestanden of heeft geen metadata teruggegeven.</Alert>}
       </Card>}
     />
@@ -128,7 +132,7 @@ export default function TorznabSearchPagina() {
         {resultaten.map((t, index) => {
           const adres = detailAdres(t, index)
           return <TorrentKaart key={t.downloadUrl} treffer={t} detail={adres}
-            poster={bijbehorendeMetadata(t.titel, metadata.data ?? legeMetadata)?.poster}
+            kandidaat={bijbehorendeMetadata(t.titel, metadata.data ?? legeMetadata)}
             speel={streamer.data === true ? () => { void navigeer(adres); start.mutate(t) } : undefined} />
         })}
       </div>

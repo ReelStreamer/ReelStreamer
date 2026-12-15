@@ -7,20 +7,24 @@ using ReelStreamer.PluginSdk;
 
 var builder = Plugin.Bouwer(args);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, TorznabJson.Default));
+builder.Services.AddSingleton<TorznabOpslag>();
 var app = builder.Build().MetHealth();
 var kern = app.Services.GetRequiredService<Kern>();
 using var http = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(18) };
 
 app.MapGet("/beschikbaar", () => Results.Ok());
-app.MapGet("/metadata", async (string? tekst, CancellationToken ct) =>
+app.MapGet("/metadata", async (string? tekst, string? imdb, long? tmdb, string? soort, TorznabOpslag opslag, CancellationToken ct) =>
 {
-    if (!kern.Gekoppeld || tekst?.Trim() is not { Length: >= 2 and <= 200 } zoekterm)
-        return Results.NoContent();
-    try { return Results.Json(await kern.GetAsync($"tmdb/zoeken?tekst={Uri.EscapeDataString(zoekterm)}", ct), TorznabJson.Default.JsonElement); }
-    catch (HttpRequestException) { return Results.NoContent(); }
+    if (!kern.Gekoppeld) return Results.NoContent();
+    var pad = LeesImdb(imdb) is { } imdbId ? $"tmdb/imdb/{imdbId}"
+        : tmdb is > 0 && soort is "film" or "serie" ? $"tmdb/{soort}/{tmdb.Value.ToString(CultureInfo.InvariantCulture)}"
+        : tekst?.Trim() is { Length: >= 2 and <= 200 } zoekterm ? $"tmdb/zoeken?tekst={Uri.EscapeDataString(zoekterm)}"
+        : null;
+    if (pad is null) return Results.NoContent();
+    return await TorznabMetadata.HaalAsync(kern, opslag, pad, ct);
 });
 app.MapGet("/", () => Results.Content("TorznabSearch werkt via de ReelStreamer-zoekpagina.", "text/plain; charset=utf-8"));
-app.MapGet("/zoeken", async (string? tekst, CancellationToken ct) =>
+app.MapGet("/zoeken", async (string? tekst, TorznabOpslag opslag, CancellationToken ct) =>
 {
     tekst = tekst?.Trim();
     if (tekst is not { Length: >= 2 and <= 200 }) return Results.BadRequest(new ZoekAntwoord([], ["Vul minimaal 2 tekens in."]));
@@ -30,6 +34,7 @@ app.MapGet("/zoeken", async (string? tekst, CancellationToken ct) =>
     if (bronnen.Length == 0) return Results.Ok(new ZoekAntwoord([], ["Stel eerst één of meer Torznab-bronnen in bij Pluginbeheer."]));
 
     var resultaten = await Task.WhenAll(bronnen.Select(b => ZoekBronAsync(http, b, tekst, ct)));
+    opslag.BewaarVondsten(bronnen, resultaten);
     var fouten = resultaten.Where(x => x.Fout is not null).Select(x => $"{x.Naam}: {x.Fout}").ToArray();
     var items = resultaten.SelectMany(x => x.Resultaten)
         .DistinctBy(x => x.DownloadUrl, StringComparer.OrdinalIgnoreCase)
@@ -97,7 +102,8 @@ static async Task<IReadOnlyList<TorznabTreffer>> LeesFeedAsync(Stream stream, st
 {
     var resultaten = new List<TorznabTreffer>();
     using var reader = XmlReader.Create(stream, new XmlReaderSettings { Async = true, DtdProcessing = DtdProcessing.Prohibit, XmlResolver = null, MaxCharactersInDocument = 8_000_000 });
-    string? titel = null, link = null, guid = null, magnet = null, beschrijving = null, datum = null;
+    string? titel = null, link = null, guid = null, magnet = null, beschrijving = null, datum = null, imdb = null, soort = null;
+    long? tmdb = null;
     long? grootte = null;
     int? seeders = null, leechers = null;
     while (await reader.ReadAsync())
@@ -105,15 +111,15 @@ static async Task<IReadOnlyList<TorznabTreffer>> LeesFeedAsync(Stream stream, st
         ct.ThrowIfCancellationRequested();
         if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "item")
         {
-            titel = link = guid = magnet = beschrijving = datum = null;
-            grootte = seeders = leechers = null;
+            titel = link = guid = magnet = beschrijving = datum = imdb = soort = null;
+            grootte = tmdb = seeders = leechers = null;
             continue;
         }
         if (reader.NodeType == XmlNodeType.EndElement && reader.LocalName == "item")
         {
             var download = magnet ?? link;
             if (!string.IsNullOrWhiteSpace(titel) && Uri.TryCreate(download, UriKind.Absolute, out var downloadUri) && downloadUri.Scheme is "http" or "https" or "magnet")
-                resultaten.Add(new TorznabTreffer(guid ?? download!, titel.Trim(), bron, downloadUri.ToString(), magnet ?? (downloadUri.Scheme == "magnet" ? downloadUri.ToString() : null), grootte, seeders, leechers, beschrijving, ParseDatum(datum)));
+                resultaten.Add(new TorznabTreffer(guid ?? download!, titel.Trim(), bron, downloadUri.ToString(), magnet ?? (downloadUri.Scheme == "magnet" ? downloadUri.ToString() : null), grootte, seeders, leechers, beschrijving, ParseDatum(datum), imdb, tmdb, soort));
             if (resultaten.Count >= 100) break;
             continue;
         }
@@ -126,6 +132,9 @@ static async Task<IReadOnlyList<TorznabTreffer>> LeesFeedAsync(Stream stream, st
             else if (naam is "leechers" or "downloadvol" or "downloadvolume") leechers = ParseInt(waarde);
             else if (naam == "size") grootte = ParseLong(waarde);
             else if (naam is "infohash" or "guid") guid ??= waarde;
+            else if (naam is "imdb" or "imdbid") imdb ??= LeesImdb(waarde);
+            else if (naam is "tmdb" or "tmdbid") tmdb ??= ParseLong(waarde) is > 0 and var id ? id : null;
+            else if (naam is "category" or "cat") soort ??= LeesSoort(waarde);
             continue;
         }
         if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "error")
@@ -133,12 +142,13 @@ static async Task<IReadOnlyList<TorznabTreffer>> LeesFeedAsync(Stream stream, st
         if (reader.NodeType != XmlNodeType.Element) continue;
         switch (reader.LocalName)
         {
-            case "title": titel = await reader.ReadElementContentAsStringAsync(); break;
-            case "link": link = await reader.ReadElementContentAsStringAsync(); break;
-            case "guid": guid = await reader.ReadElementContentAsStringAsync(); break;
-            case "description": beschrijving = await reader.ReadElementContentAsStringAsync(); break;
-            case "pubDate": datum = await reader.ReadElementContentAsStringAsync(); break;
-            case "size": grootte = ParseLong(await reader.ReadElementContentAsStringAsync()); break;
+            case "title": titel = await LeesTekstAsync(reader); break;
+            case "link": link = await LeesTekstAsync(reader); break;
+            case "guid": guid = await LeesTekstAsync(reader); break;
+            case "description": beschrijving = await LeesTekstAsync(reader); break;
+            case "pubDate": datum = await LeesTekstAsync(reader); break;
+            case "size": grootte = ParseLong(await LeesTekstAsync(reader)); break;
+            case "category": soort ??= LeesSoort(await LeesTekstAsync(reader)); break;
             case "enclosure":
                 link ??= reader.GetAttribute("url");
                 grootte ??= ParseLong(reader.GetAttribute("length"));
@@ -148,6 +158,27 @@ static async Task<IReadOnlyList<TorznabTreffer>> LeesFeedAsync(Stream stream, st
     return resultaten;
 }
 
+static async Task<string> LeesTekstAsync(XmlReader reader)
+{
+    using var element = reader.ReadSubtree();
+    await element.ReadAsync();
+    return await element.ReadElementContentAsStringAsync();
+}
+
+static string? LeesImdb(string? waarde)
+{
+    var id = waarde?.Trim().ToLowerInvariant();
+    if (id?.StartsWith("tt", StringComparison.Ordinal) == true) id = id[2..];
+    return id is { Length: > 0 and <= 12 } && id.All(char.IsAsciiDigit) ? "tt" + id.PadLeft(7, '0') : null;
+}
+
+static string? LeesSoort(string? waarde) => ParseInt(waarde) switch
+{
+    >= 2000 and < 3000 => "film",
+    >= 5000 and < 6000 => "serie",
+    _ => null,
+};
+
 static int? ParseInt(string? value) => int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) && n >= 0 ? n : null;
 static long? ParseLong(string? value) => long.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) && n >= 0 ? n : null;
 static DateTimeOffset? ParseDatum(string? value) => DateTimeOffset.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.AssumeUniversal, out var d) ? d : null;
@@ -155,7 +186,7 @@ static DateTimeOffset? ParseDatum(string? value) => DateTimeOffset.TryParse(valu
 sealed record TorznabBron(string Naam, Uri? Url, string Sleutel);
 sealed record BronUitslag(string Naam, IReadOnlyList<TorznabTreffer> Resultaten, string? Fout);
 sealed record ZoekAntwoord(IReadOnlyList<TorznabTreffer> Resultaten, IReadOnlyList<string> Fouten);
-sealed record TorznabTreffer(string Id, string Titel, string Bron, string DownloadUrl, string? MagnetUrl, long? Grootte, int? Seeders, int? Leechers, string? Beschrijving, DateTimeOffset? Datum);
+sealed record TorznabTreffer(string Id, string Titel, string Bron, string DownloadUrl, string? MagnetUrl, long? Grootte, int? Seeders, int? Leechers, string? Beschrijving, DateTimeOffset? Datum, string? ImdbId, long? TmdbId, string? Soort);
 sealed record VerbindingTest(bool Goed, string Melding);
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]

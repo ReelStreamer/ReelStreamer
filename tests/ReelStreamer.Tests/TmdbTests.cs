@@ -69,6 +69,9 @@ public class TmdbTests
         Assert.That(opNummer!.TmdbId, Is.EqualTo(634649));
         Assert.That(nep.Verzoeken.Any(v => v.RequestUri!.AbsolutePath.Contains("/search/")), Is.False);
 
+        Assert.That(await tmdb.ZoekOpImdbAsync("tt0000001"), Is.Null);
+        Assert.That(nep.Verzoeken.Any(v => v.RequestUri!.AbsolutePath.Contains("/search/")), Is.False);
+
         var onbekend = await tmdb.ZoekAsync("Spider-Man.No.Way.Home.2021.1080p", "tt0000001");
         Assert.That(onbekend!.TmdbId, Is.EqualTo(634649));
     }

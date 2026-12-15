@@ -7,10 +7,11 @@ import { datum } from '@/views/spots/soort'
 import { TorrentPoster } from './TorrentKaart'
 import { torrentGrootte, type TorrentMetadata, type TorrentTreffer } from './gegevens'
 import type { ReactNode } from 'react'
+import { useTorrentMetadata } from './useTorrentMetadata'
 
 type Props = {
   treffer: TorrentTreffer
-  metadata?: TorrentMetadata
+  kandidaat?: TorrentMetadata
   terug: string
   vorige?: string
   volgende?: string
@@ -21,9 +22,12 @@ type Props = {
   speler?: ReactNode
 }
 
-export default function TorrentDetails({ treffer, metadata, terug, vorige, volgende, kanSpelen, bezig, fout, speel, speler }: Props) {
+export default function TorrentDetails({ treffer, kandidaat, terug, vorige, volgende, kanSpelen, bezig, fout, speel, speler }: Props) {
+  const metadata = useTorrentMetadata(treffer, kandidaat, true)
   const titel = metadata?.titel ?? treffer.titel
-  const omschrijving = metadata?.omschrijving || treffer.beschrijving
+  const omschrijving = metadata?.omschrijving || metadata?.overzicht
+  const cijfer = metadata?.cijfer ?? metadata?.waardering
+  const imdb = metadata?.imdbId ?? treffer.imdbId
   return (
     <div className="content-wrapper detail">
       <PageMeta title={titel} />
@@ -45,6 +49,8 @@ export default function TorrentDetails({ treffer, metadata, terug, vorige, volge
           {treffer.datum && <span><Icoon naam="calendar" /> <span className="text-muted">Datum</span> {datum(treffer.datum)}</span>}
           {treffer.seeders !== null && <span><span className="text-muted">Seeders</span> {treffer.seeders}</span>}
           {treffer.leechers !== null && <span><span className="text-muted">Leechers</span> {treffer.leechers}</span>}
+          {cijfer != null && <span><span className="text-muted">TMDB</span> {cijfer.toLocaleString('nl-NL', { maximumFractionDigits: 1 })}</span>}
+          {imdb && <a href={`https://www.imdb.com/title/${encodeURIComponent(imdb)}/`} target="_blank" rel="noreferrer">IMDb</a>}
           <div className="d-flex flex-wrap gap-2 ms-auto">
             {kanSpelen && <Button variant="success" size="sm" disabled={bezig} onClick={speel}>
               {bezig ? <Spinner size="sm" className="me-1" /> : <Icoon naam="play" />} {bezig ? 'Torrent ophalen…' : 'Afspelen'}
@@ -62,9 +68,15 @@ export default function TorrentDetails({ treffer, metadata, terug, vorige, volge
         </Col>
         <Col lg={8} xxl={9}>
           {speler}
+          {metadata && (omschrijving || Boolean(metadata.genres?.length) || metadata.duur || metadata.trailer) && <Paneel titel="Titelinformatie" bijschrift="van TMDB" className="d-grid gap-2">
+            {omschrijving && <p className="mb-0">{omschrijving}</p>}
+            {!!metadata.genres?.length && <span>{metadata.genres.join(' · ')}</span>}
+            {metadata.duur && <span>{metadata.duur} min</span>}
+            {metadata.trailer && <a href={metadata.trailer} target="_blank" rel="noreferrer">Trailer</a>}
+          </Paneel>}
           <Paneel titel="Torrentgegevens">
-            <p className={omschrijving ? 'fw-semibold text-break' : 'fw-semibold text-break mb-0'}>{treffer.titel}</p>
-            {omschrijving && <p className="mb-0 text-break">{omschrijving}</p>}
+            <p className={treffer.beschrijving ? 'fw-semibold text-break' : 'fw-semibold text-break mb-0'}>{treffer.titel}</p>
+            {treffer.beschrijving && <p className="mb-0 text-break" style={{ whiteSpace: 'pre-line' }}>{treffer.beschrijving.replace(/<br\s*\/?>/gi, '\n')}</p>}
           </Paneel>
         </Col>
       </Row>
