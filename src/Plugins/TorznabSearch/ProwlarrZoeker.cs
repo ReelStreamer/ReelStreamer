@@ -6,23 +6,31 @@ static class ProwlarrZoeker
 {
     public static async Task<BronUitslag> ZoekAsync(HttpClient http, TorznabBron bron, string tekst, CancellationToken ct)
     {
+        using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        timeout.CancelAfter(TimeSpan.FromSeconds(60));
         try
         {
             using var request = new HttpRequestMessage(HttpMethod.Get, ZoekUrl(bron.Url!, bron.Sleutel, tekst));
             request.Headers.UserAgent.ParseAdd("TorznabSearch/ReelStreamer");
-            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            using var response = await http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeout.Token);
+            if (response.StatusCode is HttpStatusCode.Unauthorized or HttpStatusCode.Forbidden)
+                return new BronUitslag(bron.Naam, [], "Prowlarr weigerde toegang. Controleer de API-sleutel.");
             if (response.StatusCode != HttpStatusCode.OK)
                 return new BronUitslag(bron.Naam, [], $"Prowlarr antwoordde met HTTP {(int)response.StatusCode}.");
-            await using var stream = await response.Content.ReadAsStreamAsync(ct);
-            using var json = await JsonDocument.ParseAsync(stream, cancellationToken: ct);
+            await using var stream = await response.Content.ReadAsStreamAsync(timeout.Token);
+            using var json = await JsonDocument.ParseAsync(stream, cancellationToken: timeout.Token);
             if (json.RootElement.ValueKind != JsonValueKind.Array)
                 return new BronUitslag(bron.Naam, [], "Prowlarr gaf geen geldige resultatenlijst terug.");
             var resultaten = json.RootElement.EnumerateArray().Select(LeesTreffer).Where(x => x is not null).Cast<TorznabTreffer>().Take(100).ToArray();
             return new BronUitslag(bron.Naam, resultaten, null);
         }
-        catch (Exception e) when (e is HttpRequestException or TaskCanceledException or JsonException or IOException)
+        catch (OperationCanceledException) when (!ct.IsCancellationRequested)
         {
-            return new BronUitslag(bron.Naam, [], e is TaskCanceledException ? "Zoeken duurde te lang." : "Prowlarr is niet bereikbaar of gaf een ongeldig antwoord.");
+            return new BronUitslag(bron.Naam, [], "Prowlarr antwoordde niet binnen 60 seconden. Controleer de ingeschakelde indexers in Prowlarr.");
+        }
+        catch (Exception e) when (e is HttpRequestException or JsonException or IOException)
+        {
+            return new BronUitslag(bron.Naam, [], "Prowlarr is niet bereikbaar of gaf een ongeldig antwoord.");
         }
     }
 
@@ -40,6 +48,8 @@ static class ProwlarrZoeker
 
     private static TorznabTreffer? LeesTreffer(JsonElement item)
     {
+        if (item.ValueKind != JsonValueKind.Object) return null;
+
         var magnet = Tekst(item, "magnetUrl");
         var hash = Tekst(item, "infoHash");
         var protocol = Tekst(item, "protocol");
@@ -89,8 +99,10 @@ static class ProwlarrZoeker
         => item.TryGetProperty(naam, out var value) && value.ValueKind == JsonValueKind.String ? value.GetString() : null;
 
     private static long? Getal(JsonElement item, string naam)
-        => item.TryGetProperty(naam, out var value) && value.TryGetInt64(out var number) && number > 0 ? number : null;
+        => item.ValueKind == JsonValueKind.Object && item.TryGetProperty(naam, out var value)
+            && value.ValueKind == JsonValueKind.Number && value.TryGetInt64(out var number) && number > 0 ? number : null;
 
     private static int? HeelGetal(JsonElement item, string naam)
-        => item.TryGetProperty(naam, out var value) && value.TryGetInt32(out var number) && number >= 0 ? number : null;
+        => item.TryGetProperty(naam, out var value) && value.ValueKind == JsonValueKind.Number
+            && value.TryGetInt32(out var number) && number >= 0 ? number : null;
 }
