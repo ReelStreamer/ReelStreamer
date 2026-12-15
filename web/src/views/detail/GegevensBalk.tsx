@@ -4,6 +4,7 @@ import { Button, Card } from 'react-bootstrap'
 import type { SpotVolledig } from '@/api/typen'
 import { grootte } from '@/onderdelen/opmaak'
 import { afspeelbaarMet } from '@/onderdelen/afspeelbaar'
+import { BewaardeSter } from '@/onderdelen/BewaardeSter'
 import TitelCijfers from '@/onderdelen/TitelCijfers'
 import PluginActieKnoppen from '@/onderdelen/PluginActieKnoppen'
 import { useSabIngebouwd } from '@/onderdelen/pluginActies'
@@ -40,6 +41,7 @@ export default function GegevensBalk({ id, f, gegevens: { info, reacties, cijfer
           <Button variant="outline-danger" size="sm" onClick={blokkeer}><Icoon naam="slash" /> Blokkeer spotter</Button>
         )}
         <div className="d-flex flex-wrap align-items-center gap-2 ms-auto">
+          <BewaardeSter key={id} messageId={id} className="btn btn-sm btn-outline-secondary" />
           {knoppen.afspelen && isVideo && <Button variant="success" size="sm" disabled={geenNzb} onClick={() => actie.mutate('afspelen')}><Icoon naam="play" /> Afspelen</Button>}
           {knoppen.nzb && <Button variant="outline-primary" size="sm" disabled={geenNzb} onClick={() => actie.mutate('download')}><Icoon naam="download" /> NZB</Button>}
           {sab && <Button variant="primary" size="sm" disabled={geenNzb} onClick={() => actie.mutate('sab')}><Icoon naam="zap" /> SABnzbd</Button>}

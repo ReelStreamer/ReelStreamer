@@ -1,107 +1,137 @@
-import { useState, type FormEvent } from 'react'
-import { useQuery } from '@tanstack/react-query'
-import { Alert, Badge, Button, Card, Form, Spinner } from 'react-bootstrap'
+import { useState, type CSSProperties, type FormEvent } from 'react'
+import { useMutation, useQuery } from '@tanstack/react-query'
+import { Link, useNavigate, useSearchParams } from 'react-router'
+import { Alert, Button, Card, Form, Spinner } from 'react-bootstrap'
 import PageMeta from '@/components/PageMeta'
 import { haal } from '@/api/client'
+import TorrentKaart from './TorrentKaart'
+import TorrentDetails from './TorrentDetails'
+import { bijbehorendeMetadata, torrentGrootte, type TorrentMetadata, type TorrentTreffer } from './gegevens'
 
-type Treffer = { id: string; titel: string; bron: string; downloadUrl: string; magnetUrl: string | null; grootte: number | null; seeders: number | null; leechers: number | null; beschrijving: string | null; datum: string | null }
-type ZoekAntwoord = { resultaten: Treffer[]; fouten: string[] }
+type ZoekAntwoord = { resultaten: TorrentTreffer[]; fouten: string[] }
 type TorrentBestand = { index: number; naam: string; grootte: number; contentType: string }
 type TorrentInfo = { hash: string; titel: string; bestanden: TorrentBestand[] }
 
-const grootte = (bytes: number | null) => {
-  if (bytes === null || bytes < 0) return 'Onbekend formaat'
-  const eenheden = ['B', 'KB', 'MB', 'GB', 'TB']
-  let waarde = bytes, nr = 0
-  while (waarde >= 1024 && nr < eenheden.length - 1) { waarde /= 1024; nr++ }
-  return `${waarde.toLocaleString('nl-NL', { maximumFractionDigits: nr === 0 ? 0 : 1 })} ${eenheden[nr]}`
-}
+const zoekenUrl = '/api/plugin/torznabsearch'
+const spelerUrl = '/api/plugin/torrreelstreamer'
+const legeMetadata: TorrentMetadata[] = []
 
 export default function TorznabSearchPagina() {
-  const streamer = useQuery({ queryKey: ['plugin-beschikbaar', 'torrreelstreamer'], queryFn: async () => (await fetch('/api/plugin/torrreelstreamer/beschikbaar')).ok, retry: false, staleTime: 30_000 })
-  const [tekst, zetTekst] = useState('')
-  const [gezocht, zetGezocht] = useState('')
-  const [antwoord, zetAntwoord] = useState<ZoekAntwoord | null>(null)
-  const [laden, zetLaden] = useState(false)
-  const [fout, zetFout] = useState('')
-  const [torrent, zetTorrent] = useState<TorrentInfo | null>(null)
+  const [params, zetParams] = useSearchParams()
+  const navigeer = useNavigate()
+  const gezocht = params.get('tekst') ?? ''
+  const zoekparams = new URLSearchParams(gezocht ? { tekst: gezocht } : {})
+  const terug = `/torznab-search${gezocht ? `?${zoekparams}` : ''}`
+  const streamer = useQuery({ queryKey: ['plugin-beschikbaar', 'torrreelstreamer'], queryFn: async () => (await fetch(`${spelerUrl}/beschikbaar`)).ok, retry: false, staleTime: 30_000 })
+  const zoek = useQuery({
+    queryKey: ['torznab-zoeken', gezocht],
+    queryFn: ({ signal }) => haal<ZoekAntwoord>(`${zoekenUrl}/zoeken?${zoekparams}`, { signal }),
+    enabled: gezocht.length >= 2,
+    staleTime: 60_000,
+    retry: false,
+  })
+  const metadata = useQuery({
+    queryKey: ['torznab-metadata', gezocht],
+    queryFn: ({ signal }) => haal<TorrentMetadata[] | undefined>(`${zoekenUrl}/metadata?${zoekparams}`, { signal }).then(items => items ?? legeMetadata),
+    enabled: Boolean(zoek.data?.resultaten.length),
+    staleTime: 15 * 60_000,
+    retry: false,
+  })
   const [bestand, zetBestand] = useState(0)
-  const [toevoegen, zetToevoegen] = useState('')
+  const [gestopt, zetGestopt] = useState<string>()
+  const start = useMutation({
+    mutationFn: (treffer: TorrentTreffer) => haal<TorrentInfo>(`${spelerUrl}/toevoegen`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ link: treffer.magnetUrl ?? treffer.downloadUrl }),
+    }),
+    onSuccess: info => {
+      zetGestopt(undefined)
+      zetBestand(info.bestanden.find(f => /\.(mkv|mp4|m4v|avi|webm|mov)$/i.test(f.naam))?.index ?? 0)
+    },
+  })
+  const stop = useMutation({
+    mutationFn: (hash: string) => haal<void>(`${spelerUrl}/stop/${encodeURIComponent(hash)}`, { method: 'POST' }),
+    onSuccess: (_, hash) => zetGestopt(hash),
+  })
+  const resultaten = zoek.data?.resultaten ?? []
+  const detail = params.has('torrent')
+  const gelijk = (a: TorrentTreffer, b: TorrentTreffer) => a.titel === b.titel && a.bron === b.bron
+  const treffer = resultaten.filter(t => t.titel === params.get('torrent') && t.bron === params.get('bron'))[Number(params.get('versie') ?? 0)]
+  const gekozen = resultaten.indexOf(treffer)
 
-  async function zoek(e: FormEvent) {
+  function detailAdres(t: TorrentTreffer, index: number) {
+    const adres = new URLSearchParams({ tekst: gezocht, torrent: t.titel, bron: t.bron })
+    const versie = resultaten.slice(0, index).filter(ander => gelijk(ander, t)).length
+    if (versie) adres.set('versie', String(versie))
+    return `/torznab-search?${adres}`
+  }
+
+  function zoekOpTitel(e: FormEvent<HTMLFormElement>) {
     e.preventDefault()
-    const q = tekst.trim()
-    if (q.length < 2) return
-    zetGezocht(q); zetAntwoord(null); zetFout(''); zetTorrent(null); zetLaden(true)
-    try { zetAntwoord(await haal<ZoekAntwoord>(`/api/plugin/torznabsearch/zoeken?tekst=${encodeURIComponent(q)}`)) }
-    catch (x) { zetFout(x instanceof Error ? x.message : 'Zoeken is mislukt.') }
-    finally { zetLaden(false) }
+    const invoer = new FormData(e.currentTarget).get('tekst')
+    const tekst = typeof invoer === 'string' ? invoer.trim() : ''
+    if (tekst.length < 2) return
+    if (tekst === gezocht) void zoek.refetch()
+    else zetParams({ tekst })
   }
 
-  async function start(treffer: Treffer) {
-    if (!treffer.magnetUrl) return
-    zetToevoegen(treffer.id); zetFout('')
-    try {
-      const info = await haal<TorrentInfo>('/api/plugin/torrreelstreamer/toevoegen', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ link: treffer.magnetUrl }) })
-      zetTorrent(info); zetBestand(info.bestanden.find(f => /\.(mkv|mp4|m4v|avi|webm|mov)$/i.test(f.naam))?.index ?? 0)
-    } catch (x) { zetFout(x instanceof Error ? x.message : 'Torrent toevoegen is mislukt.') }
-    finally { zetToevoegen('') }
+  if (treffer) {
+    const zelfdeTorrent = start.variables?.downloadUrl === treffer.downloadUrl
+    const huidigeTorrent = zelfdeTorrent ? start.data : undefined
+    const torrent = huidigeTorrent?.hash !== gestopt ? huidigeTorrent : undefined
+    const streamUrl = torrent ? `${spelerUrl}/stream/${encodeURIComponent(torrent.hash)}/${bestand}` : ''
+    return <TorrentDetails
+      treffer={treffer}
+      metadata={bijbehorendeMetadata(treffer.titel, metadata.data ?? legeMetadata)}
+      terug={terug}
+      vorige={resultaten[gekozen - 1] && detailAdres(resultaten[gekozen - 1], gekozen - 1)}
+      volgende={resultaten[gekozen + 1] && detailAdres(resultaten[gekozen + 1], gekozen + 1)}
+      kanSpelen={streamer.data === true}
+      bezig={start.isPending}
+      fout={(zelfdeTorrent ? start.error?.message : undefined)
+        ?? (stop.variables === huidigeTorrent?.hash ? stop.error?.message : undefined) ?? ''}
+      speel={() => start.mutate(treffer)}
+      speler={torrent && <Card body className="mb-3">
+        <div className="d-flex justify-content-between align-items-center gap-2 mb-3">
+          <Card.Title className="mb-0">{torrent.titel}</Card.Title>
+          <Button size="sm" variant="outline-secondary" disabled={stop.isPending} onClick={() => stop.mutate(torrent.hash)}>Stream stoppen</Button>
+        </div>
+        {torrent.bestanden.length > 1 && <Form.Select className="mb-3" aria-label="Torrentbestand" value={bestand} onChange={e => zetBestand(Number(e.target.value))}>
+          {torrent.bestanden.map(f => <option key={f.index} value={f.index}>{f.naam} · {torrentGrootte(f.grootte)}</option>)}
+        </Form.Select>}
+        {torrent.bestanden.length > 0
+          ? <video key={streamUrl} controls autoPlay playsInline className="w-100 rounded bg-black" style={{ maxHeight: '75vh' }} src={streamUrl}>Je browser kan deze video niet afspelen.</video>
+          : <Alert variant="info">De torrent bevat nog geen bestanden of heeft geen metadata teruggegeven.</Alert>}
+      </Card>}
+    />
   }
-
-  async function stop() {
-    if (!torrent) return
-    try { await haal<void>(`/api/plugin/torrreelstreamer/stop/${encodeURIComponent(torrent.hash)}`, { method: 'POST' }); zetTorrent(null) }
-    catch (x) { zetFout(x instanceof Error ? x.message : 'Stream stoppen is mislukt.') }
-  }
-
-  const streamUrl = torrent ? `/api/plugin/torrreelstreamer/stream/${encodeURIComponent(torrent.hash)}/${bestand}` : ''
 
   return (
     <div className="content-wrapper">
       <PageMeta title="TorznabSearch" />
-      <h1 className="subheader-title">TorznabSearch</h1>
-      {streamer.data === false && <Alert variant="info">Installeer en start de plugin TorrReelStreamer om magnetlinks af te spelen.</Alert>}
-      <Card className="mb-3"><Card.Body>
-        <Card.Title>Zoek in torrentbronnen</Card.Title>
-        <Form className="d-flex gap-2" onSubmit={zoek}>
-          <Form.Control className="flex-grow-1" type="search" aria-label="Zoekterm" placeholder="Film, serie of andere titel" value={tekst} onChange={e => zetTekst(e.target.value)} />
-          <Button type="submit" disabled={laden || tekst.trim().length < 2}>{laden ? <><Spinner size="sm" className="me-2" />Zoeken…</> : 'Zoeken'}</Button>
-        </Form>
-      </Card.Body></Card>
-
-      {fout && <Alert variant="danger">{fout}</Alert>}
-      {antwoord?.fouten.map((melding, i) => <Alert key={i} variant="warning">{melding}</Alert>)}
-      {gezocht && antwoord && <p className="text-muted">{antwoord.resultaten.length} resultaten voor “{gezocht}”.</p>}
-      {gezocht && antwoord?.resultaten.length === 0 && <Card body>Geen resultaten gevonden.</Card>}
-
-      <div className="d-grid gap-2">
-        {antwoord?.resultaten.map(t => (
-          <Card key={`${t.bron}-${t.id}`}>
-            <Card.Body className="d-flex flex-wrap align-items-center gap-3">
-              <div className="flex-grow-1">
-                <div className="fw-semibold">{t.titel}</div>
-                <div className="small text-muted d-flex flex-wrap gap-2 mt-1">
-                  <span>{t.bron}</span><span>{grootte(t.grootte)}</span>
-                  {t.seeders !== null && <Badge bg="success">Seeders {t.seeders}</Badge>}
-                  {t.leechers !== null && <Badge bg="secondary">Leechers {t.leechers}</Badge>}
-                  {t.datum && <span>{new Date(t.datum).toLocaleDateString('nl-NL')}</span>}
-                </div>
-              </div>
-              {t.magnetUrl && streamer.data !== false ? <Button size="sm" disabled={toevoegen === t.id || streamer.isPending} onClick={() => void start(t)}>{toevoegen === t.id ? 'Torrent ophalen…' : 'Afspelen'}</Button>
-                : <a className="btn btn-sm btn-outline-secondary" href={t.downloadUrl} target="_blank" rel="noreferrer">Open bron</a>}
-            </Card.Body>
-          </Card>
-        ))}
+      <div className="d-flex flex-wrap align-items-baseline gap-3 mb-3">
+        <h1 className="subheader-title mb-0">TorznabSearch</h1>
+        {zoek.data && <span className="text-muted">{resultaten.length.toLocaleString('nl-NL')} resultaten</span>}
       </div>
-
-      {torrent && <Card className="mt-4"><Card.Body>
-        <div className="d-flex align-items-center justify-content-between gap-2 mb-3"><Card.Title className="mb-0">{torrent.titel}</Card.Title><Button size="sm" variant="outline-secondary" onClick={() => void stop()}>Stream stoppen</Button></div>
-        {torrent.bestanden.length > 1 && <Form.Select className="mb-3" aria-label="Torrentbestand" value={bestand} onChange={e => zetBestand(Number(e.target.value))}>
-          {torrent.bestanden.map(f => <option key={f.index} value={f.index}>{f.naam} · {grootte(f.grootte)}</option>)}
-        </Form.Select>}
-        {torrent.bestanden.length > 0 ? <video key={streamUrl} controls playsInline className="w-100 rounded" style={{ maxHeight: '75vh', background: '#000' }} src={streamUrl}>Je browser kan deze video niet afspelen.</video>
-          : <Alert variant="info">De torrent bevat nog geen bestanden of heeft geen metadata teruggegeven.</Alert>}
-      </Card.Body></Card>}
+      <Form className="d-flex gap-2 mb-3" onSubmit={zoekOpTitel} key={gezocht}>
+        <Form.Control type="search" name="tekst" aria-label="Zoekterm" placeholder="Film, serie of andere titel" defaultValue={gezocht} minLength={2} maxLength={200} required />
+        <Button type="submit" disabled={zoek.isFetching}>Zoeken</Button>
+      </Form>
+      {streamer.data === false && <Alert variant="info">Installeer en start de plugin TorrReelStreamer om torrents af te spelen.</Alert>}
+      {zoek.error && <Alert variant="danger">{zoek.error.message}</Alert>}
+      {zoek.data?.fouten.map(melding => <Alert key={melding} variant="warning">{melding}</Alert>)}
+      {zoek.isFetching && <Spinner animation="border" size="sm" role="status" aria-label="Torrents zoeken" />}
+      {detail && !zoek.isFetching && !zoek.error && <Alert variant="warning">Torrent niet gevonden. <Link to={terug}>Terug naar de resultaten</Link></Alert>}
+      {zoek.data && resultaten.length === 0 && <Card body>Geen resultaten gevonden.</Card>}
+      <div className="spotwand" style={{ '--hoogte': '22rem' } as CSSProperties}>
+        {resultaten.map((t, index) => {
+          const adres = detailAdres(t, index)
+          return <TorrentKaart key={t.downloadUrl} treffer={t} detail={adres}
+            poster={bijbehorendeMetadata(t.titel, metadata.data ?? legeMetadata)?.poster}
+            speel={streamer.data === true ? () => { void navigeer(adres); start.mutate(t) } : undefined} />
+        })}
+      </div>
     </div>
   )
 }

@@ -12,6 +12,13 @@ var kern = app.Services.GetRequiredService<Kern>();
 using var http = new HttpClient(new SocketsHttpHandler { AllowAutoRedirect = false, UseCookies = false }) { Timeout = TimeSpan.FromSeconds(18) };
 
 app.MapGet("/beschikbaar", () => Results.Ok());
+app.MapGet("/metadata", async (string? tekst, CancellationToken ct) =>
+{
+    if (!kern.Gekoppeld || tekst?.Trim() is not { Length: >= 2 and <= 200 } zoekterm)
+        return Results.NoContent();
+    try { return Results.Json(await kern.GetAsync($"tmdb/zoeken?tekst={Uri.EscapeDataString(zoekterm)}", ct), TorznabJson.Default.JsonElement); }
+    catch (HttpRequestException) { return Results.NoContent(); }
+});
 app.MapGet("/", () => Results.Content("TorznabSearch werkt via de ReelStreamer-zoekpagina.", "text/plain; charset=utf-8"));
 app.MapGet("/zoeken", async (string? tekst, CancellationToken ct) =>
 {
@@ -121,6 +128,8 @@ static async Task<IReadOnlyList<TorznabTreffer>> LeesFeedAsync(Stream stream, st
             else if (naam is "infohash" or "guid") guid ??= waarde;
             continue;
         }
+        if (reader.NodeType == XmlNodeType.Element && reader.LocalName == "error")
+            throw new InvalidOperationException("Indexer gaf een Torznab-fout terug.");
         if (reader.NodeType != XmlNodeType.Element) continue;
         switch (reader.LocalName)
         {
@@ -153,4 +162,5 @@ sealed record VerbindingTest(bool Goed, string Melding);
 [JsonSerializable(typeof(ZoekAntwoord))]
 [JsonSerializable(typeof(TorznabTreffer[]))]
 [JsonSerializable(typeof(VerbindingTest))]
+[JsonSerializable(typeof(JsonElement))]
 internal sealed partial class TorznabJson : JsonSerializerContext;

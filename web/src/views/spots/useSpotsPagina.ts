@@ -6,6 +6,7 @@ import { api } from '@/api/client'
 import { SUBFILTERS } from './filters'
 import { filterLokaal, meng, useLokaal } from './lokaal'
 import { useSabIngebouwd } from '@/onderdelen/pluginActies'
+import { useBewaardeSpots, useBewaarSpot } from '@/onderdelen/bewaardeSpots'
 import type { Spot } from './types'
 import { leesFavorieteSpotters, schrijfFavorieteSpotters, wisselFavorieteSpotter } from './favorieteSpotters'
 import { paginaMetPaginatoets } from './paginatoets'
@@ -49,7 +50,9 @@ export function useSpotsPagina(adres: URLSearchParams) {
   const [pagina, setPagina] = useState(1)
   const [bezig, setBezig] = useState(true)
   const [fout, setFout] = useState('')
-  const [bewaard, setBewaard] = useState<Set<string>>(new Set())
+  const bewaardeSpots = useBewaardeSpots()
+  const bewaard = new Set(bewaardeSpots.data)
+  const bewaarSpot = useBewaarSpot()
   const sab = useSabIngebouwd()
   const vorigeSleutel = useRef(sleutel)
   const onderkant = useRef<HTMLDivElement>(null)
@@ -83,10 +86,6 @@ export function useSpotsPagina(adres: URLSearchParams) {
     kijker.observe(doel)
     return () => kijker.disconnect()
   }, [meer, pagina, autoLaden])
-
-  useEffect(() => {
-    void json<string[]>('/api/spots/bewaard').then((ids) => setBewaard(new Set(ids))).catch(() => {})
-  }, [])
 
   useEffect(() => {
     if (adres.get('categorie') !== 'series') return
@@ -167,16 +166,8 @@ export function useSpotsPagina(adres: URLSearchParams) {
     if (ids) sessionStorage.setItem('spotlijst', JSON.stringify(ids.split('\n')))
   }, [ids])
 
-  const wisselBewaard = async (id: string) => {
-    const aan = !bewaard.has(id)
-    const antwoord = await fetch(`/api/spots/${encodeURIComponent(id)}/bewaard`, { method: aan ? 'PUT' : 'DELETE' })
-    if (!antwoord.ok) return
-    setBewaard((oud) => {
-      const nieuw = new Set(oud)
-      if (aan) nieuw.add(id)
-      else nieuw.delete(id)
-      return nieuw
-    })
+  const wisselBewaard = (id: string) => {
+    bewaarSpot.mutate({ messageId: id, bewaren: !bewaard.has(id) })
   }
 
   const wisselSpotter = (id: string) => setFavorieteSpotters((huidig) => {

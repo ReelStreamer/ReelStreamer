@@ -1,12 +1,13 @@
 {
   "id": "torznabsearch",
   "naam": "TorznabSearch",
-  "versie": "0.1.0",
+  "versie": "0.1.2",
   "programma": "torznab-search",
   "omschrijving": "Zoekt via meerdere Torznab-indexers en geeft resultaten door aan TorrReelStreamer.",
   "gebruikersRoutes": [
     { "methode": "GET", "pad": "/beschikbaar" },
-    { "methode": "GET", "pad": "/zoeken" }
+    { "methode": "GET", "pad": "/zoeken" },
+    { "methode": "GET", "pad": "/metadata" }
   ],
   "instellingen": [
     { "sleutel": "bron1Naam", "soort": "tekst", "label": "Bron 1 naam", "standaard": "" },
