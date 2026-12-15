@@ -10,7 +10,6 @@ public class BestandsGrootteTests
     {
         ["src/ReelStreamer.Core/Downloaden/DownloadBeheer.cs"] = 384,
         ["src/ReelStreamer.Core/Metadata/Tmdb.cs"] = 205,
-        ["src/ReelStreamer.Core/Nntp/NntpVerbinding.cs"] = 250,
         ["src/ReelStreamer.Core/Nzb/NzbParser.cs"] = 214,
         ["src/ReelStreamer.Core/Plugins/PluginBeheer.cs"] = 353,
         ["src/ReelStreamer.Core/Rar/RarArchief.cs"] = 217,
