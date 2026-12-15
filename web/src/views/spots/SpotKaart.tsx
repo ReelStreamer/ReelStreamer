@@ -34,7 +34,7 @@ const SpotKaart = ({ spot, info, bewaard, favorieteSpotter, sab, wisselBewaard, 
   const [verhouding, setVerhouding] = useState(0.7)
   const [geenBeeld, setGeenBeeld] = useState(false)
   const { naam, icoon, kleur } = soort(spot)
-  const video = ['Films', 'Series', 'Erotiek'].includes(naam)
+  const video = ['Films', 'Series', 'Erotiek', 'Boeken'].includes(naam)
   const id = encodeURIComponent(spot.messageId)
 
   const { doe, bezig, melding } = useNzbActie(spot.messageId)
@@ -70,6 +70,11 @@ const SpotKaart = ({ spot, info, bewaard, favorieteSpotter, sab, wisselBewaard, 
           onError={() => setGeenBeeld(true)}
         />
       )}
+      {velden.speel && video && (
+        <button type="button" className="kaart-speelknop" disabled={openen} title="Afspelen" aria-label={`${spot.titel} afspelen`} onClick={(e) => { e.preventDefault(); e.stopPropagation(); void speel() }}>
+          ▶
+        </button>
+      )}
       <Card.ImgOverlay className="d-flex flex-column p-2">
         <Link to={`/detail/${id}${spot.groep && (spot.versies ?? 0) > 1 ? `?groep=${encodeURIComponent(spot.groep)}` : ''}`} className="stretched-link" aria-label={`Open ${spot.titel}`} />
         <div className="d-flex align-items-start gap-1">
@@ -93,7 +98,6 @@ const SpotKaart = ({ spot, info, bewaard, favorieteSpotter, sab, wisselBewaard, 
           <span className="text-truncate me-auto small">{velden.afzender && <><Icoon naam="user" /> {spot.poster}</>}</span>
           {velden.afzender && spot.spotterId && <Button size="sm" className="kaart-rond" variant={favorieteSpotter ? 'warning' : 'light'} aria-pressed={favorieteSpotter} title={favorieteSpotter ? 'Spotter niet meer volgen' : 'Spotter als favoriet markeren'} aria-label={`${favorieteSpotter ? 'Spotter niet meer volgen' : 'Spotter als favoriet markeren'}: ${spot.poster}`} onClick={() => { if (spot.spotterId) wisselSpotter(spot.spotterId) }}>★</Button>}
           {velden.ster && <Button size="sm" className="kaart-rond" variant={bewaard ? 'warning' : 'light'} aria-pressed={bewaard} title={bewaard ? 'Geen favoriet meer' : 'Favoriet'} onClick={() => wisselBewaard(spot.messageId)}><Icoon naam="star" /></Button>}
-          {velden.speel && video && <Button size="sm" className="kaart-pil" variant="success" disabled={openen} title="Afspelen in de browser" onClick={() => void speel()}>▶ Speel</Button>}
           {velden.ddl && <SpotDownloadKnoppen kaart spot={spot} info={info} video={false} meld={(tekst) => waarschuw(spot.titel, tekst)} />}
           {sab && velden.sab && <Button size="sm" className="kaart-pil" variant="success" disabled={bezig} title="Naar SABnzbd" onClick={() => void doe('sab')}>SAB</Button>}
           <PluginActieKnoppen messageId={spot.messageId} categorie={spot.categorie} className="kaart-pil" variant="success" verborgen={verborgenKnoppen} />

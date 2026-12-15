@@ -28,10 +28,10 @@ const toon = (velden = STANDAARD_WEERGAVE.kaartvelden, verborgen: string[] = [],
 }
 
 describe('Spotkaart', () => {
-  it('opent de webspeler met de knop Speel', async () => {
+  it('opent de webspeler met de speelknop', async () => {
     vi.mocked(api.spotNzb).mockResolvedValue({ id: 'nzb1' } as Awaited<ReturnType<typeof api.spotNzb>>)
     toon()
-    fireEvent.click(screen.getByRole('button', { name: /Speel/ }))
+    fireEvent.click(screen.getByRole('button', { name: /afspelen/ }))
     expect(await screen.findByText('speler /afspelen/nzb1')).toBeInTheDocument()
     expect(api.spotNzb).toHaveBeenCalledWith('a@test')
   })

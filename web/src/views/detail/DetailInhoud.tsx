@@ -60,7 +60,7 @@ export default function DetailInhoud({ id, f, sluitModal }: { id: string; f: Spo
         opslag="nzbs_detail_volgorde"
         kolommen={KOLOMMEN}
         blokken={{
-          poster: <PosterBlok id={id} f={f} info={info} />,
+          poster: <PosterBlok id={id} f={f} info={info} actie={actie} />,
           seizoenen: isSerie && <Seizoenen id={id} titel={f.titel} />,
           omschrijving: omschrijving && (
             <Paneel titel="Omschrijving" bijschrift="van TMDB" onthoud="nzbs_paneel_omschrijving">
