@@ -20,9 +20,13 @@ type Props = {
   fout: string
   speel: () => void
   speler?: ReactNode
+  controleer: () => void
+  controleBezig: boolean
+  controleResultaat?: { streambaar: boolean; bestand?: string; verbondenPeers: number; testBytes: number; duurMs: number; bytesPerSeconde: number; melding: string }
+  controleFout: string
 }
 
-export default function TorrentDetails({ treffer, kandidaat, terug, vorige, volgende, kanSpelen, bezig, fout, speel, speler }: Props) {
+export default function TorrentDetails({ treffer, kandidaat, terug, vorige, volgende, kanSpelen, bezig, fout, speel, speler, controleer, controleBezig, controleResultaat, controleFout }: Props) {
   const metadata = useTorrentMetadata(treffer, kandidaat, true)
   const titel = metadata?.titel ?? treffer.titel
   const omschrijving = metadata?.omschrijving || metadata?.overzicht
@@ -52,6 +56,9 @@ export default function TorrentDetails({ treffer, kandidaat, terug, vorige, volg
           {cijfer != null && <span><span className="text-muted">TMDB</span> {cijfer.toLocaleString('nl-NL', { maximumFractionDigits: 1 })}</span>}
           {imdb && <a href={`https://www.imdb.com/title/${encodeURIComponent(imdb)}/`} target="_blank" rel="noreferrer">IMDb</a>}
           <div className="d-flex flex-wrap gap-2 ms-auto">
+            {kanSpelen && <Button variant="outline-info" size="sm" disabled={controleBezig} onClick={controleer}>
+              {controleBezig ? <Spinner size="sm" className="me-1" /> : null}{controleBezig ? 'Testen…' : 'Controleer streambaarheid'}
+            </Button>}
             {kanSpelen && <Button variant="success" size="sm" disabled={bezig} onClick={speel}>
               {bezig ? <Spinner size="sm" className="me-1" /> : <Icoon naam="play" />} {bezig ? 'Torrent ophalen…' : 'Afspelen'}
             </Button>}
@@ -60,6 +67,13 @@ export default function TorrentDetails({ treffer, kandidaat, terug, vorige, volg
         </Card.Body>
       </Card>
       {fout && <Alert variant="danger">{fout}</Alert>}
+      {controleFout && <Alert variant="danger">{controleFout}</Alert>}
+      {controleResultaat && <Alert variant={controleResultaat.streambaar ? 'success' : 'warning'}>
+        <strong>{controleResultaat.streambaar ? 'Streambaar' : 'Niet streambaar aangetoond'}</strong>: {controleResultaat.melding}
+        {' '}Peers: {controleResultaat.verbondenPeers}; test: {(controleResultaat.testBytes / 1024).toLocaleString('nl-NL', { maximumFractionDigits: 0 })} KB in {(controleResultaat.duurMs / 1000).toLocaleString('nl-NL', { maximumFractionDigits: 1 })} s
+        {controleResultaat.bytesPerSeconde > 0 && ` · ${(controleResultaat.bytesPerSeconde / 1024).toLocaleString('nl-NL', { maximumFractionDigits: 0 })} KB/s`}
+        {controleResultaat.bestand && ` · ${controleResultaat.bestand}`}
+      </Alert>}
       <Row className="g-3">
         <Col lg={4} xxl={3}>
           <Card className="detail-poster">
