@@ -124,6 +124,7 @@ const MenuItem = ({ item }: { item: MenuItemType }) => {
 
 const AppMenu = ({ menuItems, openKeys }: { menuItems: MenuItemType[]; openKeys?: Set<string> }) => {
   const [openMenuKey, setOpenMenuKey] = useState<string | null>(null)
+  const [ingeklapt, zetIngeklapt] = useState<Record<string, boolean>>({})
 
   const scrollToActiveLink = () => {
     const activeItem: HTMLAnchorElement | null = document.querySelector('li.active')
@@ -141,19 +142,32 @@ const AppMenu = ({ menuItems, openKeys }: { menuItems: MenuItemType[]; openKeys?
     return () => window.clearTimeout(timer)
   }, [])
 
+  let toonSectie = true
   return (
     <ul className="nav-menu d-flex">
-      {menuItems.map((item) =>
-        item.isTitle ? (
-          <li className="nav-title" key={item.key}>
-            <span> {item.label}</span>
-          </li>
-        ) : item.children ? (
-          <MenuItemWithChildren key={item.key} item={item} openMenuKey={openMenuKey} setOpenMenuKey={setOpenMenuKey} openKeys={openKeys} />
-        ) : (
-          <MenuItem key={item.key} item={item} />
-        ),
-      )}
+      {menuItems.map((item) => {
+        if (item.isTitle) {
+          const inklapbaar = !openKeys && (item.key === 'werkruimte' || item.key === 'beheer')
+          toonSectie = !inklapbaar || !ingeklapt[item.key]
+          return (
+            <li className={inklapbaar ? 'nav-title nav-sectie' : 'nav-title'} key={item.key}>
+              {inklapbaar ? (
+                <button type="button" className="nav-sectie-knop" aria-label={item.label} aria-expanded={toonSectie}
+                  onClick={() => zetIngeklapt((vorige) => ({ ...vorige, [item.key]: !vorige[item.key] }))}>
+                  <span>{item.label}</span>
+                  <svg className="sa-icon" aria-hidden="true">
+                    <use href={basePath + `/icons/sprite.svg#chevron-${toonSectie ? 'up' : 'down'}`} />
+                  </svg>
+                </button>
+              ) : <span>{item.label}</span>}
+            </li>
+          )
+        }
+        if (!toonSectie) return null
+        return item.children
+          ? <MenuItemWithChildren key={item.key} item={item} openMenuKey={openMenuKey} setOpenMenuKey={setOpenMenuKey} openKeys={openKeys} />
+          : <MenuItem key={item.key} item={item} />
+      })}
     </ul>
   )
 }

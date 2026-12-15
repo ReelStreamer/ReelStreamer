@@ -152,7 +152,7 @@ const Sidenav = () => {
         <SimplebarClient id="js-primary-nav" className="mb-auto primary-nav flex-grow-1 h-100">
           {hasResults ? (
             <div id="sidenav" className="scrollbar ">
-              <AppMenu menuItems={filtered} openKeys={search ? openKeys : undefined} />
+              <AppMenu menuItems={filtered} openKeys={search.trim() ? openKeys : undefined} />
             </div>
           ) : (
             <div className="no-results-msg pt-3 info-container">

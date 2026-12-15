@@ -20,7 +20,6 @@ export const menuItems: MenuItemType[] = [
   { key: 'werkruimte', label: 'Werkruimte', isTitle: true },
   { key: 'wensen', label: 'Wensenlijst', icon: '/icons/sprite.svg#heart', url: '/wensen' },
   { key: 'torrent-zoeken', label: 'TorznabSearch', icon: '/icons/sprite.svg#search', url: '/torznab-search' },
-  { key: 'api-sleutels', label: 'API-sleutels', icon: '/icons/sprite.svg#key', url: '/api-sleutels' },
   { key: 'meldingen', label: 'Meldingen', icon: '/icons/sprite.svg#bell', url: '/meldingen' },
   { key: 'lokale-media', label: 'Lokale media', icon: '/icons/sprite.svg#folder', url: '/lokale-media' },
   { key: 'status', label: 'Server status', icon: '/icons/sprite.svg#activity', url: '/status' },
