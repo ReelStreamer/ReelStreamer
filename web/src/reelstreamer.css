@@ -30,7 +30,7 @@
 /* knoppen boven de link die de hele kaart openklikbaar maakt */
 .spotkaart-knoppen .btn, .spotkaart-knoppen .dropdown, .spotkaart-knoppen a.btn { position: relative; z-index: 2; }
 .spotkaart-knoppen .dropdown-menu { z-index: 1050; }
-@media (max-width: 600px) { .spotwand { --hoogte: 17rem !important; } }
+@media (max-width: 600px) { .spotwand { --hoogte: 13rem !important; } }
 
 .oud-scherm { color: var(--bs-body-color); background: var(--bs-body-bg); border-radius: .75rem; padding: .5rem; min-height: 60vh; }
 .spotkaart .sa-icon.kaart-icoon { width: .9rem; height: .9rem; vertical-align: -.125em; color: inherit; stroke: currentColor; fill: none; }
