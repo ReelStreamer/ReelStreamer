@@ -27,7 +27,7 @@ const luisteraars = new Set<() => void>()
 export const beschikbareTalen = Object.keys(talen).sort()
 
 export function taalNaam(taal: string): string {
-  return new Intl.DisplayNames([taal], { type: 'language' }).of(taal) ?? taal
+  return new Intl.DisplayNames([actieveTaal], { type: 'language' }).of(taal) ?? taal
 }
 
 export function huidigeTaal(): string {

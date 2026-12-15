@@ -7,7 +7,6 @@ import { verbindingenApi, type VerbindingenWijziging } from '@/api/verbindingen'
 import { aanmelden, eersteAccount, type Aanmelding } from '@/onderdelen/aanmelding'
 import ServerMapKiezer from '@/onderdelen/ServerMapKiezer'
 import Tip from '@/views/oud/instellingen/Tip'
-
 async function base64Bestand(bestand: File): Promise<string> {
   const bytes = new Uint8Array(await bestand.arrayBuffer())
   let binair = ''
