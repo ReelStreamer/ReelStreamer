@@ -1,7 +1,7 @@
 {
   "id": "torrreelstreamer",
   "naam": "TorrReelStreamer",
-  "versie": "0.1.0",
+  "versie": "0.1.1",
   "programma": "torr-reelstreamer",
   "omschrijving": "Voegt torrents toe en streamt bestanden met een C#-torrentengine.",
   "gebruikersRoutes": [
@@ -12,6 +12,7 @@
     { "methode": "GET", "pad": "/stream/{hash}/{index}" }
   ],
   "instellingen": [
+    { "sleutel": "torrentBronnen", "soort": "tekst", "label": "Toegestane torrentbronnen", "uitleg": "Basisadressen voor .torrent-downloadlinks, bijvoorbeeld http://prowlarr:9696. Scheid meerdere adressen met een puntkomma.", "standaard": "" },
     { "sleutel": "maximaleMetadataWachttijd", "soort": "getal", "label": "Wachttijd op torrentmetadata (seconden)", "standaard": 60, "min": 10, "max": 180 }
   ]
 }

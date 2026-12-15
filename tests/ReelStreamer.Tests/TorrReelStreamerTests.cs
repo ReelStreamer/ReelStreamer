@@ -1,0 +1,86 @@
+using System.Diagnostics;
+using System.Net;
+using System.Net.Http.Json;
+using System.Net.Sockets;
+using System.Text.Json;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Http;
+
+namespace ReelStreamer.Tests;
+
+public sealed class TorrReelStreamerTests
+{
+    [Test]
+    public async Task Toevoegen_LeestTorrentEnGeeftNetteFouten()
+    {
+        byte[] torrent = [.."d4:infod6:lengthi1e4:name8:test.mp412:piece lengthi16384e6:pieces20:"u8, ..new byte[20], .."ee"u8];
+        var builder = WebApplication.CreateSlimBuilder();
+        builder.WebHost.UseUrls("http://127.0.0.1:0");
+        await using var bron = builder.Build();
+        bron.MapGet("/geldig", () => Results.Bytes(torrent, "application/x-bittorrent"));
+        bron.MapGet("/ongeldig", () => Results.Text("<html>Geen torrent</html>"));
+        bron.MapGet("/doorsturen", () => Results.Redirect("/geldig"));
+        bron.MapGet("/api/kern/instellingen", () => Results.Json(new { torrentBronnen = bron.Urls.Single() }));
+        await bron.StartAsync();
+        var bronUrl = bron.Urls.Single();
+
+        var listener = new TcpListener(IPAddress.Loopback, 0);
+        listener.Start();
+        var poort = ((IPEndPoint)listener.LocalEndpoint).Port;
+        listener.Stop();
+
+        var root = new DirectoryInfo(AppContext.BaseDirectory);
+        while (!File.Exists(Path.Combine(root.FullName, "ReelStreamer.slnx")))
+            root = root.Parent ?? throw new DirectoryNotFoundException("ReelStreamer.slnx");
+        var configuratie = new DirectoryInfo(AppContext.BaseDirectory).Parent!.Name;
+        var dll = Path.Combine(root.FullName, "src", "Plugins", "TorrReelStreamer", "bin", configuratie, "net10.0", "torr-reelstreamer.dll");
+        var data = Directory.CreateTempSubdirectory("torrreelstreamer-");
+        var startInfo = new ProcessStartInfo("dotnet") { UseShellExecute = false, ArgumentList = { dll } };
+        startInfo.Environment["REELSTREAMER_POORT"] = poort.ToString(System.Globalization.CultureInfo.InvariantCulture);
+        startInfo.Environment["REELSTREAMER_DATA"] = data.FullName;
+        startInfo.Environment["REELSTREAMER_URL"] = bronUrl;
+        startInfo.Environment["REELSTREAMER_TOKEN"] = "test-token";
+        using var plugin = Process.Start(startInfo)!;
+        try
+        {
+            using var client = new HttpClient { BaseAddress = new Uri($"http://127.0.0.1:{poort}"), Timeout = TimeSpan.FromSeconds(10) };
+            for (var poging = 0; ; poging++)
+            {
+                try
+                {
+                    using var health = await client.GetAsync("/health");
+                    health.EnsureSuccessStatusCode();
+                    break;
+                }
+                catch (HttpRequestException) when (poging < 50 && !plugin.HasExited)
+                {
+                    await Task.Delay(100);
+                }
+            }
+
+            using var geldig = await client.PostAsJsonAsync("/toevoegen", new { link = bronUrl + "/geldig" });
+            geldig.EnsureSuccessStatusCode();
+            using var info = JsonDocument.Parse(await geldig.Content.ReadAsStringAsync());
+            Assert.That(info.RootElement.GetProperty("bestanden")[0].GetProperty("naam").GetString(), Is.EqualTo("test.mp4"));
+
+            using var ongeldig = await client.PostAsJsonAsync("/toevoegen", new { link = bronUrl + "/ongeldig" });
+            using var ontbreekt = await client.PostAsJsonAsync("/toevoegen", new { link = bronUrl + "/ontbreekt" });
+            using var redirect = await client.PostAsJsonAsync("/toevoegen", new { link = bronUrl + "/doorsturen" });
+            using var onbekendeBron = await client.PostAsJsonAsync("/toevoegen", new { link = $"http://localhost:{new Uri(bronUrl).Port}/geldig" });
+            Assert.Multiple(() =>
+            {
+                Assert.That(ongeldig.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+                Assert.That(ontbreekt.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
+                Assert.That(redirect.StatusCode, Is.EqualTo(HttpStatusCode.BadGateway));
+                Assert.That(onbekendeBron.StatusCode, Is.EqualTo(HttpStatusCode.Forbidden));
+            });
+        }
+        finally
+        {
+            if (!plugin.HasExited) plugin.Kill(entireProcessTree: true);
+            await plugin.WaitForExitAsync();
+            data.Delete(recursive: true);
+        }
+    }
+}

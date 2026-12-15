@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Globalization;
-using System.Net;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using MonoTorrent;
@@ -10,16 +9,25 @@ using ReelStreamer.PluginSdk;
 
 var builder = Plugin.Bouwer(args);
 builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResolverChain.Insert(0, TorrentJson.Default));
+builder.Services.AddSingleton<TorrentBron>();
 builder.Services.AddSingleton<TorrentEngine>();
 var app = builder.Build().MetHealth();
 app.MapGet("/beschikbaar", () => Results.Ok());
-app.MapPost("/toevoegen", async (VoegToeVraag vraag, TorrentEngine engine, CancellationToken ct) =>
+app.MapPost("/toevoegen", async (VoegToeVraag vraag, TorrentEngine engine, TorrentBron bron, CancellationToken ct) =>
 {
-    if (vraag.Link is not { Length: > 0 and <= 4096 } || !vraag.Link.StartsWith("magnet:", StringComparison.OrdinalIgnoreCase))
-        return Results.BadRequest(new FoutAntwoord("Gebruik een geldige magnetlink."));
+    if (vraag.Link is not { Length: > 0 and <= 4096 } ||
+        (!vraag.Link.StartsWith("magnet:", StringComparison.OrdinalIgnoreCase) &&
+         (!Uri.TryCreate(vraag.Link, UriKind.Absolute, out var uri) || uri.Scheme is not ("http" or "https") || uri.UserInfo.Length > 0)))
+        return Results.BadRequest(new FoutAntwoord("Gebruik een geldige magnetlink of http(s)-link naar een torrentbestand."));
+    if (Uri.TryCreate(vraag.Link, UriKind.Absolute, out var download) &&
+        download.Scheme is "http" or "https" && !await bron.IsToegestaanAsync(download, ct))
+        return Results.Json(new FoutAntwoord("Stel het basisadres van de torrentbron in bij TorrReelStreamer in Pluginbeheer."), TorrentJson.Default.FoutAntwoord, statusCode: 403);
     try { return Results.Ok(await engine.VoegToeAsync(vraag.Link, ct)); }
+    catch (TimeoutException) { return Results.Json(new FoutAntwoord("Ophalen van het torrentbestand duurde te lang."), TorrentJson.Default.FoutAntwoord, statusCode: 502); }
     catch (OperationCanceledException) when (!ct.IsCancellationRequested) { return Results.Json(new FoutAntwoord("Torrentmetadata kwam niet op tijd binnen."), TorrentJson.Default.FoutAntwoord, statusCode: 504); }
+    catch (HttpRequestException) { return Results.Json(new FoutAntwoord("Het torrentbestand kon niet worden opgehaald."), TorrentJson.Default.FoutAntwoord, statusCode: 502); }
     catch (FormatException) { return Results.BadRequest(new FoutAntwoord("De magnetlink is ongeldig.")); }
+    catch (InvalidDataException) { return Results.BadRequest(new FoutAntwoord("De URL bevat geen geldig torrentbestand.")); }
 });
 app.MapPost("/stop/{hash}", async (string hash, TorrentEngine engine) =>
     await engine.StopAsync(hash) ? Results.NoContent() : Results.NotFound());
@@ -33,11 +41,13 @@ sealed class TorrentEngine : IDisposable
 {
     private readonly ConcurrentDictionary<string, TorrentManager> torrents = new(StringComparer.OrdinalIgnoreCase);
     private readonly ClientEngine engine;
+    private readonly TorrentBron bron;
     private readonly string downloadMap;
     private readonly int metadataTimeout;
 
-    public TorrentEngine(Kern kern)
+    public TorrentEngine(Kern kern, TorrentBron bron)
     {
+        this.bron = bron;
         Directory.CreateDirectory(kern.DataMap);
         downloadMap = Path.Combine(kern.DataMap, "media");
         Directory.CreateDirectory(downloadMap);
@@ -51,13 +61,16 @@ sealed class TorrentEngine : IDisposable
 
     public async Task<TorrentInfo> VoegToeAsync(string link, CancellationToken ct)
     {
-        var magnet = MagnetLink.Parse(link);
-        var hash = magnet.InfoHashes.V1OrV2.ToHex();
+        var magnet = link.StartsWith("magnet:", StringComparison.OrdinalIgnoreCase) ? MagnetLink.Parse(link) : null;
+        var geladenTorrent = magnet is null ? await bron.LaadAsync(new Uri(link), ct) : null;
+        var hash = magnet?.InfoHashes.V1OrV2.ToHex() ?? geladenTorrent!.InfoHashes.V1OrV2.ToHex();
         if (torrents.TryGetValue(hash, out var bestaand)) return Info(bestaand);
-        var manager = await engine.AddStreamingAsync(magnet, downloadMap);
+        var manager = magnet is not null
+            ? await engine.AddStreamingAsync(magnet, downloadMap)
+            : await engine.AddStreamingAsync(geladenTorrent!, downloadMap);
         if (!torrents.TryAdd(hash, manager))
         {
-            await engine.RemoveAsync(manager.Torrent!, RemoveMode.KeepAllData);
+            await engine.RemoveAsync(manager, RemoveMode.KeepAllData);
             return Info(torrents[hash]);
         }
         try
@@ -71,7 +84,7 @@ sealed class TorrentEngine : IDisposable
         {
             torrents.TryRemove(hash, out _);
             await manager.StopAsync();
-            if (manager.Torrent is { } torrent) await engine.RemoveAsync(torrent, RemoveMode.KeepAllData);
+            await engine.RemoveAsync(manager, RemoveMode.KeepAllData);
             throw;
         }
         return Info(manager);
@@ -83,7 +96,7 @@ sealed class TorrentEngine : IDisposable
     {
         if (!torrents.TryRemove(hash, out var manager)) return false;
         await manager.StopAsync();
-        if (manager.Torrent is { } torrent) await engine.RemoveAsync(torrent, RemoveMode.KeepAllData);
+        await engine.RemoveAsync(manager, RemoveMode.KeepAllData);
         return true;
     }
 
