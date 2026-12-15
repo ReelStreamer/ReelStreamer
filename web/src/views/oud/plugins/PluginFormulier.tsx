@@ -1,4 +1,4 @@
-import { Fragment, useState } from 'react'
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ApiFout, api, haal } from '../../../api/client'
 import { type PluginManifest } from '../../../api/typen'
@@ -14,19 +14,39 @@ export function PluginFormulier({ plugin }: { plugin: PluginManifest }) {
   const [wijzigingen, setWijzigingen] = useState<Record<string, unknown>>({})
   const [fouten, setFouten] = useState<Record<string, string>>({})
   const [melding, setMelding] = useState('')
+  const laatstePoging = useRef<Record<string, unknown> | null>(null)
+  const inVlucht = useRef<Record<string, unknown> | null>(null)
   const opslaan = useMutation({
+    scope: { id: `plugin-instellingen-${plugin.id}` },
     mutationFn: (waarden: Record<string, unknown>) => api.pluginInstellingenOpslaan(plugin.id, waarden),
-    onSuccess: async () => {
-      setWijzigingen({})
+    onSuccess: async (_, verzonden) => {
+      await client.invalidateQueries({ queryKey })
+      setWijzigingen(vorige => Object.fromEntries(
+        Object.entries(vorige).filter(([sleutel, waarde]) => !Object.hasOwn(verzonden, sleutel) || !Object.is(waarde, verzonden[sleutel])),
+      ))
       setFouten({})
       setMelding('Instellingen opgeslagen.')
-      await client.invalidateQueries({ queryKey })
     },
     onError: (fout) => {
       setMelding(fout instanceof ApiFout ? fout.message : 'Instellingen opslaan mislukt.')
       setFouten(fout instanceof ApiFout ? fout.fouten ?? {} : {})
     },
+    onSettled: () => { inVlucht.current = null },
   })
+  const { mutate, isPending } = opslaan
+  const gewijzigd = Object.keys(wijzigingen).length > 0
+  const bewaar = useCallback(() => {
+    if (!gewijzigd || inVlucht.current || laatstePoging.current === wijzigingen) return
+    laatstePoging.current = wijzigingen
+    inVlucht.current = wijzigingen
+    mutate(wijzigingen)
+  }, [gewijzigd, mutate, wijzigingen])
+
+  useEffect(() => {
+    if (!gewijzigd || isPending) return
+    const timer = window.setTimeout(bewaar, 400)
+    return () => window.clearTimeout(timer)
+  }, [bewaar, gewijzigd, isPending])
 
   const basis = instellingen.data?.waarden ?? {}
   const geheimen = instellingen.data?.geheimen ?? {}
@@ -35,7 +55,8 @@ export function PluginFormulier({ plugin }: { plugin: PluginManifest }) {
       const nieuw = { ...vorige }
       const schema = plugin.instellingen?.find(i => i.sleutel === sleutel)
       const oorspronkelijk = Object.hasOwn(basis, sleutel) ? basis[sleutel] : schema?.standaard
-      if ((schema?.soort === 'geheim' && waarde === '' && !explicietWissen) || Object.is(waarde, oorspronkelijk)) delete nieuw[sleutel]
+      const aangevraagd = inVlucht.current && Object.hasOwn(inVlucht.current, sleutel)
+      if ((schema?.soort === 'geheim' && waarde === '' && !explicietWissen) || (!aangevraagd && Object.is(waarde, oorspronkelijk))) delete nieuw[sleutel]
       else nieuw[sleutel] = waarde
       return nieuw
     })
@@ -46,8 +67,7 @@ export function PluginFormulier({ plugin }: { plugin: PluginManifest }) {
   if (instellingen.isPending) return <p role="status">Instellingen laden…</p>
   if (instellingen.isError) return <p role="alert">Instellingen van {plugin.naam} konden niet worden geladen.</p>
 
-  const gewijzigd = Object.keys(wijzigingen).length > 0
-  return <form className={styles.velden} onSubmit={e => { e.preventDefault(); if (gewijzigd) opslaan.mutate(wijzigingen) }}>
+  return <form className={styles.velden} onSubmit={e => { e.preventDefault(); bewaar() }} onBlur={bewaar}>
     {plugin.instellingen?.map(instelling => {
       if (plugin.id === 'ondertitels' && instelling.sleutel === 'volgorde')
         return <OndertitelBronnen key={instelling.sleutel} waarde={String(Object.hasOwn(wijzigingen, instelling.sleutel) ? wijzigingen[instelling.sleutel] : basis[instelling.sleutel] ?? instelling.standaard ?? '')} onChange={waarde => wijzig(instelling.sleutel, waarde)} />
@@ -65,11 +85,14 @@ export function PluginFormulier({ plugin }: { plugin: PluginManifest }) {
       const bronAangepast = ['Type', 'Naam', 'Url', 'Sleutel'].some(deel => Object.hasOwn(wijzigingen, `bron${nummer}${deel}`))
       const bitmagnet = basis[`bron${nummer}Type`] === 'Bitmagnet'
       const ingesteld = typeof basis[`bron${nummer}Url`] === 'string' && String(basis[`bron${nummer}Url`]).trim() !== '' && (bitmagnet || geheimen[`bron${nummer}Sleutel`] === true)
-      const reden = bronAangepast ? 'Sla deze bron eerst op om de verbinding te testen.' : !ingesteld ? (bitmagnet ? 'Vul de URL in en sla de bron op.' : 'Vul de URL en API-sleutel in en sla de bron op.') : undefined
+      const reden = bronAangepast ? 'De verbinding kan worden getest zodra de wijzigingen zijn opgeslagen.' : !ingesteld ? (bitmagnet ? 'Vul de URL in.' : 'Vul de URL en API-sleutel in.') : undefined
       return <Fragment key={instelling.sleutel}>{veld}<TorznabBronTest nummer={nummer} reden={reden} /></Fragment>
     })}
-    <div><Button type="submit" disabled={!gewijzigd || opslaan.isPending}>{opslaan.isPending ? 'Opslaan…' : 'Opslaan'}</Button></div>
-    {melding && <Alert variant={opslaan.isError ? 'danger' : 'success'} role={opslaan.isError ? 'alert' : 'status'} className="mb-0">{melding}</Alert>}
+    {isPending && <div role="status">Instellingen opslaan…</div>}
+    {!isPending && melding && <Alert variant={opslaan.isError ? 'danger' : 'success'} role={opslaan.isError ? 'alert' : 'status'} className="mb-0">
+      {melding}
+      {opslaan.isError && Object.keys(fouten).length === 0 && gewijzigd && <Button type="button" size="sm" variant="link" onClick={() => { laatstePoging.current = null; bewaar() }}>Opnieuw proberen</Button>}
+    </Alert>}
   </form>
 }
 
