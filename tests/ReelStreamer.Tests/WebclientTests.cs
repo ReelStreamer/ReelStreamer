@@ -20,11 +20,15 @@ public class WebclientTests
             { b.UseSetting("Data", data); b.UseSetting("Web", web); b.UseSetting("SpotSyncMinuten", "0"); });
             using var client = fabriek.CreateClient();
 
-            Assert.That(await client.GetStringAsync("/"), Does.Contain("<title>ReelStreamer"));
+            using var index = await client.GetAsync("/");
+            Assert.That(await index.Content.ReadAsStringAsync(), Does.Contain("<title>ReelStreamer"));
+            Assert.That(index.Headers.CacheControl?.NoStore, Is.True);
             Assert.That(await client.GetStringAsync("/assets/app.js"), Is.EqualTo("console.log(1)"));
             var route = await client.GetAsync("/speler/abc");
             Assert.That(route.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(await route.Content.ReadAsStringAsync(), Does.Contain("<title>ReelStreamer"));
+            Assert.That(route.Headers.CacheControl?.NoStore, Is.True);
+            Assert.That((await client.GetAsync("/assets/verdwenen.js")).StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             Assert.That((await client.GetAsync("/api/bestaatniet")).StatusCode, Is.EqualTo(HttpStatusCode.NotFound));
             Assert.That(await client.GetStringAsync("/api/health"), Does.Contain("ok"));
         }
