@@ -62,9 +62,10 @@ export function PluginFormulier({ plugin }: { plugin: PluginManifest }) {
       const bron = plugin.id === 'torznabsearch' ? /^bron([1-5])Sleutel$/.exec(instelling.sleutel) : null
       if (!bron) return <Fragment key={instelling.sleutel}>{veld}</Fragment>
       const nummer = Number(bron[1])
-      const bronAangepast = ['Naam', 'Url', 'Sleutel'].some(deel => Object.hasOwn(wijzigingen, `bron${nummer}${deel}`))
-      const ingesteld = typeof basis[`bron${nummer}Url`] === 'string' && String(basis[`bron${nummer}Url`]).trim() !== '' && geheimen[`bron${nummer}Sleutel`] === true
-      const reden = bronAangepast ? 'Sla deze bron eerst op om de verbinding te testen.' : !ingesteld ? 'Vul de URL en API-sleutel in en sla de bron op.' : undefined
+      const bronAangepast = ['Type', 'Naam', 'Url', 'Sleutel'].some(deel => Object.hasOwn(wijzigingen, `bron${nummer}${deel}`))
+      const bitmagnet = basis[`bron${nummer}Type`] === 'Bitmagnet'
+      const ingesteld = typeof basis[`bron${nummer}Url`] === 'string' && String(basis[`bron${nummer}Url`]).trim() !== '' && (bitmagnet || geheimen[`bron${nummer}Sleutel`] === true)
+      const reden = bronAangepast ? 'Sla deze bron eerst op om de verbinding te testen.' : !ingesteld ? (bitmagnet ? 'Vul de URL in en sla de bron op.' : 'Vul de URL en API-sleutel in en sla de bron op.') : undefined
       return <Fragment key={instelling.sleutel}>{veld}<TorznabBronTest nummer={nummer} reden={reden} /></Fragment>
     })}
     <div><Button type="submit" disabled={!gewijzigd || opslaan.isPending}>{opslaan.isPending ? 'Opslaan…' : 'Opslaan'}</Button></div>
