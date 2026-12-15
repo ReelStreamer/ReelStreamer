@@ -38,6 +38,8 @@ try {
     Copy-Item -LiteralPath (Join-Path $source 'reelstreamer-server.exe') -Destination $serverExe
     $serviceExe = Join-Path $stage 'reelstreamer-service.exe'
     Copy-Item -LiteralPath $serverExe -Destination $serviceExe
+    $updaterScript = Join-Path $PSScriptRoot '..\..\deploy\windows\reelstreamer-update.ps1'
+    Copy-Item -LiteralPath $updaterScript -Destination (Join-Path $payload 'reelstreamer-update.ps1')
     New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
     $wxs = Join-Path $PSScriptRoot 'installer.wxs'
     & (Join-Path $PSScriptRoot 'genereer-icoon.ps1')
