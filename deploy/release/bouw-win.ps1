@@ -5,18 +5,18 @@ $PSNativeCommandUseErrorActionPreference = $true
 . (Join-Path $PSScriptRoot 'gedeeld.ps1')
 Set-Location $Werk
 $app = Join-Path $werk 'uit'
-dotnet publish src/ReelStreamer.Server -c Release -r win-x64 -o $app "-p:Version=$Versie"
+dotnet publish src/ReelStreamer.Server -c Release -r win-x64 -o $app "-p:Version=$Versie" -maxcpucount
 $webroot = Join-Path $app 'wwwroot'
 Copy-Inhoud (Join-Path $Werk 'web/dist') $webroot
 $tray = Join-Path $werk 'tray-out'
-dotnet publish src/ReelStreamer.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o $tray
+dotnet publish src/ReelStreamer.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o $tray -maxcpucount
 $bundel = Join-Path $werk 'single-exe-bundle'
-dotnet publish src/ReelStreamer.Server -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o $bundel "-p:Version=$Versie"
+dotnet publish src/ReelStreamer.Server -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o $bundel "-p:Version=$Versie" -maxcpucount
 Copy-Inhoud (Join-Path $webroot '') (Join-Path $bundel 'wwwroot')
 $bundelZip = Join-Path $werk 'single-exe-bundle.zip'
 Compress-Archive -Path (Join-Path $bundel '*') -DestinationPath $bundelZip
 $los = Join-Path $werk 'single-exe-out'
-dotnet publish src/ReelStreamer.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false "-p:BundleArchive=$bundelZip" -o $los
+dotnet publish src/ReelStreamer.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false "-p:BundleArchive=$bundelZip" -o $los -maxcpucount
 $losPad = Join-Path $uit "ReelStreamer-$Versie.exe"
 Copy-Item (Join-Path $los 'reelstreamer.exe') $losPad
 & (Join-Path $werk 'deploy/smoke-desktop-bundle.ps1') -Bestand $losPad
