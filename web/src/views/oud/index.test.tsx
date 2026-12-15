@@ -234,7 +234,7 @@ describe('Pluginbeheer', () => {
   it('markeert afgewezen velden en bewaart na correctie alleen de gewijzigde opties', async () => {
     let limiet = 3
     const pad = '/api/plugins/voorbeeld/instellingen'
-    const { gebruiker, verzoek } = openScherm('/plugins/voorbeeld', {
+    const { verzoek } = openScherm('/plugins/voorbeeld', {
       'GET /api/plugins': json([plugin]),
       'GET /api/plugins/status': json([status]),
       [`GET ${pad}`]: () => Response.json({
@@ -251,16 +251,15 @@ describe('Pluginbeheer', () => {
       },
     })
     const invoer = await screen.findByRole('spinbutton', { name: 'Limiet' })
-    const opslaan = screen.getByRole('button', { name: 'Opslaan' })
-    expect(opslaan).toBeDisabled()
+    expect(screen.queryByRole('button', { name: 'Opslaan' })).not.toBeInTheDocument()
     expect(screen.getByLabelText('Token')).toHaveAttribute('placeholder', '******')
     fireEvent.change(invoer, { target: { value: '4' } })
-    await gebruiker.click(opslaan)
+    fireEvent.blur(invoer)
     expect(await screen.findByText('Kies een hogere limiet.')).toBeVisible()
     expect(invoer).toHaveAttribute('aria-invalid', 'true')
 
     fireEvent.change(invoer, { target: { value: '6' } })
-    await gebruiker.click(opslaan)
+    fireEvent.blur(invoer)
     expect(await screen.findByText('Instellingen opgeslagen.')).toBeVisible()
     expect(invoer).toHaveAttribute('aria-invalid', 'false')
     expect(invoer).toHaveValue(6)
