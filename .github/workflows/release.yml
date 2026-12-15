@@ -98,7 +98,10 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet publish src/ReelStreamer.Server -c Release -r ${{ matrix.rid }} -o out -p:Version=${GITHUB_REF_NAME#v}
+      - run: |
+          versie="${GITHUB_REF_NAME#v}"
+          [ "$GITHUB_REF_TYPE" = tag ] || versie=0.0.0-dev
+          dotnet publish src/ReelStreamer.Server -c Release -r ${{ matrix.rid }} -o out -p:Version=$versie
         shell: bash
       - uses: actions/download-artifact@v4
         with: { name: web, path: out/wwwroot }
@@ -131,7 +134,7 @@ jobs:
         if: matrix.rid == 'win-x64'
         shell: pwsh
         run: |
-          $version = $env:GITHUB_REF_NAME.TrimStart('v')
+          $version = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME.TrimStart('v') } else { '0.0.0-dev' }
           dotnet publish src/ReelStreamer.Server -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o bundle-out "-p:Version=$version"
           Copy-Item out/wwwroot bundle-out/wwwroot -Recurse -Force
           Compress-Archive -Path bundle-out/* -DestinationPath "$env:RUNNER_TEMP/server-bundle.zip"
