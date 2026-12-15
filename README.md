@@ -2,6 +2,22 @@
 
 ReelStreamer is een 64-bit server en client om films, series, muziek en strips rechtstreeks vanaf Usenet te streamen of te lezen. De server haalt spots en NZB-bestanden op en levert de webclient en streams. Je kunt hem gebruiken op Windows, Linux, Docker of in een Proxmox-LXC.
 
+[![CI](https://github.com/ReelStreamer/ReelStreamer/actions/workflows/ci.yml/badge.svg)](https://github.com/ReelStreamer/ReelStreamer/actions/workflows/ci.yml)
+[![Laatste release](https://img.shields.io/github/v/release/ReelStreamer/ReelStreamer?include_prereleases&label=laatste%20release)](https://github.com/ReelStreamer/ReelStreamer/releases)
+[![Licentie](https://img.shields.io/github/license/ReelStreamer/ReelStreamer)](LICENSE)
+
+## Inhoud
+
+- [Producten](#producten)
+- [Poorten](#poorten)
+- [Releases en Windows](#releases-en-windows)
+- [Plugins](#plugins)
+- [Proxmox: een nieuwe LXC maken](#proxmox-een-nieuwe-lxc-maken)
+- [Docker](#docker)
+- [Vanuit de broncode bouwen](#vanuit-de-broncode-bouwen)
+- [Verwante projecten](#verwante-projecten)
+- [Bijdragen en licentie](#bijdragen-en-licentie)
+
 ## Producten
 
 | Product | Wat het doet | Beschikbaarheid |
@@ -26,7 +42,7 @@ De Proxmox-installer vraagt de poorten tijdens de installatie; `SERVER_PORT` en 
 
 ## Releases en Windows
 
-Open de [GitHub Releases](https://github.com/strammermax/ReelStreamer/releases). Een release bevat, afhankelijk van de build, de Windows-zip, de MSI, de draagbare exe, Linux-pakketten en plugins. De releases heten `pc-v...` en staan als pre-release.
+Open de [GitHub Releases](https://github.com/ReelStreamer/ReelStreamer/releases). Een release bevat, afhankelijk van de build, de Windows-zip, de MSI, de draagbare exe, Linux-pakketten en plugins. De releases heten `pc-v...` en staan als pre-release.
 
 - **Windows MSI**: start de wizard en kies Alles-in-één, Server als achtergrondservice of Alleen client.
 - **Windows-zip**: pak de zip uit en start `reelstreamer.exe`; de app verschijnt in het systeemvak en opent de browser.
@@ -57,7 +73,7 @@ Plugins kunnen eigen instellingen en externe programma's vereisen. Volg de aanwi
 Gebruik de [Community Scripts-wizard](https://community-scripts.org/docs/ct/detailed_guide) om een Debian-LXC voor ReelStreamer te maken. Voer dit als `root` uit in de shell van de Proxmox-host:
 
 ```bash
-bash -c "$(curl -fsSL https://raw.githubusercontent.com/strammermax/ReelStreamer/main/ct/reelstreamer.sh)"
+bash -c "$(curl -fsSL https://raw.githubusercontent.com/ReelStreamer/ReelStreamer/main/ct/reelstreamer.sh)"
 ```
 
 Kies **Server**, **Client** of **Allebei** en vul de bijbehorende poortnummers in. Daarna opent **Advanced Install**, waar de Community Scripts-wizard vraagt naar CPU-kernen, RAM, schijfgrootte, opslag, netwerk en GPU-doorgifte. Community Scripts detecteert de beschikbare GPU's als je doorgifte inschakelt. Voor NVIDIA kunnen bijpassende drivers in de LXC nodig zijn.
@@ -121,3 +137,15 @@ pwsh .\release.ps1
 ```
 
 Dit bouwt lokaal naar `dist/release/<versie>`. `pwsh .\release.ps1 -Publiceer` bouwt hetzelfde pakket en vraagt daarna bevestiging om `main` te pushen en een GitHub pre-release met de pakketten te maken.
+
+Zie [`AGENTS.md`](AGENTS.md) voor de projectstructuur, bouw- en teststappen en codeerstijl.
+
+## Verwante projecten
+
+| Project | Wat het doet |
+|---|---|
+| [ReelRecievers](https://github.com/ReelStreamer/ReelRecievers) | Plugins/add-ons die ReelStreamer-content beschikbaar maken in *andere* mediaservers en clients (Jellyfin, Emby, Kodi). Dit is iets anders dan de plugins hierboven, die ReelStreamer zelf uitbreiden. |
+
+## Bijdragen en licentie
+
+Werk op een branch, beschrijf gedragswijzigingen en checks in de pull request, en houd secrets en release-output buiten je commits. ReelStreamer staat onder de [GNU AGPLv3](LICENSE).
