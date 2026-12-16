@@ -9,7 +9,7 @@ namespace ReelStreamer.Server;
 public sealed record ServerUpdateStatus(string HuidigeVersie, string? NieuwsteVersie, string? Tag, string? ReleaseUrl,
     string? Bestand, string? Sha256, string Fase, string? Melding, DateTimeOffset? Gecontroleerd);
 
-/// <summary>Zoekt pc-v releases op GitHub en controleert downloadbestanden met de SHA-256-digest van GitHub.</summary>
+/// <summary>Zoekt ReelStreamer-releases op GitHub en controleert downloadbestanden met de SHA-256-digest van GitHub.</summary>
 public sealed class ServerUpdateBeheer(string dataMap, Version huidigeVersie)
 {
     private const string ReleaseApi = "https://api.github.com/repos/ReelStreamer/ReelStreamer/releases?per_page=100";
@@ -45,7 +45,7 @@ public sealed class ServerUpdateBeheer(string dataMap, Version huidigeVersie)
                 return Publiceer(new(huidigeVersie.ToString(), huidigeVersie.ToString(), null, null, null, null, "actueel", "ReelStreamer is actueel.", DateTimeOffset.UtcNow));
             }
 
-            var assetNaam = AssetNaam(nieuwste.Versie);
+            var assetNaam = AssetNaam(nieuwste.Versie, nieuwste.Tag);
             var asset = nieuwste.Assets.FirstOrDefault(a => a.Naam == assetNaam)
                 ?? throw new InvalidDataException($"De release {nieuwste.Tag} bevat geen ondersteund updatebestand ({assetNaam}).");
             if (!asset.Digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) || asset.Digest.Length != 71
@@ -114,7 +114,7 @@ public sealed class ServerUpdateBeheer(string dataMap, Version huidigeVersie)
         return request;
     }
 
-    private string AssetNaam(Version versie)
+    private string AssetNaam(Version versie, string tag)
     {
         var v = versie.ToString();
         if (OperatingSystem.IsWindows() && RuntimeInformation.ProcessArchitecture == Architecture.X64) return $"reelstreamer-{v}-x64.msi";
@@ -126,15 +126,30 @@ public sealed class ServerUpdateBeheer(string dataMap, Version huidigeVersie)
                 Architecture.Arm64 => "linux-arm64",
                 _ => throw new PlatformNotSupportedException("Automatische serverupdates zijn beschikbaar voor Linux x64 en arm64.")
             };
-            return $"reelstreamer-{v}-{architectuur}.tar.gz";
+            return LinuxAssetNaam(tag, versie, architectuur);
         }
         throw new PlatformNotSupportedException("Automatische serverupdates zijn beschikbaar voor Windows x64 en Linux x64/arm64.");
     }
 
-    private static Release? LeesRelease(JsonElement e)
+    internal static Version? VersieUitTag(string? tag)
     {
-        if (!e.TryGetProperty("tag_name", out var tagJson) || tagJson.GetString() is not { } tag || !tag.StartsWith("pc-v", StringComparison.Ordinal)
-            || !Version.TryParse(tag[4..], out var versie) || !e.TryGetProperty("assets", out var assets)) return null;
+        if (string.IsNullOrWhiteSpace(tag)) return null;
+        var tekst = tag.StartsWith("pc-v", StringComparison.Ordinal) ? tag[4..]
+            : tag.StartsWith('v') ? tag[1..]
+            : null;
+        return tekst is not null && Version.TryParse(tekst, out var versie) ? versie : null;
+    }
+
+    internal static string LinuxAssetNaam(string tag, Version versie, string architectuur)
+    {
+        var versiePrefix = tag.StartsWith("pc-v", StringComparison.Ordinal) ? "" : "v";
+        return $"reelstreamer-{versiePrefix}{versie}-{architectuur}.tar.gz";
+    }
+
+    internal static Release? LeesRelease(JsonElement e)
+    {
+        if (!e.TryGetProperty("tag_name", out var tagJson) || tagJson.GetString() is not { } tag
+            || VersieUitTag(tag) is not { } versie || !e.TryGetProperty("assets", out var assets)) return null;
         var url = e.TryGetProperty("html_url", out var html) ? html.GetString() : null;
         var bestanden = assets.EnumerateArray().Select(a => new ReleaseBestand(
             a.GetProperty("name").GetString() ?? "",
@@ -144,7 +159,7 @@ public sealed class ServerUpdateBeheer(string dataMap, Version huidigeVersie)
         return new(tag, versie, url ?? "", bestanden);
     }
 
-    private sealed record Release(string Tag, Version Versie, string Url, ReleaseBestand[] Assets);
-    private sealed record ReleaseBestand(string Naam, string AssetApiUrl, string Digest, long Grootte);
+    internal sealed record Release(string Tag, Version Versie, string Url, ReleaseBestand[] Assets);
+    internal sealed record ReleaseBestand(string Naam, string AssetApiUrl, string Digest, long Grootte);
     private sealed record ReleaseUpdate(string Tag, Version Versie, string ReleaseUrl, string Bestandsnaam, string AssetApiUrl, string Sha256);
 }
