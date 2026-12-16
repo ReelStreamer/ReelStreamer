@@ -404,6 +404,7 @@ internal sealed class TrayContext : ApplicationContext
     private readonly ToolStripMenuItem openen;
     private readonly Process? server;
     private TerminalVenster? terminal;
+    private WebViewVenster? venster;
     private Uri? adres;
     private bool sluiten;
     private bool opstartWijzigt;
@@ -416,7 +417,7 @@ internal sealed class TrayContext : ApplicationContext
         Directory.CreateDirectory(dataMap);
         Program.InitialiseerGebruikersmodus(dataMap);
         var menu = new ContextMenuStrip();
-        openen = new ToolStripMenuItem("Openen", null, (_, _) => OpenBrowser()) { Font = new Font(SystemFonts.MenuFont ?? Control.DefaultFont, FontStyle.Bold) };
+        openen = new ToolStripMenuItem("Openen", null, (_, _) => OpenVenster()) { Font = new Font(SystemFonts.MenuFont ?? Control.DefaultFont, FontStyle.Bold) };
         menu.Items.Add(openen);
         menu.Items.Add(new ToolStripMenuItem("Openen in browser", null, (_, _) => OpenBrowser()));
         menu.Items.Add(new ToolStripMenuItem("Terminal", null, (_, _) => OpenTerminal()));
@@ -434,7 +435,7 @@ internal sealed class TrayContext : ApplicationContext
             ContextMenuStrip = menu,
             Visible = true
         };
-        icoon.DoubleClick += (_, _) => OpenBrowser();
+        icoon.DoubleClick += (_, _) => OpenVenster();
 
         var serverPad = Path.Combine(AppContext.BaseDirectory, "reelstreamer-server.exe");
         if (!File.Exists(serverPad)) serverPad = PakBundelUit();
@@ -509,7 +510,7 @@ internal sealed class TrayContext : ApplicationContext
                     adres = new Uri(url);
                     icoon.Text = "ReelStreamer";
                     logboek.VoegToe("Server is gereed: " + url);
-                    OpenBrowser();
+                    OpenVenster();
                     return;
                 }
             }
@@ -524,6 +525,22 @@ internal sealed class TrayContext : ApplicationContext
             icoon.BalloonTipText = "Kies Terminal om de servermeldingen te bekijken.";
             icoon.ShowBalloonTip(10000);
         }
+    }
+
+    private void OpenVenster()
+    {
+        if (adres is null)
+        {
+            icoon.BalloonTipTitle = "ReelStreamer start nog";
+            icoon.BalloonTipText = "Kies Terminal om de servermeldingen te bekijken.";
+            icoon.ShowBalloonTip(5000);
+            return;
+        }
+        if (venster is null || venster.IsDisposed) venster = new WebViewVenster(adres);
+        venster.Show();
+        venster.WindowState = FormWindowState.Normal;
+        venster.BringToFront();
+        venster.Activate();
     }
 
     private void OpenBrowser()
@@ -614,6 +631,7 @@ internal sealed class TrayContext : ApplicationContext
         icoon.Visible = false;
         icoon.Dispose();
         terminal?.Dispose();
+        venster?.Dispose();
         if (server is not null && !server.HasExited)
         {
             try { server.Kill(entireProcessTree: true); server.WaitForExit(5000); }

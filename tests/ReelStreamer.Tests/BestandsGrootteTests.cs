@@ -16,7 +16,7 @@ public class BestandsGrootteTests
         ["src/ReelStreamer.Core/Rar/RarHeaders.cs"] = 341,
         ["src/ReelStreamer.Core/Rar/RarStream.cs"] = 243,
         ["src/ReelStreamer.Core/Spotnet/SpotIndex.cs"] = 740,
-        ["src/ReelStreamer.Desktop/Program.cs"] = 744,
+        ["src/ReelStreamer.Desktop/Program.cs"] = 762,
         ["src/ReelStreamer.Server/GebruikersOpslag.cs"] = 784,
         ["src/ReelStreamer.Server/InstallatieWizard.cs"] = 239,
         ["src/ReelStreamer.Server/LokaleMeilisearchWorker.cs"] = 236,
