@@ -6,6 +6,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Button, Dropdown, Form } from 'react-bootstrap'
 import { api } from '@/api/client'
 import type { FilmInfo, Spot } from './types'
+import { afspeelbaarMet } from '@/onderdelen/afspeelbaar'
 
 const nzbId = async (messageId: string) => (await api.spotNzb(messageId)).id
 
@@ -76,9 +77,13 @@ const SpotDownloadKnoppen = ({ spot, info, video, meld, kaart }: { kaart?: boole
     try { await werk() } catch (e) { meld((e as Error).message) } finally { setBezig(false) }
   }
   const afspelen = () => doe(async () => {
+    const nzb = await api.spotNzb(spot.messageId)
+    // Echte bestandsnamen kloppen beter dan de titel: een tijdschrift zit vaak als .pdf/.cbr in het archief.
+    const echteSoort = afspeelbaarMet(nzb.bestanden.map((b) => b.naam), spot.titel)
+    if (echteSoort === 'boek' || echteSoort === 'muziek') { void navigeer(`/detail/${encodeURIComponent(spot.messageId)}?tab=${echteSoort === 'boek' ? 'boeken' : 'muziek'}`); return }
     const params = new URLSearchParams({ titel: info?.titel ?? spot.titel, spot: spot.messageId, naam: spot.titel })
     if (info?.jaar) params.set('jaar', String(info.jaar))
-    void navigeer(`/afspelen/${encodeURIComponent(await nzbId(spot.messageId))}?${params}`)
+    void navigeer(`/afspelen/${encodeURIComponent(nzb.id)}?${params}`)
   })
   const download = () => doe(async () => {
     const nzb = await nzbId(spot.messageId)

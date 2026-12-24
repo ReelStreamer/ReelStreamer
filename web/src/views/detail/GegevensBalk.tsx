@@ -4,7 +4,6 @@ import { useNavigate } from 'react-router'
 import { Button, Card } from 'react-bootstrap'
 import type { SpotVolledig } from '@/api/typen'
 import { grootte } from '@/onderdelen/opmaak'
-import { afspeelbaarMet } from '@/onderdelen/afspeelbaar'
 import { BewaardeSter } from '@/onderdelen/BewaardeSter'
 import TitelCijfers from '@/onderdelen/TitelCijfers'
 import PluginActieKnoppen from '@/onderdelen/PluginActieKnoppen'
@@ -16,15 +15,15 @@ import { datum, Icoon, soort } from './gedeeld'
 import type { SpotActie } from './useSpotActie'
 import type { SpotGegevens } from './useSpotGegevens'
 
-type Props = { id: string; f: SpotVolledig; gegevens: SpotGegevens; actie: SpotActie; blokkeer: () => void }
+type Props = { id: string; f: SpotVolledig; gegevens: SpotGegevens; actie: SpotActie; isBoek: boolean; blokkeer: () => void }
 
-export default function GegevensBalk({ id, f, gegevens: { info, reacties, cijfersTitel }, actie, blokkeer }: Props) {
+export default function GegevensBalk({ id, f, gegevens: { info, reacties, cijfersTitel }, actie, isBoek, blokkeer }: Props) {
   const navigeer = useNavigate()
   const { velden, knoppen } = useWeergave().detail
   const sab = useSabIngebouwd()
   const website = f.website && /^https?:\/\//i.test(f.website) ? f.website : null
-  // Afspelen alleen bij video, net als in de lijst; boeken, muziek en apps alleen downloaden.
-  const isBoek = soort(f) === 'Boeken' || afspeelbaarMet([], f.titel) === 'boek'
+  // Afspelen alleen bij video, net als in de lijst; boeken (ook als tijdschrift of .pdf/.cbr in de echte
+  // bestandsnamen), muziek en apps alleen downloaden.
   const isVideo = ['Films', 'Series', 'Erotiek'].includes(soort(f)) && !isBoek
   const geenNzb = !f.nzb.length || actie.isPending
   return (

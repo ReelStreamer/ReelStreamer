@@ -1,6 +1,7 @@
 // Zet de blokken van de detailpagina in kolommen die je kunt verslepen.
 import { vertaalTaal } from '@/taal'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { useSearchParams } from 'react-router'
 import { Alert } from 'react-bootstrap'
 import PageMeta from '@/components/PageMeta'
 import Verplaatsbaar from '@/components/Verplaatsbaar'
@@ -20,6 +21,7 @@ import Seizoenen from './Seizoenen'
 import Steam from './Steam'
 import { inhoudTabs } from './tabs'
 import { useBladeren } from './useBladeren'
+import { useNzbBestanden } from './useNzbBestanden'
 import { useSpotActie } from './useSpotActie'
 import { useSpotGegevens } from './useSpotGegevens'
 
@@ -32,11 +34,22 @@ const KOLOMMEN = [
 
 export default function DetailInhoud({ id, f, sluitModal }: { id: string; f: SpotVolledig; sluitModal?: () => void }) {
   const isSerie = soort(f) === 'Series'
-  // De categorie klopt niet altijd: een boek bij films of erotiek krijgt dan toch de lezer.
-  const isBoek = soort(f) === 'Boeken' || afspeelbaarMet([], f.titel) === 'boek'
+  // De categorie en titel kloppen niet altijd (een tijdschrift bij Erotiek, een e-book bij Films): de
+  // echte bestandsnamen in de NZB (vaak gewoon .pdf/.cbr, ook zonder RAR) zijn leidend zodra ze er zijn,
+  // de titel is alleen een eerste gok terwijl dat nog geladen wordt.
+  const bestanden = useNzbBestanden(id, 'boeken', f.nzb.length > 0)
+  const titelSoort = afspeelbaarMet([], f.titel)
+  const echteSoort = bestanden.data ? afspeelbaarMet(bestanden.data.bestanden.map((b) => b.naam), f.titel) : null
+  const isBoek = soort(f) === 'Boeken' || (echteSoort ?? titelSoort) === 'boek'
   const tabs = inhoudTabs(f.categorie, isBoek, isSerie)
-  // Het eerste tabblad in de eigen volgorde staat open.
-  const [tab, setTab] = useState(() => sorteerTabs(tabs, leesVolgorde())[0].sleutel)
+  // Het eerste tabblad in de eigen volgorde staat open, tenzij de link er zelf een vraagt (?tab=boeken).
+  const [searchParams] = useSearchParams()
+  const gevraagdeTab = searchParams.get('tab')
+  const [tab, setTab] = useState(() => (gevraagdeTab && tabs.some((t) => t.sleutel === gevraagdeTab)) ? gevraagdeTab : sorteerTabs(tabs, leesVolgorde())[0].sleutel)
+  // De echte bestandsnamen komen soms pas later binnen: zodra het gevraagde tabblad dan verschijnt, erheen springen.
+  useEffect(() => {
+    if (gevraagdeTab && tab !== gevraagdeTab && tabs.some((t) => t.sleutel === gevraagdeTab)) setTab(gevraagdeTab)
+  }, [gevraagdeTab, tab, tabs])
   const [blokkade, setBlokkade] = useState<Blokkade | null>(null)
   const gegevens = useSpotGegevens(id)
   const { info, reacties, cijfersTitel } = gegevens
@@ -49,7 +62,7 @@ export default function DetailInhoud({ id, f, sluitModal }: { id: string; f: Spo
     <div className="content-wrapper detail">
       <PageMeta title={titel} />
       <Kop f={f} titel={titel} gegevens={gegevens} bladeren={bladeren} />
-      <GegevensBalk id={id} f={f} gegevens={gegevens} actie={actie} blokkeer={() => setBlokkade({ spotterId: f.spotterId!, poster: f.poster, soort: 'spot' })} />
+      <GegevensBalk id={id} f={f} gegevens={gegevens} actie={actie} isBoek={isBoek} blokkeer={() => setBlokkade({ spotterId: f.spotterId!, poster: f.poster, soort: 'spot' })} />
       {f.categorie === 2 && <Steam id={id} />}
 
       {actie.isPending && <p role="status">{vertaalTaal('auto.nzb_ophalen_1f379678')}</p>}

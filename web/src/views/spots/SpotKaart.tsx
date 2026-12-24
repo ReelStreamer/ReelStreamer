@@ -49,6 +49,9 @@ const SpotKaart = ({ spot, info, bewaard, favorieteSpotter, sab, wisselBewaard, 
     setOpenen(true)
     try {
       const nzb = await api.spotNzb(spot.messageId)
+      // Echte bestandsnamen kloppen beter dan de titel: een tijdschrift zit vaak als .pdf/.cbr in het archief.
+      const echteSoort = afspeelbaarMet(nzb.bestanden.map((b) => b.naam), spot.titel)
+      if (echteSoort === 'boek' || echteSoort === 'muziek') { void navigeer(`/detail/${id}?tab=${echteSoort === 'boek' ? 'boeken' : 'muziek'}`); return }
       const params = new URLSearchParams({ titel: info?.titel ?? spot.titel, spot: spot.messageId, naam: spot.titel })
       if (info?.jaar) params.set('jaar', String(info.jaar))
       void navigeer(`/afspelen/${encodeURIComponent(nzb.id)}?${params}`)

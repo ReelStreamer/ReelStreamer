@@ -11,6 +11,7 @@ vi.mock('@/api/client', () => ({ api: { spotNzb: vi.fn() }, haal: vi.fn() }))
 
 const spot = { messageId: 'a@test', titel: 'Proeffilm 1080p', poster: 'x', spotterId: 'S1', datum: '2026-01-01T00:00:00Z', grootte: 1000, categorie: 0, subCats: ['z0'] } as unknown as Spot
 const Speler = () => <p>speler {useLocation().pathname}</p>
+const Detail = () => <p>detail {useLocation().pathname}{useLocation().search}</p>
 
 const toon = (velden = STANDAARD_WEERGAVE.kaartvelden, verborgen: string[] = [], info: FilmInfo | null = null) => {
   vi.mocked(haal).mockResolvedValue([{ plugin: 'emby', id: 'voeg', label: 'Emby', icoon: null, bij: 'spot', categorieen: null, rol: '' }])
@@ -21,6 +22,7 @@ const toon = (velden = STANDAARD_WEERGAVE.kaartvelden, verborgen: string[] = [],
         <Routes>
           <Route path="/" element={<SpotKaart spot={spot} info={info} bewaard={false} favorieteSpotter={false} sab={false} wisselBewaard={() => {}} wisselSpotter={() => {}} velden={velden} verborgenKnoppen={verborgen} />} />
           <Route path="/afspelen/:id" element={<Speler />} />
+          <Route path="/detail/:id" element={<Detail />} />
         </Routes>
       </MemoryRouter>
     </QueryClientProvider>,
@@ -29,11 +31,18 @@ const toon = (velden = STANDAARD_WEERGAVE.kaartvelden, verborgen: string[] = [],
 
 describe('Spotkaart', () => {
   it('opent de webspeler met de speelknop', async () => {
-    vi.mocked(api.spotNzb).mockResolvedValue({ id: 'nzb1' } as Awaited<ReturnType<typeof api.spotNzb>>)
+    vi.mocked(api.spotNzb).mockResolvedValue({ id: 'nzb1', bestanden: [] } as Awaited<ReturnType<typeof api.spotNzb>>)
     toon()
     fireEvent.click(screen.getByRole('button', { name: /afspelen/ }))
     expect(await screen.findByText('speler /afspelen/nzb1')).toBeInTheDocument()
     expect(api.spotNzb).toHaveBeenCalledWith('a@test')
+  })
+
+  it('gaat naar de Boeken-tab i.p.v. de speler bij een tijdschrift (echte bestandsnaam .pdf)', async () => {
+    vi.mocked(api.spotNzb).mockResolvedValue({ id: 'nzb1', bestanden: [{ naam: 'Erotic.Magazine.pdf', grootte: 100, segmenten: 1, ontbrekend: 0 }] } as Awaited<ReturnType<typeof api.spotNzb>>)
+    toon()
+    fireEvent.click(screen.getByRole('button', { name: /afspelen/ }))
+    expect(await screen.findByText(/detail \/detail\/a%40test\?tab=boeken/)).toBeInTheDocument()
   })
 
   it('toont de knop van een plugin', async () => {
