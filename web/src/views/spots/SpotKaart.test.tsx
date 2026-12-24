@@ -31,7 +31,7 @@ const toon = (velden = STANDAARD_WEERGAVE.kaartvelden, verborgen: string[] = [],
 
 describe('Spotkaart', () => {
   it('opent de webspeler met de speelknop', async () => {
-    vi.mocked(api.spotNzb).mockResolvedValue({ id: 'nzb1', bestanden: [] } as Awaited<ReturnType<typeof api.spotNzb>>)
+    vi.mocked(api.spotNzb).mockResolvedValue({ id: 'nzb1', bestanden: [], video: null, wachtwoord: false } as Awaited<ReturnType<typeof api.spotNzb>>)
     toon()
     fireEvent.click(screen.getByRole('button', { name: /afspelen/ }))
     expect(await screen.findByText('speler /afspelen/nzb1')).toBeInTheDocument()
@@ -39,7 +39,7 @@ describe('Spotkaart', () => {
   })
 
   it('gaat naar de Boeken-tab i.p.v. de speler bij een tijdschrift (echte bestandsnaam .pdf)', async () => {
-    vi.mocked(api.spotNzb).mockResolvedValue({ id: 'nzb1', bestanden: [{ naam: 'Erotic.Magazine.pdf', grootte: 100, segmenten: 1, ontbrekend: 0 }] } as Awaited<ReturnType<typeof api.spotNzb>>)
+    vi.mocked(api.spotNzb).mockResolvedValue({ id: 'nzb1', bestanden: [{ naam: 'Erotic.Magazine.pdf', grootte: 100, segmenten: 1, ontbrekend: 0 }], video: null, wachtwoord: false } as Awaited<ReturnType<typeof api.spotNzb>>)
     toon()
     fireEvent.click(screen.getByRole('button', { name: /afspelen/ }))
     expect(await screen.findByText(/detail \/detail\/a%40test\?tab=boeken/)).toBeInTheDocument()
