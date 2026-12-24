@@ -68,8 +68,9 @@ internal static class Program
                 if (int.TryParse(File.ReadAllText(poortPad).Trim(), out var poort) && poort is > 0 and <= 65535)
                 {
                     var adres = $"http://127.0.0.1:{poort}";
-                    using var antwoord = await http.GetAsync(adres + "/api/health");
-                    if (antwoord.IsSuccessStatusCode)
+                    using var gezondheid = await http.GetAsync(adres + "/api/health");
+                    using var pagina = gezondheid.IsSuccessStatusCode ? await http.GetAsync(adres) : null;
+                    if (pagina is { IsSuccessStatusCode: true })
                     {
                         Process.Start(new ProcessStartInfo(adres) { UseShellExecute = true });
                         return;
@@ -504,8 +505,9 @@ internal sealed class TrayContext : ApplicationContext
         {
             try
             {
-                using var antwoord = await http.GetAsync(url + "/api/health");
-                if (antwoord.IsSuccessStatusCode)
+                using var gezondheid = await http.GetAsync(url + "/api/health");
+                using var pagina = gezondheid.IsSuccessStatusCode ? await http.GetAsync(url) : null;
+                if (pagina is { IsSuccessStatusCode: true })
                 {
                     adres = new Uri(url);
                     icoon.Text = "ReelStreamer";

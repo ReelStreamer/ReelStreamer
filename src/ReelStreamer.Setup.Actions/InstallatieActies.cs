@@ -122,9 +122,11 @@ public static class InstallatieActies
         var script = Path.Combine(installMap, "reelstreamer-update.ps1");
         if (!File.Exists(script)) throw new FileNotFoundException("Het ReelStreamer-updateprogramma ontbreekt.", script);
         var powershell = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
-        var actie = $"\"{powershell}\" -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"{script}\"";
+        // Enkele aanhalingstekens: schtasks' /TR-parsing breekt op geneste dubbele bij een spatie in het pad.
+        var actie = $"'{powershell}' -NoLogo -NoProfile -NonInteractive -ExecutionPolicy Bypass -File '{script}'";
         var tijd = DateTime.Now.AddMinutes(2);
-        var arguments = $"/Create /TN \\ReelStreamerUpdater /SC ONCE /SD {tijd.ToString("MM/dd/yyyy", CultureInfo.InvariantCulture)} /ST {tijd.ToString("HH:mm", CultureInfo.InvariantCulture)} /RU SYSTEM /TR \"{actie}\" /F";
+        // Geen /SD: die datumnotatie verschilt per systeemlocale; zonder /SD pakt schtasks de huidige datum.
+        var arguments = $"/Create /TN \\ReelStreamerUpdater /SC ONCE /ST {tijd.ToString("HH:mm", CultureInfo.InvariantCulture)} /RU SYSTEM /TR \"{actie}\" /F";
         _ = VoerUit("schtasks.exe", arguments);
         var taakBestand = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "System32", "Tasks", "ReelStreamerUpdater");
         var gereed = false;
