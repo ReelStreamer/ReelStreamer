@@ -77,7 +77,7 @@ public static class Routes
         var namen = d.Bestanden.Select(b => b.Naam).ToList();
         var (soort, map) = Voorstel.Maak(d.Titel, namen);
         var regel = Regels.Passend(regels, d.Titel, namen) ?? (namen.Any(Voorstel.IsMedia) ? null : regels.FirstOrDefault());
-        return new(d.Id, d.Titel, regel?.Naam ?? soort, map, d.Bestanden.Sum(b => b.Grootte), namen);
+        return new(d.Id, d.Titel, d.Spot, regel?.Naam ?? soort, map, d.Bestanden.Sum(b => b.Grootte), d.Bestanden);
     }
 
     private static IResult Melding(string tekst, int status) => Results.Json(new Antwoord(tekst), PluginJson.Default.Antwoord, statusCode: status);

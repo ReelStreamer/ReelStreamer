@@ -12,7 +12,7 @@ app.MapMedia(kern, new Verplaatsing(kern));
 app.Run();
 
 public sealed record Antwoord(string Melding);
-public sealed record Keuze(string Id, string Titel, string Soort, string Map, long Grootte, List<string> Bestanden);
+public sealed record Keuze(string Id, string Titel, string? Spot, string Soort, string Map, long Grootte, List<Bestand> Bestanden);
 public sealed record Overzicht(List<Regel> Soorten, List<Keuze> Downloads);
 public sealed record Opdracht(string Id, string Soort, string Map);
 

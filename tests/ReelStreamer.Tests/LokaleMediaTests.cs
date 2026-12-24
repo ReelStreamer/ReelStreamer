@@ -42,7 +42,7 @@ public class LokaleMediaTests
     [Test]
     public void Eigen_soort_neemt_alles_mee_met_submappen()
     {
-        var download = new Download("x", "Programma", [new("setup.exe", Path.Combine(map, "p", "setup.exe"), 1), new("a.dll", Path.Combine(map, "p", "bin", "a.dll"), 1)]);
+        var download = new Download("x", "Programma", null, [new("setup.exe", Path.Combine(map, "p", "setup.exe"), 1), new("a.dll", Path.Combine(map, "p", "bin", "a.dll"), 1)]);
         var doel = Path.Combine(map, "apps");
 
         Assert.That(Plan.Maak(download, doel, true).Select(s => s.Doelmap), Is.EqualTo(new[] { doel, Path.Combine(doel, "bin") }));
