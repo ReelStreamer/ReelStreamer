@@ -10,7 +10,7 @@ const EXTENSIES: [Speelsoort, RegExp][] = [
 
 const IN_TITEL: [Speelsoort, RegExp][] = [
   ['video', /\b(480p|576p|720p|1080p|2160p|bluray|bdrip|web-?dl|webrip|hdtv|dvdrip|dvdr|x26[45]|hevc|s\d{2}e\d{2})\b/i],
-  ['boek', /\b(pdf|epub|cbr|cbz|e-?books?)\b/i],
+  ['boek', /\b(pdf|epub|cbr|cbz|e-?books?|magazine|tijdschrift|tijdschriften)\b/i],
   ['muziek', /\b(flac|mp3)\b/i],
 ]
 

@@ -11,6 +11,7 @@ import PluginActieKnoppen from '@/onderdelen/PluginActieKnoppen'
 import SpotDownloadKnoppen from './SpotDownloadKnoppen'
 import type { SpotWeergaveInstellingen } from '@/views/spots/filterState/weergaveInstellingen'
 import { isNieuweSpot } from './spotNieuw'
+import { afspeelbaarMet } from '@/onderdelen/afspeelbaar'
 
 const Icoon = ({ naam }: { naam: string }) => (
   <svg className="sa-icon kaart-icoon" aria-hidden="true">
@@ -35,7 +36,9 @@ const SpotKaart = ({ spot, info, bewaard, favorieteSpotter, sab, wisselBewaard, 
   const [verhouding, setVerhouding] = useState(0.7)
   const [geenBeeld, setGeenBeeld] = useState(false)
   const { naam, icoon, kleur } = soort(spot)
-  const video = ['Films', 'Series', 'Erotiek', 'Boeken'].includes(naam)
+  // De titel kan een categorie tegenspreken (een tijdschrift bij Erotiek, een e-book bij Films): dan toch geen "Afspelen".
+  const titelSoort = afspeelbaarMet([], spot.titel)
+  const video = ['Films', 'Series', 'Erotiek', 'Boeken'].includes(naam) && titelSoort !== 'boek' && titelSoort !== 'muziek'
   const id = encodeURIComponent(spot.messageId)
 
   const { doe, bezig, melding } = useNzbActie(spot.messageId)

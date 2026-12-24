@@ -15,6 +15,7 @@ import { isNieuweSpot } from './spotNieuw'
 import type { Gemengd } from './lokaal'
 import { LokaalRij } from './LokaalKaart'
 import { torrentGrootte, type TorrentTreffer } from '../torznab-search/gegevens'
+import { afspeelbaarMet } from '@/onderdelen/afspeelbaar'
 
 // Extra kolommen die je zelf aan de lijst kunt toevoegen.
 const EXTRA: { id: string; naam: string; waarde: (spot: Spot) => string | number }[] = [
@@ -50,7 +51,9 @@ const Icoon = ({ naam, kleur }: { naam: string; kleur?: string }) => (
 const Rij = ({ spot, info, bewaard, favorieteSpotter, sab, wisselBewaard, wisselSpotter, kolommen }: RijProps) => {
   const { doe, bezig, melding } = useNzbActie(spot.messageId)
   const s = soort(spot)
-  const video = ['Films', 'Series', 'Erotiek'].includes(s.naam)
+  // De titel kan een categorie tegenspreken (een tijdschrift bij Erotiek): dan toch geen "Afspelen".
+  const titelSoort = afspeelbaarMet([], spot.titel)
+  const video = ['Films', 'Series', 'Erotiek'].includes(s.naam) && titelSoort !== 'boek' && titelSoort !== 'muziek'
   const id = encodeURIComponent(spot.messageId)
   return (
     <tr>
