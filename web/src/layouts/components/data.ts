@@ -23,6 +23,7 @@ export const menuItems: MenuItemType[] = [
   { key: 'meldingen', label: 'Meldingen', icon: '/icons/sprite.svg#bell', url: '/meldingen' },
   { key: 'lokale-media', label: 'Lokale media', icon: '/icons/sprite.svg#folder', url: '/lokale-media' },
   { key: 'status', label: 'Server status', icon: '/icons/sprite.svg#activity', url: '/status' },
+  { key: 'documentatie', label: 'Documentatie', icon: icoon('book-open'), url: '/documentatie' },
   { key: 'beheer', label: 'Beheer', isTitle: true },
   { key: 'gebruikers', label: 'Gebruikers', icon: '/icons/sprite.svg#users', url: '/gebruikers' },
   { key: 'instellingen-server', label: 'Serverinstellingen', icon: '/icons/sprite.svg#settings', url: '/instellingen', elkeTab: true },

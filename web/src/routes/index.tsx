@@ -3,6 +3,7 @@ import { Navigate, type RouteObject } from 'react-router'
 import MainLayout from '@/layouts/MainLayout.tsx'
 import AuthLayout from '@/layouts/AuthLayout.tsx'
 
+const Documentatie = lazy(() => import('@/views/documentatie'))
 const Spots = lazy(() => import('@/views/spots'))
 export const Detail = lazy(() => import('@/views/detail'))
 const OudScherm = lazy(() => import('@/views/oud'))
@@ -36,6 +37,7 @@ const appPages: RouteObject[] = [
   {
     element: <MainLayout />,
     children: [
+      { path: '/documentatie/:onderwerp?', element: <Documentatie /> },
       { path: '/', element: <Spots /> },
       { path: '/spot-toevoegen', element: <ReelStreamer /> },
       { path: '/lokale-media', element: <LokaleMedia /> },
@@ -58,6 +60,6 @@ const appPages: RouteObject[] = [
   },
 ]
 
-const otherPages: RouteObject[] = [{ path: '/speler/:id', element: <Speler los /> }]
+const otherPages: RouteObject[] = [{ path: '/documentatie/alles', element: <Documentatie alles /> }, { path: '/speler/:id', element: <Speler los /> }]
 
 export const routes: RouteObject[] = [...appPages, ...authPages, ...otherPages]

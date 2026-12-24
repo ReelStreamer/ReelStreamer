@@ -1,0 +1,76 @@
+.doc-menu {
+  max-height: 65vh;
+  overflow-y: auto;
+}
+.doc-menu summary {
+  cursor: pointer;
+}
+.doc-menu [aria-current] {
+  border-inline-start: 4px solid currentColor !important;
+  text-decoration: underline;
+}
+@media (max-width: 991px) {
+  .doc-menu {
+    max-height: 32vh;
+  }
+}
+@media print {
+  html:has(.handleiding),
+  body:has(.handleiding),
+  #root:has(.handleiding) {
+    height: auto !important;
+    overflow: visible !important;
+  }
+  .handleiding section + section {
+    break-before: page;
+  }
+  .handleiding article {
+    break-inside: avoid;
+  }
+  .handleiding h2 {
+    break-after: avoid;
+  }
+  .handleiding,
+  .handleiding * {
+    color: black !important;
+    background: white !important;
+  }
+  .handleiding {
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+}
+.doc-beeld {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin: 1rem 0;
+  cursor: zoom-in;
+}
+.doc-beeld img {
+  display: block;
+  max-width: 100%;
+  max-height: 27rem;
+  border: 1px solid #8794ab66;
+  border-radius: 0.375rem;
+}
+@media print {
+  .handleiding article:has(.doc-beeld) {
+    break-inside: auto;
+  }
+  .handleiding .doc-deel {
+    break-inside: avoid;
+  }
+  .handleiding .doc-beeld,
+  .handleiding h3,
+  .handleiding h4 {
+    break-after: avoid;
+  }
+  .handleiding .doc-beeld img {
+    max-height: 64mm;
+    max-width: 155mm;
+  }
+  .handleiding .doc-beeld {
+    margin: 0.5rem 0;
+  }
+}
