@@ -51,6 +51,9 @@ function bestandKaart(b, hoes) {
       element('h4', { className: 'h6 text-white text-break mb-0', title: b.naam, textContent: titelVan(b.naam) })))
 }
 
+const FILTERS = [['alle', 'Alle titels'], ['film', 'Films'], ['serie', 'Series'], ['audio', 'Audio'], ['boek', 'Boeken'], ['afbeelding', 'Afbeeldingen'], ['overig', 'Overig']]
+let filter = 'alle'
+
 function kaart(d, eigen) {
   const soort = element('select', { className: 'form-select' }, ...[['films', 'Film'], ['series', 'Serie'], ['muziek', 'Muziek'], ...eigen.map(r => [r.naam, r.naam])].map(([value, textContent]) => element('option', { value, textContent })))
   soort.value = d.soort
@@ -68,22 +71,37 @@ function kaart(d, eigen) {
     knop.disabled = false
   })
   const hoes = d.spot ? `/api/spots/${encodeURIComponent(d.spot)}/afbeelding?breedte=300` : ''
+  const getoond = filter === 'alle' ? d.bestanden : d.bestanden.filter(b => soortVan(b.naam) === filter)
+  if (!getoond.length) return null
   return element('article', { className: 'border rounded p-3 mb-3' },
     element('div', { className: 'd-flex align-items-start justify-content-between gap-2 mb-2' },
       element('h3', { className: 'fs-5 mb-0', textContent: d.titel }),
       element('span', { className: 'badge bg-secondary text-nowrap', textContent: grootteTekst(d.grootte) })),
     element('div', { className: 'mb-2', style: 'display:grid;grid-template-columns:repeat(auto-fill, minmax(min(100%, 9rem), 1fr));gap:0.5rem' },
-      ...d.bestanden.map(b => bestandKaart(b, hoes))),
+      ...getoond.map(b => bestandKaart(b, hoes))),
     element('div', { className: 'row g-3 mt-1' },
       element('label', { className: 'col-md-4 form-label' }, 'Soort', soort),
       element('label', { className: 'col-md-8 form-label' }, 'Map (bijv. Titel (2026) of Serie/Season 01)', map)),
     knop)
 }
 
-async function toon() {
+function filterbalk() {
+  const balk = element('div', { className: 'd-flex flex-wrap gap-2 mb-3' })
+  balk.append(...FILTERS.map(([waarde, naam]) => {
+    const knop = element('button', { type: 'button', className: `btn btn-sm ${waarde === filter ? 'btn-primary' : 'btn-outline-primary'}`, textContent: naam })
+    knop.addEventListener('click', () => { filter = waarde; toon(false) })
+    return knop
+  }))
+  return balk
+}
+
+let laatsteDownloads = null
+async function toon(ververs = true) {
   try {
-    const { soorten, downloads } = await (await fetch('downloads')).json()
-    lijst.replaceChildren(...(downloads.length ? downloads.map(d => kaart(d, soorten)) : [element('p', { textContent: 'Er zijn geen afgeronde downloads.' })]))
+    if (ververs || !laatsteDownloads) laatsteDownloads = await (await fetch('downloads')).json()
+    const { soorten, downloads } = laatsteDownloads
+    const kaarten = downloads.map(d => kaart(d, soorten)).filter(Boolean)
+    lijst.replaceChildren(filterbalk(), ...(kaarten.length ? kaarten : [element('p', { textContent: 'Er zijn geen afgeronde downloads.' })]))
   } catch {
     status.textContent = 'De downloads konden niet worden geladen.'
   }
