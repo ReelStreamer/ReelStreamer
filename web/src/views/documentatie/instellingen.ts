@@ -100,4 +100,9 @@ export const stappen: Record<InstellingenTab, string[]> = {
     'Het wissen van de spotdatabase verwijdert het lokale overzicht. Houd rekening met tijd om de gegevens opnieuw op te halen. Accounts en downloads blijven staan.',
     'Controleer de selectie vóór je WISSEN typt en Gekozen gegevens wissen kiest. Controleer na afloop de aantallen en synchroniseer zo nodig opnieuw.',
   ],
+  streaming: [
+    'Stel de maximale download- en uploadsnelheid in MB/s in. Dit geldt voor de hele server; 0 betekent onbeperkt.',
+    'Stel de maximale videobitrate in MB/s in. De server zet dan alleen om als een bron boven die grens zit, en rekent de limiet als gemiddelde.',
+    'Kies Opslaan. Een client krijgt nooit meer dan deze limieten, ongeacht het aantal gelijktijdige streams.',
+  ],
 }

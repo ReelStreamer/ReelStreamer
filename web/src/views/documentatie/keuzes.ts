@@ -140,4 +140,11 @@ export const keuzes: Record<string, Verdieping> = {
     'Wanneer moet ik juist stoppen?',
     'Wil je ruimte vrijmaken die door films wordt gebruikt, ga dan naar Downloaded of Tijdelijke bestanden. Het wissen van de spotdatabase verwijdert het overzicht en leidt tot nieuw synchronisatiewerk. Controleer vóór bevestiging de geselecteerde onderdelen en hun aantallen.',
   ],
+  streaming: [
+    'Gebruik Streaming om hapering bij meerdere kijkers te voorkomen. De snelheidslimiet begrenst downloaden en uploaden voor de hele server; de bitratelimiet begrenst alleen video tijdens het afspelen.',
+    'Wanneer is een bitratelimiet nodig?',
+    'Zet een limiet als meerdere mensen tegelijk op dezelfde verbinding kijken of als een client zelf maar een beperkte snelheid aankan. De server zet dan alleen video om die boven die grens zit; de instelling werkt als gemiddelde, niet als harde grens.',
+    'Waarom hapert het beeld ondanks een ingestelde limiet?',
+    'Controleer eerst de snelheidslimiet: die geldt voor de hele server en kan bij meerdere gelijktijdige streams een strengere grens zijn dan de videobitrate.',
+  ],
 }

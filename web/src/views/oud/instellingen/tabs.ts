@@ -2,7 +2,7 @@ export const SERVER_INSTELLINGEN_TABS = [
   ['verbindingen', 'NewsServer'], ['achtergrond', 'Achtergrond'], ['geblokkeerd', 'Geblokkeerd'], ['wachtwoorden', 'Wachtwoorden'],
   ['posters', 'Extra metadata'],
   ['downloadmap', 'Tijdelijke bestanden'], ['updates', 'Updates'], ['sabnzbd', 'SABnzbd'], ['proxy', 'Proxy'], ['meenemen', 'Import / export'],
-  ['wensmeldingen', 'Wensmeldingen'], ['meilisearch', 'Quicksearch'], ['onderhoud', 'Onderhoud'],
+  ['wensmeldingen', 'Wensmeldingen'], ['meilisearch', 'Quicksearch'], ['onderhoud', 'Onderhoud'], ['streaming', 'Streaming'],
 ] as const
 
 export const PERSOONLIJKE_INSTELLINGEN_TABS = [

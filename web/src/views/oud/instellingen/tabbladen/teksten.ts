@@ -4,6 +4,7 @@ export const ICONEN: Record<InstellingenTab, string> = {
   verbindingen: 'server', achtergrond: 'clock', geblokkeerd: 'user-x', release: 'sliders', wachtwoorden: 'key', speler: 'play-circle',
   posters: 'image', downloadmap: 'download', updates: 'refresh-cw', weergave: 'layout', detail: 'file-text', sabnzbd: 'download', meenemen: 'package',
   'api-sleutels': 'key', filters: 'sliders', onderhoud: 'trash-2', wensmeldingen: 'bell', meilisearch: 'search', proxy: 'shield', pluginvoorkeuren: 'user',
+  streaming: 'film',
 }
 
 // Per tabblad: wat kun je hier, en waarom zou je dat doen.
@@ -28,4 +29,5 @@ export const INTRO: Record<InstellingenTab, [wat: string, waarom: string]> = {
   onderhoud: ['Hier wis je gekozen delen van de spotdatabase of afbeeldingcache.', 'Je ziet eerst hoeveel ruimte en items worden geraakt; accounts en downloads blijven staan.'],
   wensmeldingen: ['Stel optionele e-mail- en Telegrammeldingen voor gevonden wensen in.', 'Deze kanalen staan standaard uit; geheimen worden op de server bewaard.'],
   meilisearch: ['Koppel optioneel een Quicksearch-server voor fuzzy search en typfoutcorrectie.', 'Als Quicksearch uitstaat of niet bereikbaar is, zoekt ReelStreamer verder met SQLite.'],
+  streaming: ['Hier beperk je de snelheid en videobitrate waarmee wordt gestreamd en gedownload.', 'Zo voorkom je hapering als meerdere mensen tegelijk kijken of je verbinding beperkt is.'],
 }

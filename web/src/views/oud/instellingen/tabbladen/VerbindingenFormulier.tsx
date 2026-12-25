@@ -3,8 +3,6 @@ import { useState } from 'react'
 import { verbindingenApi, VeldenFout, type Verbindingen, type VerbindingenWijziging, type VerbindingsTest } from '../../../../api/verbindingen'
 import { leesRecenteNzbs } from '../../../../api/recenteNzbs'
 import styles from '../Instellingen.module.css'
-import SnelheidForm from '../SnelheidForm'
-import TranscodeForm from '../TranscodeForm'
 import Paneel from '@/ui/Paneel'
 import PaneelKolommen from '@/ui/PaneelKolommen'
 import { Teken, Veld } from './gedeeld'
@@ -163,8 +161,6 @@ export function Formulier({ bron, bijwerken, controlePaneel }: { bron: Verbindin
         </div>
       </fieldset></form></Paneel>,
       "Snelheidstest": <Snelheidstest recenteNzbs={recenteNzbs} maximum={bron.maxVerbindingen} gebruik={gebruikVerbindingen} />,
-      "Snelheidslimiet": <Paneel titel="Snelheidslimiet"><SnelheidForm /></Paneel>,
-      "Transcoding": <Paneel titel="Transcoding"><TranscodeForm /></Paneel>,
       ...(controlePaneel ? { "Usenet-controle": controlePaneel } : {}),
     }} />
       {melding && <p role="status">{melding}</p>}

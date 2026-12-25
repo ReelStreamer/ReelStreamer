@@ -16,6 +16,8 @@ import { ServerUpdatesForm } from './ServerUpdatesForm'
 import { SabnzbdFormulier } from './SabnzbdFormulier'
 import { ProxyFormulier } from './ProxyFormulier'
 import { proxiesApi } from '@/api/proxies'
+import SnelheidForm from '../SnelheidForm'
+import TranscodeForm from '../TranscodeForm'
 
 function Verbindingen() {
   const [vraag, bijwerken] = useInstelling(queryKey, () => verbindingenApi.lees())
@@ -62,7 +64,14 @@ function Proxy() {
   return <Laad vraag={vraag} laden="Proxy-instellingen laden…" mislukt="De proxy-instellingen konden niet worden geladen.">{(b) => <ProxyFormulier bron={b} />}</Laad>
 }
 
+function Streaming() {
+  return <PaneelKolommen opslag="instellingen-panelen-streaming" blokken={{
+    "Snelheidslimiet": <Paneel titel="Snelheidslimiet"><SnelheidForm /></Paneel>,
+    "Transcoding": <Paneel titel="Transcoding"><TranscodeForm /></Paneel>,
+  }} />
+}
+
 export const ServerTabs = {
   verbindingen: Verbindingen, posters: Posters,
-  downloadmap: Downloadmap, updates: Updates, sabnzbd: Sabnzbd, proxy: Proxy,
+  downloadmap: Downloadmap, updates: Updates, sabnzbd: Sabnzbd, proxy: Proxy, streaming: Streaming,
 }
