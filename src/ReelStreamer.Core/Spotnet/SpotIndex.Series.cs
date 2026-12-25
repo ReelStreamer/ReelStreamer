@@ -27,12 +27,12 @@ public sealed partial class SpotIndex
         """;
     private static string PerSerieTelling(string filter) => $"SELECT COUNT(DISTINCT COALESCE({Seriesleutel}, s.id)) FROM spots s {filter}";
 
-    public SerieLijst Series(string? tekst, int pagina, int perPagina)
+    public SerieLijst Series(string? tekst, int pagina, int perPagina, bool catalogus = false)
     {
         var zoek = ReleaseNaam.Normaal(tekst ?? "");
         // De hele lijst in een keer: elke pagina kost anders evenveel rekenwerk als alles.
         var alle = OnthoudSeries(zoek, () => AlleSeriesRijen(zoek));
-        var per = Math.Clamp(perPagina, 1, 100);
+        var per = Math.Clamp(perPagina, 1, catalogus ? 500 : 100);
         var vanaf = (int)Math.Min(alle.Count, (Math.Max(1, pagina) - 1) * (long)per);
         return new(alle.Count, alle.GetRange(vanaf, Math.Min(per, alle.Count - vanaf)));
     }

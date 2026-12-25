@@ -1,0 +1,90 @@
+using System.IO.Compression;
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using System.Xml;
+using System.Xml.Linq;
+using ReelStreamer.Core.Instellingen;
+using ReelStreamer.Core.Metadata;
+using ReelStreamer.Core.Spotnet;
+
+namespace ReelStreamer.Server;
+
+internal sealed record CatalogusRij(string MessageId, string Titel, string? Serie, FilmInfo? Info, string Nfo);
+internal sealed record CatalogusBlok(int Versie, string Soort, int Pagina, int Totaal, List<CatalogusRij> Titels);
+
+[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+[JsonSerializable(typeof(CatalogusBlok))]
+internal sealed partial class CatalogusJson : JsonSerializerContext;
+
+internal static class CatalogusRoutes
+{
+    public static void MapCatalogus(this WebApplication app)
+    {
+        app.MapGet("/api/spots/catalogus.zip", (string soort, int pagina, int aantal,
+            SpotIndex index, InstellingenOpslag opslag, Tmdb tmdb, HttpContext ctx, CancellationToken ct) =>
+        {
+            if (soort is not ("films" or "series") || pagina is < 1 or > 100000 || aantal is < 1 or > 500)
+                return Results.BadRequest();
+            ctx.Response.Headers.CacheControl = "private, no-store";
+            var metadata = opslag.LeesInstellingen().MetadataOfStandaard.Aan && tmdb.Ingesteld;
+            var rijen = new List<CatalogusRij>(aantal);
+            var bron = new List<(string Id, string Titel, string? Serie)>(aantal);
+            int totaal;
+            if (soort == "series")
+            {
+                var lijst = index.Series(null, pagina, aantal, catalogus: true);
+                totaal = lijst.Totaal;
+                foreach (var s in lijst.Series) bron.Add((s.MessageId, s.Titel, s.Sleutel));
+            }
+            else
+            {
+                var lijst = index.Zoek(new SpotZoekVraag(Categorie: 0, SubCats: ["z0"],
+                    Pagina: pagina, PerPagina: aantal, Gegroepeerd: true), catalogus: true);
+                totaal = lijst.Totaal;
+                foreach (var s in lijst.Spots) bron.Add((s.MessageId, s.Titel, null));
+            }
+
+            var gegevens = metadata
+                ? tmdb.VoorCatalogus(bron.Select(s => (s.Id, s.Titel)), index.ImdbVoorCatalogus(bron.Select(s => s.Id), ct), ct)
+                : new Dictionary<string, FilmInfo>();
+            foreach (var (id, titel, serie) in bron)
+            {
+                ct.ThrowIfCancellationRequested();
+                var info = gegevens.GetValueOrDefault(id);
+                var basis = ReleaseNaam.Lees(titel);
+                var naam = info?.Titel ?? (string.IsNullOrWhiteSpace(basis.Titel) ? titel : basis.Titel);
+                rijen.Add(new(id, naam, serie, info, Nfo(serie != null, naam, info?.Jaar ?? basis.Jaar, info)));
+            }
+            return Results.File(PakIn(new(1, soort, pagina, totaal, rijen)), "application/zip", "catalogus.zip");
+        });
+    }
+
+    // Eén JSON-bestand met NFO per titel. Een ontvanger hoeft nooit paden uit de ZIP uit te pakken.
+    internal static byte[] PakIn(CatalogusBlok blok)
+    {
+        using var buffer = new MemoryStream();
+        using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
+        using (var bestand = zip.CreateEntry("catalogus.json", CompressionLevel.Fastest).Open())
+            JsonSerializer.Serialize(bestand, blok, CatalogusJson.Default.CatalogusBlok);
+        return buffer.ToArray();
+    }
+
+    internal static string Nfo(bool serie, string titel, int? jaar, FilmInfo? info)
+    {
+        static string Tekst(string s) => string.Concat(s.Where(XmlConvert.IsXmlChar));
+        var xml = new XElement(serie ? "tvshow" : "movie", new XElement("title", Tekst(titel)));
+        if (jaar.HasValue) xml.Add(new XElement("year", jaar.Value));
+        if (info != null)
+        {
+            xml.Add(new XElement("uniqueid", new XAttribute("type", "tmdb"), new XAttribute("default", "true"), info.TmdbId));
+            if (info.ImdbId != null) xml.Add(new XElement("uniqueid", new XAttribute("type", "imdb"), info.ImdbId));
+            if (info.Overzicht != null) xml.Add(new XElement("plot", Tekst(info.Overzicht)));
+            if (info.Waardering != null) xml.Add(new XElement("rating", info.Waardering));
+            if (info.Stemmen != null) xml.Add(new XElement("votes", info.Stemmen));
+            foreach (var genre in info.Genres) xml.Add(new XElement("genre", Tekst(genre)));
+            if (info.Poster != null) xml.Add(new XElement("thumb", new XAttribute("aspect", "poster"), info.Poster));
+            if (info.Achtergrond != null) xml.Add(new XElement("fanart", new XElement("thumb", info.Achtergrond)));
+        }
+        return xml.ToString();
+    }
+}

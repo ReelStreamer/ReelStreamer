@@ -582,7 +582,7 @@ public sealed partial class SpotIndex : IDisposable
     }
 
     /// <summary>Zoeken: tekst via FTS5 (woorden, prefix met *), filters op categorie/subcategorie/afzender; nieuwste eerst.</summary>
-    public SpotLijst Zoek(SpotZoekVraag v)
+    public SpotLijst Zoek(SpotZoekVraag v, bool catalogus = false)
     {
         var waar = new List<string>();
         using var c = Open();
@@ -653,7 +653,7 @@ public sealed partial class SpotIndex : IDisposable
         waar.Add("(s.spotterid IS NULL OR s.spotterid NOT IN (SELECT spotterid FROM geblokkeerd UNION ALL SELECT spotterid FROM zwartelijst))");
         waar.Add("s.messageid NOT IN (SELECT messageid FROM verborgen)");
         var filter = "WHERE " + string.Join(" AND ", waar);
-        var per = Math.Clamp(v.PerPagina, 1, 200);
+        var per = Math.Clamp(v.PerPagina, 1, catalogus ? 500 : 200);
         var pagina = Math.Max(1, v.Pagina);
         // Gegroepeerd: per film/aflevering alleen de nieuwste versie, met het aantal versies (5.5).
         // Snel bij 100k+ spots: geen venster over alles, maar langs de datum-index lopen en alleen rijen houden waarvan

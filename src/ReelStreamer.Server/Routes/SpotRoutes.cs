@@ -19,6 +19,7 @@ internal static class SpotRoutes
 {
     public static void MapSpotRoutes(this WebApplication app)
     {
+        app.MapCatalogus();
         // Spots (2.1–2.3): elke 5 minuten nieuwe koppen ophalen; zoeken in SQLite/FTS5.
         app.MapGet("/api/spots", async (string? q, int? categorie, string? sub, string? poster, int? pagina, int? perPagina, bool? gegroepeerd, string? groep, string? veld, string? jaar, string? sorteer, bool? oplopend, bool? bewaard, DateTimeOffset? sinds, double? minimumCijfer, string? spotterIds, string? beginletter, bool? perSerie, string? extra, HttpContext ctx, SpotIndex index, GebruikersOpslag gebruikers, MeilisearchZoeker meilisearch, ILoggerFactory loggerFactory, CancellationToken ct) =>
         {
