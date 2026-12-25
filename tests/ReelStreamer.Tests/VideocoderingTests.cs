@@ -42,6 +42,15 @@ public class VideocoderingTests
     public void AlleenOmzettenWatDeBrowserNietKan(string probe, bool kan) => Assert.That(Videocodering.BrowserKan(probe), Is.EqualTo(kan));
 
     [Test]
+    public void AlleAudiosporenMeeZonderGedwongenDownmix()
+    {
+        var a = Omzetter.Argumenten("http://x", 0, new Dictionary<string, string>());
+        Assert.That(a, Does.Contain("0:a?"));                 // alle sporen (talen), niet alleen 0:a:0
+        Assert.That(a, Does.Not.Contain("0:a:0?"));
+        Assert.That(a, Does.Not.Contain("-ac"));               // geen downmix: 5.1 blijft 5.1
+    }
+
+    [Test]
     public void GpuEncoderVervangtKopieren()
     {
         var encoder = Videocodering.Kandidaten(false, ["/dev/dri/renderD128"]).Last();

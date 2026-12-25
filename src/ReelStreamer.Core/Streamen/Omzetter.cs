@@ -72,13 +72,14 @@ public sealed class Omzetter(string ffmpeg)
         if (start > 0) a.AddRange(["-ss", start.ToString("0.###", CultureInfo.InvariantCulture)]);
         if (url is not null && headers.Count > 0) a.AddRange(["-headers", KopRegels(headers)]);
         if (encoder is not null) a.AddRange(encoder.Voor);
-        a.AddRange(["-i", url ?? "pipe:0", "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn"]);
+        // Alle audiosporen (talen) mee, niet alleen de eerste; geen -ac zodat 5.1 niet naar stereo wordt gedownmixt.
+        a.AddRange(["-i", url ?? "pipe:0", "-map", "0:v:0", "-map", "0:a?", "-sn", "-dn"]);
         var filter = Videocodering.Filter(encoder, hdr);
         if (filter.Length > 0) a.AddRange(["-vf", filter]);
         // Elke 48 beelden een sleutelbeeld, zodat de browser snel fragmenten krijgt.
         a.AddRange(encoder is null ? ["-c:v", "copy"] : [.. encoder.Na, "-g", "48"]);
         if (encoder is not null && maxBitrateKbps > 0) a.AddRange(Videocodering.BitrateArgumenten(maxBitrateKbps));
-        a.AddRange(["-c:a", "aac", "-ac", "2", "-b:a", "192k",
+        a.AddRange(["-c:a", "aac", "-b:a", "192k",
             "-movflags", "frag_keyframe+empty_moov+default_base_moof", "-f", "mp4", "pipe:1"]);
         return a;
     }
