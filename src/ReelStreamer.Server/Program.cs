@@ -92,7 +92,10 @@ builder.Services.AddSingleton(sp => new BekendeWachtwoorden(sp.GetRequiredServic
 builder.Services.AddSingleton(sp => new DownloadBeheer(data, () => sp.GetRequiredService<Verbindingen>().Stream, () => zevenZip.Value, () => par2.Value,
     werkte: (id, ww) => sp.GetRequiredService<BekendeWachtwoorden>().Werkte(id, ww),
     downloadMap: sp.GetRequiredService<InstellingenOpslag>().LeesInstellingen().DownloadMap,
-    paralleliteit: () => Math.Max(1, sp.GetRequiredService<InstellingenOpslag>().LeesInstellingen().Verbindingen.StreamVerbindingen)));
+    // Minstens 1 verbinding vrijhouden voor direct afspelen: zonder reservering kan een download
+    // alle StreamVerbindingen bezet houden, waardoor een nieuw afspeelverzoek stil blijft wachten
+    // op een vrije verbinding (geen foutmelding) tot de speler zelf na ~30s opgeeft.
+    paralleliteit: () => Math.Max(1, sp.GetRequiredService<InstellingenOpslag>().LeesInstellingen().Verbindingen.StreamVerbindingen - 1)));
 
 builder.Services.AddSingleton(_ => new SpotIndex(data));      // via fabriek: DI ruimt hem op
 builder.Services.AddSingleton(sp => new LokaleMeilisearchWorker(instellingenOpslag, data, sp.GetRequiredService<ILogger<LokaleMeilisearchWorker>>()));
