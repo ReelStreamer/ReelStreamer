@@ -107,4 +107,21 @@ public class VideocoderingTests
         var instelling = new ReelStreamer.Core.Instellingen.TranscodeInstellingen(MaxBitrateMBps: 10);
         Assert.That(instelling.MaxBitrateKbps, Is.EqualTo(81920));        // 10 MB/s * 8 * 1024
     }
+
+    [TestCase(10000, 9000, false)]     // ruim onder de limiet: niet omzetten voor bitrate
+    [TestCase(10000, 10999, false)]    // 10% marge: net erboven mag nog kopiëren
+    [TestCase(10000, 11001, true)]     // echt boven de limiet (+10%): omzetten
+    [TestCase(0, 999999, false)]       // geen limiet ingesteld
+    public void AlleenBovenDeLimietMetMargeWordtOmgezetVoorBitrate(int maxBitrateKbps, long bronBitrateKbps, bool bovenLimiet)
+    {
+        var bron = new VideoBron("h264", "yuv420p", "onbekend", bronBitrateKbps);
+        Assert.That(bron.BovenLimiet(maxBitrateKbps), Is.EqualTo(bovenLimiet));
+    }
+
+    [Test]
+    public void OnbekendeBronbitrateWordtNietGeforceerdOmgezet()
+    {
+        var bron = new VideoBron("h264", "yuv420p", "onbekend", BitrateKbps: null);
+        Assert.That(bron.BovenLimiet(5000), Is.False);
+    }
 }

@@ -5,9 +5,12 @@ namespace ReelStreamer.Core.Streamen;
 /// <summary>Een H.264-encoder op de GPU. <paramref name="Voor"/> staat vóór -i, <paramref name="Na"/> erna.</summary>
 public sealed record GpuEncoder(string Naam, IReadOnlyList<string> Voor, IReadOnlyList<string> Na);
 
-public sealed record VideoBron(string Codec, string PixelFormaat, string KleurOverdracht)
+public sealed record VideoBron(string Codec, string PixelFormaat, string KleurOverdracht, long? BitrateKbps = null)
 {
     public bool IsHdr => KleurOverdracht is "smpte2084" or "arib-std-b67";
+
+    /// <summary>De bron zit boven de limiet (met 10% marge, zodat een net iets hogere bitrate niet meteen omgezet wordt).</summary>
+    public bool BovenLimiet(int maxBitrateKbps) => maxBitrateKbps > 0 && BitrateKbps is { } b && b > maxBitrateKbps * 1.1;
 }
 
 /// <summary>
@@ -16,12 +19,13 @@ public sealed record VideoBron(string Codec, string PixelFormaat, string KleurOv
 /// </summary>
 public static class Videocodering
 {
-    /// <summary>Uitvoer van ffprobe als "codec,pixelformaat,kleurtransfer".</summary>
+    /// <summary>Uitvoer van ffprobe als "codec,pixelformaat,kleurtransfer,bitrate(bit/s)".</summary>
     public static VideoBron LeesBron(string probe)
     {
         var d = probe.Trim().Split(',', StringSplitOptions.TrimEntries);
         static string Waarde(string[] delen, int index) => delen.Length > index && delen[index] is not ("" or "N/A") ? delen[index] : "onbekend";
-        return new VideoBron(Waarde(d, 0), Waarde(d, 1), Waarde(d, 2));
+        long? bitrateKbps = d.Length > 3 && long.TryParse(d[3], out var bps) ? bps / 1000 : null;
+        return new VideoBron(Waarde(d, 0), Waarde(d, 1), Waarde(d, 2), bitrateKbps);
     }
 
     public static bool BrowserKan(string probe) => BrowserKan(LeesBron(probe));
