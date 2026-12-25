@@ -49,6 +49,25 @@ public class CatalogusTests
     }
 
     [Test]
+    public async Task PostersAlleenOpVerzoekUitCache()
+    {
+        var map = Directory.CreateTempSubdirectory();
+        try
+        {
+            var cache = new AfbeeldingCache(map.FullName, () => throw new Exception(), () => throw new Exception(), () => null);
+            byte[] beeld = [255, 216, 255, 224, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+            await cache.BewaarPosterAsync("oud", beeld);
+            var blok = new CatalogusBlok(1, "series", 1, 1, [new("nieuw", "Serie", "serie", null, "<tvshow/>",
+                [new("oud", "Serie", 1, 1, null, 0, default)])]);
+            using var oud = new ZipArchive(new MemoryStream(CatalogusRoutes.PakIn(blok)));
+            Assert.That(oud.Entries.Count, Is.EqualTo(1));
+            using var zip = new ZipArchive(new MemoryStream(CatalogusRoutes.PakIn(blok, cache)));
+            Assert.That(zip.GetEntry("posters/0")!.Length, Is.EqualTo(beeld.Length));
+        }
+        finally { map.Delete(true); }
+    }
+
+    [Test]
     public async Task Geeft500EnDaarnaEen()
     {
         var map = Directory.CreateTempSubdirectory();

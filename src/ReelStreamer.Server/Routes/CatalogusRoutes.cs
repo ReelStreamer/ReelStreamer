@@ -22,7 +22,7 @@ internal static class CatalogusRoutes
     public static void MapCatalogus(this WebApplication app)
     {
         app.MapGet("/api/spots/catalogus.zip", (string soort, int pagina, int aantal,
-            SpotIndex index, InstellingenOpslag opslag, Tmdb tmdb, HttpContext ctx, CancellationToken ct) =>
+            bool? posters, AfbeeldingCache cache, SpotIndex index, InstellingenOpslag opslag, Tmdb tmdb, HttpContext ctx, CancellationToken ct) =>
         {
             if (soort is not ("films" or "series") || pagina is < 1 or > 100000 || aantal is < 1 or > 500)
                 return Results.BadRequest();
@@ -58,17 +58,44 @@ internal static class CatalogusRoutes
                 rijen.Add(new(id, naam, serie, info, Nfo(serie != null, naam, info?.Jaar ?? basis.Jaar, info),
                     afleveringen?[serie!]));
             }
-            return Results.File(PakIn(new(1, soort, pagina, totaal, rijen)), "application/zip", "catalogus.zip");
+            return Results.File(PakIn(new(1, soort, pagina, totaal, rijen), posters == true ? cache : null, ct), "application/zip", "catalogus.zip");
         });
     }
 
-    // Eén JSON-bestand met NFO per titel. Een ontvanger hoeft nooit paden uit de ZIP uit te pakken.
-    internal static byte[] PakIn(CatalogusBlok blok)
+    // Alleen op verzoek. Oudere ontvangers accepteren precies één bestand.
+    internal static byte[] PakIn(CatalogusBlok blok, AfbeeldingCache? cache = null, CancellationToken ct = default)
     {
         using var buffer = new MemoryStream();
         using (var zip = new ZipArchive(buffer, ZipArchiveMode.Create, leaveOpen: true))
-        using (var bestand = zip.CreateEntry("catalogus.json", CompressionLevel.Fastest).Open())
-            JsonSerializer.Serialize(bestand, blok, CatalogusJson.Default.CatalogusBlok);
+        {
+            using (var bestand = zip.CreateEntry("catalogus.json", CompressionLevel.Fastest).Open())
+                JsonSerializer.Serialize(bestand, blok, CatalogusJson.Default.CatalogusBlok);
+            if (cache != null)
+            {
+                var ruimte = 64 * 1024 * 1024;
+                for (var i = 0; i < blok.Titels.Count && ruimte > 0; i++)
+                {
+                    ct.ThrowIfCancellationRequested();
+                    var rij = blok.Titels[i];
+                    var beeld = cache.Lokaal(rij.MessageId) ??
+                        rij.Afleveringen?.Select(a => cache.Lokaal(a.MessageId)).FirstOrDefault(a => a != null);
+                    if (beeld == null) continue;
+                    byte[] bytes;
+                    try
+                    {
+                        using var bron = File.OpenRead(beeld.Pad);
+                        if (bron.Length is <= 0 or > 5242880 || bron.Length > ruimte) continue;
+                        bytes = new byte[bron.Length];
+                        bron.ReadExactly(bytes);
+                    }
+                    catch (IOException) { continue; } // De cache kan ondertussen opgeschoond zijn.
+                    if (AfbeeldingCache.Soort(bytes) != beeld.Type) continue;
+                    using var poster = zip.CreateEntry($"posters/{i}", CompressionLevel.NoCompression).Open();
+                    poster.Write(bytes);
+                    ruimte -= bytes.Length;
+                }
+            }
+        }
         return buffer.ToArray();
     }
 
