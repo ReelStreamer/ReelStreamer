@@ -70,10 +70,19 @@ public sealed record OpruimInstellingen(int VanafProcent = 0, int BewaarUren = 0
 
 public sealed record MeilisearchInstellingen(bool Aan = false, string Url = "", string IndexNaam = "reelstreamer");
 
-public sealed record Instellingen(VerbindingInstellingen Verbindingen, AchtergrondInstellingen? Achtergrond = null, ReleaseVoorkeur? Release = null, WachtwoordInstellingen? Wachtwoorden = null, MetadataInstellingen? Metadata = null, ControleInstellingen? Controle = null, BibliotheekInstellingen? Bibliotheek = null, SabnzbdInstellingen? Sabnzbd = null, string Bijnaam = "Anoniem", string BlacklistUrl = "https://spotlist.store/spotnet/blacklist.xml", WensMeldingenInstellingen? WensMeldingen = null, string? DownloadMap = null, ServerUpdateInstellingen? ServerUpdates = null, MeilisearchInstellingen? Meilisearch = null, SnelheidInstellingen? Snelheid = null, OpruimInstellingen? Opruimen = null)
+/// <summary>Serverside transcoding (5.16): maximale videobitrate per stream, zoals Jellyfin's "max streaming bitrate".</summary>
+/// <param name="MaxBitrateMBps">0 = geen limiet; anders wordt altijd omgezet (ook als de browser de bron al aankan) om de bitrate te begrenzen.</param>
+public sealed record TranscodeInstellingen(double MaxBitrateMBps = 0)
+{
+    /// <summary>Videobitrate in kbit/s voor ffmpeg's -b:v/-maxrate, of 0 = geen limiet.</summary>
+    [JsonIgnore] public int MaxBitrateKbps => (int)(MaxBitrateMBps * 8 * 1024);
+}
+
+public sealed record Instellingen(VerbindingInstellingen Verbindingen, AchtergrondInstellingen? Achtergrond = null, ReleaseVoorkeur? Release = null, WachtwoordInstellingen? Wachtwoorden = null, MetadataInstellingen? Metadata = null, ControleInstellingen? Controle = null, BibliotheekInstellingen? Bibliotheek = null, SabnzbdInstellingen? Sabnzbd = null, string Bijnaam = "Anoniem", string BlacklistUrl = "https://spotlist.store/spotnet/blacklist.xml", WensMeldingenInstellingen? WensMeldingen = null, string? DownloadMap = null, ServerUpdateInstellingen? ServerUpdates = null, MeilisearchInstellingen? Meilisearch = null, SnelheidInstellingen? Snelheid = null, OpruimInstellingen? Opruimen = null, TranscodeInstellingen? Transcode = null)
 {
     [JsonIgnore] public OpruimInstellingen OpruimenOfStandaard => Opruimen ?? new();
     [JsonIgnore] public SnelheidInstellingen SnelheidOfStandaard => Snelheid ?? new();
+    [JsonIgnore] public TranscodeInstellingen TranscodeOfStandaard => Transcode ?? new();
     public static Instellingen Standaard { get; } = new(new VerbindingInstellingen());
 
     /// <summary>Nooit null (oude settings.json zonder dit blok krijgt de standaard).</summary>

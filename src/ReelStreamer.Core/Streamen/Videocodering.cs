@@ -5,9 +5,12 @@ namespace ReelStreamer.Core.Streamen;
 /// <summary>Een H.264-encoder op de GPU. <paramref name="Voor"/> staat vóór -i, <paramref name="Na"/> erna.</summary>
 public sealed record GpuEncoder(string Naam, IReadOnlyList<string> Voor, IReadOnlyList<string> Na);
 
-public sealed record VideoBron(string Codec, string PixelFormaat, string KleurOverdracht)
+public sealed record VideoBron(string Codec, string PixelFormaat, string KleurOverdracht, long? BitrateKbps = null)
 {
     public bool IsHdr => KleurOverdracht is "smpte2084" or "arib-std-b67";
+
+    /// <summary>De bron zit boven de limiet (met 10% marge, zodat een net iets hogere bitrate niet meteen omgezet wordt).</summary>
+    public bool BovenLimiet(int maxBitrateKbps) => maxBitrateKbps > 0 && BitrateKbps is { } b && b > maxBitrateKbps * 1.1;
 }
 
 /// <summary>
@@ -16,12 +19,13 @@ public sealed record VideoBron(string Codec, string PixelFormaat, string KleurOv
 /// </summary>
 public static class Videocodering
 {
-    /// <summary>Uitvoer van ffprobe als "codec,pixelformaat,kleurtransfer".</summary>
+    /// <summary>Uitvoer van ffprobe als "codec,pixelformaat,kleurtransfer,bitrate(bit/s)".</summary>
     public static VideoBron LeesBron(string probe)
     {
         var d = probe.Trim().Split(',', StringSplitOptions.TrimEntries);
         static string Waarde(string[] delen, int index) => delen.Length > index && delen[index] is not ("" or "N/A") ? delen[index] : "onbekend";
-        return new VideoBron(Waarde(d, 0), Waarde(d, 1), Waarde(d, 2));
+        long? bitrateKbps = d.Length > 3 && long.TryParse(d[3], out var bps) ? bps / 1000 : null;
+        return new VideoBron(Waarde(d, 0), Waarde(d, 1), Waarde(d, 2), bitrateKbps);
     }
 
     public static bool BrowserKan(string probe) => BrowserKan(LeesBron(probe));
@@ -42,6 +46,16 @@ public static class Videocodering
         => bron.Codec is "mpeg4" or "mpeg2video" or "mpeg1video" or "wmv1" or "wmv2" or "wmv3" or "vc1" or "msmpeg4v2" or "msmpeg4v3"
             ? new("libx264", [], ["-c:v", "libx264", "-preset", "veryfast", "-crf", "23", "-pix_fmt", "yuv420p"])
             : null;
+
+    /// <summary>Encoder zonder GPU en zonder oude codec: alleen nodig om een bitrate-limiet af te dwingen (5.16).</summary>
+    public static readonly GpuEncoder CpuFallback = new("libx264", [], ["-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p"]);
+
+    /// <summary>
+    /// VBR: -b:v is het gemiddelde (de instelling), -maxrate ligt 1,5x hoger zodat pieken (actie, veel beweging)
+    /// nog ruimte hebben, -bufsize is het venster waarover die piek gemeten wordt (2x het gemiddelde).
+    /// </summary>
+    public static IReadOnlyList<string> BitrateArgumenten(int gemiddeldeKbps) =>
+        ["-b:v", $"{gemiddeldeKbps}k", "-maxrate", $"{gemiddeldeKbps * 3 / 2}k", "-bufsize", $"{gemiddeldeKbps * 2}k"];
 
     public static string Logregel(VideoBron bron, GpuEncoder? encoder)
     {

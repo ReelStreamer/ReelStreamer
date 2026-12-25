@@ -42,6 +42,24 @@ public class VideocoderingTests
     public void AlleenOmzettenWatDeBrowserNietKan(string probe, bool kan) => Assert.That(Videocodering.BrowserKan(probe), Is.EqualTo(kan));
 
     [Test]
+    public void AlleAudiosporenMeeZonderGedwongenDownmix()
+    {
+        var a = Omzetter.Argumenten("http://x", 0, new Dictionary<string, string>());
+        Assert.That(a, Does.Contain("0:a?"));                 // alle sporen (talen), niet alleen 0:a:0
+        Assert.That(a, Does.Not.Contain("0:a:0?"));
+        Assert.That(a, Does.Not.Contain("-ac"));               // geen downmix: 5.1 blijft 5.1
+    }
+
+    [Test]
+    public void AudioWordtGekopieerdAlsDieAlAacIs()
+    {
+        var metCopy = Omzetter.Argumenten("http://x", 0, new Dictionary<string, string>(), audioKopieren: true);
+        var zonderCopy = Omzetter.Argumenten("http://x", 0, new Dictionary<string, string>(), audioKopieren: false);
+        Assert.That(metCopy[metCopy.IndexOf("-c:a") + 1], Is.EqualTo("copy"));
+        Assert.That(zonderCopy[zonderCopy.IndexOf("-c:a") + 1], Is.EqualTo("aac"));
+    }
+
+    [Test]
     public void GpuEncoderVervangtKopieren()
     {
         var encoder = Videocodering.Kandidaten(false, ["/dev/dri/renderD128"]).Last();
@@ -81,5 +99,47 @@ public class VideocoderingTests
         var encoder = Videocodering.Kandidaten(false, ["/dev/dri/renderD128"]).Last();
         Assert.That(Videocodering.Logregel(bron, encoder), Does.Contain("broncodec hevc").And.Contain("encoder h264_vaapi"));
         Assert.That(Videocodering.Logregel(bron, null), Does.Contain("encoder geen GPU"));
+    }
+
+    [Test]
+    public void BitrateArgumentenZijnVbrMetPiekBovenHetGemiddelde()
+    {
+        var a = Videocodering.BitrateArgumenten(2500);
+        Assert.That(a, Is.EqualTo(new[] { "-b:v", "2500k", "-maxrate", "3750k", "-bufsize", "5000k" }));
+    }
+
+    [Test]
+    public void BitrateLimietWordtAlleenBijEenEncoderToegevoegd()
+    {
+        var encoder = Videocodering.Kandidaten(false, ["/dev/dri/renderD128"]).Last();
+        var metEncoder = Omzetter.Argumenten("http://x", 0, new Dictionary<string, string>(), encoder, maxBitrateKbps: 2500);
+        var zonderEncoder = Omzetter.Argumenten("http://x", 0, new Dictionary<string, string>(), maxBitrateKbps: 2500);
+
+        Assert.That(metEncoder, Does.Contain("-maxrate"));
+        Assert.That(zonderEncoder, Does.Not.Contain("-maxrate"));         // kopiëren kan geen bitrate begrenzen
+    }
+
+    [Test]
+    public void BitrateInstellingRekentMBpsOmNaarKbps()
+    {
+        var instelling = new ReelStreamer.Core.Instellingen.TranscodeInstellingen(MaxBitrateMBps: 10);
+        Assert.That(instelling.MaxBitrateKbps, Is.EqualTo(81920));        // 10 MB/s * 8 * 1024
+    }
+
+    [TestCase(10000, 9000, false)]     // ruim onder de limiet: niet omzetten voor bitrate
+    [TestCase(10000, 10999, false)]    // 10% marge: net erboven mag nog kopiëren
+    [TestCase(10000, 11001, true)]     // echt boven de limiet (+10%): omzetten
+    [TestCase(0, 999999, false)]       // geen limiet ingesteld
+    public void AlleenBovenDeLimietMetMargeWordtOmgezetVoorBitrate(int maxBitrateKbps, long bronBitrateKbps, bool bovenLimiet)
+    {
+        var bron = new VideoBron("h264", "yuv420p", "onbekend", bronBitrateKbps);
+        Assert.That(bron.BovenLimiet(maxBitrateKbps), Is.EqualTo(bovenLimiet));
+    }
+
+    [Test]
+    public void OnbekendeBronbitrateWordtNietGeforceerdOmgezet()
+    {
+        var bron = new VideoBron("h264", "yuv420p", "onbekend", BitrateKbps: null);
+        Assert.That(bron.BovenLimiet(5000), Is.False);
     }
 }
