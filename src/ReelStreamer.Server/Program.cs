@@ -142,6 +142,7 @@ app.Use(app.Services.GetRequiredService<ProxyBeheer>().Koppel); // eerst: de res
 app.MapToegangMiddleware(data, devLogin);
 app.MapPlatformMiddleware();
 app.MapSnelheid();
+app.MapTranscode();
 app.MapKernDownloads();
 app.MapMeilisearchAantallen();
 app.MapOpruimen();
