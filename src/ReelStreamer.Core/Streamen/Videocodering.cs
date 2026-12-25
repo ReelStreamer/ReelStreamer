@@ -50,9 +50,12 @@ public static class Videocodering
     /// <summary>Encoder zonder GPU en zonder oude codec: alleen nodig om een bitrate-limiet af te dwingen (5.16).</summary>
     public static readonly GpuEncoder CpuFallback = new("libx264", [], ["-c:v", "libx264", "-preset", "veryfast", "-pix_fmt", "yuv420p"]);
 
-    /// <summary>-maxrate/-bufsize om de videobitrate te begrenzen; bufsize is tweemaal de bitrate.</summary>
-    public static IReadOnlyList<string> BitrateArgumenten(int maxBitrateKbps) =>
-        ["-b:v", $"{maxBitrateKbps}k", "-maxrate", $"{maxBitrateKbps}k", "-bufsize", $"{maxBitrateKbps * 2}k"];
+    /// <summary>
+    /// VBR: -b:v is het gemiddelde (de instelling), -maxrate ligt 1,5x hoger zodat pieken (actie, veel beweging)
+    /// nog ruimte hebben, -bufsize is het venster waarover die piek gemeten wordt (2x het gemiddelde).
+    /// </summary>
+    public static IReadOnlyList<string> BitrateArgumenten(int gemiddeldeKbps) =>
+        ["-b:v", $"{gemiddeldeKbps}k", "-maxrate", $"{gemiddeldeKbps * 3 / 2}k", "-bufsize", $"{gemiddeldeKbps * 2}k"];
 
     public static string Logregel(VideoBron bron, GpuEncoder? encoder)
     {

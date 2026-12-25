@@ -102,10 +102,10 @@ public class VideocoderingTests
     }
 
     [Test]
-    public void BitrateArgumentenZijnMaxrateEnTweemaalBufsize()
+    public void BitrateArgumentenZijnVbrMetPiekBovenHetGemiddelde()
     {
         var a = Videocodering.BitrateArgumenten(2500);
-        Assert.That(a, Is.EqualTo(new[] { "-b:v", "2500k", "-maxrate", "2500k", "-bufsize", "5000k" }));
+        Assert.That(a, Is.EqualTo(new[] { "-b:v", "2500k", "-maxrate", "3750k", "-bufsize", "5000k" }));
     }
 
     [Test]
