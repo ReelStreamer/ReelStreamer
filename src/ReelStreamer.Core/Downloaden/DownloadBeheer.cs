@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Text.RegularExpressions;
 using ReelStreamer.Core.Nntp;
 using ReelStreamer.Core.Nzb;
 using ReelStreamer.Core.Streamen;
@@ -8,8 +7,9 @@ using ReelStreamer.Core.Yenc;
 namespace ReelStreamer.Core.Downloaden;
 
 /// <summary>Fase: wachten, downloaden, herstellen, uitpakken, klaar, fout. Gedaan/Totaal in bytes (downloaden en uitpakken);
-/// bij uitpakken is Totaal de grootte van het archief, dus bij benadering. Ontbrekend = kapotte of ontbrekende stukjes.</summary>
-public sealed record DownloadStatus(string Fase, int Procent, string? Melding = null, bool WachtwoordNodig = false, string? Video = null, long Grootte = 0, long Gedaan = 0, long Totaal = 0, int Ontbrekend = 0, double Snelheid = 0, long? RestSeconden = null);
+/// bij uitpakken is Totaal de grootte van het archief, dus bij benadering. Ontbrekend = kapotte of ontbrekende stukjes.
+/// Speelbaar = de film kan al beginnen terwijl de rest nog binnenkomt (<c>/api/stream/{id}/live</c>).</summary>
+public sealed record DownloadStatus(string Fase, int Procent, string? Melding = null, bool WachtwoordNodig = false, string? Video = null, long Grootte = 0, long Gedaan = 0, long Totaal = 0, int Ontbrekend = 0, double Snelheid = 0, long? RestSeconden = null, bool Speelbaar = false);
 
 /// <summary>Eén bestand van een klare download; <c>Nr</c> is het volgnummer waarmee het opgehaald wordt.</summary>
 public sealed record DownloadBestand(int Nr, string Naam, long Grootte);
@@ -21,7 +21,7 @@ public sealed record DownloadBestand(int Nr, string Naam, long Grootte);
 /// na een herstart blijft een klare download bruikbaar (bestand <c>video.txt</c>).
 /// </summary>
 /// <param name="werkte">Melding (download-id, wachtwoord) als een wachtwoord het archief opende (wachtwoordboek, 5.7).</param>
-public sealed partial class DownloadBeheer(string map, Func<IArtikelBron> bron, Func<IUitpakker?> uitpakker, Func<IHersteller?> hersteller, int parallel = 8, Action<string, string>? werkte = null, string? downloadMap = null, Func<int>? paralleliteit = null)
+public sealed partial class DownloadBeheer(string map, Func<IArtikelBron> bron, Func<IUitpakker?> uitpakker, Func<IHersteller?> hersteller, int parallel = 8, Action<string, string>? werkte = null, string? downloadMap = null, Func<int>? paralleliteit = null, Func<IMeeUitpakker?>? meeUitpakker = null)
 {
     private string? ingesteldeDownloadMap = string.IsNullOrWhiteSpace(downloadMap) ? null : Path.GetFullPath(downloadMap);
     private sealed class Taak
@@ -33,6 +33,9 @@ public sealed partial class DownloadBeheer(string map, Func<IArtikelBron> bron, 
         public long LaatsteMeting;
         public double Snelheid;
         public string? Fase;
+        public MeeUitpakken? Mee;
+        public bool Speelbaar;
+        public readonly long Begin = Environment.TickCount64;
     }
 
     private readonly ConcurrentDictionary<string, Taak> taken = new();
@@ -95,7 +98,7 @@ public sealed partial class DownloadBeheer(string map, Func<IArtikelBron> bron, 
 
     public DownloadStatus? Status(string id)
     {
-        if (taken.TryGetValue(id, out var t)) return t.Status;
+        if (taken.TryGetValue(id, out var t)) return IsSpeelbaar(t) ? t.Status with { Speelbaar = true } : t.Status;
         var vlag = Path.Combine(Map(id), "video.txt");
         if (!File.Exists(vlag))
         {
@@ -199,13 +202,23 @@ public sealed partial class DownloadBeheer(string map, Func<IArtikelBron> bron, 
         var namen = UniekeNamen(nzb.Bestanden);
         var echteNamen = new ConcurrentDictionary<NzbBestand, string>(ReferenceEqualityComparer.Instance);
         long binnen = 0;
-        var beschadigd = await HaalAsync(gewoon, bestanden, namen, echteNamen, (n, kapot) =>
+        var mee = NzbOpslag.KiesVideo(nzb) is null && meeUitpakker?.Invoke() is { } unrar && MeeUitpakken.Voor(gewoon) is { } m ? (Taak: m, Unrar: unrar) : default;
+        taak.Mee = mee.Taak;
+        var meeWerk = mee.Taak?.VoerUitAsync(mee.Unrar, b => Path.Combine(bestanden, namen[b]), uitgepakt, wachtwoorden, alles, ct) ?? Task.FromResult(false);
+        int beschadigd;
+        try
         {
-            var nu = Math.Min(Interlocked.Add(ref binnen, n), totaal);
-            taak.Status = Voortgang(taak,"downloaden",nu,totaal,kapot);
-        }, ct).ConfigureAwait(false);
+            beschadigd = await HaalAsync(mee.Taak?.Volgorde(gewoon) ?? gewoon, bestanden, namen, echteNamen, (n, kapot) =>
+            {
+                var nu = Math.Min(Interlocked.Add(ref binnen, n), totaal);
+                taak.Status = Voortgang(taak,"downloaden",nu,totaal,kapot);
+            }, ct, mee.Taak is null ? null : mee.Taak.Binnen).ConfigureAwait(false);
+        }
+        finally { mee.Taak?.Stop(); }
+        var alUitgepakt = await MetVoortgangAsync(meeWerk, uitgepakt, totaal, beschadigd, taak).ConfigureAwait(false);
+        if (mee.Taak is not null && !alUitgepakt) uitgepakt = NaMislukt(uitgepakt);
 
-        if (beschadigd > 0)
+        if (beschadigd > 0 && !alUitgepakt)
         {
             if (par2.Count == 0) return new("fout", 0, $"{beschadigd} stukken ontbreken en er is geen PAR2 om te herstellen.");
             if (hersteller() is not { } h) return new("fout", 0, $"{beschadigd} stukken ontbreken; installeer par2 om te herstellen.");
@@ -223,22 +236,26 @@ public sealed partial class DownloadBeheer(string map, Func<IArtikelBron> bron, 
         else if (EersteArchief(gewoon) is not null || !alles)
         {
             if (EersteArchief(gewoon) is not { } archief) return new("fout", 0, "Geen video of archief in deze NZB.");
-            if (uitpakker() is not { } u) return new("fout", 0, "Installeer 7-Zip om deze release uit te pakken.");
-            taak.Status = new("uitpakken", 0, Totaal: totaal, Ontbrekend: beschadigd);
-            var uitslag = (UitpakUitslag.Mislukt, "");
-            foreach (var ww in wachtwoorden.Count == 0 ? [null] : wachtwoorden.Cast<string?>())
+            if (alUitgepakt) { if (mee.Taak!.Wachtwoord is { } werkend) werkte?.Invoke(id, werkend); }
+            else if (uitpakker() is not { } u) return new("fout", 0, "Installeer 7-Zip om deze release uit te pakken.");
+            else
             {
-                if (Directory.Exists(uitgepakt)) Directory.Delete(uitgepakt, recursive: true);
-                uitslag = await MetVoortgangAsync(u.PakUitAsync(Path.Combine(bestanden, namen[archief]), uitgepakt, ww, ct), uitgepakt, totaal, beschadigd, taak).ConfigureAwait(false);
-                if (uitslag.Item1 == UitpakUitslag.WachtwoordFout) continue;
-                if (uitslag.Item1 == UitpakUitslag.Ok && ww is not null && werkte is not null
-                    && await u.VersleuteldAsync(Path.Combine(bestanden, namen[archief]), ct).ConfigureAwait(false) == true)
-                    werkte(id, ww);         // alleen als het archief echt een wachtwoord had
-                break;
+                taak.Status = new("uitpakken", 0, Totaal: totaal, Ontbrekend: beschadigd);
+                var uitslag = (UitpakUitslag.Mislukt, "");
+                foreach (var ww in wachtwoorden.Count == 0 ? [null] : wachtwoorden.Cast<string?>())
+                {
+                    if (Directory.Exists(uitgepakt)) Directory.Delete(uitgepakt, recursive: true);
+                    uitslag = await MetVoortgangAsync(u.PakUitAsync(Path.Combine(bestanden, namen[archief]), uitgepakt, ww, ct), uitgepakt, totaal, beschadigd, taak).ConfigureAwait(false);
+                    if (uitslag.Item1 == UitpakUitslag.WachtwoordFout) continue;
+                    if (uitslag.Item1 == UitpakUitslag.Ok && ww is not null && werkte is not null
+                        && await u.VersleuteldAsync(Path.Combine(bestanden, namen[archief]), ct).ConfigureAwait(false) == true)
+                        werkte(id, ww);         // alleen als het archief echt een wachtwoord had
+                    break;
+                }
+                if (uitslag.Item1 == UitpakUitslag.WachtwoordFout)
+                    return new("fout", 0, wachtwoorden.Count == 0 ? "Dit archief heeft een wachtwoord." : "Het wachtwoord voor dit archief klopt niet.", WachtwoordNodig: true);
+                if (uitslag.Item1 == UitpakUitslag.Mislukt) return new("fout", 0, uitslag.Item2);
             }
-            if (uitslag.Item1 == UitpakUitslag.WachtwoordFout)
-                return new("fout", 0, wachtwoorden.Count == 0 ? "Dit archief heeft een wachtwoord." : "Het wachtwoord voor dit archief klopt niet.", WachtwoordNodig: true);
-            if (uitslag.Item1 == UitpakUitslag.Mislukt) return new("fout", 0, uitslag.Item2);
             var gevonden = Directory.Exists(uitgepakt)
                 ? Directory.EnumerateFiles(uitgepakt, "*", SearchOption.AllDirectories).Where(NzbOpslag.IsVideo).MaxBy(f => new FileInfo(f).Length)
                 : null;
@@ -282,41 +299,11 @@ public sealed partial class DownloadBeheer(string map, Func<IArtikelBron> bron, 
         return new("klaar", 100, melding, false, Path.GetFileName(pad), new FileInfo(pad).Length);
     }
 
-    /// <summary>Meet tijdens het uitpakken elke halve seconde hoeveel er al in de doelmap staat.</summary>
-    private static async Task<T> MetVoortgangAsync<T>(Task<T> uitpakken, string doel, long totaal, int ontbrekend, Taak taak)
-    {
-        while (await Task.WhenAny(uitpakken, Task.Delay(500)).ConfigureAwait(false) != uitpakken)
-        {
-            long nu;
-            try { nu = Directory.Exists(doel) ? new DirectoryInfo(doel).EnumerateFiles("*", SearchOption.AllDirectories).Sum(f => f.Length) : 0; }
-            catch (IOException) { continue; }                 // uitpakker is net met het bestand bezig
-            nu = Math.Min(nu, totaal);
-            taak.Status = Voortgang(taak,"uitpakken",nu,totaal,ontbrekend);
-        }
-        return await uitpakken.ConfigureAwait(false);
-    }
-
-    private static DownloadStatus Voortgang(Taak taak,string fase,long gedaan,long totaal,int ontbrekend)
-    {
-        lock(taak.VoortgangSlot)
-        {
-            var nu=Environment.TickCount64;
-            if(taak.Fase!=fase){taak.Fase=fase;taak.LaatsteBytes=gedaan;taak.LaatsteMeting=nu;taak.Snelheid=0;}
-            else if(nu-taak.LaatsteMeting>=500)
-            {
-                var gemeten=Math.Max(0,gedaan-taak.LaatsteBytes)*1000d/(nu-taak.LaatsteMeting);
-                taak.Snelheid=taak.Snelheid==0?gemeten:taak.Snelheid*.65+gemeten*.35;
-                taak.LaatsteBytes=gedaan;taak.LaatsteMeting=nu;
-            }
-            var rest=taak.Snelheid>0&&totaal>gedaan?(long)Math.Ceiling((totaal-gedaan)/taak.Snelheid):(long?)null;
-            return new(fase,(int)(gedaan*100/Math.Max(1,totaal)),Gedaan:gedaan,Totaal:totaal,Ontbrekend:ontbrekend,Snelheid:taak.Snelheid,RestSeconden:rest);
-        }
-    }
-
     /// <summary>Haalt alle segmenten parallel op en schrijft ze op hun plek. Geeft het aantal ontbrekende/kapotte segmenten.</summary>
     private async Task<int> HaalAsync(IReadOnlyList<NzbBestand> lijst, string doel, IReadOnlyDictionary<NzbBestand, string> namen,
-        ConcurrentDictionary<NzbBestand, string> echteNamen, Action<long, int> voortgang, CancellationToken ct)
+        ConcurrentDictionary<NzbBestand, string> echteNamen, Action<long, int> voortgang, CancellationToken ct, Action<NzbBestand, bool>? compleet = null)
     {
+        var nogNodig = lijst.ToDictionary(b => b, b => new int[] { b.Segmenten.Count, b.OntbrekendeSegmenten.Count });     // [nog te doen, kapot]
         var beschadigd = lijst.Sum(b => b.OntbrekendeSegmenten.Count);
         var handles = lijst.ToDictionary(b => b, b => File.OpenHandle(Path.Combine(doel, namen[b]), FileMode.Create, FileAccess.Write, FileShare.Read, FileOptions.Asynchronous));
         try
@@ -336,49 +323,15 @@ public sealed partial class DownloadBeheer(string map, Func<IArtikelBron> bron, 
                 }
                 catch (Exception e) when (e is ArtikelNietGevonden or YencFout)
                 {
+                    Interlocked.Increment(ref nogNodig[w.b][1]);
                     voortgang(w.s.Bytes, Interlocked.Increment(ref beschadigd));
                 }
+                if (Interlocked.Decrement(ref nogNodig[w.b][0]) != 0) return;
+                handles[w.b].Dispose();         // helemaal weggeschreven: een ander programma mag het nu lezen
+                compleet?.Invoke(w.b, nogNodig[w.b][1] == 0);
             }).ConfigureAwait(false);
         }
         finally { foreach (var h in handles.Values) h.Dispose(); }
         return beschadigd;
     }
-
-    /// <summary>Per bestand een eigen veilige naam: dubbele namen in een NZB krijgen een volgnummer.</summary>
-    private static Dictionary<NzbBestand, string> UniekeNamen(IReadOnlyList<NzbBestand> lijst)
-    {
-        var namen = new Dictionary<NzbBestand, string>(ReferenceEqualityComparer.Instance);
-        var bezet = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-        foreach (var b in lijst)
-        {
-            var naam = Veilig(b.Bestandsnaam);
-            for (var nr = 2; !bezet.Add(naam); nr++)
-                naam = $"{Path.GetFileNameWithoutExtension(Veilig(b.Bestandsnaam))} ({nr}){Path.GetExtension(Veilig(b.Bestandsnaam))}";
-            namen[b] = naam;
-        }
-        return namen;
-    }
-
-    /// <summary>Het archief waar 7-Zip mee moet beginnen: .part1.rar, .rar, .7z(.001) of .zip.</summary>
-    public static NzbBestand? EersteArchief(IEnumerable<NzbBestand> lijst)
-    {
-        var l = lijst.ToList();
-        return l.FirstOrDefault(b => DeelEen().IsMatch(b.Bestandsnaam))
-            ?? l.FirstOrDefault(b => b.Bestandsnaam.EndsWith(".rar", StringComparison.OrdinalIgnoreCase) && !DeelN().IsMatch(b.Bestandsnaam))
-            ?? l.FirstOrDefault(b => b.Bestandsnaam.EndsWith(".7z", StringComparison.OrdinalIgnoreCase) || b.Bestandsnaam.EndsWith(".7z.001", StringComparison.OrdinalIgnoreCase))
-            ?? l.FirstOrDefault(b => b.Bestandsnaam.EndsWith(".zip", StringComparison.OrdinalIgnoreCase));
-    }
-
-    public static bool IsPar2(string naam) => naam.EndsWith(".par2", StringComparison.OrdinalIgnoreCase);
-
-    /// <summary>Alleen de bestandsnaam, zonder mappen of ongeldige tekens (NZB-namen zijn niet te vertrouwen).</summary>
-    internal static string Veilig(string naam)
-    {
-        var n = Path.GetFileName(naam.Replace('\\', '/'));
-        foreach (var c in Path.GetInvalidFileNameChars()) n = n.Replace(c, '_');
-        return n is "" or "." or ".." ? "_" : n;
-    }
-
-    [GeneratedRegex(@"\.part0*1\.rar$", RegexOptions.IgnoreCase)] private static partial Regex DeelEen();
-    [GeneratedRegex(@"\.part\d+\.rar$", RegexOptions.IgnoreCase)] private static partial Regex DeelN();
 }

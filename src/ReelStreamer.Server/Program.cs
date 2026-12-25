@@ -83,6 +83,7 @@ builder.Services.AddSingleton(new NzbOpslag(data));
 builder.Services.AddSingleton(sp => new StreamSessies(() => sp.GetRequiredService<Verbindingen>().Stream));
 // Downloaden gebruikt de stream-pool (spots houden de sync-pool). Hulpprogramma's één keer zoeken.
 var zevenZip = new Lazy<IUitpakker?>(ZevenZip.Zoek);
+var unrar = new Lazy<IMeeUitpakker?>(Unrar.Zoek);
 var par2 = new Lazy<IHersteller?>(Par2.Zoek);
 var ffprobe = new Lazy<string?>(IngebouwdeOndertitels.ZoekProbe);
 var ffmpegOndertitels = new Lazy<string?>(IngebouwdeOndertitels.ZoekFfmpeg);
@@ -95,7 +96,8 @@ builder.Services.AddSingleton(sp => new DownloadBeheer(data, () => sp.GetRequire
     // Minstens 1 verbinding vrijhouden voor direct afspelen: zonder reservering kan een download
     // alle StreamVerbindingen bezet houden, waardoor een nieuw afspeelverzoek stil blijft wachten
     // op een vrije verbinding (geen foutmelding) tot de speler zelf na ~30s opgeeft.
-    paralleliteit: () => Math.Max(1, sp.GetRequiredService<InstellingenOpslag>().LeesInstellingen().Verbindingen.StreamVerbindingen - 1)));
+    paralleliteit: () => Math.Max(1, sp.GetRequiredService<InstellingenOpslag>().LeesInstellingen().Verbindingen.StreamVerbindingen - 1),
+    meeUitpakker: () => unrar.Value));
 
 builder.Services.AddSingleton(_ => new SpotIndex(data));      // via fabriek: DI ruimt hem op
 builder.Services.AddSingleton(sp => new LokaleMeilisearchWorker(instellingenOpslag, data, sp.GetRequiredService<ILogger<LokaleMeilisearchWorker>>()));

@@ -8,7 +8,7 @@ public class BestandsGrootteTests
     // De werkvoorraad van de refactor. Na het splitsen: regel weghalen.
     private static readonly Dictionary<string, int> NogTeGroot = new()
     {
-        ["src/ReelStreamer.Core/Downloaden/DownloadBeheer.cs"] = 384,
+        ["src/ReelStreamer.Core/Downloaden/DownloadBeheer.cs"] = 337,
         ["src/ReelStreamer.Core/Metadata/Tmdb.cs"] = 205,
         ["src/ReelStreamer.Core/Nzb/NzbParser.cs"] = 214,
         ["src/ReelStreamer.Core/Plugins/PluginBeheer.cs"] = 353,

@@ -41,6 +41,8 @@ apt-get update
 DEBIAN_FRONTEND=noninteractive apt-get install -y 7zip par2 ffmpeg unzip ca-certificates wget curl python3 sudo
 # Zonder 7zip-rar (Debian non-free) kan 7-Zip gecomprimeerde RAR-bestanden niet uitpakken.
 DEBIAN_FRONTEND=noninteractive apt-get install -y 7zip-rar || echo "7zip-rar niet geinstalleerd: zet non-free aan en draai apt-get install 7zip-rar."
+# Met unrar begint een gecomprimeerde film al tijdens het downloaden; zonder unrar pas daarna.
+DEBIAN_FRONTEND=noninteractive apt-get install -y unrar || echo "unrar niet geinstalleerd: zet non-free aan en draai apt-get install unrar."
 
 plugins=""
 if [ -d "$bron/plugins" ]; then

@@ -54,6 +54,16 @@ internal static class StreamRoutes
             catch (IOException e) { return Results.Json(new Melding(e.Message), ServerJson.Default.Melding, statusCode: 502); }
             catch (NntpFout e) { return Results.Json(new Melding($"Newsserver: {e.Message}"), ServerJson.Default.Melding, statusCode: 502); }
         });
+        // De film terwijl hij nog wordt uitgepakt; is hij klaar, dan gewoon het bestand. Verder vooruit wacht tot dat stuk er is.
+        app.MapGet("/api/stream/{id}/live", (string id, HttpRequest req, DownloadBeheer beheer) =>
+        {
+            if (!NzbOpslag.GeldigId(id)) return Results.NotFound();
+            if (beheer.VideoPad(id) is { } pad) return Results.File(pad, NzbOpslag.ContentType(pad), enableRangeProcessing: true);
+            if (beheer.Groeiend(id) is not { } video) return Results.NotFound();
+            if (req.GetTypedHeaders().Range?.Ranges.FirstOrDefault() is { } r && (r.From is not { } van || !video.WachtBijVooruitzoeken && van > video.Geschreven))
+                return Results.StatusCode(StatusCodes.Status416RangeNotSatisfiable);
+            return Results.Stream(video.Open(), NzbOpslag.ContentType(video.Pad), enableRangeProcessing: true);
+        });
         app.MapGet("/api/stream/{id}/download/{nr:int}",(string id,int nr,DownloadBeheer beheer)=>
             NzbOpslag.GeldigId(id)&&beheer.BestandPad(id,nr) is { } pad?Results.File(pad,NzbOpslag.ContentType(pad),enableRangeProcessing:true):Results.NotFound());
 
