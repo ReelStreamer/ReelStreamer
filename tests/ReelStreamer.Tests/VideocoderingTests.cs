@@ -82,4 +82,29 @@ public class VideocoderingTests
         Assert.That(Videocodering.Logregel(bron, encoder), Does.Contain("broncodec hevc").And.Contain("encoder h264_vaapi"));
         Assert.That(Videocodering.Logregel(bron, null), Does.Contain("encoder geen GPU"));
     }
+
+    [Test]
+    public void BitrateArgumentenZijnMaxrateEnTweemaalBufsize()
+    {
+        var a = Videocodering.BitrateArgumenten(2500);
+        Assert.That(a, Is.EqualTo(new[] { "-b:v", "2500k", "-maxrate", "2500k", "-bufsize", "5000k" }));
+    }
+
+    [Test]
+    public void BitrateLimietWordtAlleenBijEenEncoderToegevoegd()
+    {
+        var encoder = Videocodering.Kandidaten(false, ["/dev/dri/renderD128"]).Last();
+        var metEncoder = Omzetter.Argumenten("http://x", 0, new Dictionary<string, string>(), encoder, maxBitrateKbps: 2500);
+        var zonderEncoder = Omzetter.Argumenten("http://x", 0, new Dictionary<string, string>(), maxBitrateKbps: 2500);
+
+        Assert.That(metEncoder, Does.Contain("-maxrate"));
+        Assert.That(zonderEncoder, Does.Not.Contain("-maxrate"));         // kopiëren kan geen bitrate begrenzen
+    }
+
+    [Test]
+    public void BitrateInstellingRekentMBpsOmNaarKbps()
+    {
+        var instelling = new ReelStreamer.Core.Instellingen.TranscodeInstellingen(MaxBitrateMBps: 10);
+        Assert.That(instelling.MaxBitrateKbps, Is.EqualTo(81920));        // 10 MB/s * 8 * 1024
+    }
 }

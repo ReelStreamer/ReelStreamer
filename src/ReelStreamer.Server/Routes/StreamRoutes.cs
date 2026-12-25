@@ -60,7 +60,7 @@ internal static class StreamRoutes
         // Omzetten voor de browser (5.2): MP4 met AAC. ?start=seconden om door te spoelen. Bron = eigen /api/stream via
         // loopback (ffmpeg zoekt dan zelf met Range); zonder echte poort (tests) via stdin vanaf het begin.
         var omzetter = new Lazy<Omzetter?>(Omzetter.Zoek);
-        app.MapGet("/api/stream/{id}/mp4", async (string id, string? bestand, string? wachtwoord, double? start, HttpContext ctx, NzbOpslag opslag, Verbindingen verbindingen, StreamSessies sessies, SpotVoorlader spots, BekendeWachtwoorden bekend, ILogger<Omzetter> logger, VideoOmzettingStatus videoStatus, CancellationToken ct) =>
+        app.MapGet("/api/stream/{id}/mp4", async (string id, string? bestand, string? wachtwoord, double? start, HttpContext ctx, NzbOpslag opslag, Verbindingen verbindingen, StreamSessies sessies, SpotVoorlader spots, BekendeWachtwoorden bekend, ILogger<Omzetter> logger, VideoOmzettingStatus videoStatus, InstellingenOpslag instellingen, CancellationToken ct) =>
         {
             if (opslag.Lees(id) is not { } nzb) return Results.NotFound();
             if (!verbindingen.Ingesteld) return Results.Json(new Melding("Stel eerst een newsserver in."), ServerJson.Default.Melding, statusCode: 503);
@@ -82,10 +82,11 @@ internal static class StreamRoutes
                 url = $"{lus}/api/stream/{id}" + (bestand is null ? "" : "?bestand=" + Uri.EscapeDataString(bestand));
             }
             var headers = StreamAuthenticatie.MaakKoppen(ctx.Request, ww);
+            var maxBitrateKbps = instellingen.LeesInstellingen().TranscodeOfStandaard.MaxBitrateKbps;
             return Results.Stream(async uit =>
             {
                 await using (stroom) await o.ZetOmAsync(url, url is null ? stroom : null, start ?? 0, headers, uit,
-                    bericht => { videoStatus.Bewaar(bericht); logger.LogInformation("{VideoOmzetting}", bericht); }, ct);
+                    bericht => { videoStatus.Bewaar(bericht); logger.LogInformation("{VideoOmzetting}", bericht); }, ct, maxBitrateKbps);
             }, "video/mp4");
         });
 

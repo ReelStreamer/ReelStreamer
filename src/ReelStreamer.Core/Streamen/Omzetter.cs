@@ -16,7 +16,8 @@ public sealed class Omzetter(string ffmpeg)
     private readonly Lazy<Task<GpuEncoder?>> gpu = new(() => Videocodering.ZoekAsync(ffmpeg));
 
     /// <summary>De encoder voor deze bron, of null om het beeld te kopiëren. Alleen met een URL (stdin is niet vooraf te lezen).</summary>
-    private async Task<(VideoBron Bron, GpuEncoder? Encoder)> EncoderVoorAsync(string? url, IReadOnlyDictionary<string, string> headers)
+    /// <param name="maxBitrateKbps">Bij een bitrate-limiet (0 = geen) moet er altijd omgezet worden, ook als de browser de bron al aankan.</param>
+    private async Task<(VideoBron Bron, GpuEncoder? Encoder)> EncoderVoorAsync(string? url, IReadOnlyDictionary<string, string> headers, int maxBitrateKbps)
     {
         if (url is null || IngebouwdeOndertitels.ZoekProbe() is not { } probe) return (new("onbekend", "onbekend", "onbekend"), null);
         List<string> a = ["-v", "error"];
@@ -25,19 +26,21 @@ public sealed class Omzetter(string ffmpeg)
         var (code, uit) = await Videocodering.DraaiAsync(probe, a, TimeSpan.FromSeconds(60)).ConfigureAwait(false);
         if (code != 0) return (new("onbekend", "onbekend", "onbekend"), null);
         var bron = Videocodering.LeesBron(uit);
-        return (bron, Videocodering.BrowserKan(bron) ? null : await gpu.Value.ConfigureAwait(false) ?? Videocodering.Software(bron));
+        if (Videocodering.BrowserKan(bron) && maxBitrateKbps <= 0) return (bron, null);
+        return (bron, await gpu.Value.ConfigureAwait(false) ?? Videocodering.Software(bron) ?? Videocodering.CpuFallback);
     }
 
     private static string KopRegels(IReadOnlyDictionary<string, string> headers) => string.Concat(headers.Select(h => $"{h.Key}: {h.Value}\r\n"));
 
     /// <param name="url">Bron als http-URL; null = <paramref name="invoer"/> via stdin.</param>
     /// <param name="start">Beginpositie in seconden (doorspoelen = opnieuw aanvragen met start).</param>
-    public async Task ZetOmAsync(string? url, Stream? invoer, double start, IReadOnlyDictionary<string, string> headers, Stream uitvoer, Action<string>? log, CancellationToken ct)
+    /// <param name="maxBitrateKbps">Maximale videobitrate in kbit/s; 0 = geen limiet (5.16, "max MB/s per client").</param>
+    public async Task ZetOmAsync(string? url, Stream? invoer, double start, IReadOnlyDictionary<string, string> headers, Stream uitvoer, Action<string>? log, CancellationToken ct, int maxBitrateKbps = 0)
     {
         var psi = new ProcessStartInfo(ffmpeg) { RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = url is null, UseShellExecute = false, CreateNoWindow = true };
-        var (bron, encoder) = await EncoderVoorAsync(url, headers).ConfigureAwait(false);
-        log?.Invoke(Videocodering.Logregel(bron, encoder));
-        foreach (var a in Argumenten(url, start, headers, encoder, encoder is not null && bron.IsHdr)) psi.ArgumentList.Add(a);
+        var (bron, encoder) = await EncoderVoorAsync(url, headers, maxBitrateKbps).ConfigureAwait(false);
+        log?.Invoke(Videocodering.Logregel(bron, encoder) + (maxBitrateKbps > 0 ? $", max {maxBitrateKbps} kbit/s" : ""));
+        foreach (var a in Argumenten(url, start, headers, encoder, encoder is not null && bron.IsHdr, maxBitrateKbps)) psi.ArgumentList.Add(a);
         using var p = Process.Start(psi) ?? throw new IOException("Kan ffmpeg niet starten.");
         _ = p.StandardError.BaseStream.CopyToAsync(Stream.Null, CancellationToken.None);   // leeg houden, anders blokkeert ffmpeg
         try
@@ -55,7 +58,7 @@ public sealed class Omzetter(string ffmpeg)
         }
     }
 
-    internal static List<string> Argumenten(string? url, double start, IReadOnlyDictionary<string, string> headers, GpuEncoder? encoder = null, bool hdr = false)
+    internal static List<string> Argumenten(string? url, double start, IReadOnlyDictionary<string, string> headers, GpuEncoder? encoder = null, bool hdr = false, int maxBitrateKbps = 0)
     {
         List<string> a = ["-hide_banner", "-loglevel", "error", "-nostdin"];
         if (url is null) a.Remove("-nostdin");
@@ -67,6 +70,7 @@ public sealed class Omzetter(string ffmpeg)
         if (filter.Length > 0) a.AddRange(["-vf", filter]);
         // Elke 48 beelden een sleutelbeeld, zodat de browser snel fragmenten krijgt.
         a.AddRange(encoder is null ? ["-c:v", "copy"] : [.. encoder.Na, "-g", "48"]);
+        if (encoder is not null && maxBitrateKbps > 0) a.AddRange(Videocodering.BitrateArgumenten(maxBitrateKbps));
         a.AddRange(["-c:a", "aac", "-ac", "2", "-b:a", "192k",
             "-movflags", "frag_keyframe+empty_moov+default_base_moof", "-f", "mp4", "pipe:1"]);
         return a;
