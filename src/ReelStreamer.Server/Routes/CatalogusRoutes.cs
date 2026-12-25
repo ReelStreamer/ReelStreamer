@@ -29,33 +29,33 @@ internal static class CatalogusRoutes
             ctx.Response.Headers.CacheControl = "private, no-store";
             var metadata = opslag.LeesInstellingen().MetadataOfStandaard.Aan && tmdb.Ingesteld;
             var rijen = new List<CatalogusRij>(aantal);
-            var bron = new List<(string Id, string Titel, string? Serie)>(aantal);
+            var bron = new List<(string Id, string Titel, string? Serie, DateTimeOffset Datum)>(aantal);
             int totaal;
             if (soort == "series")
             {
                 var lijst = index.Series(null, pagina, aantal, catalogus: true);
                 totaal = lijst.Totaal;
-                foreach (var s in lijst.Series) bron.Add((s.MessageId, s.Titel, s.Sleutel));
+                foreach (var s in lijst.Series) bron.Add((s.MessageId, s.Titel, s.Sleutel, s.Laatste));
             }
             else
             {
                 var lijst = index.Zoek(new SpotZoekVraag(Categorie: 0, SubCats: ["z0"],
                     Pagina: pagina, PerPagina: aantal, Gegroepeerd: true), catalogus: true);
                 totaal = lijst.Totaal;
-                foreach (var s in lijst.Spots) bron.Add((s.MessageId, s.Titel, null));
+                foreach (var s in lijst.Spots) bron.Add((s.MessageId, s.Titel, null, s.Datum));
             }
 
             var afleveringen = soort == "series" ? index.CatalogusSpots(bron.Select(s => s.Serie!), ct) : null;
             var gegevens = metadata
                 ? tmdb.VoorCatalogus(bron.Select(s => (s.Id, s.Titel)), index.ImdbVoorCatalogus(bron.Select(s => s.Id), ct), ct)
                 : new Dictionary<string, FilmInfo>();
-            foreach (var (id, titel, serie) in bron)
+            foreach (var (id, titel, serie, datum) in bron)
             {
                 ct.ThrowIfCancellationRequested();
                 var info = gegevens.GetValueOrDefault(id);
                 var basis = ReleaseNaam.Lees(titel);
                 var naam = info?.Titel ?? (string.IsNullOrWhiteSpace(basis.Titel) ? titel : basis.Titel);
-                rijen.Add(new(id, naam, serie, info, Nfo(serie != null, naam, info?.Jaar ?? basis.Jaar, info),
+                rijen.Add(new(id, naam, serie, info, Nfo(serie != null, naam, info?.Jaar ?? basis.Jaar, info, datum),
                     afleveringen?[serie!]));
             }
             return Results.File(PakIn(new(1, soort, pagina, totaal, rijen), posters == true ? cache : null, ct), "application/zip", "catalogus.zip");
@@ -99,10 +99,13 @@ internal static class CatalogusRoutes
         return buffer.ToArray();
     }
 
-    internal static string Nfo(bool serie, string titel, int? jaar, FilmInfo? info)
+    /// <param name="datum">Wanneer de release op Usenet verscheen, niet wanneer deze client hem ophaalde.
+    /// Jellyfin sorteert "Toegevoegd op" hiermee op de echte releasedatum in plaats van de syncdatum.</param>
+    internal static string Nfo(bool serie, string titel, int? jaar, FilmInfo? info, DateTimeOffset? datum = null)
     {
         static string Tekst(string s) => string.Concat(s.Where(XmlConvert.IsXmlChar));
         var xml = new XElement(serie ? "tvshow" : "movie", new XElement("title", Tekst(titel)));
+        if (datum.HasValue) xml.Add(new XElement("dateadded", datum.Value.UtcDateTime.ToString("yyyy-MM-dd HH:mm:ss")));
         if (jaar.HasValue) xml.Add(new XElement("year", jaar.Value));
         if (info != null)
         {

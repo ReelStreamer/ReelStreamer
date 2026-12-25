@@ -49,6 +49,14 @@ public class CatalogusTests
     }
 
     [Test]
+    public void NfoBevatDeSpotdatumZodatJellyfinDaaropSorteert()
+    {
+        var datum = new DateTimeOffset(2024, 3, 17, 10, 0, 0, TimeSpan.Zero);
+        var xml = XElement.Parse(CatalogusRoutes.Nfo(false, "Testfilm", 2022, null, datum));
+        Assert.That(xml.Element("dateadded")!.Value, Is.EqualTo("2024-03-17 10:00:00"));
+    }
+
+    [Test]
     public async Task PostersAlleenOpVerzoekUitCache()
     {
         var map = Directory.CreateTempSubdirectory();
