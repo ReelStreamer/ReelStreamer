@@ -86,13 +86,29 @@ public sealed partial class SpotIndex
     public List<AfleveringSpot> Afleveringen(string sleutel)
     {
         using var c = Open();
+        return LeesSpots(c, NamenVanSerie(c, sleutel), default);
+    }
+
+    public Dictionary<string, List<AfleveringSpot>> CatalogusSpots(IEnumerable<string> sleutels, CancellationToken ct)
+    {
+        using var c = Open();
+        var nummers = SerieNummersPerNaam(c);
+        var namen = nummers.ToLookup(p => p.Value, p => p.Key);
+        return sleutels.ToDictionary(k => k, k => LeesSpots(c,
+            nummers.TryGetValue(k, out var nummer) ? namen[nummer] : [k], ct));
+    }
+
+    private static List<AfleveringSpot> LeesSpots(Microsoft.Data.Sqlite.SqliteConnection c,
+        IEnumerable<string> namen, CancellationToken ct)
+    {
         using var cmd = c.CreateCommand();
         // Bereik in plaats van LIKE: zo gebruikt SQLite de index op groep.
-        cmd.CommandText = $"SELECT messageid, titel, grootte, datum FROM spots WHERE (groep = $k OR (groep >= $k || '|s' AND groep < $k || '|t')) AND {Seriefilter} ORDER BY datum DESC LIMIT 2000";
-        var k = cmd.Parameters.AddWithValue("$k", sleutel);
+        cmd.CommandText = $"SELECT messageid, titel, grootte, datum FROM spots INDEXED BY spots_groep WHERE (groep = $k OR (groep >= $k || '|s' AND groep < $k || '|t')) AND {Seriefilter} ORDER BY datum DESC LIMIT 2000";
+        var k = cmd.Parameters.AddWithValue("$k", "");
         var lijst = new List<AfleveringSpot>();
-        foreach (var serienaam in NamenVanSerie(c, sleutel))
+        foreach (var serienaam in namen)
         {
+            ct.ThrowIfCancellationRequested();
             k.Value = serienaam;
             using var r = cmd.ExecuteReader();
             while (r.Read())

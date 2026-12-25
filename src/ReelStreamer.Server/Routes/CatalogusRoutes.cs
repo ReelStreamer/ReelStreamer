@@ -9,7 +9,8 @@ using ReelStreamer.Core.Spotnet;
 
 namespace ReelStreamer.Server;
 
-internal sealed record CatalogusRij(string MessageId, string Titel, string? Serie, FilmInfo? Info, string Nfo);
+internal sealed record CatalogusRij(string MessageId, string Titel, string? Serie, FilmInfo? Info, string Nfo,
+    List<AfleveringSpot>? Afleveringen = null);
 internal sealed record CatalogusBlok(int Versie, string Soort, int Pagina, int Totaal, List<CatalogusRij> Titels);
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
@@ -44,6 +45,7 @@ internal static class CatalogusRoutes
                 foreach (var s in lijst.Spots) bron.Add((s.MessageId, s.Titel, null));
             }
 
+            var afleveringen = soort == "series" ? index.CatalogusSpots(bron.Select(s => s.Serie!), ct) : null;
             var gegevens = metadata
                 ? tmdb.VoorCatalogus(bron.Select(s => (s.Id, s.Titel)), index.ImdbVoorCatalogus(bron.Select(s => s.Id), ct), ct)
                 : new Dictionary<string, FilmInfo>();
@@ -53,7 +55,8 @@ internal static class CatalogusRoutes
                 var info = gegevens.GetValueOrDefault(id);
                 var basis = ReleaseNaam.Lees(titel);
                 var naam = info?.Titel ?? (string.IsNullOrWhiteSpace(basis.Titel) ? titel : basis.Titel);
-                rijen.Add(new(id, naam, serie, info, Nfo(serie != null, naam, info?.Jaar ?? basis.Jaar, info)));
+                rijen.Add(new(id, naam, serie, info, Nfo(serie != null, naam, info?.Jaar ?? basis.Jaar, info),
+                    afleveringen?[serie!]));
             }
             return Results.File(PakIn(new(1, soort, pagina, totaal, rijen)), "application/zip", "catalogus.zip");
         });

@@ -58,6 +58,9 @@ public class CatalogusTests
             {
                 var spots = Enumerable.Range(1, 501).Select(i => new SpotKop($"{i}@spot", $"Testfilm{i} 2020 1080p",
                     "", "P", 0, ["a9", "z0"], 1000, DateTimeOffset.UtcNow, 7, true, "S")).ToList();
+                foreach (var nr in new[] { 1, 2 })
+                    spots.Add(new($"serie{nr}@spot", $"Testshow S02E0{nr} 1080p", "", "P", 0,
+                        ["a9", "z1"], 1000, DateTimeOffset.UtcNow, 7, true, "S"));
                 await index.BewaarAsync("free.pt", 501, spots, []);
             }
             await using var fabriek = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
@@ -69,6 +72,11 @@ public class CatalogusTests
             const string pad = "/api/spots/catalogus.zip?soort=films&pagina=";
             using var fout = await client.GetAsync(pad + "1&aantal=501");
             Assert.That(fout.StatusCode, Is.EqualTo(HttpStatusCode.BadRequest));
+            using var series = new ZipArchive(new MemoryStream(await client.GetByteArrayAsync(
+                "/api/spots/catalogus.zip?soort=series&pagina=1&aantal=500")));
+            using var json = series.GetEntry("catalogus.json")!.Open();
+            var lijst = JsonSerializer.Deserialize(json, CatalogusJson.Default.CatalogusBlok)!;
+            Assert.That(lijst.Titels.Single().Afleveringen!.Select(a => a.Aflevering), Is.EqualTo(new[] { 1, 2 }));
             var ids = new HashSet<string>();
             foreach (var nr in new[] { 1, 2 })
             {
