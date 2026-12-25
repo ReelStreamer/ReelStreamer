@@ -51,6 +51,15 @@ public class VideocoderingTests
     }
 
     [Test]
+    public void AudioWordtGekopieerdAlsDieAlAacIs()
+    {
+        var metCopy = Omzetter.Argumenten("http://x", 0, new Dictionary<string, string>(), audioKopieren: true);
+        var zonderCopy = Omzetter.Argumenten("http://x", 0, new Dictionary<string, string>(), audioKopieren: false);
+        Assert.That(metCopy[metCopy.IndexOf("-c:a") + 1], Is.EqualTo("copy"));
+        Assert.That(zonderCopy[zonderCopy.IndexOf("-c:a") + 1], Is.EqualTo("aac"));
+    }
+
+    [Test]
     public void GpuEncoderVervangtKopieren()
     {
         var encoder = Videocodering.Kandidaten(false, ["/dev/dri/renderD128"]).Last();

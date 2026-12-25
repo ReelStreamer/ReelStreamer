@@ -22,19 +22,30 @@ public sealed class Omzetter(string ffmpeg)
     /// geldt: eerst een GPU-encoder proberen, anders de CPU.
     /// </summary>
     /// <param name="maxBitrateKbps">0 = geen limiet.</param>
-    private async Task<(VideoBron Bron, GpuEncoder? Encoder, bool BitrateBeperkt)> EncoderVoorAsync(string? url, IReadOnlyDictionary<string, string> headers, int maxBitrateKbps)
+    private async Task<(VideoBron Bron, GpuEncoder? Encoder, bool BitrateBeperkt, bool AudioKopieren)> EncoderVoorAsync(string? url, IReadOnlyDictionary<string, string> headers, int maxBitrateKbps)
     {
-        if (url is null || IngebouwdeOndertitels.ZoekProbe() is not { } probe) return (new("onbekend", "onbekend", "onbekend"), null, false);
+        if (url is null || IngebouwdeOndertitels.ZoekProbe() is not { } probe) return (new("onbekend", "onbekend", "onbekend"), null, false, false);
         List<string> a = ["-v", "error"];
         if (headers.Count > 0) a.AddRange(["-headers", KopRegels(headers)]);
         a.AddRange(["-select_streams", "v:0", "-show_entries", "stream=codec_name,pix_fmt,color_transfer,bit_rate", "-of", "csv=p=0", url]);
         var (code, uit) = await Videocodering.DraaiAsync(probe, a, TimeSpan.FromSeconds(60)).ConfigureAwait(false);
-        if (code != 0) return (new("onbekend", "onbekend", "onbekend"), null, false);
+        if (code != 0) return (new("onbekend", "onbekend", "onbekend"), null, false, false);
         var bron = Videocodering.LeesBron(uit);
+        var audioKopieren = await AudioIsAacAsync(probe, url, headers).ConfigureAwait(false);
         if (bron.BovenLimiet(maxBitrateKbps))
-            return (bron, await gpu.Value.ConfigureAwait(false) ?? Videocodering.Software(bron) ?? Videocodering.CpuFallback, true);
-        if (Videocodering.BrowserKan(bron)) return (bron, null, false);
-        return (bron, await gpu.Value.ConfigureAwait(false) ?? Videocodering.Software(bron) ?? Videocodering.CpuFallback, false);
+            return (bron, await gpu.Value.ConfigureAwait(false) ?? Videocodering.Software(bron) ?? Videocodering.CpuFallback, true, audioKopieren);
+        if (Videocodering.BrowserKan(bron)) return (bron, null, false, audioKopieren);
+        return (bron, await gpu.Value.ConfigureAwait(false) ?? Videocodering.Software(bron) ?? Videocodering.CpuFallback, false, audioKopieren);
+    }
+
+    /// <summary>Audio zonder opnieuw te coderen doorgeven als het eerste spoor al AAC is (zoals Jellyfin's stream-copy).</summary>
+    private static async Task<bool> AudioIsAacAsync(string probe, string url, IReadOnlyDictionary<string, string> headers)
+    {
+        List<string> a = ["-v", "error"];
+        if (headers.Count > 0) a.AddRange(["-headers", KopRegels(headers)]);
+        a.AddRange(["-select_streams", "a:0", "-show_entries", "stream=codec_name", "-of", "csv=p=0", url]);
+        var (code, uit) = await Videocodering.DraaiAsync(probe, a, TimeSpan.FromSeconds(60)).ConfigureAwait(false);
+        return code == 0 && uit.Trim() == "aac";
     }
 
     private static string KopRegels(IReadOnlyDictionary<string, string> headers) => string.Concat(headers.Select(h => $"{h.Key}: {h.Value}\r\n"));
@@ -45,9 +56,9 @@ public sealed class Omzetter(string ffmpeg)
     public async Task ZetOmAsync(string? url, Stream? invoer, double start, IReadOnlyDictionary<string, string> headers, Stream uitvoer, Action<string>? log, CancellationToken ct, int maxBitrateKbps = 0)
     {
         var psi = new ProcessStartInfo(ffmpeg) { RedirectStandardOutput = true, RedirectStandardError = true, RedirectStandardInput = url is null, UseShellExecute = false, CreateNoWindow = true };
-        var (bron, encoder, bitrateBeperkt) = await EncoderVoorAsync(url, headers, maxBitrateKbps).ConfigureAwait(false);
-        log?.Invoke(Videocodering.Logregel(bron, encoder) + (bitrateBeperkt ? $", bron {bron.BitrateKbps} kbit/s > max {maxBitrateKbps} kbit/s" : ""));
-        foreach (var a in Argumenten(url, start, headers, encoder, encoder is not null && bron.IsHdr, bitrateBeperkt ? maxBitrateKbps : 0)) psi.ArgumentList.Add(a);
+        var (bron, encoder, bitrateBeperkt, audioKopieren) = await EncoderVoorAsync(url, headers, maxBitrateKbps).ConfigureAwait(false);
+        log?.Invoke(Videocodering.Logregel(bron, encoder) + (bitrateBeperkt ? $", bron {bron.BitrateKbps} kbit/s > max {maxBitrateKbps} kbit/s" : "") + (audioKopieren ? ", audio kopiëren" : ""));
+        foreach (var a in Argumenten(url, start, headers, encoder, encoder is not null && bron.IsHdr, bitrateBeperkt ? maxBitrateKbps : 0, audioKopieren)) psi.ArgumentList.Add(a);
         using var p = Process.Start(psi) ?? throw new IOException("Kan ffmpeg niet starten.");
         _ = p.StandardError.BaseStream.CopyToAsync(Stream.Null, CancellationToken.None);   // leeg houden, anders blokkeert ffmpeg
         try
@@ -65,7 +76,7 @@ public sealed class Omzetter(string ffmpeg)
         }
     }
 
-    internal static List<string> Argumenten(string? url, double start, IReadOnlyDictionary<string, string> headers, GpuEncoder? encoder = null, bool hdr = false, int maxBitrateKbps = 0)
+    internal static List<string> Argumenten(string? url, double start, IReadOnlyDictionary<string, string> headers, GpuEncoder? encoder = null, bool hdr = false, int maxBitrateKbps = 0, bool audioKopieren = false)
     {
         List<string> a = ["-hide_banner", "-loglevel", "error", "-nostdin"];
         if (url is null) a.Remove("-nostdin");
@@ -79,8 +90,9 @@ public sealed class Omzetter(string ffmpeg)
         // Elke 48 beelden een sleutelbeeld, zodat de browser snel fragmenten krijgt.
         a.AddRange(encoder is null ? ["-c:v", "copy"] : [.. encoder.Na, "-g", "48"]);
         if (encoder is not null && maxBitrateKbps > 0) a.AddRange(Videocodering.BitrateArgumenten(maxBitrateKbps));
-        a.AddRange(["-c:a", "aac", "-b:a", "192k",
-            "-movflags", "frag_keyframe+empty_moov+default_base_moof", "-f", "mp4", "pipe:1"]);
+        // Kopiëren zonder kwaliteitsverlies als het bronspoor al AAC is (zoals Jellyfin's audio-stream-copy).
+        a.AddRange(audioKopieren ? ["-c:a", "copy"] : ["-c:a", "aac", "-b:a", "192k"]);
+        a.AddRange(["-movflags", "frag_keyframe+empty_moov+default_base_moof", "-f", "mp4", "pipe:1"]);
         return a;
     }
 }
