@@ -71,7 +71,7 @@ public sealed partial class MeilisearchZoeker : BackgroundService
             !effectieve.Aan ? "Uitgeschakeld" : string.IsNullOrWhiteSpace(effectieve.Url) ? "URL ontbreekt" : statusTekst);
     }
 
-    public void VraagHerindexering() { actieveConfig = null; statusTekst = "Herindexering wordt ingepland"; }
+    public void VraagHerindexering() { volledig = true; actieveConfig = null; statusTekst = "Herindexering wordt ingepland"; }
 
     public async Task<MeilisearchHits?> ZoekIdsAsync(SpotZoekVraag vraag, CancellationToken ct)
     {
@@ -127,8 +127,11 @@ public sealed partial class MeilisearchZoeker : BackgroundService
                 var config = Configuratie();
                 if (config is null) { await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken).ConfigureAwait(false); continue; }
                 var sleutel = $"{config.Url}|{config.IndexNaam}";
-                if (sleutel != actieveConfig || DateTimeOffset.UtcNow - laatsteHerindex > TimeSpan.FromHours(6))
+                if (sleutel != actieveConfig || DateTimeOffset.UtcNow - laatsteHerindex > HerbouwNa)
+                {
+                    volledig |= sleutel == actieveConfig;       // de dagelijkse ronde ruimt ook gemiste verwijderingen op
                     await HerindexeerAsync(stoppingToken).ConfigureAwait(false);
+                }
                 await Task.Delay(TimeSpan.FromSeconds(5), stoppingToken).ConfigureAwait(false);
                 var batch = new List<Wijziging>();
                 while (batch.Count < 50 && wijzigingen.Reader.TryRead(out var item)) batch.Add(item);
@@ -192,66 +195,6 @@ public sealed partial class MeilisearchZoeker : BackgroundService
         }
     }
 
-    private async Task HerindexeerAsync(CancellationToken ct)
-    {
-        await herindexeerSlot.WaitAsync(ct).ConfigureAwait(false);
-        try { await HerindexeerBinnenAsync(ct).ConfigureAwait(false); }
-        finally { herindexeerSlot.Release(); }
-    }
-
-    private async Task HerindexeerBinnenAsync(CancellationToken ct)
-    {
-        var klok = System.Diagnostics.Stopwatch.StartNew();
-        var config = Configuratie(); if (config is null) return;
-        while (wijzigingen.Reader.TryRead(out _)) { }
-        var huidigAantal = index.AantalSpots();
-        var vorigAantal = await LeesAantalAsync(config, ct).ConfigureAwait(false);
-        if (vorigAantal > 0 && huidigAantal > 0 && huidigAantal < vorigAantal * 0.1)
-        {
-            actieveConfig = $"{config.Url}|{config.IndexNaam}";
-            laatsteHerindex = DateTimeOffset.UtcNow;
-            statusTekst = "Herindexering overgeslagen: lokale database lijkt onvolledig";
-            logger.LogWarning("Meilisearch-herindexering overgeslagen omdat de lokale spotdatabase sterk kleiner is dan de actieve index");
-            return;
-        }
-        var nieuwIndex = config.IndexNaam + "_rebuild";
-        using (var actiefVerzoek = MaakVerzoek(config, HttpMethod.Get, $"indexes/{Uri.EscapeDataString(config.IndexNaam)}"))
-        using (var actief = await http.SendAsync(actiefVerzoek, ct).ConfigureAwait(false))
-        {
-            if (actief.StatusCode == System.Net.HttpStatusCode.NotFound) await MaakIndexAsync(config, config.IndexNaam, ct).ConfigureAwait(false);
-            else actief.EnsureSuccessStatusCode();
-        }
-        using (var bestaandVerzoek = MaakVerzoek(config, HttpMethod.Get, $"indexes/{Uri.EscapeDataString(nieuwIndex)}"))
-        using (var bestaand = await http.SendAsync(bestaandVerzoek, ct).ConfigureAwait(false))
-        {
-            if (bestaand.IsSuccessStatusCode) await VerstuurJsonAsync(config, HttpMethod.Delete, $"indexes/{Uri.EscapeDataString(nieuwIndex)}", (string[]?)null, ct).ConfigureAwait(false);
-            else if (bestaand.StatusCode != System.Net.HttpStatusCode.NotFound) bestaand.EnsureSuccessStatusCode();
-        }
-        await MaakIndexAsync(config, nieuwIndex, ct).ConfigureAwait(false);
-        await VerstuurJsonAsync(config, HttpMethod.Patch, $"indexes/{Uri.EscapeDataString(nieuwIndex)}/settings",
-            new MeilisearchIndexInstellingen(["titel", "tag", "poster"], ["categorie", "subCats", "poster", "datum"], ["datum", "grootte", "titel"]), ct).ConfigureAwait(false);
-        long na = 0;
-        while (true)
-        {
-            var batch = index.IndexeerBatch(na);
-            if (batch.Count == 0) break;
-            na = batch[^1].Id;
-            await VerstuurJsonAsync(config, HttpMethod.Post, $"indexes/{Uri.EscapeDataString(nieuwIndex)}/documents", batch.Select(x => Omzetten(x.Spot)).ToArray(), ct).ConfigureAwait(false);
-        }
-        using (var swap = MaakVerzoek(config, HttpMethod.Post, "swap-indexes"))
-        {
-            swap.Content = JsonContent.Create(new[] { new MeilisearchSwap([config.IndexNaam, nieuwIndex]) }, MeilisearchJson.Default.MeilisearchSwapArray);
-            using var antwoord = await http.SendAsync(swap, ct).ConfigureAwait(false); antwoord.EnsureSuccessStatusCode();
-            await WachtOpTaakAsync(config, await TaakUidAsync(antwoord, ct).ConfigureAwait(false), ct).ConfigureAwait(false);
-        }
-        actieveConfig = $"{config.Url}|{config.IndexNaam}";
-        laatsteHerindex = DateTimeOffset.UtcNow;
-        statusTekst = "Quicksearch-index beschikbaar";
-        klok.Stop();
-        if (klok.Elapsed >= TimeSpan.FromSeconds(5))
-            logger.LogWarning("Trage Meilisearch-herindexering: {Spots} spots, {DuurMs} ms", huidigAantal, klok.ElapsedMilliseconds);
-    }
-
     private async Task MaakIndexAsync(Config config, string naam, CancellationToken ct)
     {
         using var create = MaakVerzoek(config, HttpMethod.Post, "indexes");
@@ -292,23 +235,6 @@ public sealed partial class MeilisearchZoeker : BackgroundService
     {
         var task = await response.Content.ReadFromJsonAsync(MeilisearchJson.Default.MeilisearchTaskAntwoord, ct).ConfigureAwait(false);
         return task?.TaskUid ?? 0;
-    }
-
-    private async Task WachtOpTaakAsync(Config config, long uid, CancellationToken ct)
-    {
-        if (uid <= 0) return;
-        var einde = DateTimeOffset.UtcNow.AddMinutes(2);
-        while (DateTimeOffset.UtcNow < einde)
-        {
-            using var request = MaakVerzoek(config, HttpMethod.Get, $"tasks/{uid}");
-            using var response = await http.SendAsync(request, ct).ConfigureAwait(false); response.EnsureSuccessStatusCode();
-            using var doc = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false), cancellationToken: ct).ConfigureAwait(false);
-            var root = doc.RootElement; var status = root.GetProperty("status").GetString();
-            if (status == "succeeded") return;
-            if (status == "failed") throw new IOException("Meilisearch heeft een indexertaak afgekeurd.");
-            await Task.Delay(250, ct).ConfigureAwait(false);
-        }
-        throw new TimeoutException("Meilisearch-indexertaak duurde langer dan twee minuten.");
     }
 
     private HttpRequestMessage MaakVerzoek(Config config, HttpMethod method, string pad)
