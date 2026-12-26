@@ -25,7 +25,7 @@ public static partial class ReleaseNaam
         if (Serie().Match(tekst) is { Success: true } s)
         {
             seizoen = int.Parse(s.Groups["s"].Value, CultureInfo.InvariantCulture);
-            aflevering = s.Groups["e"].Success ? int.Parse(s.Groups["e"].Value, CultureInfo.InvariantCulture) : null;
+            aflevering = s.Groups["e"].Success ? int.Parse(s.Groups["e"].Value, CultureInfo.InvariantCulture) : LosseAflevering(tekst[(s.Index + s.Length)..]);
             einde = s.Index;
         }
         if (Kenmerk().Match(tekst) is { Success: true } k && k.Index > 0 && k.Index < einde) einde = k.Index;

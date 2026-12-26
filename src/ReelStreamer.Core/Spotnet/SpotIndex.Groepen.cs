@@ -4,8 +4,8 @@ namespace ReelStreamer.Core.Spotnet;
 
 public sealed partial class SpotIndex
 {
-    /// <summary>Verhoog dit als <see cref="MuziekSleutel"/> verandert: muziekspots krijgen dan eenmalig een nieuwe groep.</summary>
-    private const int GroepVersie = 1;
+    /// <summary>1: muziekspots kregen een nieuwe groep. 2: losse afleveringen die als seizoenspakket stonden ook.</summary>
+    private const int GroepVersie = 2;
 
     /// <summary>Groepsleutel voor films/afleveringen en muziekalbums met verschillende audioformaten.</summary>
     public static string? Groepsleutel(int categorie, string titel) => categorie switch
@@ -15,12 +15,15 @@ public sealed partial class SpotIndex
         _ => null,
     };
 
-    private static void VernieuwMuziekGroepen(SqliteConnection c)
+    private static void VernieuwGroepen(SqliteConnection c)
     {
         using var lees = c.CreateCommand();
         lees.CommandText = "PRAGMA user_version";
-        if (Convert.ToInt32(lees.ExecuteScalar()) >= GroepVersie) return;
-        Voer(c, $"UPDATE spots SET groep = NULL WHERE categorie = 1; PRAGMA user_version = {GroepVersie}");
+        var versie = Convert.ToInt32(lees.ExecuteScalar());
+        if (versie >= GroepVersie) return;
+        if (versie < 1) Voer(c, "UPDATE spots SET groep = NULL WHERE categorie = 1");
+        if (versie < 2) Voer(c, "UPDATE spots SET groep = NULL WHERE categorie = 0 AND groep GLOB '*|s[0-9][0-9]'");
+        Voer(c, $"PRAGMA user_version = {GroepVersie}");
     }
 
     /// <summary>Spots van vóór de groepering (of na een betere lezer) alsnog een groep geven, in blokken.</summary>

@@ -33,6 +33,28 @@ public class ReleaseNaamTests
     [TestCase("De Mol - Seizoen 2 NL", "De Mol", 2, null, "de mol|s02")]
     [TestCase("Dark Season 3 Episode 4 1080p", "Dark", 3, 4, "dark|s03e04")]
     [TestCase("Flikken Maastricht Seizoen 12 Afl 5", "Flikken Maastricht", 12, 5, "flikken maastricht|s12e05")]
+    // Echte spottitels waarbij het nummer los van het seizoen staat.
+    [TestCase("The Bold And The Beautiful - S34-Ep.8398 - 1080p. AVI - WebRip - RTL-XL", "The Bold And The Beautiful", 34, 8398, "the bold and the beautiful|s34e8398")]
+    [TestCase("Goede Tijden, Slechte Tijden - S31-Week 24-Ep 6423 - 1080p. AVI", "Goede Tijden, Slechte Tijden", 31, 6423, "goede tijden slechte tijden|s31e6423")]
+    [TestCase("Black Mafia Family - Seizoen 3 (2024) afl 6 (van 10)", "Black Mafia Family", 3, 6, "black mafia family|s03e06")]
+    [TestCase("Flikken Maastricht Seizoen 14 afl. 10. Wie met het zwaard omgaat...", "Flikken Maastricht", 14, 10, "flikken maastricht|s14e10")]
+    [TestCase("The Blacklist Seizoen 9 afl. 21 1080p EN+NL subs", "The Blacklist", 9, 21, "the blacklist|s09e21")]
+    [TestCase("Wisting Seizoen 01.E01. 1080p WEB-DL DD5.1 H264 (2019) NL Subs", "Wisting", 1, 1, "wisting|s01e01")]
+    [TestCase("GTST - Seizoen 33 Afl. 6672 Ma 05 Dec. 2022 - 1080p. x264 MKV - RTL4", "GTST", 33, 6672, "gtst|s33e6672")]
+    // Reeksen en hele seizoenen blijven een pakket.
+    [TestCase("Castle Rock Seizoen 1 afl 1tm10(compleet) 1080p.HULU.WEB-DL", "Castle Rock", 1, null, "castle rock|s01")]
+    [TestCase("The Bold And The Beautiful - S32-Ep.8186-8190 - 1080p. AVI", "The Bold And The Beautiful", 32, null, "the bold and the beautiful|s32")]
+    [TestCase("Mr. Inbetween S01 afl. 1tm6.1080p.AMZN.WEB-DL", "Mr  Inbetween", 1, null, "mr inbetween|s01")]
+    [TestCase("The Blacklist S07 Afl 11 , 12 , 13 en 14 NL subst", "The Blacklist", 7, null, "the blacklist|s07")]
+    [TestCase("Normal.People.S01 afl.05 en 06.1080p.HULU", "Normal People", 1, null, "normal people|s01")]
+    [TestCase("Star Trek Picard S01 Aflevering 01 t/m 05 1080p AMZN", "Star Trek Picard", 1, null, "star trek picard|s01")]
+    [TestCase("B&B.Vol.Liefde.S03.E11tot.E15.DUTCH.1080p", "B&B Vol Liefde", 3, null, "b and b vol liefde|s03")]
+    [TestCase("Destination Fear S2 EP08 & EP09", "Destination Fear", 2, null, "destination fear|s02")]
+    [TestCase("Mr. Inbetween Seizoen 2 E1-E11(2019)", "Mr  Inbetween", 2, null, "mr inbetween|s02")]
+    [TestCase("Ant Anstead Master Mechanic Seizoen 1 Compleet + Afl.3 los 1080p NL subs", "Ant Anstead Master Mechanic", 1, null, "ant anstead master mechanic|s01")]
+    [TestCase("Kiss Me First Seizoen 1 (2018) 6 afl. 1080p WEB DD5.1", "Kiss Me First", 1, null, "kiss me first|s01")]
+    [TestCase("Queen Of The South.S05 Episode 1 - 4 (NL-Subs)", "Queen Of The South", 5, null, "queen of the south|s05")]
+    [TestCase("House.of.David.1080p.H.264 S01 Afl 1t/m3 NL Subs", "House of David", 1, null, "house of david|s01")]
     public void Serie(string naam, string titel, int seizoen, int? aflevering, string sleutel)
     {
         var r = ReleaseNaam.Lees(naam);

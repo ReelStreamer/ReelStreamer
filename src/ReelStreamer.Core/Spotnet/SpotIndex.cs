@@ -71,7 +71,7 @@ public sealed partial class SpotIndex : IDisposable
         if (!HeeftKolom(c, "spots", "groep")) Voer(c, "ALTER TABLE spots ADD COLUMN groep TEXT");
         if (!HeeftKolom(c, "sync", "eerste")) Voer(c, "ALTER TABLE sync ADD COLUMN eerste INTEGER");
         Voer(c, "CREATE INDEX IF NOT EXISTS spots_groep ON spots(groep, datum DESC)");
-        VernieuwMuziekGroepen(c);
+        VernieuwGroepen(c);
         VulGroepen(c);
         MaakFilmTabel(c);
         MaakIndexen(c);
