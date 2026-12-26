@@ -20,10 +20,13 @@ public sealed class NzbStream : System.IO.Stream
     private readonly int vooruit;
     private readonly Dictionary<int, NzbSegment> perNummer;
     private readonly ConcurrentDictionary<int, Task<Deel>> cache = new();
+    private readonly ConcurrentDictionary<int, bool> gaten = new();
     private readonly long deelGrootte;
     private long positie;
     private long doorlopend;          // bytes achter elkaar gelezen sinds de laatste sprong
     private long vorigeEinde = -1;
+
+    private const int MaxGaten = 10, MaxGatenOpRij = 3;
 
     /// <summary>Pas vooruitladen na zoveel doorlopend gelezen bytes (niet bij losse headers, zoals RAR-koppen).</summary>
     public const int DoorlopendVoorVooruit = 256 * 1024;
@@ -64,10 +67,32 @@ public sealed class NzbStream : System.IO.Stream
 
     private Task<Deel> Segment(int nummer, CancellationToken ct)
     {
-        if (!perNummer.TryGetValue(nummer, out var s))
-            return Task.FromException<Deel>(new IOException($"Segment {nummer} ontbreekt in de NZB."));
-        return cache.GetOrAdd(nummer, _ => Task.Run(async () => (await HaalAsync(bron, s, CancellationToken.None).ConfigureAwait(false)).Item1, ct));
+        // Een tijdelijke netwerkfout niet onthouden: de volgende poging haalt het stuk opnieuw.
+        if (cache.TryGetValue(nummer, out var oud) && (oud.IsFaulted || oud.IsCanceled)) cache.TryRemove(KeyValuePair.Create(nummer, oud));
+        return cache.GetOrAdd(nummer, _ => Task.Run(() => HaalOfVulAsync(nummer), ct));
     }
+
+    /// <summary>Is een stuk echt weg of kapot, dan nullen op die plek: een speler hapert even, maar de film loopt door.</summary>
+    private async Task<Deel> HaalOfVulAsync(int nummer)
+    {
+        try
+        {
+            if (!perNummer.TryGetValue(nummer, out var s)) throw new IOException($"Segment {nummer} ontbreekt in de NZB.");
+            return (await HaalAsync(bron, s, CancellationToken.None).ConfigureAwait(false)).Item1;
+        }
+        catch (Exception e) when (e is YencFout || e is IOException && (e.InnerException is ArtikelNietGevonden || !perNummer.ContainsKey(nummer)))
+        {
+            var begin = (nummer - 1) * deelGrootte;
+            gaten[nummer] = true;
+            if (begin >= Length || TeVeelGaten(nummer)) throw e as IOException ?? new IOException($"Segment {nummer} is beschadigd.", e);
+            var lengte = (int)Math.Min(deelGrootte, Length - begin);
+            return new Deel(new byte[lengte], begin, lengte);
+        }
+    }
+
+    // Een release die grotendeels weg is, moet een fout geven: dan kiest de speler of plugin een andere.
+    private bool TeVeelGaten(int nummer) => gaten.Count > Math.Max(MaxGaten, bestand.Segmenten.Count / 100)
+        || Enumerable.Range(1, MaxGatenOpRij).All(i => gaten.ContainsKey(nummer - i) || gaten.ContainsKey(nummer + i));
 
     public override async ValueTask<int> ReadAsync(Memory<byte> buffer, CancellationToken ct = default)
     {

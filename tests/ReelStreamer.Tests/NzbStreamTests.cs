@@ -12,9 +12,11 @@ public class NzbStreamTests
     {
         public ConcurrentDictionary<string, byte[]> Artikelen { get; } = new();
         public ConcurrentDictionary<string, int> Gehaald { get; } = new();
+        public bool Storing { get; set; }
         public Task<byte[]> HaalBodyAsync(string id, CancellationToken ct = default)
         {
             Gehaald.AddOrUpdate(id, 1, (_, n) => n + 1);
+            if (Storing) return Task.FromException<byte[]>(new IOException("verbinding weg"));
             return Artikelen.TryGetValue(id, out var a) ? Task.FromResult(a) : Task.FromException<byte[]>(new ArtikelNietGevonden(id));
         }
     }
@@ -35,6 +37,39 @@ public class NzbStreamTests
         }
         var bestand = new NzbBestand("\"film.mkv\"", "p", DateTimeOffset.UnixEpoch, ["a.b"], segmenten, "film.mkv", grootte, []);
         return (bestand, bron, data);
+    }
+
+    [Test]
+    public async Task OntbrekendStuk_WordtNullen_EnDeRestKlopt()
+    {
+        var (b, bron, data) = Maak(700_000, 7_000, weglaten: [11, 40]);
+        await using var s = await NzbStream.OpenAsync(b, bron);
+        var uit = new MemoryStream();
+        await s.CopyToAsync(uit, 3_333);
+        foreach (var nr in new[] { 11, 40 }) Array.Clear(data, (nr - 1) * 7_000, 7_000);
+        Assert.That(uit.ToArray(), Is.EqualTo(data));
+    }
+
+    [Test]
+    public async Task VeelStukkenOpRijWeg_GeeftEenFout()
+    {
+        var (b, bron, _) = Maak(700_000, 7_000, weglaten: [20, 21, 22, 23, 24]);
+        await using var s = await NzbStream.OpenAsync(b, bron);
+        Assert.ThrowsAsync<IOException>(() => s.CopyToAsync(Stream.Null, 3_333));
+    }
+
+    [Test]
+    public async Task TijdelijkeNetwerkfout_WordtNietOnthouden()
+    {
+        var (b, bron, data) = Maak(100_000, 7_000);
+        await using var s = await NzbStream.OpenAsync(b, bron, vooruit: 0);
+        bron.Storing = true;
+        s.Position = 30_000;
+        Assert.CatchAsync<IOException>(async () => _ = await s.ReadAsync(new byte[10]));
+        bron.Storing = false;
+        var buf = new byte[10];
+        await s.ReadExactlyAsync(buf);
+        Assert.That(buf, Is.EqualTo(data[30_000..30_010]));
     }
 
     [Test]
@@ -101,12 +136,14 @@ public class NzbStreamTests
     }
 
     [Test]
-    public async Task OntbrekendArtikel_GeeftIOException()
+    public async Task OntbrekendArtikel_GeeftNullen()
     {
         var (b, bron, _) = Maak(50_000, 7_000, weglaten: [3]);
         await using var s = await NzbStream.OpenAsync(b, bron, vooruit: 0);
         s.Position = 15_000;
-        Assert.ThrowsAsync<IOException>(async () => _ = await s.ReadAsync(new byte[10]));
+        var buf = Enumerable.Repeat((byte)1, 10).ToArray();
+        await s.ReadExactlyAsync(buf);
+        Assert.That(buf, Is.All.Zero);
     }
 
     [Test]
