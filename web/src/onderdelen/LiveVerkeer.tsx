@@ -1,31 +1,17 @@
 import { vertaalTaal } from '@/taal'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
-import type { ApexOptions } from 'apexcharts'
 import ApexChartClient from '@/components/client-wrappers/ApexChartClient'
 import { haal } from '@/api/client'
 import { useAanmelding } from '@/onderdelen/aanmelding'
+import { grafiekOpties, mb, metPunt, reeksen, type Punt } from './verkeerGrafiek'
 import { Button, OverlayTrigger, Popover } from 'react-bootstrap'
 import { snelheidSleutel, type Snelheid } from '@/views/oud/instellingen/SnelheidForm'
 
 type Meting = { meting: number; ontvangen: number; verzonden: number; meetreeks: string }
-type Punt = { tijd: number; download: number; upload: number }
 type Verkeer = { meting: Meting; punten: Punt[] }
 type Totaal = { gedownload: number; geserveerd: number }
 
 const queryKey = ['live-verkeer'] as const
-const mb = (waarde: number) => `${waarde.toLocaleString('nl-NL', { maximumFractionDigits: 2 })} MB/s`
-
-const grafiekOpties = (compact: boolean): ApexOptions => ({
-  chart: { animations: { enabled: false }, toolbar: { show: false }, sparkline: { enabled: compact } },
-  colors: ['#198754', '#0d6efd'],
-  stroke: { width: compact ? 1.5 : 2, curve: 'straight' },
-  fill: { type: 'gradient', gradient: { opacityFrom: 0.3, opacityTo: 0.04 } },
-  dataLabels: { enabled: false },
-  legend: { show: !compact },
-  xaxis: { type: 'datetime', labels: { datetimeUTC: false } },
-  yaxis: { min: 0, labels: { formatter: mb } },
-  tooltip: { shared: true, x: { format: 'HH:mm:ss' }, y: { formatter: mb } },
-})
 const compacteOpties = () => grafiekOpties(true)
 const volledigeOpties = () => grafiekOpties(false)
 const grootte = (bytes: number) => {
@@ -62,7 +48,7 @@ export default function LiveVerkeer({ compact = false }: { compact?: boolean }) 
         download: (meting.ontvangen - vorige.meting.ontvangen) / seconden / 1_000_000,
         upload: (meting.verzonden - vorige.meting.verzonden) / seconden / 1_000_000,
       }
-      return { meting, punten: [...vorige.punten.filter(p => p.tijd >= tijd - 120_000), punt].slice(-60) }
+      return { meting, punten: metPunt(vorige.punten, punt) }
     },
   })
 
@@ -74,10 +60,7 @@ export default function LiveVerkeer({ compact = false }: { compact?: boolean }) 
   const actueel = punten.at(-1)
   const piekDownload = Math.max(0, ...punten.map(p => p.download))
   const piekUpload = Math.max(0, ...punten.map(p => p.upload))
-  const series = [
-    { name: 'Download', data: punten.map(p => [p.tijd, p.download]) },
-    { name: 'Upload', data: punten.map(p => [p.tijd, p.upload]) },
-  ]
+  const series = reeksen(punten)
 
   if (compact) {
     if (isError || !actueel) return null

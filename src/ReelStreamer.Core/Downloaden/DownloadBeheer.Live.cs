@@ -1,3 +1,6 @@
+using ReelStreamer.Core.Nntp;
+using ReelStreamer.Core.Streamen;
+
 namespace ReelStreamer.Core.Downloaden;
 
 /// <summary>Afspelen terwijl er nog wordt gedownload en uitgepakt.</summary>
@@ -6,6 +9,13 @@ public sealed partial class DownloadBeheer
     // Zwaarder dan dit is geen blu-ray (128 Mbit/s): dan houdt de download de speler altijd bij.
     private const double AltijdSnelGenoeg = 16 * 1024 * 1024;
     private const long BijnaKlaar = 600;            // seconden
+
+    /// <summary>Telt per titel mee wat er binnenkomt terwijl iemand hem al bekijkt.</summary>
+    public StreamVerkeer? Verkeer { get; init; }
+
+    // De bestanden van een titel staan in een map met zijn id.
+    private IArtikelBron BronVoor(string doel)
+        => Verkeer?.Meet(Path.GetRelativePath(MapWortel, doel).Split(Path.DirectorySeparatorChar)[0], bron()) ?? bron();
 
     /// <summary>De film die nu wordt uitgepakt en al kan beginnen; null als dat (nog) niet kan.</summary>
     public GroeiendeVideo? Groeiend(string id) => taken.TryGetValue(id, out var t) && IsSpeelbaar(t) ? t.Mee!.Video : null;

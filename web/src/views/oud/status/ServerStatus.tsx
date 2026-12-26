@@ -5,6 +5,7 @@ import type { PluginStatus, SpotSyncStatus, Uitslag, VideoOmzettingStatus } from
 import styles from './ServerStatus.module.css'
 import instellingenStijl from '../instellingen/Instellingen.module.css'
 import ComponentCard from '@/components/ComponentCard'
+import LiveStreams from '@/onderdelen/LiveStreams'
 import LiveVerkeer from '@/onderdelen/LiveVerkeer'
 import Verplaatsbaar from '@/components/Verplaatsbaar'
 import { Logboek, Verbruik } from './VerbruikEnLogboek'
@@ -107,6 +108,9 @@ export function StatusOverzicht() {
               </tr>)}</tbody>
             </Table>}
           </Paneel>,
+          streams: <ComponentCard title={<h2>{vertaalTaal('streams.titel')}</h2>} toolbox zonderSluiten>
+            <div className="panel-content"><LiveStreams /></div>
+          </ComponentCard>,
           verkeer: <ComponentCard title={<h2>{vertaalTaal('auto.live_verkeer_van_reelstreamer_a60e7fdf')}</h2>} toolbox zonderSluiten>
           <div className="panel-content">
             <p className="text-muted">{vertaalTaal('auto.download_van_usenet_en_upload_van_streams_en_bestand_cfa46978')}</p>
@@ -118,7 +122,7 @@ export function StatusOverzicht() {
         }} kolommen={[
           { naam: 'links', breedte: { xs: 12, lg: 6 }, standaard: ['server', 'spots'] },
           { naam: 'rechts', breedte: { xs: 12, lg: 6 }, standaard: ['video', 'plugins', 'usenet'] },
-          { naam: 'breed', breedte: { xs: 12 }, standaard: ['verkeer', 'verbruik', 'logboek'] },
+          { naam: 'breed', breedte: { xs: 12 }, standaard: ['streams', 'verkeer', 'verbruik', 'logboek'] },
         ]} />
       </div>
     </ComponentCard>

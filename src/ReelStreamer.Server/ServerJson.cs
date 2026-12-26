@@ -123,6 +123,7 @@ using ReelStreamer.Server;
 [JsonSerializable(typeof(IReadOnlyList<VerbruikTotaal>))]
 [JsonSerializable(typeof(VerbruikPagina))]
 [JsonSerializable(typeof(LiveVerbruik))]
+[JsonSerializable(typeof(LiveStreams))]
 [JsonSerializable(typeof(List<VerbruikRegel>))]
 [JsonSerializable(typeof(List<LogRegel>))]
 [JsonSerializable(typeof(IReadOnlyList<LogRegel>))]

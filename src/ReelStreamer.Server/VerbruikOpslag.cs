@@ -10,6 +10,8 @@ namespace ReelStreamer.Server;
 public sealed record VerbruikTotaal(string Periode, long Gedownload, long Geserveerd, long Stream, long Download, long Nzb);
 public sealed record VerbruikRegel(long Begin, long Eind, string Soort, string NzbId, string Titel, string Gebruiker, long Bytes);
 public sealed record VerbruikPagina(long Totaal, IReadOnlyList<VerbruikRegel> Items);
+public sealed record LiveStream(string Id, string Titel, long Ontvangen, long Verzonden, long Begin);
+public sealed record LiveStreams(long Meting, IReadOnlyList<LiveStream> Streams);
 public sealed record LiveVerbruik(long Meting, long Ontvangen, long Verzonden, string Meetreeks);
 
 public sealed class VerbruikOpslag : ReelStreamer.Core.Nntp.IUsenetVerbruik, IDisposable

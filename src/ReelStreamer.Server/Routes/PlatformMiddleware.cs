@@ -80,10 +80,16 @@ internal static class PlatformMiddleware
             else if (parts.Length == 4 && parts[0] == "api" && parts[1] == "nzb" && parts[3] == "bestand") { soort = "nzb"; id = parts[2]; }
             if (soort is null || id is null) { await next(); return; }
             var verbruik = ctx.RequestServices.GetRequiredService<VerbruikOpslag>();
+            // Alleen de film zelf (ook als hij eerst wordt uitgepakt), niet de ondertitels die onder hetzelfde pad zitten.
+            var film = soort == "stream" && ctx.Request.Method == HttpMethods.Get && (parts.Length == 3 || parts[3] is "live" or "download");
+            var verkeer = ctx.RequestServices.GetRequiredService<StreamVerkeer>();
+            using var kijkt = film ? verkeer.Open(id) : null;
             var body = ctx.Response.Body;
             var teller = new TelResponseStream(body, aantal =>
             {
-                if (ctx.Response.StatusCode is >= 200 and < 300) verbruik.BytesVerzonden(aantal);
+                if (ctx.Response.StatusCode is < 200 or >= 300) return;
+                verbruik.BytesVerzonden(aantal);
+                if (film) verkeer.Verzonden(id, aantal);
             });
             ctx.Response.Body = teller;
             var begin = DateTimeOffset.Now.ToUnixTimeMilliseconds();

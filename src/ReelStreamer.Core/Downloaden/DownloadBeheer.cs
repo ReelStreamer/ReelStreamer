@@ -309,7 +309,7 @@ public sealed partial class DownloadBeheer(string map, Func<IArtikelBron> bron, 
         try
         {
             var werk = lijst.SelectMany(b => b.Segmenten.Select(s => (b, s)));
-            var b0 = bron();
+            var b0 = BronVoor(doel);
             await Parallel.ForEachAsync(werk, new ParallelOptions { MaxDegreeOfParallelism = Math.Clamp(paralleliteit?.Invoke() ?? parallel, 1, 100), CancellationToken = ct }, async (w, c) =>
             {
                 try

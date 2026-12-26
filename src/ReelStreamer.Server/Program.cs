@@ -80,7 +80,8 @@ builder.Services.AddHostedService<VerbruikFlusher>();
 builder.Services.AddHostedService<Vindbaar>();
 builder.Logging.Services.AddSingleton<ILoggerProvider>(sp => new PersistentLoggerProvider(sp.GetRequiredService<VerbruikOpslag>()));
 builder.Services.AddSingleton(new NzbOpslag(data));
-builder.Services.AddSingleton(sp => new StreamSessies(() => sp.GetRequiredService<Verbindingen>().Stream));
+builder.Services.AddSingleton(_ => new StreamVerkeer());
+builder.Services.AddSingleton(sp => new StreamSessies(() => sp.GetRequiredService<Verbindingen>().Stream, verkeer: sp.GetRequiredService<StreamVerkeer>()));
 // Downloaden gebruikt de stream-pool (spots houden de sync-pool). Hulpprogramma's één keer zoeken.
 var zevenZip = new Lazy<IUitpakker?>(ZevenZip.Zoek);
 var unrar = new Lazy<IMeeUitpakker?>(Unrar.Zoek);
@@ -97,7 +98,7 @@ builder.Services.AddSingleton(sp => new DownloadBeheer(data, () => sp.GetRequire
     // alle StreamVerbindingen bezet houden, waardoor een nieuw afspeelverzoek stil blijft wachten
     // op een vrije verbinding (geen foutmelding) tot de speler zelf na ~30s opgeeft.
     paralleliteit: () => Math.Max(1, sp.GetRequiredService<InstellingenOpslag>().LeesInstellingen().Verbindingen.StreamVerbindingen - 1),
-    meeUitpakker: () => unrar.Value));
+    meeUitpakker: () => unrar.Value) { Verkeer = sp.GetRequiredService<StreamVerkeer>() });
 
 builder.Services.AddSingleton(_ => new SpotIndex(data));      // via fabriek: DI ruimt hem op
 builder.Services.AddSingleton(sp => new LokaleMeilisearchWorker(instellingenOpslag, data, sp.GetRequiredService<ILogger<LokaleMeilisearchWorker>>()));

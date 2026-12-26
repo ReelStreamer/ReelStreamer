@@ -14,7 +14,7 @@ public sealed record Afspeelbaar(string Naam, long Grootte, bool InRar, string? 
 /// (store). Per NZB wordt de geopende toestand (volumes, RAR-index, segmentcache) kort bewaard, zodat de vele
 /// Range-aanvragen van een speler niet telkens alle RAR-headers opnieuw ophalen.
 /// </summary>
-public sealed partial class StreamSessies(Func<IArtikelBron> bron, TimeSpan? houdVast = null, int maxSessies = 8)
+public sealed partial class StreamSessies(Func<IArtikelBron> bron, TimeSpan? houdVast = null, int maxSessies = 8, StreamVerkeer? verkeer = null)
 {
     private sealed class Sessie(Afspeelbaar info, Func<Task<Stream>> open)
     {
@@ -36,7 +36,7 @@ public sealed partial class StreamSessies(Func<IArtikelBron> bron, TimeSpan? hou
         Opruimen();
         var kandidaten = WachtwoordKandidaten.MaakTot(max, [wachtwoord, WachtwoordUit(nzb)], WachtwoordKandidaten.UitTekst(beschrijving), bekend ?? []);
         var sessiesleutel = $"{sleutel}|{bestand}|{Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(string.Join('\n', kandidaten))))}";
-        var lui = sessies.GetOrAdd(sessiesleutel, _ => new Lazy<Task<Sessie>>(() => MaakAsync(nzb, bestand, kandidaten)));
+        var lui = sessies.GetOrAdd(sessiesleutel, _ => new Lazy<Task<Sessie>>(() => MaakAsync(sleutel, nzb, bestand, kandidaten)));
         Sessie s;
         try { s = await lui.Value.WaitAsync(ct).ConfigureAwait(false); }
         catch when (lui.Value.IsFaulted || lui.Value.IsCanceled) { sessies.TryRemove(new(sessiesleutel, lui)); throw; }
@@ -44,22 +44,23 @@ public sealed partial class StreamSessies(Func<IArtikelBron> bron, TimeSpan? hou
         return (await s.Open().ConfigureAwait(false), s.Info);
     }
 
-    private async Task<Sessie> MaakAsync(NzbDocument nzb, string? bestand, IReadOnlyList<string> kandidaten)
+    private async Task<Sessie> MaakAsync(string sleutel, NzbDocument nzb, string? bestand, IReadOnlyList<string> kandidaten)
     {
         var ct = CancellationToken.None;                           // gedeeld door meerdere aanvragen
+        IArtikelBron Bron() => verkeer?.Meet(sleutel, bron()) ?? bron();
         var los = bestand is null ? NzbOpslag.KiesVideo(nzb) : nzb.Bestanden.FirstOrDefault(b => b.Bestandsnaam == bestand && !IsRarVolume(b.Bestandsnaam));
         if (los is not null)
         {
-            var eerste = await NzbStream.OpenAsync(los, bron(), ct: ct).ConfigureAwait(false);
+            var eerste = await NzbStream.OpenAsync(los, Bron(), ct: ct).ConfigureAwait(false);
             var gebruikt = 0;
             // Eerste aanvraag krijgt de al geopende stream; latere een nieuwe (eigen positie, segment 1 staat dan op de server-cache).
             return new Sessie(new(los.Bestandsnaam, eerste.Length, false),
-                async () => Interlocked.Exchange(ref gebruikt, 1) == 0 ? (Stream)eerste : await NzbStream.OpenAsync(los, bron(), ct: ct).ConfigureAwait(false));
+                async () => Interlocked.Exchange(ref gebruikt, 1) == 0 ? (Stream)eerste : await NzbStream.OpenAsync(los, Bron(), ct: ct).ConfigureAwait(false));
         }
 
         var delen = nzb.Bestanden.Where(b => IsRarVolume(b.Bestandsnaam)).ToList();   // al gesorteerd (NzbDocument.Sorteer)
         if (delen.Count == 0) throw new GeenVideo("Geen videobestand of RAR-archief in deze NZB.");
-        var volumes = await Task.WhenAll(delen.Select(d => NzbStream.OpenAsync(d, bron(), ct: ct))).ConfigureAwait(false);
+        var volumes = await Task.WhenAll(delen.Select(d => NzbStream.OpenAsync(d, Bron(), ct: ct))).ConfigureAwait(false);
         // Headers: eerst zonder wachtwoord; zijn ze versleuteld, dan de kandidaten één voor één (controlewaarde = snel).
         string? wachtwoord = null;
         RarInhoud inhoud;

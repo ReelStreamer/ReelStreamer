@@ -25,6 +25,13 @@ internal static class MeldingenRoutes
             ctx.Response.Headers.CacheControl = "no-store";
             return Results.Json(v.LeesLive(), ServerJson.Default.LiveVerbruik);
         });
+        app.MapGet("/api/verbruik/streams", (HttpContext ctx, StreamVerkeer verkeer, SpotIndex index) =>
+        {
+            ctx.Response.Headers.CacheControl = "no-store";
+            var stand = verkeer.Lees();
+            return Results.Json(new LiveStreams(Environment.TickCount64, [.. stand.Select(s =>
+                new LiveStream(s.Id, index.SpotVanNzb(s.Id) is { } spot ? index.TitelVan(spot)?.Titel ?? "" : "", s.Ontvangen, s.Verzonden, s.Begin))]), ServerJson.Default.LiveStreams);
+        });
         app.MapGet("/api/verbruik", (int? pagina, int? perPagina, VerbruikOpslag v) => Results.Ok(v.Pagina(Math.Clamp(pagina ?? 1,1,100000),Math.Clamp(perPagina ?? 50,1,200))));
         app.MapGet("/api/logboek", (string? niveau,string? zoek,int? aantal,int? minuten,VerbruikOpslag v) => Results.Ok(v.Logs(niveau,zoek,Math.Clamp(aantal ?? 200,1,1000),minuten)));
         app.MapGet("/api/logboek/bestand", (string? niveau,string? zoek,int? aantal,int? minuten,VerbruikOpslag v) => Results.Text(string.Join(Environment.NewLine,v.Logs(niveau,zoek,Math.Clamp(aantal ?? 1000,1,1000),minuten).Select(x=>$"{DateTimeOffset.FromUnixTimeMilliseconds(x.Tijd):O} [{x.Niveau}] {x.Bron}: {x.Tekst}")),"text/plain; charset=utf-8"));
