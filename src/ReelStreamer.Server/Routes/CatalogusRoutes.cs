@@ -10,7 +10,11 @@ using ReelStreamer.Core.Spotnet;
 namespace ReelStreamer.Server;
 
 internal sealed record CatalogusRij(string MessageId, string Titel, string? Serie, FilmInfo? Info, string Nfo,
-    List<AfleveringSpot>? Afleveringen = null);
+    List<AfleveringSpot>? Afleveringen = null)
+{
+    /// <summary>Spots waarvan het beeld als poster mag dienen, ook als ze niet gekozen zijn.</summary>
+    [JsonIgnore] public List<AfleveringSpot>? PosterBronnen { get; init; }
+}
 internal sealed record CatalogusBlok(int Versie, string Soort, int Pagina, int Totaal, List<CatalogusRij> Titels);
 
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
@@ -22,7 +26,7 @@ internal static class CatalogusRoutes
     public static void MapCatalogus(this WebApplication app)
     {
         app.MapGet("/api/spots/catalogus.zip", (string soort, int pagina, int aantal,
-            bool? posters, AfbeeldingCache cache, SpotIndex index, InstellingenOpslag opslag, Tmdb tmdb, HttpContext ctx, CancellationToken ct) =>
+            bool? posters, bool? keuze, AfbeeldingCache cache, SpotIndex index, InstellingenOpslag opslag, Tmdb tmdb, HttpContext ctx, CancellationToken ct) =>
         {
             if (soort is not ("films" or "series") || pagina is < 1 or > 100000 || aantal is < 1 or > 500)
                 return Results.BadRequest();
@@ -46,6 +50,8 @@ internal static class CatalogusRoutes
             }
 
             var afleveringen = soort == "series" ? index.CatalogusSpots(bron.Select(s => s.Serie!), ct) : null;
+            // keuze=true: per aflevering al één release, ook uit seizoenspakketten. Oudere ontvangers kiezen zelf uit alle spots.
+            var gekozen = afleveringen != null && keuze == true ? index.Keuzes(afleveringen) : afleveringen;
             var gegevens = metadata
                 ? tmdb.VoorCatalogus(bron.Select(s => (s.Id, s.Titel)), index.ImdbVoorCatalogus(bron.Select(s => s.Id), ct), ct)
                 : new Dictionary<string, FilmInfo>();
@@ -56,7 +62,7 @@ internal static class CatalogusRoutes
                 var basis = ReleaseNaam.Lees(titel);
                 var naam = info?.Titel ?? (string.IsNullOrWhiteSpace(basis.Titel) ? titel : basis.Titel);
                 rijen.Add(new(id, naam, serie, info, Nfo(serie != null, naam, info?.Jaar ?? basis.Jaar, info, datum),
-                    afleveringen?[serie!]));
+                    gekozen?[serie!]) { PosterBronnen = afleveringen?[serie!] });
             }
             return Results.File(PakIn(new(1, soort, pagina, totaal, rijen), posters == true ? cache : null, ct), "application/zip", "catalogus.zip");
         });
@@ -78,7 +84,7 @@ internal static class CatalogusRoutes
                     ct.ThrowIfCancellationRequested();
                     var rij = blok.Titels[i];
                     var beeld = cache.Lokaal(rij.MessageId) ??
-                        rij.Afleveringen?.Select(a => cache.Lokaal(a.MessageId)).FirstOrDefault(a => a != null);
+                        (rij.PosterBronnen ?? rij.Afleveringen)?.Select(a => cache.Lokaal(a.MessageId)).FirstOrDefault(a => a != null);
                     if (beeld == null) continue;
                     byte[] bytes;
                     try

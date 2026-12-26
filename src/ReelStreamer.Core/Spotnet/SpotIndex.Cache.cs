@@ -15,6 +15,21 @@ public sealed partial class SpotIndex
 
     private readonly ConcurrentDictionary<string, bool> seriesBezig = new();
 
+    private readonly Lock nummersSlot = new();
+    private (DateTime Tot, Dictionary<string, long> Nummers) serienummers;
+
+    /// <summary>Gemeten: 6 seconden rekenen, en dat voor elke pagina van de catalogus en elke geopende serie.</summary>
+    private Dictionary<string, long> OnthoudNummers(Func<Dictionary<string, long>> maak)
+    {
+        lock (nummersSlot)
+        {
+            if (serienummers.Tot > DateTime.UtcNow) return serienummers.Nummers;
+            var nummers = maak();
+            if (nummers.Count >= GroteSerielijst) serienummers = (DateTime.UtcNow + SeriesGeldig, nummers);
+            return nummers;
+        }
+    }
+
     /// <summary>Een verlopen grote lijst gaat meteen mee; de nieuwe wordt op de achtergrond gemaakt.</summary>
     private List<SerieRij> OnthoudSeries(string zoek, Func<List<SerieRij>> maak)
     {

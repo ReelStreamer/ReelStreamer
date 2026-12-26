@@ -4,7 +4,12 @@ namespace ReelStreamer.Core.Spotnet;
 public sealed record SerieRij(string Sleutel, string Titel, int Afleveringen, int Spots, string MessageId, DateTimeOffset Laatste);
 public sealed record SerieLijst(int Totaal, List<SerieRij> Series);
 /// <summary>Eén spot van een aflevering; zonder seizoen (niet uit de naam te halen) is Seizoen null.</summary>
-public sealed record AfleveringSpot(string MessageId, string Titel, int? Seizoen, int? Aflevering, string? Resolutie, long Grootte, DateTimeOffset Datum);
+public sealed record AfleveringSpot(string MessageId, string Titel, int? Seizoen, int? Aflevering, string? Resolutie, long Grootte, DateTimeOffset Datum)
+{
+    /// <summary>Bij een aflevering uit een seizoenspakket: het bestand in dat pakket.</summary>
+    [System.Text.Json.Serialization.JsonIgnore(Condition = System.Text.Json.Serialization.JsonIgnoreCondition.WhenWritingNull)]
+    public string? Bestand { get; init; }
+}
 
 public sealed partial class SpotIndex
 {
@@ -71,31 +76,25 @@ public sealed partial class SpotIndex
         return uit;
     }
 
-    /// <summary>Alle namen waaronder deze serie voorkomt, volgens het TMDB-nummer.</summary>
-    private static List<string> NamenVanSerie(Microsoft.Data.Sqlite.SqliteConnection c, string sleutel)
-    {
-        using var cmd = c.CreateCommand();
-        cmd.CommandText = Serienummers + "SELECT naam FROM nummer WHERE tv IN (SELECT tv FROM nummer WHERE naam = $k) AND naam <> $k";
-        cmd.Parameters.AddWithValue("$k", sleutel);
-        var namen = new List<string> { sleutel };
-        using var r = cmd.ExecuteReader();
-        while (r.Read()) namen.Add(r.GetString(0));
-        return namen;
-    }
-
     public List<AfleveringSpot> Afleveringen(string sleutel)
     {
         using var c = Open();
-        return LeesSpots(c, NamenVanSerie(c, sleutel), default);
+        return LeesSpots(c, NamenPerSerie(c)(sleutel), default);
     }
 
     public Dictionary<string, List<AfleveringSpot>> CatalogusSpots(IEnumerable<string> sleutels, CancellationToken ct)
     {
         using var c = Open();
-        var nummers = SerieNummersPerNaam(c);
+        var namen = NamenPerSerie(c);
+        return sleutels.ToDictionary(k => k, k => LeesSpots(c, namen(k), ct));
+    }
+
+    /// <summary>Alle namen waaronder een serie voorkomt, volgens het TMDB-nummer.</summary>
+    private Func<string, IEnumerable<string>> NamenPerSerie(Microsoft.Data.Sqlite.SqliteConnection c)
+    {
+        var nummers = OnthoudNummers(() => SerieNummersPerNaam(c));
         var namen = nummers.ToLookup(p => p.Value, p => p.Key);
-        return sleutels.ToDictionary(k => k, k => LeesSpots(c,
-            nummers.TryGetValue(k, out var nummer) ? namen[nummer] : [k], ct));
+        return k => nummers.TryGetValue(k, out var nummer) ? namen[nummer] : [k];
     }
 
     private static List<AfleveringSpot> LeesSpots(Microsoft.Data.Sqlite.SqliteConnection c,

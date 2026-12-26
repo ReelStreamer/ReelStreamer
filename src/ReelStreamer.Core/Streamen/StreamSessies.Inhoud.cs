@@ -7,9 +7,6 @@ namespace ReelStreamer.Core.Streamen;
 
 public sealed partial class StreamSessies
 {
-    /// <summary>Zoveel delen tegelijk: vlot, maar er blijven verbindingen over voor wie aan het kijken is.</summary>
-    private const int DelenTegelijk = 6;
-
     /// <summary>Wat zit er in het RAR-archief? Wachtwoorden in dezelfde volgorde als bij afspelen.</summary>
     public async Task<IReadOnlyList<RarNaam>> InhoudAsync(NzbDocument nzb, string? wachtwoord, CancellationToken ct, string? beschrijving = null,
         IEnumerable<string>? bekend = null, int max = WachtwoordKandidaten.Maximum)
@@ -17,30 +14,51 @@ public sealed partial class StreamSessies
         var delen = nzb.Bestanden.Where(b => IsRarVolume(b.Bestandsnaam)).ToList();     // al gesorteerd (NzbDocument.Sorteer)
         if (delen.Count == 0) throw new GeenVideo("Geen RAR-archief in deze NZB.");
         var kandidaten = WachtwoordKandidaten.MaakTot(max, [wachtwoord, WachtwoordUit(nzb)], WachtwoordKandidaten.UitTekst(beschrijving), bekend ?? []);
-        var (eerste, gebruikt) = await MetWachtwoordAsync(kandidaten, k => NamenVanAsync(delen[0], k, ct)).ConfigureAwait(false);
+        var (eerste, gebruikt) = await MetWachtwoordAsync(kandidaten, k => LeesDeelAsync(delen[0], k, ct)).ConfigureAwait(false);
 
         // Meerdere archieven door elkaar kan de speler niet openen; noem dan alleen wat in het eerste deel staat.
         if (delen.Count == 1 || delen.Select(d => ReeksNaam().Replace(d.Bestandsnaam, "")).Distinct(StringComparer.OrdinalIgnoreCase).Count() > 1)
-            return eerste;
+            return eerste.Namen;
 
-        // Latere bestanden (de rest van een seizoen of album) staan alleen in de volgende delen. Van elk deel is het begin
-        // genoeg: loopt een bestand door in het volgende deel, dan staat er verder niets nieuws in.
-        var namen = new IReadOnlyList<RarNaam>[delen.Count];
-        namen[0] = eerste;
+        var gelezen = new SortedDictionary<int, RarDeel> { [0] = eerste };
         try
         {
-            await Parallel.ForEachAsync(Enumerable.Range(1, delen.Count - 1), new ParallelOptions { MaxDegreeOfParallelism = DelenTegelijk, CancellationToken = ct },
-                async (i, stop) => namen[i] = await NamenVanAsync(delen[i], gebruikt, stop).ConfigureAwait(false)).ConfigureAwait(false);
+            gelezen[delen.Count - 1] = await LeesDeelAsync(delen[^1], gebruikt, ct).ConfigureAwait(false);
+            var gebieden = new Stack<(int Van, int Tot)>([(0, delen.Count - 1)]);
+            while (gebieden.TryPop(out var g))
+            {
+                // Hetzelfde bestand aan beide kanten: daartussen begint niets nieuws.
+                if (g.Tot - g.Van < 2 || (gelezen[g.Van].Loopt is { } naam && naam == gelezen[g.Tot].Vervolg)) continue;
+                var van = gelezen[g.Van];
+                var volgende = KiesDeel(van, g.Van, g.Tot);
+                var deel = await LeesDeelAsync(delen[volgende], gebruikt, ct).ConfigureAwait(false);
+                if (deel.IsMidden && deel.Loopt == van.Loopt) deel = deel with { Rest = van.Rest - (volgende - g.Van) * deel.Hier };
+                gelezen[volgende] = deel;
+                gebieden.Push((volgende, g.Tot));
+                gebieden.Push((g.Van, volgende));
+            }
         }
-        catch (Exception e) when (e is IOException or InvalidDataException or NntpFout or RarWachtwoordNodig) { return eerste; }   // onvolledig
-        return namen.SelectMany(n => n).ToList();
+        catch (Exception e) when (ArtikelNietGevonden.Is(e) || e is InvalidDataException or RarWachtwoordNodig) { }   // onvolledig: wat gelezen is klopt wel
+        return gelezen.Values.SelectMany(d => d.Namen).ToList();
     }
 
-    private async Task<IReadOnlyList<RarNaam>> NamenVanAsync(NzbBestand deel, string? wachtwoord, CancellationToken ct)
+    /// <summary>
+    /// Het deel waar het lopende bestand volgens zijn grootte eindigt, en dus het volgende begint. Zo zijn er een paar artikelen
+    /// per aflevering nodig in plaats van een paar per deel. Klopt de voorspelling niet, dan halveren.
+    /// </summary>
+    private static int KiesDeel(RarDeel begin, int van, int tot)
+    {
+        if (begin.Loopt is null) return van + 1;
+        var verwacht = begin.Rest is > 0 and var rest && begin.Vol > 0 ? van + (rest + begin.Vol - 1) / begin.Vol : 0;
+        if (verwacht == tot) verwacht--;            // net te ver door afronding
+        return verwacht > van && verwacht < tot ? (int)verwacht : van + (tot - van) / 2;
+    }
+
+    private async Task<RarDeel> LeesDeelAsync(NzbBestand deel, string? wachtwoord, CancellationToken ct)
     {
         // Niet vooruitlezen: er wordt alleen naar de koppen gekeken.
         await using var volume = await NzbStream.OpenAsync(deel, bron(), vooruit: 0, ct: ct).ConfigureAwait(false);
-        return await RarArchief.NamenAsync(volume, wachtwoord, ct).ConfigureAwait(false);
+        return await RarArchief.DeelAsync(volume, wachtwoord, ct).ConfigureAwait(false);
     }
 
     /// <summary>Eerst zonder wachtwoord; zijn de headers versleuteld, dan de kandidaten.</summary>

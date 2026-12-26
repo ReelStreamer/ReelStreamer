@@ -10,7 +10,7 @@ public sealed record RarItem(string Naam, long Grootte, bool Opgeslagen, bool Ve
 }
 public readonly record struct RarStuk(int Volume, long Positie, long Lengte);
 
-public static class RarArchief
+public static partial class RarArchief
 {
     private const string HeadersMelding = "Dit RAR-archief heeft versleutelde headers en vereist een wachtwoord.";
 
@@ -128,60 +128,6 @@ public static class RarArchief
         if (bestand is not null)
             throw new InvalidDataException("Het laatste deel van een RAR-bestand ontbreekt.");
         return new RarInhoud(items.AsReadOnly());
-    }
-
-    /// <summary>
-    /// Alleen de bestandsnamen uit het eerste volume: leest niet door in de volgende delen, dus er hoeven maar een paar
-    /// artikelen opgehaald te worden. Stopt bij het eerste bestand dat in een volgend volume doorloopt.
-    /// </summary>
-    public static async Task<IReadOnlyList<RarNaam>> NamenAsync(Stream volume, string? wachtwoord, CancellationToken ct = default)
-    {
-        const int maximum = 500;
-        var namen = new List<RarNaam>();
-        var slot = RarStream.SlotVoor(volume);
-        await slot.WaitAsync(ct).ConfigureAwait(false);
-        try
-        {
-            volume.Seek(0, SeekOrigin.Begin);
-            var versie = await RarHeaders.LeesVersieAsync(volume, ct).ConfigureAwait(false);
-            byte[]? headerSleutel = null;
-            var rar4Versleuteld = false;
-            while (namen.Count < maximum && volume.Position < volume.Length)
-            {
-                var blok = rar4Versleuteld
-                    ? await RarHeaders.LeesVersleuteldRar4Async(volume, wachtwoord!, ct).ConfigureAwait(false)
-                    : await RarHeaders.LeesBlokAsync(volume, versie, headerSleutel, ct).ConfigureAwait(false);
-                if (blok.Soort == RarBlokSoort.Einde) break;
-                if (blok.HeadersVersleuteld)
-                {
-                    if (string.IsNullOrEmpty(wachtwoord)) throw new RarWachtwoordNodig(HeadersMelding);
-                    rar4Versleuteld = true;
-                }
-                if (blok.Soort == RarBlokSoort.Versleuteling)
-                {
-                    if (headerSleutel is not null) throw new InvalidDataException("Onverwachte versleutelingsheader in het RAR-volume.");
-                    if (string.IsNullOrEmpty(wachtwoord))
-                        throw new RarWachtwoordNodig("Dit RAR-archief heeft versleutelde headers en vereist een wachtwoord.");
-                    headerSleutel = RarSleutel.Afleiden(wachtwoord, blok.Crypto!);
-                    continue;
-                }
-                if (blok.Soort == RarBlokSoort.Bestand && !blok.SplitVoor && blok.Naam is { Length: > 0 } naam)
-                    namen.Add(new RarNaam(naam, blok.Grootte, blok.Versleuteld));
-                if (blok.Soort == RarBlokSoort.Bestand && blok.SplitNa) break;
-                if (blok.DataLengte > 0)
-                {
-                    if (blok.DataLengte > volume.Length - volume.Position) break;
-                    volume.Seek(blok.DataLengte, SeekOrigin.Current);
-                }
-            }
-        }
-        catch (EndOfStreamException fout) when (namen.Count == 0)
-        {
-            throw new InvalidDataException("Het eerste RAR-volume is afgekapt.", fout);
-        }
-        catch (EndOfStreamException) { }
-        finally { slot.Release(); }
-        return namen;
     }
 
     private sealed class BestandInOpbouw(RarBlok eerste)

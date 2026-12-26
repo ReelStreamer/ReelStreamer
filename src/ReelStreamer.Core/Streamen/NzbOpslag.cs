@@ -12,14 +12,20 @@ public sealed class NzbOpslag(string map)
     /// <summary>Controleert (parseert) en bewaart. Gooit <see cref="NzbFout"/> bij ongeldige inhoud.</summary>
     public (string Id, NzbDocument Nzb) Bewaar(byte[] inhoud)
     {
-        if (inhoud.Length > MaxGrootte) throw new NzbFout($"NZB is groter dan {MaxGrootte / 1024 / 1024} MB.");
-        var nzb = NzbParser.Lees(new MemoryStream(inhoud, writable: false)).Sorteer();
-        if (nzb.Bestanden.Count == 0) throw new NzbFout("De NZB bevat geen bestanden.");
-        var id = Convert.ToHexStringLower(SHA256.HashData(inhoud))[..16];
+        var (id, nzb) = Ontleed(inhoud);
         Directory.CreateDirectory(Map);
         var pad = Pad(id);
         if (!File.Exists(pad)) { File.WriteAllBytes(pad + ".nieuw", inhoud); File.Move(pad + ".nieuw", pad, overwrite: true); }
         return (id, nzb);
+    }
+
+    /// <summary>Alleen controleren en lezen, zonder te bewaren.</summary>
+    public static (string Id, NzbDocument Nzb) Ontleed(byte[] inhoud)
+    {
+        if (inhoud.Length > MaxGrootte) throw new NzbFout($"NZB is groter dan {MaxGrootte / 1024 / 1024} MB.");
+        var nzb = NzbParser.Lees(new MemoryStream(inhoud, writable: false)).Sorteer();
+        if (nzb.Bestanden.Count == 0) throw new NzbFout("De NZB bevat geen bestanden.");
+        return (Convert.ToHexStringLower(SHA256.HashData(inhoud))[..16], nzb);
     }
 
     public NzbDocument? Lees(string id)

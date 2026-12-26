@@ -33,7 +33,11 @@ public class NntpFout(int code, string bericht) : Exception(bericht)
 
 /// <summary>430: het artikel bestaat niet (meer) op de server.</summary>
 public sealed class ArtikelNietGevonden(string messageId)
-    : NntpFout(430, $"Artikel niet gevonden: <{messageId}>");
+    : NntpFout(430, $"Artikel niet gevonden: <{messageId}>")
+{
+    /// <summary>Is dit een ontbrekend artikel, ook als een stream er een leesfout van maakte?</summary>
+    public static bool Is(Exception e) => e is ArtikelNietGevonden || e.InnerException is ArtikelNietGevonden;
+}
 
 public sealed record NntpInstellingen(
     string Host,

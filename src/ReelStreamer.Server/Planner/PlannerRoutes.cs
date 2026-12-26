@@ -15,6 +15,7 @@ internal static class PlannerRoutes
         services.AddSingleton<IAchtergrondTaak, FilmTaak>();
         services.AddSingleton<IAchtergrondTaak, SpelTaak>();
         services.AddSingleton<IAchtergrondTaak, MuziekTaak>();
+        services.AddSingleton<IAchtergrondTaak, PakketTaak>();
         services.AddSingleton<IAchtergrondTaak, ControleTaak>();
         services.AddSingleton<IAchtergrondTaak, OpruimTaak>();
         services.AddSingleton<IAchtergrondTaak, RetentieTaak>();

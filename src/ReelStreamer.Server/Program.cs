@@ -113,6 +113,8 @@ builder.Services.AddSingleton(sp => new SpotSync(sp.GetRequiredService<SpotIndex
 builder.Services.AddSingleton(sp => new SpotVoorlader(sp.GetRequiredService<SpotIndex>(), sp.GetRequiredService<AfbeeldingCache>(),
     () => sp.GetRequiredService<Verbindingen>().Overzicht, () => sp.GetRequiredService<Verbindingen>().Sync));
 
+builder.Services.AddSingleton(sp => new PakketLezer(sp.GetRequiredService<SpotIndex>(), sp.GetRequiredService<SpotVoorlader>(), sp.GetRequiredService<StreamSessies>(),
+    sp.GetRequiredService<BekendeWachtwoorden>(), () => sp.GetRequiredService<Verbindingen>().Sync));
 builder.Services.AddSingleton(sp => new ReelStreamer.Core.Metadata.Tmdb(data, () => sp.GetRequiredService<InstellingenOpslag>().LeesGeheimen().TmdbSleutel,
     () => sp.GetRequiredService<InstellingenOpslag>().LeesInstellingen().MetadataOfStandaard.Taal));
 builder.Services.AddSingleton(sp => new MdbListRatings(data, () => sp.GetRequiredService<InstellingenOpslag>().LeesGeheimen().CijferSleutel));
