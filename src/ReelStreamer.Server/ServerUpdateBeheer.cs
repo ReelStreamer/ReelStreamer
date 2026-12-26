@@ -32,22 +32,12 @@ public sealed class ServerUpdateBeheer(string dataMap, Version huidigeVersie)
             using var response = await Http.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
             response.EnsureSuccessStatusCode();
             using var json = await JsonDocument.ParseAsync(await response.Content.ReadAsStreamAsync(ct).ConfigureAwait(false), cancellationToken: ct).ConfigureAwait(false);
-            var nieuwste = json.RootElement.EnumerateArray()
-                .Select(LeesRelease)
-                .Where(r => r is not null)
-                .Cast<Release>()
-                .Where(r => r.Versie > huidigeVersie)
-                .OrderByDescending(r => r.Versie)
-                .FirstOrDefault();
-            if (nieuwste is null)
+            if (Nieuwste(json.RootElement.EnumerateArray().Select(LeesRelease).OfType<Release>(), huidigeVersie, AssetNaam) is not var (nieuwste, asset))
             {
                 beschikbaar = null;
                 return Publiceer(new(huidigeVersie.ToString(), huidigeVersie.ToString(), null, null, null, null, "actueel", "ReelStreamer is actueel.", DateTimeOffset.UtcNow));
             }
 
-            var assetNaam = AssetNaam(nieuwste.Versie, nieuwste.Tag);
-            var asset = nieuwste.Assets.FirstOrDefault(a => a.Naam == assetNaam)
-                ?? throw new InvalidDataException($"De release {nieuwste.Tag} bevat geen ondersteund updatebestand ({assetNaam}).");
             if (!asset.Digest.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) || asset.Digest.Length != 71
                 || !asset.Digest[7..].All(Uri.IsHexDigit))
                 throw new InvalidDataException("GitHub leverde geen geldige SHA-256-digest voor het updatebestand.");
@@ -113,6 +103,15 @@ public sealed class ServerUpdateBeheer(string dataMap, Version huidigeVersie)
         request.Headers.Accept.Add(new MediaTypeWithQualityHeaderValue("application/vnd.github+json"));
         return request;
     }
+
+    /// <summary>De nieuwste release met een pakket voor dit systeem. Windows wordt niet bij elke release gebouwd.</summary>
+    internal static (Release Release, ReleaseBestand Bestand)? Nieuwste(IEnumerable<Release> releases, Version huidig, Func<Version, string, string> naam) => releases
+        .Where(r => r.Versie > huidig)
+        .OrderByDescending(r => r.Versie)
+        .Select(r => (Release: r, Bestand: r.Assets.FirstOrDefault(a => a.Naam == naam(r.Versie, r.Tag))))
+        .Where(r => r.Bestand is not null)
+        .Select(r => ((Release, ReleaseBestand)?)(r.Release, r.Bestand!))
+        .FirstOrDefault();
 
     private string AssetNaam(Version versie, string tag)
     {

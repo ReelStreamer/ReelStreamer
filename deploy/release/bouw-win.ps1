@@ -1,18 +1,19 @@
-# De Windows-pakketten (exe, zip, msi). Wordt door release.ps1 naast de Linux-builds gestart.
-param([string]$Werk, [string]$Uit, [string]$Versie)
+# De Windows-pakketten (exe, zip, msi). Alleen met release.ps1 -Windows, na de plugins (die staan dan al in $Uit).
+param([string]$Werk, [string]$Uit, [string]$Versie, [string]$Webroot)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 . (Join-Path $PSScriptRoot 'gedeeld.ps1')
+. (Join-Path $PSScriptRoot 'werkmap.ps1')
 Set-Location $Werk
+Clear-Uitvoer $Werk @('uit', 'tray-out', 'single-exe-bundle', 'single-exe-bundle.zip', 'single-exe-out', 'rooktest-uitgepakt')
 $app = Join-Path $werk 'uit'
-dotnet publish src/ReelStreamer.Server -c Release -r win-x64 -o $app "-p:Version=$Versie" -maxcpucount
-$webroot = Join-Path $app 'wwwroot'
-Copy-Inhoud (Join-Path $Werk 'web/dist') $webroot
+dotnet publish src/ReelStreamer.Server -c Release -r win-x64 -o $app "-p:ServerVersie=$Versie" -maxcpucount
+Copy-Inhoud $Webroot (Join-Path $app 'wwwroot')
 $tray = Join-Path $werk 'tray-out'
 dotnet publish src/ReelStreamer.Desktop -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -o $tray -maxcpucount
 $bundel = Join-Path $werk 'single-exe-bundle'
-dotnet publish src/ReelStreamer.Server -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o $bundel "-p:Version=$Versie" -maxcpucount
-Copy-Inhoud (Join-Path $webroot '') (Join-Path $bundel 'wwwroot')
+dotnet publish src/ReelStreamer.Server -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o $bundel "-p:ServerVersie=$Versie" -maxcpucount
+Copy-Inhoud $Webroot (Join-Path $bundel 'wwwroot')
 $bundelZip = Join-Path $werk 'single-exe-bundle.zip'
 Compress-Archive -Path (Join-Path $bundel '*') -DestinationPath $bundelZip
 $los = Join-Path $werk 'single-exe-out'
@@ -27,14 +28,8 @@ Copy-Item README.md, THIRD-PARTY.md $app
 Copy-Item deploy/windows/LEESMIJ.txt $app
 Copy-Item deploy/windows/reelstreamer-update.ps1 $app
 Copy-Item deploy/windows/LEESMIJ.txt $uit
-Copy-Item deploy/lxc/ReelStreamer-lxc.sh $uit
 $plugins = Join-Path $uit 'plugins'
-& ./plugins.ps1 -Uit $plugins -Versie $Versie
-Copy-Item (Join-Path $plugins 'plugins-catalogus.json') $uit
 Copy-Inhoud $plugins (Join-Path $app 'plugins')
-# Een GitHub-release kent geen mappen: alle plugins samen in een zip met de map plugins erin. De catalogus blijft
-# ook los staan, want de installatiewizard leest die van de release.
-Compress-Archive -Path $plugins -DestinationPath (Join-Path $uit "plugins-$Versie.zip")
 Get-ChildItem -LiteralPath (Join-Path $app 'plugins') -Filter *.zip -File | ForEach-Object {
     $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower()
     "$hash  plugins/$($_.Name)"

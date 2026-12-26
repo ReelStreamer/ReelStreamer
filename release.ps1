@@ -3,14 +3,16 @@ Release vanaf de eigen PC: vorige versie op GitHub opzoeken, changelog maken, bo
 
   pwsh release.ps1                    alleen bouwen in dist/release/<versie>; er gaat niets naar GitHub
   pwsh release.ps1 -Publiceer         ook main pushen en een pre-release met alle bestanden maken
+  pwsh release.ps1 -Windows           ook de Windows-pakketten (exe, zip, msi); standaard alleen Linux en de plugins
   pwsh release.ps1 -Versie 2026.12.08.5   zelf een versienummer kiezen
 
 Versienummer: jjjj.mm.dd; een tweede of latere release op dezelfde dag krijgt .2, .3, enzovoort.
 
-Gebouwd wordt de laatste commit, in een schone tijdelijke map: niet-gecommitte bestanden gaan niet mee.
+Gebouwd wordt de laatste commit, in vaste werkmappen (deploy/release/werkmap.ps1): niet-gecommitte bestanden gaan niet
+mee, en wat sinds de vorige keer niet veranderd is, wordt hergebruikt. De controles doet pushcheck.ps1, één keer per commit.
 De tag heet pc-v<versie>, zodat de workflow op GitHub (tags v*) niet ook start.
 #>
-param([string]$Versie, [switch]$Publiceer)
+param([string]$Versie, [switch]$Publiceer, [switch]$Windows)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Set-Location $PSScriptRoot
@@ -62,43 +64,43 @@ Write-Host "Versie $Versie (vorige: $(if ($vorige) { $vorige } else { 'geen' }))
 if ($vorige) { git fetch --quiet origin "refs/tags/${vorige}:refs/tags/${vorige}" }
 
 . (Join-Path $PSScriptRoot 'deploy/release/naast.ps1')
-$extra = @()
-$werk = Join-Path ([IO.Path]::GetTempPath()) "nzbs-release-$([guid]::NewGuid().ToString('N'))"
-git worktree add --quiet --detach $werk $commit
+. (Join-Path $PSScriptRoot 'deploy/release/werkmap.ps1')
+
+# 2. Alle controles (webclient, tests, AOT-bouw). Bij push-release.ps1 is dat bij het pushen al gebeurd voor deze commit.
+& (Join-Path $PSScriptRoot 'pushcheck.ps1') -Commit $commit
+$slot = Open-BouwSlot
 try {
+    if ((Get-Content -LiteralPath $BouwStempel -Raw).Trim() -ne $commit) { throw 'Ondertussen is een andere commit gecontroleerd; begin opnieuw.' }
     New-Item -ItemType Directory -Force $uit | Out-Null
     # Alles wat in beeld komt ook in een logbestand; dat blijft op deze PC (er kunnen mapnamen in staan).
     Start-Transcript (Join-Path $uit 'bouwlog.txt') | Out-Null
 
-    # 2. Changelog
+    # 3. Changelog
     $bereik = if ($vorige) { "$vorige..$commit" } else { $commit }
     $regels = @(git log $bereik --no-merges --pretty='- %s' | Where-Object { $_ -notmatch '^- (Opdracht|Nachtlijst|Takenlijst|Werk verslag|Open punten|Lijst met)' })
     $changelog = Join-Path $uit 'CHANGELOG.md'
     @("# ReelStreamer $Versie", '', "Datum: $(Get-Date -Format 'yyyy-MM-dd')", '', '## Wijzigingen', '') + $regels |
         Set-Content $changelog
 
-    # 3. Bouwen: eerst alle controles, dan de pakketten. Wat los van elkaar kan, gaat tegelijk.
+    # 4. Bouwen. Wat los van elkaar kan, gaat tegelijk en heeft een eigen werkmap.
     $scripts = Join-Path $PSScriptRoot 'deploy/release'
-    Start-Naast @(
-        @{ naam = 'webclient'; opdracht = @('-File', (Join-Path $scripts 'controle-web.ps1'), '-Werk', $werk) }
-        @{ naam = 'tests'; opdracht = @('-Command', "Set-Location '$werk'; dotnet test -c Release --nologo -maxcpucount; exit `$LASTEXITCODE") }
-    )
-    $webroot = Join-Path $werk 'web/dist'
-    $builds = @(@{ naam = 'windows'; opdracht = @('-File', (Join-Path $scripts 'bouw-win.ps1'), '-Werk', $werk, '-Uit', $uit, '-Versie', $Versie) })
+    $voorraad = Join-Path $BouwBasis 'plugins-voorraad'
+    $webroot = Join-Path $BouwBasis 'controle/web/dist'
+    $builds = @(@{ naam = 'plugins'; opdracht = @('-File', (Join-Path $scripts 'bouw-plugins.ps1'), '-Werk', (Get-Werkmap 'plugins' $commit), '-Uit', $uit, '-Versie', $Versie, '-Voorraad', $voorraad) })
     foreach ($rid in @('linux-x64', 'linux-arm64')) {
-        $eigen = "$werk-$rid"
-        git worktree add --quiet --detach $eigen $commit
-        $extra += $eigen
-        $builds += @{ naam = $rid; opdracht = @('-File', (Join-Path $scripts 'bouw-linux.ps1'), '-Werk', $eigen, '-Uit', $uit, '-Versie', $Versie, '-Rid', $rid, '-Webroot', $webroot) }
+        $builds += @{ naam = $rid; opdracht = @('-File', (Join-Path $scripts 'bouw-linux.ps1'), '-Werk', (Get-Werkmap $rid $commit), '-Uit', $uit, '-Versie', $Versie, '-Rid', $rid, '-Webroot', $webroot, '-Voorraad', $voorraad) }
     }
     Start-Naast $builds
+    if ($Windows) {
+        Start-Naast @(@{ naam = 'windows'; opdracht = @('-File', (Join-Path $scripts 'bouw-win.ps1'), '-Werk', (Get-Werkmap 'windows' $commit), '-Uit', $uit, '-Versie', $Versie, '-Webroot', $webroot) })
+    }
 
     Get-ChildItem -LiteralPath $uit -Recurse -File | Where-Object { $_.Extension -in '.zip', '.gz', '.exe', '.msi', '.sh' } | Sort-Object FullName |
         ForEach-Object { "$((Get-FileHash $_.FullName -Algorithm SHA256).Hash.ToLower())  $([IO.Path]::GetRelativePath($uit, $_.FullName).Replace('\', '/'))" } |
         Set-Content (Join-Path $uit 'SHA256SUMS')
     Write-Host "Gebouwd: $uit" -ForegroundColor Green
 
-    # 4. Pushen en uploaden
+    # 5. Pushen en uploaden
     if (-not $Publiceer) {
         Write-Host 'Niets naar GitHub gestuurd. Gebruik -Publiceer om te pushen en te uploaden.'
         return
@@ -124,8 +126,5 @@ try {
 finally {
     try { Stop-Transcript | Out-Null } catch { }
     Set-Location $PSScriptRoot
-    foreach ($map in @($werk) + $extra) {
-        try { git worktree remove --force $map }
-        catch { Write-Warning "De tijdelijke werkmap kon niet worden opgeruimd: $map. $($_.Exception.Message)" }
-    }
+    $slot.Dispose()
 }

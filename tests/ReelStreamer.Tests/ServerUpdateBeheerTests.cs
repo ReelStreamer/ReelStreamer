@@ -41,6 +41,20 @@ public sealed class ServerUpdateBeheerTests
         Assert.That(ServerUpdateBeheer.LinuxAssetNaam(tag, Version.Parse(versieTekst), architectuur), Is.EqualTo(verwacht));
     }
 
+    [Test]
+    public void Nieuwste_SlaatEenReleaseZonderPakketVoorDitSysteemOver()
+    {
+        static ServerUpdateBeheer.Release Maak(string v, params string[] namen) =>
+            new("pc-v" + v, Version.Parse(v), "", [.. namen.Select(n => new ServerUpdateBeheer.ReleaseBestand(n, "", "", 1))]);
+        ServerUpdateBeheer.Release[] releases = [Maak("2026.12.26.5", "a.msi", "a.tar.gz"), Maak("2026.12.26.6", "b.msi", "b.tar.gz"), Maak("2026.12.26.7", "c.tar.gz")];
+        string? Kies(string huidig, string soort) => ServerUpdateBeheer.Nieuwste(releases, Version.Parse(huidig),
+            (v, _) => $"{(char)('a' + v.Revision - 5)}.{soort}")?.Bestand.Naam;
+
+        Assert.That(Kies("2026.12.26.5", "tar.gz"), Is.EqualTo("c.tar.gz"));
+        Assert.That(Kies("2026.12.26.5", "msi"), Is.EqualTo("b.msi"));
+        Assert.That(Kies("2026.12.26.6", "msi"), Is.Null, "geen fout: er is voor dit systeem niets nieuwers");
+    }
+
     [TestCase(null)]
     [TestCase("")]
     [TestCase("release-2026.12.16.1")]

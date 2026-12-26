@@ -136,7 +136,7 @@ Op Windows met .NET 10, Node.js, PowerShell 7 en de C++-bouwtools:
 pwsh .\release.ps1
 ```
 
-Dit bouwt lokaal naar `dist/release/<versie>`. `pwsh .\release.ps1 -Publiceer` bouwt hetzelfde pakket en vraagt daarna bevestiging om `main` te pushen en een GitHub pre-release met de pakketten te maken.
+Dit bouwt de Linux-pakketten en de plugins lokaal naar `dist/release/<versie>`; met `-Windows` ook de exe, zip en msi. Wat niet veranderd is, wordt hergebruikt uit `%LOCALAPPDATA%\ReelStreamer-bouw`. `pwsh .\release.ps1 -Publiceer` bouwt hetzelfde pakket en vraagt daarna bevestiging om `main` te pushen en een GitHub pre-release met de pakketten te maken.
 
 Zie [`AGENTS.md`](AGENTS.md) voor de projectstructuur, bouw- en teststappen en codeerstijl.
 

@@ -1,15 +1,26 @@
 # Maakt installatie-ZIP's van de plugins in src/Plugins, om bij Plugins -> "Plugin installeren" te kiezen.
 #   pwsh plugins.ps1                  alle plugins (behalve het voorbeeld), voor deze PC (.NET 10 nodig)
+#   pwsh plugins.ps1 -Voorraad <map>       bewaart de ZIP's daar en hergebruikt ze zolang er niets aan de plugin verandert
 #   pwsh plugins.ps1 -Aot -Rid linux-x64   los draaiende AOT-versie (C++-buildtools of Linux nodig)
-param([string]$Rid, [switch]$Aot, [string]$Uit = (Join-Path $PSScriptRoot 'dist/plugins'), [string]$Versie)
+param([string]$Rid, [switch]$Aot, [string]$Uit = (Join-Path $PSScriptRoot 'dist/plugins'), [string]$Versie, [string]$Voorraad)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 if ($Versie -and $Versie -notmatch '^[0-9]+([.][0-9]+){2,3}$') { throw "Ongeldig releasenummer: $Versie" }
 if (-not $Rid) { $Rid = if ($IsWindows) { 'win-x64' } elseif ((uname -m) -eq 'aarch64') { 'linux-arm64' } else { 'linux-x64' } }
 New-Item -ItemType Directory -Force $Uit | Out-Null
+. (Join-Path $PSScriptRoot 'deploy/release/voorraad.ps1')
 $catalogusPlugins = [Collections.Generic.List[object]]::new()
 foreach ($map in Get-ChildItem (Join-Path $PSScriptRoot 'src/Plugins') -Directory | Where-Object Name -ne 'Voorbeeld') {
     $manifest = Get-Content (Join-Path $map.FullName 'plugin.json') -Raw | ConvertFrom-Json
+    $soort = "$(if ($PSBoundParameters.ContainsKey('Rid')) { $Rid } else { 'overal' })$(if ($Aot) { '-aot' })"
+    $bewaard = if ($Voorraad) { Join-Path $Voorraad "$($manifest.id)-$soort-$(Get-Bronafdruk $map.FullName)" }
+    if ($bewaard -and ($oud = Get-ChildItem -Path $bewaard -Filter *.zip -File -ErrorAction SilentlyContinue | Select-Object -First 1)) {
+        Copy-Item -LiteralPath $oud.FullName $Uit -Force
+        $manifest.versie = Get-PluginVersie $oud.FullName
+        $catalogusPlugins.Add((Get-CatalogusRegel $manifest (Join-Path $Uit $oud.Name)))
+        Write-Host "Ongewijzigd: $($oud.Name)"
+        continue
+    }
     $tmp = Join-Path ([IO.Path]::GetTempPath()) "nzbs-plugin-$($manifest.id)-$([guid]::NewGuid().ToString('N'))"
     # WinFsp (PlexStreamer) kan niet met AOT: die plugin wordt dan een gewone zelfstandige versie.
     $geenAot = [bool](Get-ChildItem $map.FullName -Filter *.csproj | Select-String -Pattern 'winfsp' -Quiet)
@@ -35,15 +46,8 @@ foreach ($map in Get-ChildItem (Join-Path $PSScriptRoot 'src/Plugins') -Director
     if (Test-Path $zip) { Remove-Item $zip }
     Compress-Archive -Path (Join-Path $tmp '*') -DestinationPath $zip
     Remove-Item $tmp -Recurse -Force
-    $catalogusPlugins.Add([pscustomobject]@{
-        id = $manifest.id
-        naam = $manifest.naam
-        omschrijving = $manifest.omschrijving
-        versie = $manifest.versie
-        bestand = [IO.Path]::GetFileName($zip)
-        bytes = (Get-Item -LiteralPath $zip).Length
-        sha256 = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
-    })
+    if ($bewaard) { Save-Voorraad $Voorraad "$($manifest.id)-$soort-" $bewaard $zip }
+    $catalogusPlugins.Add((Get-CatalogusRegel $manifest $zip))
     Write-Host "Gemaakt: $zip"
 }
 $catalogus = [ordered]@{ schemaVersie = 1; sleutelId = $null; handtekening = $null; plugins = @($catalogusPlugins) }

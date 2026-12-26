@@ -1,4 +1,5 @@
-# Push de lokale main en start daarna de releasebuild op deze pc.
+# Push de lokale main en start daarna de releasebuild op deze pc. Met -Windows ook de Windows-pakketten.
+param([switch]$Windows)
 $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 
@@ -53,7 +54,7 @@ try {
 
     git push origin HEAD:refs/heads/main
     if ($LASTEXITCODE -ne 0) { throw 'Push naar GitHub-main is mislukt.' }
-    & (Join-Path $PSScriptRoot 'release.ps1') -Publiceer
+    & (Join-Path $PSScriptRoot 'release.ps1') -Publiceer -Windows:$Windows
 }
 finally {
     Pop-Location
