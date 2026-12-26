@@ -53,7 +53,7 @@ De eerste keer vul je in de webclient bij **Instellingen → NewsServer** de geg
 
 ## Plugins
 
-Beheerderaccounts kunnen plugins installeren via **Plugins → Plugin installeren**. De losse `plugin-*.zip`-bestanden staan bij de GitHub-release.
+Beheerderaccounts kunnen plugins installeren via **Plugins → Plugin installeren**. Alle plugins staan samen in `plugins-<versie>.zip` bij de GitHub-release: pak die uit en kies in de map `plugins` de zip van de plugin.
 
 | Plugin | Functie |
 |---|---|

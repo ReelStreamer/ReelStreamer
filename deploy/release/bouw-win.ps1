@@ -32,9 +32,9 @@ $plugins = Join-Path $uit 'plugins'
 & ./plugins.ps1 -Uit $plugins -Versie $Versie
 Copy-Item (Join-Path $plugins 'plugins-catalogus.json') $uit
 Copy-Inhoud $plugins (Join-Path $app 'plugins')
-Get-ChildItem -LiteralPath $plugins -Filter *.zip -File | ForEach-Object {
-    Copy-Item -LiteralPath $_.FullName -Destination (Join-Path $uit $_.Name)
-}
+# Een GitHub-release kent geen mappen: alle plugins samen in een zip met de map plugins erin. De catalogus blijft
+# ook los staan, want de installatiewizard leest die van de release.
+Compress-Archive -Path $plugins -DestinationPath (Join-Path $uit "plugins-$Versie.zip")
 Get-ChildItem -LiteralPath (Join-Path $app 'plugins') -Filter *.zip -File | ForEach-Object {
     $hash = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLower()
     "$hash  plugins/$($_.Name)"

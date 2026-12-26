@@ -42,6 +42,23 @@ afterEach(() => {
 })
 
 describe('InstallatieWizard', () => {
+  it('verwijst plugins naar de gezamenlijke zip als de release geen losse zips heeft', async () => {
+    const release = 'https://voorbeeld.test/'
+    const { gebruiker } = openWizard(0, {
+      'GET /api/health': () => Response.json({ versie: '2026.12.27' }),
+      'GET https://api.github.com/repos/ReelStreamer/ReelStreamer/releases?per_page=20': () => Response.json([{
+        tag_name: 'pc-v2026.12.27',
+        assets: ['plugins-catalogus.json', 'plugins-2026.12.27.zip', 'reelstreamer-2026.12.27-win-x64.zip']
+          .map(name => ({ name, size: 1048576, browser_download_url: release + name })),
+      }]),
+      [`GET ${release}plugins-catalogus.json`]: () => Response.json({ schemaVersie: 1, plugins: [
+        { id: 'muziek', naam: 'Muziek', versie: '2026.12.27', bestand: 'plugin-muziek-2026.12.27.zip', sha256: 'abc' },
+      ] }),
+    })
+    await gebruiker.click(screen.getByRole('button', { name: 'Instellingen importeren' }))
+    expect(await screen.findByRole('link', { name: 'Muziek 2026.12.27' })).toHaveAttribute('href', `${release}plugins-2026.12.27.zip`)
+  })
+
   it('voltooit de lokale installatie en wist de hervatstatus', async () => {
     const { gebruiker, cache } = openWizard(0, {
       'PUT /api/instellingen/achtergrond': leegAntwoord,
