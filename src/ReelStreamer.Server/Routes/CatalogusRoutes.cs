@@ -62,7 +62,7 @@ internal static class CatalogusRoutes
                 var info = serie is null && FilmVersie.IsVerzameling(titel) ? null : gegevens.GetValueOrDefault(id);
                 var basis = ReleaseNaam.Lees(titel);
                 var naam = info?.Titel ?? (string.IsNullOrWhiteSpace(basis.Titel) ? titel : basis.Titel);
-                var spot = serie is null ? index.GewoneVersie(id, titel, subcats, info?.TmdbId) : id;
+                var spot = serie is null ? index.BesteVersie(id, titel, subcats, info?.TmdbId) : id;
                 rijen.Add(new(spot, naam, serie, info, Nfo(serie != null, naam, info?.Jaar ?? basis.Jaar, info, datum),
                     gekozen?[serie!]) { PosterBronnen = afleveringen?[serie!] ?? (spot == id ? null : [new(id, titel, null, null, null, 0, datum)]) });
             }

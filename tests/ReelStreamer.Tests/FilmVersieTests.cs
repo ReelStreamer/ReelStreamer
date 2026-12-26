@@ -40,11 +40,11 @@ public class FilmVersieTests
                 Spot("fout@s", "Too Late 2021 1080p", 5), Spot("dvd@s", "Never Too Late (2020) Retail DVD9", 6)], []);
             foreach (var id in new[] { "alles@s", "nieuw@s", "oud@s" }) await index.ZetFilmAsync(new(id, "film", 1370));
 
-            Assert.That(index.GewoneVersie("3d@s", "RAMBO III 3D blu-ray- JFC (no subs)", "|a9|z0|", 1370), Is.EqualTo("nieuw@s"));
-            Assert.That(index.GewoneVersie("oud@s", "Rambo III 1988 720p", "|a9|z0|", 1370), Is.EqualTo("oud@s"), "een gewone versie blijft");
-            Assert.That(index.GewoneVersie("alleen@s", "Solo 2001 COMPLETE BLURAY", "|a9|z0|", null), Is.EqualTo("alleen@s"), "zonder andere versie blijft de film staan");
+            Assert.That(index.BesteVersie("3d@s", "RAMBO III 3D blu-ray- JFC (no subs)", "|a9|z0|", 1370), Is.EqualTo("nieuw@s"));
+            Assert.That(index.BesteVersie("oud@s", "Rambo III 1988 720p", "|a9|z0|", 1370), Is.EqualTo("oud@s"), "een gewone versie blijft");
+            Assert.That(index.BesteVersie("alleen@s", "Solo 2001 COMPLETE BLURAY", "|a9|z0|", null), Is.EqualTo("alleen@s"), "zonder andere versie blijft de film staan");
             await index.ZetFilmAsync(new("fout@s", "film", 77));
-            Assert.That(index.GewoneVersie("dvd@s", "Never Too Late (2020) Retail DVD9", "|a10|z0|", 77), Is.EqualTo("dvd@s"), "een ander jaar is een andere film");
+            Assert.That(index.BesteVersie("dvd@s", "Never Too Late (2020) Retail DVD9", "|a10|z0|", 77), Is.EqualTo("dvd@s"), "een ander jaar is een andere film");
             Assert.That(index.Versies("oud@s").Select(v => v.MessageId), Is.EqualTo(new[] { "nieuw@s" }), "een verzamelpakket is geen andere versie");
         }
         Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
