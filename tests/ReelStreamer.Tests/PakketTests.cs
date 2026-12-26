@@ -102,6 +102,16 @@ public sealed class PakketTests
         var lezer = Lezer(index, bron);
         await lezer.LeesAsync(index.PakkettenTeLezen(), default);
         Assert.That(index.PakkettenTeLezen().Select(p => p.MessageId), Is.EqualTo(new[] { "goed@s" }));
+
+        // Een beschadigd pakket houdt de rest niet op en is daarna niet meteen weer aan de beurt.
+        await index.BewaarAsync("free.pt", 12, [Kop("stuk@s", "Kapotshow S01 1080p", 0), Kop("na@s", "Nashow S01 1080p", 1)], []);
+        await ZetNzbAsync(index, bron, "stuk@s", "serie.part1.rar", "serie.part2.rar");
+        bron.Artikelen["stuk@s0"] = "=ybegin line=128 size=5 name=x\r\nstuk"u8.ToArray();
+        await ZetNzbAsync(index, bron, "na@s", "Nashow.S01E01.mkv");
+        await lezer.LeesAsync(index.PakkettenTeLezen().Where(p => p.MessageId != "goed@s"), default);
+        Assert.That(index.PakkettenTeLezen().Select(p => p.MessageId), Is.EqualTo(new[] { "goed@s" }));
+        Assert.That(index.Keuze(index.Afleveringen("nashow")), Has.Count.EqualTo(1));
+
         bron.Kapot = true;
         Assert.ThrowsAsync<NntpFout>(() => lezer.LeesAsync(index.PakkettenTeLezen(), default));
         Assert.That(index.Keuze(index.Afleveringen("testshow")), Is.Empty);

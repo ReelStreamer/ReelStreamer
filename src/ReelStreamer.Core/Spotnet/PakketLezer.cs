@@ -26,16 +26,18 @@ public sealed class PakketLezer(SpotIndex index, SpotVoorlader voorlader, Stream
             await index.ZetPakketAsync(pakket.MessageId, SerieKeuze.Bruikbaar(await NamenAsync(pakket.MessageId, ct).ConfigureAwait(false), pakket.Titel), ct).ConfigureAwait(false);
         }
         catch (Exception e) when (e is GeenVideo) { await index.ZetPakketAsync(pakket.MessageId, [], ct).ConfigureAwait(false); }
-        // Weg, beschadigd of met onbekend wachtwoord: later nog eens, een reactie kan het wachtwoord alsnog geven.
-        catch (Exception e) when (ArtikelNietGevonden.Is(e) || e is NzbFout or InvalidDataException or NotSupportedException or ArgumentException)
-        { await index.PakketMisluktAsync(pakket.MessageId, ct).ConfigureAwait(false); }
-        catch (Exception e) when (e is NntpFout or IOException or SocketException or AuthenticationException)
+        catch (Exception e) when (!ct.IsCancellationRequested)
         {
-            // Ook tellen: anders houdt één pakket dat steeds de verbinding verbreekt de hele wachtrij op.
+            // Wat er ook misgaat, het pakket telt als geprobeerd: anders loopt elke ronde op hetzelfde pakket vast.
+            // Later nog eens, een reactie kan een ontbrekend wachtwoord alsnog geven.
             await index.PakketMisluktAsync(pakket.MessageId, ct).ConfigureAwait(false);
-            throw;
+            if (IsStoring(e)) throw;
         }
     }
+
+    // De newsserver zelf doet het niet: dan heeft de rest van de ronde ook geen zin. Een ontbrekend artikel is geen storing.
+    private static bool IsStoring(Exception e) => !ArtikelNietGevonden.Is(e) &&
+        e is NntpFout or IOException or SocketException or AuthenticationException or OperationCanceledException;
 
     private async Task<IEnumerable<string>> NamenAsync(string messageId, CancellationToken ct)
     {
