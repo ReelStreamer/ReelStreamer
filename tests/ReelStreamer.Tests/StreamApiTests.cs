@@ -243,7 +243,7 @@ public class StreamApiTests
     }
 
     /// <summary>Een klein RAR5-volume zonder compressie; per bestand het stuk dat in dit deel staat.</summary>
-    private static byte[] Rar5Volume(int nummer, bool volgt, params (string Naam, byte[] Data, bool SplitVoor, bool SplitNa)[] bestanden)
+    internal static byte[] Rar5Volume(int nummer, bool volgt, params (string Naam, byte[] Data, bool SplitVoor, bool SplitNa)[] bestanden)
     {
         static byte[] Getal(long w)
         {
@@ -280,7 +280,7 @@ public class StreamApiTests
         Blok([5, 0, (byte)(volgt ? 1 : 0)]);
         return uit.ToArray();
 
-        static long Totaal(string naam, int hier) => naam.EndsWith("02.mp3", StringComparison.Ordinal) ? 1100 : hier;
+        static long Totaal(string naam, int hier) => naam.EndsWith("02.mp3", StringComparison.Ordinal) ? 1100 : naam.EndsWith(".mkv", StringComparison.Ordinal) ? ArchiefInhoudTests.Aflevering : hier;
     }
 
     [TestCase("r5-encrypted")]        // ook headers versleuteld (-hp)
