@@ -11,6 +11,7 @@ public sealed partial class SpotIndex
         var uit = new List<SpotVersie>();
         if (TitelVan(messageId) is not { } hier) return uit;
         var deel = ReleaseNaam.Lees(hier.Titel);
+        var verzameling = deel.IsSerie || FilmVersie.IsVerzameling(hier.Titel);
         using var c = Open();
         using var cmd = c.CreateCommand();
         // UNION in plaats van OR, zodat elke kant zijn eigen index gebruikt. "wie" is de film of serie, leeg = onbekend.
@@ -41,6 +42,8 @@ public sealed partial class SpotIndex
         {
             var ander = ReleaseNaam.Lees(r.GetString(1));
             if (deel.IsSerie && (ander.Seizoen != deel.Seizoen || ander.Aflevering != deel.Aflevering)) continue;
+            // Een pakket met alle delen is geen andere versie van één film.
+            if (!verzameling && FilmVersie.IsVerzameling(r.GetString(1))) continue;
             uit.Add(new SpotVersie(r.GetString(0), r.GetString(1), r.GetInt64(2)));
         }
         return uit;

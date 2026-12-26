@@ -33,20 +33,20 @@ internal static class CatalogusRoutes
             ctx.Response.Headers.CacheControl = "private, no-store";
             var metadata = opslag.LeesInstellingen().MetadataOfStandaard.Aan && tmdb.Ingesteld;
             var rijen = new List<CatalogusRij>(aantal);
-            var bron = new List<(string Id, string Titel, string? Serie, DateTimeOffset Datum)>(aantal);
+            var bron = new List<(string Id, string Titel, string? Serie, DateTimeOffset Datum, string SubCats)>(aantal);
             int totaal;
             if (soort == "series")
             {
                 var lijst = index.Series(null, pagina, aantal, catalogus: true);
                 totaal = lijst.Totaal;
-                foreach (var s in lijst.Series) bron.Add((s.MessageId, s.Titel, s.Sleutel, s.Laatste));
+                foreach (var s in lijst.Series) bron.Add((s.MessageId, s.Titel, s.Sleutel, s.Laatste, ""));
             }
             else
             {
                 var lijst = index.Zoek(new SpotZoekVraag(Categorie: 0, SubCats: ["z0"],
                     Pagina: pagina, PerPagina: aantal, Gegroepeerd: true), catalogus: true);
                 totaal = lijst.Totaal;
-                foreach (var s in lijst.Spots) bron.Add((s.MessageId, s.Titel, null, s.Datum));
+                foreach (var s in lijst.Spots) bron.Add((s.MessageId, s.Titel, null, s.Datum, $"|{string.Join('|', s.SubCats)}|"));
             }
 
             var afleveringen = soort == "series" ? index.CatalogusSpots(bron.Select(s => s.Serie!), ct) : null;
@@ -55,14 +55,16 @@ internal static class CatalogusRoutes
             var gegevens = metadata
                 ? tmdb.VoorCatalogus(bron.Select(s => (s.Id, s.Titel)), index.ImdbVoorCatalogus(bron.Select(s => s.Id), ct), ct)
                 : new Dictionary<string, FilmInfo>();
-            foreach (var (id, titel, serie, datum) in bron)
+            foreach (var (id, titel, serie, datum, subcats) in bron)
             {
                 ct.ThrowIfCancellationRequested();
-                var info = gegevens.GetValueOrDefault(id);
+                // Een verzamelpakket is geen losse film: met de gegevens van één deel zou het die film verdringen.
+                var info = serie is null && FilmVersie.IsVerzameling(titel) ? null : gegevens.GetValueOrDefault(id);
                 var basis = ReleaseNaam.Lees(titel);
                 var naam = info?.Titel ?? (string.IsNullOrWhiteSpace(basis.Titel) ? titel : basis.Titel);
-                rijen.Add(new(id, naam, serie, info, Nfo(serie != null, naam, info?.Jaar ?? basis.Jaar, info, datum),
-                    gekozen?[serie!]) { PosterBronnen = afleveringen?[serie!] });
+                var spot = serie is null ? index.GewoneVersie(id, titel, subcats, info?.TmdbId) : id;
+                rijen.Add(new(spot, naam, serie, info, Nfo(serie != null, naam, info?.Jaar ?? basis.Jaar, info, datum),
+                    gekozen?[serie!]) { PosterBronnen = afleveringen?[serie!] ?? (spot == id ? null : [new(id, titel, null, null, null, 0, datum)]) });
             }
             return Results.File(PakIn(new(1, soort, pagina, totaal, rijen), posters == true ? cache : null, ct), "application/zip", "catalogus.zip");
         });
