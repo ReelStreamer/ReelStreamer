@@ -49,9 +49,12 @@ public sealed class NzbStream : System.IO.Stream
     public static async Task<NzbStream> OpenAsync(NzbBestand bestand, IArtikelBron bron, int vooruit = 8, CancellationToken ct = default)
     {
         if (bestand.Segmenten.Count == 0 || bestand.Segmenten[0].Nummer != 1)
-            throw new IOException($"Eerste segment van {bestand.Bestandsnaam} ontbreekt in de NZB.");
-        var (eerste, totaal) = await HaalAsync(bron, bestand.Segmenten[0], ct).ConfigureAwait(false);
-        if (eerste.Lengte == 0 || totaal <= 0) throw new IOException("Leeg eerste segment.");
+            throw new BestandBeschadigd($"Eerste segment van {bestand.Bestandsnaam} ontbreekt in de NZB.");
+        Deel eerste;
+        long totaal;
+        try { (eerste, totaal) = await HaalAsync(bron, bestand.Segmenten[0], ct).ConfigureAwait(false); }
+        catch (YencFout e) { throw new BestandBeschadigd($"Het begin van {bestand.Bestandsnaam} is beschadigd.", e); }
+        if (eerste.Lengte == 0 || totaal <= 0) throw new BestandBeschadigd("Leeg eerste segment.");
         return new NzbStream(bestand, bron, Math.Max(0, vooruit), eerste, totaal);
     }
 
@@ -77,14 +80,14 @@ public sealed class NzbStream : System.IO.Stream
     {
         try
         {
-            if (!perNummer.TryGetValue(nummer, out var s)) throw new IOException($"Segment {nummer} ontbreekt in de NZB.");
+            if (!perNummer.TryGetValue(nummer, out var s)) throw new BestandBeschadigd($"Segment {nummer} ontbreekt in de NZB.");
             return (await HaalAsync(bron, s, CancellationToken.None).ConfigureAwait(false)).Item1;
         }
         catch (Exception e) when (e is YencFout || e is IOException && (e.InnerException is ArtikelNietGevonden || !perNummer.ContainsKey(nummer)))
         {
             var begin = (nummer - 1) * deelGrootte;
             gaten[nummer] = true;
-            if (begin >= Length || TeVeelGaten(nummer)) throw e as IOException ?? new IOException($"Segment {nummer} is beschadigd.", e);
+            if (begin >= Length || TeVeelGaten(nummer)) throw e as IOException ?? new BestandBeschadigd($"Segment {nummer} is beschadigd.", e);
             var lengte = (int)Math.Min(deelGrootte, Length - begin);
             return new Deel(new byte[lengte], begin, lengte);
         }
@@ -107,7 +110,7 @@ public sealed class NzbStream : System.IO.Stream
             else break;
         }
         if (positie < deel.Begin || positie >= deel.Begin + deel.Lengte)
-            throw new IOException($"Positie {positie} valt in geen enkel segment.");
+            throw new BestandBeschadigd($"Positie {positie} valt in geen enkel segment.");
 
         doorlopend = positie == vorigeEinde ? doorlopend : 0;
         if (doorlopend >= DoorlopendVoorVooruit) VooruitLaden(nummer, ct);
@@ -152,3 +155,6 @@ public sealed class NzbStream : System.IO.Stream
     public override void SetLength(long value) => throw new NotSupportedException();
     public override void Write(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 }
+
+/// <summary>Het bestand op Usenet is zelf onvolledig of kapot; de verbinding met de newsserver is in orde.</summary>
+public sealed class BestandBeschadigd(string melding, Exception? oorzaak = null) : IOException(melding, oorzaak);

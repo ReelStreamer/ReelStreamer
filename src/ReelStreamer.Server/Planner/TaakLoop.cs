@@ -78,8 +78,9 @@ public sealed class TaakLoop(IAchtergrondTaak taak, PlannerOpslag opslag, ILogge
         catch (Exception e) when (!ct.IsCancellationRequested)
         {
             if (eigen.IsCancellationRequested) return Kijken;       // met de knop gestopt
-            // Alleen de soort fout: het adres kan een sleutel bevatten.
-            logger.LogWarning("Taak {Taak} mislukt: {Soort}", taak.Id, e.GetType().Name);
+            // Bij internetbronnen alleen de code, niet de tekst: het adres kan een sleutel bevatten.
+            logger.LogWarning("Taak {Taak} mislukt: {Soort} {Reden}", taak.Id, e.GetType().Name,
+                e is HttpRequestException web ? (int?)web.StatusCode : e is IOException or ReelStreamer.Core.Nntp.NntpFout ? e.Message : null);
             lock (slot) (fout, handmatig) = ("De bron gaf een fout; later opnieuw.", false);
             return taak.Pauze;
         }

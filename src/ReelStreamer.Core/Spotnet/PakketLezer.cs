@@ -35,8 +35,8 @@ public sealed class PakketLezer(SpotIndex index, SpotVoorlader voorlader, Stream
         }
     }
 
-    // De newsserver zelf doet het niet: dan heeft de rest van de ronde ook geen zin. Een ontbrekend artikel is geen storing.
-    private static bool IsStoring(Exception e) => !ArtikelNietGevonden.Is(e) &&
+    // De newsserver zelf doet het niet: dan heeft de rest van de ronde ook geen zin. Een ontbrekend of kapot artikel is geen storing.
+    private static bool IsStoring(Exception e) => !ArtikelNietGevonden.Is(e) && e is not BestandBeschadigd &&
         e is NntpFout or IOException or SocketException or AuthenticationException or OperationCanceledException;
 
     private async Task<IEnumerable<string>> NamenAsync(string messageId, CancellationToken ct)

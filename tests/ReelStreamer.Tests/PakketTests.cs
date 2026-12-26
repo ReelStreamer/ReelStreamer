@@ -112,6 +112,15 @@ public sealed class PakketTests
         Assert.That(index.PakkettenTeLezen().Select(p => p.MessageId), Is.EqualTo(new[] { "goed@s" }));
         Assert.That(index.Keuze(index.Afleveringen("nashow")), Has.Count.EqualTo(1));
 
+        // Ook een leeg artikel of een NZB zonder begin hoort bij dat ene pakket; de ronde loopt door.
+        await index.BewaarAsync("free.pt", 14, [Kop("leeg@s", "Leegshow S01 1080p", 0), Kop("kop@s", "Kopshow S01 1080p", 0)], []);
+        await ZetNzbAsync(index, bron, "leeg@s", "serie.part1.rar");
+        bron.Artikelen["leeg@s0"] = "=ybegin line=128 size=5 name=x\r\n=yend size=5\r\n"u8.ToArray();
+        await ZetNzbAsync(index, bron, "kop@s", "serie.part1.rar");
+        bron.Artikelen["kop@s0"] = "=ybegin line=128 size=0 name=x\r\n=yend size=0\r\n"u8.ToArray();
+        Assert.DoesNotThrowAsync(() => lezer.LeesAsync(index.PakkettenTeLezen().Where(p => p.MessageId != "goed@s"), default));
+        Assert.That(index.PakkettenTeLezen().Select(p => p.MessageId), Is.EqualTo(new[] { "goed@s" }));
+
         bron.Kapot = true;
         Assert.ThrowsAsync<NntpFout>(() => lezer.LeesAsync(index.PakkettenTeLezen(), default));
         Assert.That(index.Keuze(index.Afleveringen("testshow")), Is.Empty);

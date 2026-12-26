@@ -154,4 +154,15 @@ public class NzbStreamTests
         s.Position = 10_000;
         Assert.That(await s.ReadAsync(new byte[10]), Is.EqualTo(0));
     }
+
+    /// <summary>Zoals echt op Usenet gevonden: kop en staart zijn er, de inhoud ontbreekt.</summary>
+    [Test]
+    public void LeegEersteStuk_IsEenBeschadigdBestand_GeenOnbekendeFout()
+    {
+        var (b, bron, _) = Maak(50_000, 7_000);
+        bron.Artikelen["s1@test"] = "=ybegin part=1 total=8 line=128 size=50000 name=film.mkv\r\n=ypart begin=1 end=7000\r\n=yend size=7000 part=1\r\n"u8.ToArray();
+        Assert.ThrowsAsync<BestandBeschadigd>(() => NzbStream.OpenAsync(b, bron));
+        bron.Storing = true;
+        Assert.ThrowsAsync<IOException>(() => NzbStream.OpenAsync(b, bron), "een verbindingsfout is iets anders");
+    }
 }

@@ -39,7 +39,7 @@ public sealed partial class StreamSessies
                 gebieden.Push((g.Van, volgende));
             }
         }
-        catch (Exception e) when (ArtikelNietGevonden.Is(e) || e is InvalidDataException or YencFout or RarWachtwoordNodig) { }   // onvolledig: wat gelezen is klopt wel
+        catch (Exception e) when (ArtikelNietGevonden.Is(e) || e is InvalidDataException or BestandBeschadigd or RarWachtwoordNodig) { }   // onvolledig: wat gelezen is klopt wel
         return gelezen.Values.SelectMany(d => d.Namen).ToList();
     }
 
